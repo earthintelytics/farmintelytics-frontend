@@ -36,6 +36,7 @@ import { AccountPanel, About, Models } from './AccountInfo';
 import ResearchReport from './ResearchReport';
 import GwonHome from './GwonHome';
 import PageGuard from './PageGuard';
+import Help from './Help';
 import { shortName } from './gwonApi';
 import { SignInDialog, Locked } from './SignIn';
 import { gwonFetch, gwonMe, gwonSignOut } from './gwonApi';
@@ -79,6 +80,7 @@ const PAGES = {
     { id: 'stories', label: 'Story maps', icon: BookOpenText },
     { id: 'catalogue', label: 'Data and API', icon: Database },
     { id: 'glossary', label: 'Glossary', icon: BookOpen },
+    { id: 'help', label: 'Help', icon: HelpCircle },
     { id: 'models', label: 'Models', icon: Cpu },
     { id: 'about', label: 'About GWON', icon: Info },
   ],
@@ -326,6 +328,7 @@ export default function GwonPortal() {
           <div className="flex items-center gap-2 ml-auto md:ml-0">
             <span className="hidden xl:flex text-xs text-gray-600 items-center gap-1.5 pr-1">{signedIn ? 'Public data and your organisation’s' : 'Public data only'} <InfoTip side="bottom" text="Only real public data: state boundaries, NASA satellite layers with NASA's legends, ERA5 climate and published programme figures with their source. The Agency's own sites appear once its files are loaded." /></span>
             <button type="button" onClick={() => { if (tab === 'home') { setTab('monitor'); setPage('overview'); } setTourNow(true); setWelcome(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"><HelpCircle size={16} /> Tour</button>
+            <button type="button" onClick={() => { setTab('reports'); setPage('help'); window.scrollTo(0, 0); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"><BookOpen size={16} /> Help</button>
             <button type="button" data-tour="theme" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
               className="p-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50">{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
             {signedIn ? (
@@ -864,6 +867,12 @@ export default function GwonPortal() {
             <>
               <Title title="About GWON" text="The platform, its data and who it is for." />
               <About />
+            </>
+          )}
+          {tab === 'reports' && page === 'help' && (
+            <>
+              <Title title="Help" text="What every page shows, how to use it and where its figures come from." />
+              <Help go={(tb, pg) => { setTab(tb); if (pg) setPage(pg); window.scrollTo(0, 0); }} />
             </>
           )}
           {tab === 'reports' && page === 'glossary' && (
