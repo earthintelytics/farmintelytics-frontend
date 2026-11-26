@@ -13,7 +13,6 @@ COPY package*.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
-# Demo server only: accounts for the sign-in "Demo account" buttons (empty in production)
 RUN npm run build
 
 # Stage 2: Production Web Server
