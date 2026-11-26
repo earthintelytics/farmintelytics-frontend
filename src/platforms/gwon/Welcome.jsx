@@ -51,7 +51,7 @@ function Spot({ step, i, n, onNext, onBack, onClose }) {
   );
 }
 
-export default function Welcome({ open, onClose, startTour = false }) {
+export default function Welcome({ open, onClose, onTour, startTour = false }) {
   const [tour, setTour] = useState(startTour ? 0 : null);
   useEffect(() => {
     if (!open) return undefined;
@@ -97,7 +97,7 @@ export default function Welcome({ open, onClose, startTour = false }) {
           <p className="text-xs text-gray-500">Only real data, each with its source in an (i). Nothing here is a forecast unless it says so.</p>
           <div className="flex gap-2">
             <button type="button" onClick={done} className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50">Start exploring</button>
-            <button type="button" onClick={() => setTour(0)} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#007248] text-white text-sm font-semibold">Take the tour <ArrowRight size={15} /></button>
+            <button type="button" onClick={() => { if (onTour) onTour(); setTour(0); }} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#007248] text-white text-sm font-semibold">Take the tour <ArrowRight size={15} /></button>
           </div>
         </div>
       </div>

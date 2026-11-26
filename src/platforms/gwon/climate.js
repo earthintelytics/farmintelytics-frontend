@@ -20,12 +20,21 @@ export async function fetchClimate(states) {
     daily: 'precipitation_sum,temperature_2m_max,et0_fao_evapotranspiration',
     timezone: 'Africa/Lagos',
   });
+  const KEY = `gwon_climate_${iso(end)}_${feats.length}`;
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (kept && Date.now() - kept.at < 6 * 3600 * 1000) return kept.data;
+  } catch { /* storage unavailable */ }
   const res = await fetch(`${ARCHIVE}?${q}`);
   if (!res.ok) throw new Error('Climate data could not be loaded just now.');
   const body = await res.json();
   const list = Array.isArray(body) ? body : [body];
   const out = {};
   feats.forEach((f, i) => { out[f.properties.state] = list[i]?.daily || null; });
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('gwon_climate_') && k !== KEY).forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: out }));
+  } catch { /* storage full or unavailable: fine, it is fetched again next time */ }
   return out;
 }
 

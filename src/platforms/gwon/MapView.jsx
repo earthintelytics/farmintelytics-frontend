@@ -238,6 +238,10 @@ export default function MapView({ detail = false, focus = null, initial = ['ndvi
   const [panel, setPanel] = useState(() => !compact && (typeof window === 'undefined' || window.innerWidth >= 768));
   const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(GROUPS.map((g) => [g, GROUPS.slice(0, 2).includes(g) || ORDER.some((k) => LAYERS[k].group === g && initial.includes(k))])));
   const [year, setYear] = useState(() => new Date().getUTCFullYear());
+  // Zoomed to an LGA or ward: sharp satellite imagery underneath, and the coarse layers off until the reader turns
+  // one on (owner, 25 Nov 2026). A layer switched on by hand stays on.
+  const [touched, setTouched] = useState({});
+  const isOn = (k) => layers[k].on && (!detail || touched[k] || !['ndvi', 'evi', 'truecolor', 'landcover', 'soil', 'rain', 'lst', 'photo', 'population', 'droughthaz', 'droughtloss', 'nightlights'].includes(k));
   const periodMode = layers.ndvi.on || layers.evi.on;
   const dailyLag = Math.max(1, ...ORDER.filter((k) => layers[k].on && LAYERS[k].time === 'daily').map((k) => LAYERS[k].lag || 1));
   // A date given from outside (the Date filter) sets the year and the day; otherwise the map keeps its own.
@@ -282,10 +286,6 @@ export default function MapView({ detail = false, focus = null, initial = ['ndvi
     return () => clearInterval(t);
   }, [playing, speed, act.tl, act.d]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Zoomed to an LGA or ward: sharp satellite imagery underneath, and the coarse layers off until the reader turns
-  // one on (owner, 25 Nov 2026). A layer switched on by hand stays on.
-  const [touched, setTouched] = useState({});
-  const isOn = (k) => layers[k].on && (!detail || touched[k] || !['ndvi', 'evi', 'truecolor', 'landcover', 'soil', 'rain', 'lst', 'photo', 'population', 'droughthaz', 'droughtloss', 'nightlights'].includes(k));
   const set = (k, patch) => { if ('on' in patch) setTouched((s) => ({ ...s, [k]: true })); setLayers((s) => ({ ...s, [k]: { ...s[k], ...patch } })); };
   // The day each layer shows: the timeline's day, the nearest 16-day picture, or the layer's fixed date.
   const dayFor = (k, d = date) => {

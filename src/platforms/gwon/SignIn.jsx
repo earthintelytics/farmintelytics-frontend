@@ -24,29 +24,46 @@ export function SignInDialog({ open, onClose, onSignedIn }) {
     } catch (ex) { setErr(ex.status === 401 ? 'Wrong email or password.' : ex.message); }
     setBusy(false);
   };
-  const cls = 'w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-[#007248]';
+  const cls = 'w-full px-3 py-3 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-[#007248]';
   return (
-    <div className="fixed inset-0 z-[3100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Sign in to GWON">
-      <div className="absolute inset-0 bg-[#0E2D41]/50" onClick={onClose} />
-      <form onSubmit={submit} className="relative w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 space-y-4">
-        <div className="flex items-start gap-3">
-          <img src="/gwon-data/naggw-seal.png" alt="" className="w-11 h-11" />
-          <div className="min-w-0">
-            <p className="font-display text-lg font-semibold text-gray-900">Sign in to GWON</p>
-            <p className="text-xs text-gray-600">For Agency staff and partners with a GWON account.</p>
-          </div>
-          <button type="button" onClick={onClose} className="ml-auto p-1 rounded-lg hover:bg-gray-100" aria-label="Close"><X size={16} /></button>
+    <div className="fixed inset-0 z-[3100] flex" role="dialog" aria-modal="true" aria-label="Sign in to GWON">
+      {/* Left: the frontline, as on the home page */}
+      <div className="hidden lg:flex relative flex-1">
+        <img src="/gwon-data/photos/hero.webp" alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0E2D41]/90 via-[#0E2D41]/70 to-[#007248]/50" />
+        <div className="relative mt-auto p-12 text-white max-w-xl">
+          <img src="/gwon-data/naggw-seal.png" alt="" className="w-16 h-16 rounded-full bg-white p-0.5" />
+          <p className="font-display text-4xl font-semibold leading-tight mt-6">GreenWall Observatory Nigeria</p>
+          <p className="text-white/85 mt-3">For the National Agency for the Great Green Wall’s staff and partners: the project registry, programme results, the Assistant and alerts for your area.</p>
         </div>
-        <label className="block space-y-1"><span className="text-xs font-semibold text-gray-700">Email</span>
-          <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className={cls} /></label>
-        <label className="block space-y-1"><span className="text-xs font-semibold text-gray-700">Password</span>
-          <input type="password" autoComplete="current-password" required value={code} onChange={(e) => setCode(e.target.value)} className={cls} /></label>
-        {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
-        <button type="submit" disabled={busy} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#007248] text-white text-sm font-semibold disabled:opacity-60">
-          <LogIn size={16} /> {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-        <p className="text-[11px] text-gray-500">Accounts are given by the Agency's GWON administrator. Signing in here also signs you in to FarmIntelytics.</p>
-      </form>
+      </div>
+      {/* Right: the sign-in form */}
+      <div className="relative w-full lg:w-[480px] bg-white flex flex-col">
+        <div className="lg:hidden relative h-44">
+          <img src="/gwon-data/photos/hero.webp" alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-[#0E2D41]/60" />
+        </div>
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"><X size={15} /> Back to GWON</button>
+        <form onSubmit={submit} className="flex-1 flex flex-col justify-center px-8 sm:px-12 py-10 space-y-5">
+          <div className="flex items-center gap-3">
+            <img src="/gwon-data/naggw-seal.png" alt="" className="w-12 h-12" />
+            <div>
+              <p className="font-display text-2xl font-semibold text-gray-900">Sign in</p>
+              <p className="text-sm text-gray-600">GreenWall Observatory Nigeria</p>
+            </div>
+          </div>
+          <label className="block space-y-1.5"><span className="text-sm font-semibold text-gray-700">Email</span>
+            <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className={cls} /></label>
+          <label className="block space-y-1.5"><span className="text-sm font-semibold text-gray-700">Password</span>
+            <input type="password" autoComplete="current-password" required value={code} onChange={(e) => setCode(e.target.value)} className={cls} /></label>
+          {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
+          <button type="submit" disabled={busy} className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#007248] text-white text-sm font-semibold disabled:opacity-60">
+            <LogIn size={16} /> {busy ? 'Signing in…' : 'Sign in'}
+          </button>
+          <p className="text-xs text-gray-500">Accounts are given by the Agency’s GWON administrator. Forgotten your password? Use “Forgot password” on the FarmIntelytics sign-in page.</p>
+        </form>
+        <p className="px-8 sm:px-12 pb-6 text-xs text-gray-400">Powered by Earthintelytics</p>
+      </div>
     </div>
   );
 }

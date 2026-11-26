@@ -35,6 +35,7 @@ import { Gender, Resilience, DataCatalogue } from './GgwPages';
 import { AccountPanel, About, Models } from './AccountInfo';
 import ResearchReport from './ResearchReport';
 import GwonHome from './GwonHome';
+import PageGuard from './PageGuard';
 import { shortName } from './gwonApi';
 import { SignInDialog, Locked } from './SignIn';
 import { gwonFetch, gwonMe, gwonSignOut } from './gwonApi';
@@ -292,7 +293,7 @@ export default function GwonPortal() {
     <div className={`min-h-screen bg-[#F7F9F8] text-gray-900 overflow-x-clip ${dark ? 'gwon-dark' : ''}`}>
       <AccountPanel open={account} me={me} onClose={() => setAccount(false)} onSignOut={() => { setAccount(false); signOut(); }} adminIndex={adminIndex} stateNames={(states?.features || []).map((f) => f.properties.state).sort()} />
       <SignInDialog open={signIn} onClose={() => setSignIn(false)} onSignedIn={setMe} />
-      <Welcome key={tourNow ? 'tour' : 'welcome'} open={welcome} startTour={tourNow} onClose={() => { setWelcome(false); setTourNow(false); }} />
+      <Welcome key={tourNow ? 'tour' : 'welcome'} open={welcome} startTour={tourNow} onTour={() => { if (tab === 'home') { setTab('monitor'); setPage('overview'); } }} onClose={() => { setWelcome(false); setTourNow(false); }} />
       <style>{'@media print { .gwon-noprint { display: none !important; } .gwon-print-full { grid-column: 1 / -1 !important; } }'}</style>
       {/* Header: as every FarmIntelytics service, with the three header tabs */}
       <header className="gwon-noprint bg-white border-b border-gray-200 sticky top-0 z-[1200]">
@@ -324,7 +325,7 @@ export default function GwonPortal() {
           {/* Right: what data is shown, the tour, light or dark, then the account (standard top-right) */}
           <div className="flex items-center gap-2 ml-auto md:ml-0">
             <span className="hidden xl:flex text-xs text-gray-600 items-center gap-1.5 pr-1">{signedIn ? 'Public data and your organisation’s' : 'Public data only'} <InfoTip side="bottom" text="Only real public data: state boundaries, NASA satellite layers with NASA's legends, ERA5 climate and published programme figures with their source. The Agency's own sites appear once its files are loaded." /></span>
-            <button type="button" onClick={() => { setTourNow(true); setWelcome(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"><HelpCircle size={16} /> Tour</button>
+            <button type="button" onClick={() => { if (tab === 'home') { setTab('monitor'); setPage('overview'); } setTourNow(true); setWelcome(true); }} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"><HelpCircle size={16} /> Tour</button>
             <button type="button" data-tour="theme" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
               className="p-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50">{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
             {signedIn ? (
@@ -424,6 +425,7 @@ export default function GwonPortal() {
         )}
 
         <main className="space-y-5 min-w-0 gwon-print-full" data-tour="main">
+          <PageGuard key={`${tab}/${page}`}>
           {tab === 'monitor' && page === 'overview' && (
             <>
               <Title title={all ? "The Great Green Wall in Nigeria" : `${scope} State`} text={all ? "The eleven frontline states: the land, how green it is now, the rain this season, and every site the Agency registers." : `One of the eleven frontline states: its land, its vegetation now, this season\u2019s rain and its registered sites.`} />
@@ -903,6 +905,7 @@ export default function GwonPortal() {
           <footer className="gwon-noprint pt-3 border-t border-gray-200 text-xs text-gray-500">
             Boundaries: geoBoundaries (CC BY 4.0). Imagery and legends: NASA GIBS (MODIS, SMAP, GPM IMERG, GPW; public domain). Climate: ERA5 (ECMWF) via the Open-Meteo archive. Programme figure: Federal Ministry of Environment, ACReSAL update, April 2026. Powered by Earthintelytics.
           </footer>
+          </PageGuard>
         </main>
       </div>
     </div>
