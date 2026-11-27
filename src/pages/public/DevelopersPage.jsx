@@ -19,7 +19,7 @@ const ORIGIN = typeof window !== 'undefined' ? window.location.origin : 'https:/
 const PRODUCTS = [
   {
     code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr',
-    text: 'Send each plot as its boundary (a polygon). For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
+    text: 'Send each plot as its boundary (a polygon), or as a point for a plot of up to 4 ha, as the EU allows. For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
     facts: ['EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result'],
   },
   {

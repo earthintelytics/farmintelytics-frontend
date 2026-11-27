@@ -21,7 +21,7 @@ export const API_ADMIN_GUIDE = {
     ] },
     { title: 'Priced by area, so it cannot be bypassed', points: [
       ['Total area', 'A request costs the total area of its valid plots × the price per hectare. Fifty small plots cost the same as one plot covering the same land.'],
-      ['Polygons only', 'Every EUDR plot is a polygon and counts as measured. Points are refused (E_POINT_NOT_ACCEPTED): the client sends the boundary.'],
+      ['Polygons, or points up to 4 ha', 'A plot sent as a polygon counts as measured. As the EU allows, a plot of up to 4 ha may be a point: it counts its declared Area, 4 ha when none is given; a point over 4 ha is refused (E_POINT_TOO_LARGE), except cattle.'],
     ] },
     { title: 'What happens to money on one request', points: [
       ['Validate', 'Free, always. It only checks the file against the EU information system\'s rules.'],
@@ -54,7 +54,7 @@ export const API_CLIENT_GUIDE = {
   sections: [
     { title: 'What you pay', points: [
       ['Per hectare', 'A request costs the total area of its plots × the price per hectare shown under Products. A plot under a hectare costs its fraction.'],
-      ['Polygons only', 'Send each plot as its boundary (a polygon). Single points are refused with E_POINT_NOT_ACCEPTED.'],
+      ['Polygons, or points up to 4 ha', 'Send each plot as its boundary (a polygon), or as a point with its Area for a plot of up to 4 ha, as the EU allows.'],
       ['Never charged', 'Validating a file, plots the EU rules refuse, test keys, failed checks, and a repeated request with the same Idempotency-Key.'],
     ] },
     { title: 'Your wallet', points: [

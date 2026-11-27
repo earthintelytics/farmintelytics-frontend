@@ -26,11 +26,13 @@ function localChecks(kind, plots) {
   const polys = plots.filter(p => (p.coords || []).length >= 4);
   const open = polys.filter(p => { const c = p.coords; const a = c[0], b = c[c.length - 1]; return a && b && (a[0] !== b[0] || a[1] !== b[1]); });
   const points = plots.filter(p => (p.coords || []).length < 4);   // a single point, not a boundary
+  // The EU rule: a point is enough for a plot of up to 4 ha (4 ha assumed when no area is given).
+  const bigPoints = points.filter(p => (Number(p.area_ha ?? p.area ?? p.Area) || 4) > 4);
   const checks = [
     { id: 'boundary', name: 'Every plot has a valid boundary', status: plots.length === 0 ? 'not_checked' : polys.length === plots.length && !open.length ? 'passed' : 'review',
       why: plots.length === 0 ? 'No individual plots are registered yet.' : `${polys.length} of ${plots.length} plots have a polygon${open.length ? `; ${open.length} are not closed` : ''}.`, evidence: { sources: ['Boundaries uploaded at onboarding'] } },
-    { id: 'geolocation', name: 'Every plot is a polygon, not a single point', status: plots.length === 0 ? 'not_checked' : points.length ? 'failed' : 'passed',
-      why: plots.length === 0 ? 'No individual plots are registered yet.' : points.length ? `${points.length} plot${points.length === 1 ? ' is' : 's are'} only a point: map the boundary.` : 'Every plot has its boundary as a polygon.', evidence: { sources: ['FarmIntelytics EUDR rule: plots as polygons'] } },
+    { id: 'geolocation', name: 'Plots over 4 ha have a polygon', status: plots.length === 0 ? 'not_checked' : bigPoints.length ? 'failed' : 'passed',
+      why: plots.length === 0 ? 'No individual plots are registered yet.' : bigPoints.length ? `${bigPoints.length} plot${bigPoints.length === 1 ? ' is' : 's are'} over 4 ha but only a point: map the boundary.` : `Every plot over 4 ha has its polygon${points.length ? `; ${points.length} plot(s) of up to 4 ha are points, which the EU accepts` : ''}.`, evidence: { sources: ['EUDR Information System: a point for plots up to 4 ha'] } },
   ];
   if (kind === 'eudr') checks.push(
     { id: 'forest2020', name: 'No forest cleared after 31 December 2020', status: 'not_checked', why: 'The check results could not be loaded; nothing is shown as passed without them.', evidence: { sources: ['JRC GFC2020', 'Global Forest Change (Hansen/UMD)'] } },
