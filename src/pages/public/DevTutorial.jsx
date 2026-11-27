@@ -29,12 +29,12 @@ const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));`,
   },
   {
     title: 'A call that waits and retries',
-    text: 'Every call goes through one helper. When you send too many requests the API answers 429 rate_limited with a Retry-After header: wait that long and try again. Server errors (5xx) are retried a few times too. Any other error is shown with its code and message.',
+    text: 'Every call goes through one helper. The API protects the server with limits: too many requests a minute (429 rate_limited), too many of your checks still queued or running (429 too_many_checks_in_progress), or its queue full (503 service_busy). Each comes with a Retry-After header: wait that long and send again; nothing was held or charged. Any other error is shown with its code and message.',
     python: `def call(method, path, **kw):
-    for attempt in range(6):
+    for attempt in range(10):
         r = session.request(method, f"{API}{path}", timeout=120, **kw)
         code = r.json().get("error", {}).get("code") if r.headers.get("content-type", "").startswith("application/json") else None
-        if (r.status_code == 429 and code == "rate_limited") or r.status_code >= 500:
+        if (r.status_code == 429 and code in ("rate_limited", "too_many_checks_in_progress")) or r.status_code >= 500:
             time.sleep(int(r.headers.get("Retry-After", 2 ** attempt)))
             continue
         if r.status_code >= 400:
@@ -43,14 +43,14 @@ const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));`,
         return r
     raise RuntimeError("The API is busy; try again later.")`,
     javascript: `async function call(method, path, { body, headers = {} } = {}) {
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     const r = await fetch(API + path, {
       method,
       headers: { ...AUTH, ...(body ? { "Content-Type": "application/json" } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
     const json = (r.headers.get("content-type") || "").startsWith("application/json") ? await r.clone().json() : null;
-    if ((r.status === 429 && json?.error?.code === "rate_limited") || r.status >= 500) {
+    if ((r.status === 429 && ["rate_limited", "too_many_checks_in_progress"].includes(json?.error?.code)) || r.status >= 500) {
       await sleep(Number(r.headers.get("Retry-After")) || 2 ** attempt);
       continue;
     }
