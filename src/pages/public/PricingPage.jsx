@@ -19,13 +19,13 @@ import { API_BASE } from '../../services/apiBase';
 const naira = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
 const ha = (n) => `${Number(n.toFixed(4)).toLocaleString('en-NG')} ha`;
 
-const rulesFor = (PRICE_PER_HA) => [
+const rulesFor = (PRICE_PER_HA, test) => [
   { icon: Layers, title: 'Charged on the total area', text: `A request costs the total area of its valid plots × ${PRICE_PER_HA ? naira(PRICE_PER_HA) : 'the price per hectare'}. Fifty small plots cost exactly the same as one plot covering the same land.` },
   { icon: Coins, title: 'Smaller than a hectare? You pay the fraction', text: PRICE_PER_HA ? `A 0.4 ha plot costs 0.4 × ${naira(PRICE_PER_HA)} = ${naira(0.4 * PRICE_PER_HA)}. Nothing is rounded up to a whole hectare.` : 'A 0.4 ha plot costs 0.4 of the price per hectare. Nothing is rounded up to a whole hectare.' },
   { icon: MapPin, title: 'Every plot is a polygon', text: 'Each plot is sent as its boundary and counts as measured, so the area, and the price, are exact. Single GPS points are not accepted.' },
   { icon: Wallet, title: 'From a prepaid wallet', text: 'Top up by bank transfer, quoting your payment reference. Checks draw on the wallet.' },
   { icon: ShieldCheck, title: 'Held, then charged for what was checked', text: 'Sending a check holds its cost. When it finishes, only the area really checked is charged; the rest goes back to your wallet.' },
-  { icon: KeyRound, title: 'Build for free', text: 'Test keys run the same real check, free: 10 test requests per account, each up to 1 ha. Pay only when you go live.' },
+  { icon: KeyRound, title: 'Build for free', text: `Test keys run the same real check, free: ${test ? `${test.requests} test requests per account, each up to ${test.hectares_per_request} ha` : 'a small allowance per account'}. Pay only when you go live.` },
 ];
 
 const NEVER = ['Validating your file against the EU rules', 'Plots the EU rules refuse', 'Checks that fail', 'Test keys', 'A repeated request with the same Idempotency-Key'];
@@ -107,7 +107,7 @@ export default function PricingPage() {
   const suit = (prices.data?.data || []).find((p) => p.code === 'suitability-check');
   const PRICE_PER_HA = eudr ? eudr.price_per_ha_minor / 100 : null;
   const SUIT_PER_HA = suit ? suit.price_per_ha_minor / 100 : null;
-  const RULES = rulesFor(PRICE_PER_HA);
+  const RULES = rulesFor(PRICE_PER_HA, eudr?.test);
   // Crop monitoring: the monthly price per hectare, from the admin.
   const loadSubs = useCallback(() => fetch(`${API_BASE}/public/subscription-prices`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { data: [] })), []);
   const subs = useLoader(loadSubs);

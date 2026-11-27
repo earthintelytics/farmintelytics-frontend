@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Copy, Leaf, ShieldCheck, Terminal } from '
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
+import DevTutorial from './DevTutorial';
 
 /**
  * /developers: the front door of the FarmIntelytics API ("Developers" in the menu). What it is (the products), a first
@@ -12,6 +13,8 @@ import { copyText } from '../../utils/copyText';
  * reference, so it is written once (api_platform/public_api.py). Prices are agreed per account, so none are shown.
  */
 const BASE = '/public-api/v1';
+// The live address, so code copied from the page runs as it is (the demo shows its own address).
+const ORIGIN = typeof window !== 'undefined' ? window.location.origin : 'https://farmintelytics.earthintelytics.com';
 
 const PRODUCTS = [
   {
@@ -29,7 +32,7 @@ const PRODUCTS = [
 const PLOT = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ref":"farm-1001","ProducerName":"Ada Obi","ProducerCountry":"NG"},"geometry":{"type":"Polygon","coordinates":[[[8.330123,7.880456],[8.331223,7.880456],[8.331223,7.881556],[8.330123,7.881556],[8.330123,7.880456]]]}}]}';
 
 const SAMPLES = {
-  curl: `curl -X POST https://<your-host>${BASE}/eudr/checks \\
+  curl: `curl -X POST ${ORIGIN}${BASE}/eudr/checks \\
   -H "Authorization: Bearer $FI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: po-1001" \\
@@ -38,7 +41,7 @@ const SAMPLES = {
   python: `import os, requests
 
 r = requests.post(
-    "https://<your-host>${BASE}/eudr/checks",
+    "${ORIGIN}${BASE}/eudr/checks",
     headers={"Authorization": f"Bearer {os.environ['FI_API_KEY']}",
              "Idempotency-Key": "po-1001"},
     json={"commodity": "cocoa", "reference": "PO-1001",
@@ -46,7 +49,7 @@ r = requests.post(
     timeout=60,
 )
 check = r.json()               # 202: {"id": "chk_…", "status": "queued", …}`,
-  javascript: `const r = await fetch("https://<your-host>${BASE}/eudr/checks", {
+  javascript: `const r = await fetch("${ORIGIN}${BASE}/eudr/checks", {
   method: "POST",
   headers: {
     "Authorization": \`Bearer \${process.env.FI_API_KEY}\`,
@@ -173,6 +176,11 @@ export default function DevelopersPage() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="space-y-6">
+            <H2 id="tutorial" kicker="Tutorial" text="A complete EUDR check from your own program: check your key, validate the file, send a large file in batches without ever being charged twice, wait for the results, save them as CSV and as the EU GeoJSON, and receive webhooks. Copy each step, or all of them as one script.">Step by step in Python and JavaScript</H2>
+            <DevTutorial api={`${ORIGIN}${BASE}`} />
           </section>
 
           <section className="space-y-6">
