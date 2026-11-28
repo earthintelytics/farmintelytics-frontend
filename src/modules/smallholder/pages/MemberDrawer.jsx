@@ -77,15 +77,18 @@ function AddFarm({ memberId, onSaved }) {
   const save = async () => {
     setNote('Saving…');
     try {
-      await addMemberParcel(memberId, { latitude: f.latitude, longitude: f.longitude, area_ha: f.area_ha === '' ? null : Number(String(f.area_ha).replace(',', '.')), crop: f.crop });
-      setOpen(false); setNote(''); onSaved();
+      const r = await addMemberParcel(memberId, { latitude: f.latitude, longitude: f.longitude, area_ha: f.area_ha === '' ? null : Number(String(f.area_ha).replace(',', '.')), crop: f.crop });
+      setOpen(false); setNote(r?.check_message ? `Farm added, but not checked yet: ${r.check_message}` : ''); onSaved();
     } catch (e) { setNote(e.message); }
   };
   const field = (k, label, w, ph = '') => (
     <label className="space-y-1"><span className="block">{label}</span><input aria-label={label} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} placeholder={ph} className={`${w} ${inputSm}`} /></label>
   );
   return !open ? (
-    <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-green-800 hover:underline">Add a farm by coordinates</button>
+    <div className="space-y-1">
+      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-green-800 hover:underline">Add a farm by coordinates</button>
+      {note && <p role="status" className="text-xs text-gray-600">{note}</p>}
+    </div>
   ) : (
     <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-xs text-gray-600">
       <p>Type where the farm is (latitude first, decimal degrees). Up to 4 ha a point is enough; a larger farm needs its boundary file in the farm's details.</p>

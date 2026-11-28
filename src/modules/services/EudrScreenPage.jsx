@@ -112,7 +112,7 @@ export default function EudrScreenPage() {
   const show = (id) => serviceCall(`/eudr/screen/${id}`).then(setOpen).catch((e) => setError(e.message));
 
   const downloadCsv = () => {
-    const cols = ['ref', 'producer', 'geolocation', 'area_ha', 'status', 'reason', 'forest_2020_ha', 'loss_after_cutoff_ha', 'loss_year', 'protected_overlap'];
+    const cols = ['ref', 'producer', 'country', 'geolocation', 'area_ha', 'status', 'reason', 'forest_2020_ha', 'loss_after_cutoff_ha', 'loss_year', 'protected_overlap'];
     const lines = [cols.join(','), ...open.results.map((r) => cols.map((c) => csvCell(r[c])).join(','))];
     save(`eudr_screening_${open.id.slice(0, 8)}.csv`, new Blob([lines.join('\n')], { type: 'text/csv' }));
   };
@@ -125,10 +125,13 @@ export default function EudrScreenPage() {
   };
 
   const errors = checked?.issues.filter((i) => i.severity === 'error') || [];
+  const quote = checked?.quote;
+  const naira = (minor) => `₦${(minor / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+  const short = quote && quote.balance_minor < quote.cost_minor;
 
   return (
     <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Screen a file" text="Check any list of plots for deforestation after 31 December 2020, without registering them: boundaries (GeoJSON), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
+      <PageHeader title="Screen a file" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
       {error && <ErrorNote message={error} />}
 
       <Card className="p-5 sm:p-6 space-y-5">
@@ -180,7 +183,13 @@ export default function EudrScreenPage() {
                 </table>
               </div>
             )}
-            <PrimaryButton onClick={start} disabled={!!busy || !checked.valid}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : `Screen ${checked.valid} plot${checked.valid === 1 ? '' : 's'}`}</PrimaryButton>
+            {quote && (
+              <p className={`text-sm ${short ? 'text-amber-900' : 'text-gray-700'}`}>
+                Screening {checked.valid} plot{checked.valid === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
+                {short ? ' The balance is not enough: top up by bank transfer, quoting your payment reference.' : ' You are charged only for the area really checked.'}
+              </p>
+            )}
+            <PrimaryButton onClick={start} disabled={!!busy || !checked.valid || short}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : `Screen ${checked.valid} plot${checked.valid === 1 ? '' : 's'}${quote ? ` for ${naira(quote.cost_minor)}` : ''}`}</PrimaryButton>
           </div>
         )}
       </Card>
@@ -190,7 +199,7 @@ export default function EudrScreenPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold text-gray-900">{open.name || 'Screening'}</h3>
-              <p className="text-sm text-gray-600">{open.plots} plots · {new Date(open.created_at).toLocaleString()}</p>
+              <p className="text-sm text-gray-600">{open.plots} plots · {new Date(open.created_at).toLocaleString()}{open.billing ? ` · ${naira(open.billing.held_minor)} held from your wallet, charged on the area checked` : ''}</p>
             </div>
             {open.results && (
               <div className="flex flex-wrap gap-2">
@@ -211,12 +220,13 @@ export default function EudrScreenPage() {
               </div>
               <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[28rem] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0"><tr>{['Plot', 'Farmer', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-4 py-3 bg-white">{h}</th>)}</tr></thead>
+                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0"><tr>{['Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-4 py-3 bg-white">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-gray-100">
                     {open.results.map((r, n) => (
                       <tr key={n}>
                         <td className="px-4 py-2.5 font-semibold text-gray-900">{r.ref}</td>
                         <td className="px-4 py-2.5 text-gray-700">{r.producer || '—'}</td>
+                        <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{r.country || '—'}</td>
                         <td className="px-4 py-2.5 font-mono text-gray-700 whitespace-nowrap">{r.area_ha != null ? `${r.area_ha} ha` : '—'}{r.geolocation === 'point' ? ' (point)' : ''}</td>
                         <td className={`px-4 py-2.5 font-semibold whitespace-nowrap ${(STATUS[r.status] || STATUS.not_checked)[1]}`}>{(STATUS[r.status] || STATUS.not_checked)[0]}</td>
                         <td className="px-4 py-2.5 text-gray-600 min-w-[16rem]">{r.reason}</td>

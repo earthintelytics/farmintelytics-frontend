@@ -97,7 +97,8 @@ export default function ImportMembers({ onClose, onDone }) {
             {result ? 'Added' : 'Would add'}: {s.members_new} new member{s.members_new === 1 ? '' : 's'}{s.members_found ? `, ${s.members_found} already in the register` : ''}, {s.parcels} location{s.parcels === 1 ? '' : 's'}
             {s.without_location ? `, ${s.without_location} without a location yet` : ''}{s.refused ? `, ${s.refused} row${s.refused === 1 ? '' : 's'} refused` : ''}.
           </p>
-          {result?.check_started && <p className="text-sm text-gray-700">The deforestation check of the new farms has started; see the EUDR passport for the results.</p>}
+          {result?.check_started && <p className="text-sm text-gray-700">The deforestation check of the new farms has started and is charged to your wallet by the area checked; see the EUDR passport for the results.</p>}
+          {result && result.check_started === false && result.parcel_ids?.length > 0 && <p className="text-sm text-amber-900">The members and farms are added, but the deforestation check was not started{result.check_message ? `: ${result.check_message}` : ''}. Start it from the EUDR passport when ready.</p>}
           <div className="max-h-64 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100 text-sm">
             {(result || preview).rows.filter((r) => r.messages.length).map((r) => (
               <div key={r.line} className="px-4 py-2.5">

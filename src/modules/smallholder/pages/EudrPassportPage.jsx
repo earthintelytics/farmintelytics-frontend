@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Search, ShieldCheck } from 'lucide-react';
-import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrSummary, fetchMembers, fetchParcels } from '../../../services/smallholderApi';
+import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary, fetchMembers, fetchParcels } from '../../../services/smallholderApi';
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
@@ -28,6 +28,10 @@ const EudrPassportPage = () => {
   const error = exportError || loadError;
   const [q, setQ] = useState('');
   const summaryLoader = useLoader(fetchEudrSummary);
+  const quoteLoader = useLoader(fetchEudrQuote);
+  const quote = quoteLoader.data?.quote;
+  const naira = (minor) => `₦${(minor / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+  const short = quote && quote.balance_minor < quote.cost_minor;
   const summary = summaryLoader.data;
   const reloadSummary = summaryLoader.reload;
   const [note, setNote] = useState('');
@@ -44,7 +48,7 @@ const EudrPassportPage = () => {
     try {
       const r = await checkParcelsEudr();
       setNote(r.job_id ? `Checking ${r.parcels} parcel${r.parcels === 1 ? '' : 's'}${r.without_location?.length ? ` (${r.without_location.length} without a location are left out)` : ''}${r.need_boundary?.length ? `. ${r.need_boundary.length} parcel${r.need_boundary.length === 1 ? ' is' : 's are'} over 4 ha but only a point: map ${r.need_boundary.length === 1 ? 'its' : 'their'} boundary to check ${r.need_boundary.length === 1 ? 'it' : 'them'} (EUDR plots are polygons)` : ''}. Results appear here when it finishes.` : r.message);
-      reloadSummary();
+      reloadSummary(); quoteLoader.reload();
     } catch (e) { setError(e.message); }
   };
   const downloadForEu = async () => {
@@ -76,20 +80,27 @@ const EudrPassportPage = () => {
         text="For each member: where the land is and whether forest was cleared after 31 December 2020. Whoever sells your members’ crop into the EU will ask for this."
         actions={(
           <div className="flex flex-wrap gap-2">
-            <PrimaryButton onClick={checkAll} disabled={!rows.length || checking}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
+            <PrimaryButton onClick={checkAll} disabled={!rows.length || checking || short}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
             <SecondaryButton onClick={downloadForEu} disabled={!rows.length}><Download size={15} />Download for the EU system</SecondaryButton>
             <SecondaryButton onClick={exportGeojson} disabled={!rows.length}><Download size={15} />Parcels with results</SecondaryButton>
           </div>
         )}
       />
       {note && <p className="text-sm text-gray-700 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">{note}</p>}
+      {quote && (
+        <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-amber-300 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
+          Checking {quoteLoader.data.parcels} farm{quoteLoader.data.parcels === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
+          {short ? ' The balance is not enough: top up your wallet by bank transfer, quoting your payment reference.' : ' You are charged only for the area really checked.'}
+        </p>
+      )}
       <details className="rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm text-gray-700">
         <summary className="cursor-pointer font-semibold text-gray-900">How the passport is made, and what each farm needs</summary>
         <div className="mt-3 space-y-2 max-w-3xl leading-relaxed">
           <p><span className="font-semibold">It is built from your register.</span> Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm's coordinates in the member's details. Nothing is kept twice.</p>
           <p><span className="font-semibold">What a farm needs is its location.</span> A GPS point is enough for a farm of up to 4 hectares, with its size in hectares (without a size, 4 hectares is assumed, as the EU does). A farm over 4 hectares needs its boundary. A member without a location is on the register but is not checked, and the page says so.</p>
           <p><span className="font-semibold">The rules are the EU's.</span> Every location is checked by the rules of the EU information system before it is saved: longitude and latitude in range, six decimals, boundaries closed with no holes or crossing sides. A point is checked over a circle of the farm's size around it.</p>
-          <p><span className="font-semibold">Then Check all parcels</span> measures, for each farm, the forest at the end of 2020, tree cover lost since, and overlap with protected areas. Each member takes the worst result of their farms. Download for the EU system gives the farms as the file the EU system accepts.</p>
+          <p><span className="font-semibold">It uses your wallet, like the API.</span> Before you press Check all parcels the page shows what it will cost (your EUDR price per hectare times the area) and your balance. The cost is held when the check starts, you are charged only for the area really checked, and a check that fails costs nothing. If the balance is not enough, top up by bank transfer quoting your payment reference.</p>
+          <p><span className="font-semibold">Then Check all parcels</span> measures, for each farm, the forest at the end of 2020, tree cover lost since, and overlap with protected areas. Each member takes the worst result of their farms. Download for the EU system gives the farms as the file the EU system accepts. Each location is also placed in a country (Nigeria first; a farm in another country is fine and is named).</p>
         </div>
       </details>
       {summary?.last_check && (
