@@ -67,15 +67,20 @@ export default function EudrScreenPage() {
   const loadPast = useCallback(() => serviceCall('/eudr/screen').then((r) => setPast(r.data)).catch((e) => setError(e.message)), []);
   useEffect(() => { loadPast(); }, [loadPast]);
 
-  // While the open screening runs, ask again every 5 seconds.
+  // While the open screening runs, ask again every 3 seconds: its state, and its percentage and time left.
   const running = open && (open.status === 'queued' || open.status === 'running') ? open.id : null;
+  const [live, setLive] = useState(null);
   useEffect(() => {
-    if (!running) return undefined;
-    const t = setInterval(() => {
+    if (!running) { setLive(null); return undefined; } // eslint-disable-line react-hooks/set-state-in-effect
+    const tick = () => {
+      serviceCall(`/tasks/${running}`, { quiet: true }).then(setLive).catch(() => {});
       serviceCall(`/eudr/screen/${running}`).then((r) => { setOpen(r); if (r.status === 'done' || r.status === 'failed') loadPast(); }).catch(() => {});
-    }, 5000);
+    };
+    tick();
+    const t = setInterval(tick, 3000);
     return () => clearInterval(t);
   }, [running, loadPast]);
+  const eta = (s) => (s == null ? '' : s < 10 ? 'a few seconds' : s < 90 ? `${Math.round(s)} seconds` : `${Math.ceil(s / 60)} minutes`);
 
   const choose = async (f) => {
     setError(''); setChecked(null); setFile(null);
@@ -208,7 +213,19 @@ export default function EudrScreenPage() {
               </div>
             )}
           </div>
-          {(open.status === 'queued' || open.status === 'running') && <p className="text-sm text-gray-700">{open.status === 'queued' ? 'Waiting its turn…' : 'Checking forest in 2020 and tree cover lost since…'} This page updates by itself.</p>}
+          {(open.status === 'queued' || open.status === 'running') && (
+            <div className="space-y-2">
+              <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
+                <div className="h-full rounded-full bg-green-600 transition-all duration-700" style={{ width: `${Math.max(live?.status === 'running' ? live.progress : 3, 3)}%` }} />
+              </div>
+              <p className="text-sm text-gray-700">
+                {live?.status === 'running' ? `${live.progress}% done` : 'Starting'}
+                {live?.eta_seconds != null ? ` · about ${eta(live.eta_seconds)} left` : ''}
+                {live?.status === 'waiting' && live.jobs_ahead ? ` · ${live.jobs_ahead} check${live.jobs_ahead === 1 ? '' : 's'} ahead of yours` : ''}
+              </p>
+              <p className="text-xs text-gray-500">{live?.step || 'Checking forest in 2020 and tree cover lost since'}. You can leave: it keeps running, and it is listed under the Tasks tab.</p>
+            </div>
+          )}
           {open.status === 'failed' && <p className="text-sm text-red-700">The check could not be done. Please send the file again.</p>}
           {open.results && (
             <>

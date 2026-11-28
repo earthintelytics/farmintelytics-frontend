@@ -60,7 +60,8 @@ export function renderDashboardHeader(ctx) {
             { id: 'monitor',      label: 'Monitor',      icon: <Activity size={15} /> },
             { id: 'reports',      label: 'Reports',      icon: <FileText size={15} /> },
             { id: 'verification', label: 'Verification', icon: <Shield size={15} /> },
-            { id: 'ai-assistant', label: 'Assistant', icon: <Sparkles size={15} /> }
+            { id: 'ai-assistant', label: 'Assistant', icon: <Sparkles size={15} /> },
+            { id: 'tasks',        label: 'Tasks',        icon: <Clock size={15} /> }
           ], service?.topTabs).map(tab => (
             <button
               key={tab.id}
@@ -189,7 +190,7 @@ export function dashboardNav(ctx) {
                   // Service-only page kinds: pick() keeps them only when the service lists them
                   ...(service ? [{ id: 'register', label: 'Register', icon: <RegisterIcon size={17} /> }, { id: 'check', label: 'Check', icon: <CheckIcon size={17} /> }, { id: 'advice', label: 'Advice', icon: <AdviceIcon size={17} /> },
                     { id: 'members', label: 'Members', icon: <MembersIcon size={17} /> }, { id: 'forms', label: 'Forms', icon: <FormsIcon size={17} /> }, { id: 'submissions', label: 'Answers', icon: <AnswersIcon size={17} /> },
-                    { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Screen a file', icon: <PassportIcon size={17} /> }, { id: 'my-tasks', label: 'My tasks', icon: <Clock size={17} /> }] : []),
+                    { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Screen a file', icon: <PassportIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
                   const MAPS = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];

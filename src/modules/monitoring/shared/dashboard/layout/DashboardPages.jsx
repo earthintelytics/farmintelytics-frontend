@@ -481,7 +481,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
           {activeSidebarItem === 'screen' && <EudrScreenPage />}
-          {activeSidebarItem === 'my-tasks' && <TasksPage onNavigate={(page, id) => { if (page === 'screen') handleSidebarClick('screen'); else handleSidebarClick(page); }} />}
+          {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}
 
           {activeSidebarItem === 'register' && service?.register && (
             <RegisterPage register={service.register} plots={plotsData} />
