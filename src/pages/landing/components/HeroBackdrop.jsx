@@ -47,7 +47,7 @@ const HeroBackdrop = () => (
       <span className="fi-hero-label-c absolute inset-0 flex items-center justify-center">Moisture</span>
     </div>
     {/* White behind the text: across on wide screens, downwards on phones */}
-    <div className="absolute inset-0 bg-[linear-gradient(180deg,#fff_0%,#fff_62%,rgba(255,255,255,0.7)_74%,rgba(255,255,255,0)_88%)] lg:bg-[linear-gradient(90deg,#fff_0%,#fff_47%,rgba(255,255,255,0.8)_52%,rgba(255,255,255,0)_60%)]" />
+    <div className="fi-hero-fade absolute inset-0 bg-[linear-gradient(180deg,#fff_0%,#fff_62%,rgba(255,255,255,0.7)_74%,rgba(255,255,255,0)_88%)] lg:bg-[linear-gradient(90deg,#fff_0%,#fff_47%,rgba(255,255,255,0.8)_52%,rgba(255,255,255,0)_60%)]" />
     <p className="absolute bottom-2 right-3 text-[11px] text-white/90">Imagery © Esri, Maxar, Earthstar Geographics</p>
   </div>
 );

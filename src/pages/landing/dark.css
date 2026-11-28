@@ -42,3 +42,9 @@
 .fi-dark .tok-constant { color: #FF8F94; }
 .fi-dark .tok-function { color: #7CC0FF; }
 .fi-dark .tok-decorator { color: #E0B27A; }
+
+/* the home hero fades the satellite picture into the page behind the headline: into the dark page here */
+.fi-dark .fi-hero-fade { background-image: linear-gradient(180deg, #131C17 0%, #131C17 62%, rgba(19,28,23,0.75) 74%, rgba(19,28,23,0) 88%) !important; }
+@media (min-width: 1024px) {
+  .fi-dark .fi-hero-fade { background-image: linear-gradient(90deg, #131C17 0%, #131C17 47%, rgba(19,28,23,0.8) 52%, rgba(19,28,23,0) 60%) !important; }
+}
