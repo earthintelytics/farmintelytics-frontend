@@ -24,7 +24,7 @@ export const SERVICE_GROUPS = [
     { id: 'forestry-intel', label: 'Forestry intelligence', desc: 'Forest cover, condition and disturbance' },
     { id: 'carbon-estimator', label: 'Carbon estimator', desc: 'Estimates and scenarios before a project' },
     { id: 'land-restoration', label: 'Land restoration', desc: 'Restoration zones and recovery' },
-    { id: 'eudr-check', label: 'EUDR check', desc: 'Deforestation evidence for EU buyers' },
+    { id: 'eudr-check', label: 'EUDR check', desc: 'Deforestation proof for your farm' },
   ] },
   { id: 'field-advisory', label: 'Field advisory', services: [
     { id: 'advisor', label: 'Farm AI advisor', desc: 'Weather and advice per field' },

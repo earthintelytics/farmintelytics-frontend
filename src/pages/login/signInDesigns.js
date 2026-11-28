@@ -33,7 +33,7 @@ export const SIGN_IN_DESIGNS = {
     'Compare planting plans before you start a carbon project.'),
   restoration: d('Land restoration', 'Sustainability', '/crops/hero/restoration.webp', 'Is the land recovering?',
     'Greening, survival and damage in every restoration zone.'),
-  eudr: d('EUDR check', 'Sustainability', '/crops/hero/eudr.webp', 'Evidence for EU buyers',
+  eudr: d('EUDR check', 'Sustainability', '/crops/hero/eudr.webp', 'Proof your farm is forest-safe',
     'Where each plot is and whether forest was cleared after 2020.'),
   advisor: d('Farm advisor', 'Field advisory', '/crops/hero/advisor.webp', 'Advice for each field',
     'What to do this week, from your own monitoring data and the weather.'),

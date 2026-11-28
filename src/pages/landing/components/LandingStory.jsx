@@ -23,7 +23,7 @@ const FLOW = [
 const SERVICES = [
   { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.' },
   { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.' },
-  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show European buyers, plot by plot, that no forest was cleared after 2020.' },
+  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show, plot by plot, that no forest was cleared on your farm after 2020.' },
   { img: '/crops/millet.webp', title: 'Land suitability', text: 'Find out where a crop will grow best before you plant a single seed.' },
   { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.' },
   { img: '/crops/finance.webp', title: 'Evidence for buyers and lenders', text: 'Clear, trusted reports you can share with buyers and banks.' },
@@ -32,7 +32,7 @@ const SERVICES = [
 const WHO = [
   { icon: Wheat, title: 'Estates and plantations', text: 'Every block on one map, with early warnings before small problems spread.' },
   { icon: Users, title: 'Co-operatives and groups', text: 'Thousands of small farms in one clear view, with every member connected by phone.' },
-  { icon: Building2, title: 'Buyers and exporters', text: 'EUDR evidence for every supplier plot, ready to submit to the EU.' },
+  { icon: Building2, title: 'Individual farmers', text: 'Your own farm checked and watched, with proof you can show whoever buys your crop.' },
   { icon: Trees, title: 'Carbon and restoration', text: 'Track how your plantings grow, with satellite evidence to prove it.' },
 ];
 

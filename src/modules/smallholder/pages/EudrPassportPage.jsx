@@ -73,7 +73,7 @@ const EudrPassportPage = () => {
     <div className="p-10 space-y-8">
       <PageHeader
         title="EUDR passport"
-        text="For each member: where the land is and whether forest was cleared after 31 December 2020. Buyers in the EU need this for each delivery."
+        text="For each member: where the land is and whether forest was cleared after 31 December 2020. Whoever sells your members’ crop into the EU will ask for this."
         actions={(
           <div className="flex flex-wrap gap-2">
             <PrimaryButton onClick={checkAll} disabled={!rows.length || checking}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>

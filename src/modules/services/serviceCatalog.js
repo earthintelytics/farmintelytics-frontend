@@ -112,12 +112,12 @@ export const SERVICE_CATALOG = {
   },
   'eudr-check': {
     title: 'EUDR check',
-    subtitle: 'Deforestation evidence for EU buyers',
+    subtitle: 'Deforestation proof for your farm',
     overviewTitle: 'EUDR overview',
     overviewText: 'Where each supplying plot is, and whether forest was cleared there after 31 December 2020.',
     register: {
       title: 'Plot register', file: 'eudr-plot-register',
-      text: 'Every plot that supplies EU buyers: estate, area, geolocation and the result of the deforestation check since 31 December 2020.',
+      text: 'Every plot of your farms: estate, area, geolocation and the result of the deforestation check since 31 December 2020.',
       note: 'Until the deforestation check has run for a plot, it shows "Not checked": no plot is marked deforestation-free without a real check.',
       columns: [{ id: 'block', label: 'Plot' }, { id: 'estate', label: 'Estate' }, { id: 'area', label: 'Area' }, { id: 'geolocation', label: 'Geolocation' }, { id: 'status', label: 'Check result' }],
     },
@@ -129,6 +129,7 @@ export const SERVICE_CATALOG = {
       { id: 'analytics', label: 'Overview' },
       { id: 'register', label: 'Plot register' },
       { id: 'check', label: 'Deforestation check' },
+      { id: 'screen', label: 'Screen a file' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
@@ -224,6 +225,7 @@ export const SERVICE_CATALOG = {
     overviewText: 'Member parcels and forest-cover change since 31 December 2020.',
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
+      { id: 'screen', label: 'Screen a file' },
       { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
