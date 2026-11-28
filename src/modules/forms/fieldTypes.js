@@ -37,6 +37,7 @@ export const MAPS_TO = [
   { value: 'parcel.crop', label: 'Parcel: crop', types: ['choice', 'text'] },
   { value: 'parcel.planting_year', label: 'Parcel: planting year', types: ['number'] },
   { value: 'parcel.tenure', label: 'Parcel: land tenure', types: ['choice', 'text'] },
+  { value: 'parcel.area_ha', label: 'Parcel: farm size in hectares (for a point)', types: ['number'] },
 ];
 
 export const mapOptionsFor = (type) => MAPS_TO.filter((m) => !m.types || m.types.includes(type));
@@ -114,6 +115,7 @@ export function starterRegistrationForm() {
       f('choice', 'Main crop on this farm', { required: true, maps_to: 'parcel.crop', choices: ['Oil palm', 'Cocoa', 'Rubber', 'Cashew', 'Cassava', 'Maize', 'Rice', 'Sugarcane', 'Mixed (several crops)', 'Other'] }),
       f('number', 'Year planted', { min: 1950, max: new Date().getFullYear(), maps_to: 'parcel.planting_year' }),
       f('draw_polygon', 'The farm boundary', { help: 'Tap the corners on the map, or upload a GeoJSON, KML, KMZ or zipped shapefile.', maps_to: 'parcel.geometry' }),
+      f('number', 'Farm size in hectares (optional)', { min: 0.01, max: 10000, maps_to: 'parcel.area_ha', help: 'Used when the location is a single point. Leave empty if unsure: 4 hectares is then assumed.' }),
       f('signature', 'Signature of the farmer'),
     ],
   };

@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Smartphone, X } from 'lucide-react';
+import { Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
 import { paths, sessionTenant } from '../../../routes/paths';
 import { hasValidTeamToken } from '../../../services/session';
+import '../dark.css';
+
+const THEME_KEY = 'fi_site_theme';
+const savedDark = () => { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch { return false; } };
 
 const LandingNav = () => {
   const navigate = useNavigate();
@@ -15,6 +19,14 @@ const LandingNav = () => {
   // "Sign in" takes someone already signed in on this browser straight to their dashboard.
   const tenant = sessionTenant();
   const home = tenant ? paths.orgHub(tenant) : hasValidTeamToken() ? paths.teamHub : null;
+
+  // Dark mode of the public website: remembered in this browser; the class leaves with the public page.
+  const [dark, setDark] = useState(savedDark);
+  useEffect(() => {
+    document.documentElement.classList.toggle('fi-dark', dark);
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch { /* storage unavailable */ }
+    return () => document.documentElement.classList.remove('fi-dark');
+  }, [dark]);
 
   const handleNav = (path) => {
     setMobileMenuOpen(false);
@@ -64,6 +76,10 @@ const LandingNav = () => {
               <Smartphone size={15} />Get the app
             </a>
           )}
+          <button type="button" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
+            className="p-2 rounded-lg border border-gray-200 text-slate-700 hover:bg-slate-100">
+            {dark ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <button
             id="top-nav-sign-in"
             onClick={() => handleNav(home || '/login')}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { X, Download, Trash2, AlertTriangle } from 'lucide-react';
 import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { fetchParcels, updateMember, exportMember, deleteMember } from '../../../services/smallholderApi';
+import { fetchParcels, updateMember, updateParcel, exportMember, deleteMember } from '../../../services/smallholderApi';
 import { StatusPill, SecondaryButton, PrimaryButton, ErrorNote } from '../../../components/page/PageKit';
 import { stateFromError } from '../../../components/page/useLoader';
 import { EUDR_STATUS, MEMBER_STATUS, PARCEL_CHECK } from '../smallholderLabels';
@@ -16,6 +16,27 @@ const FitTo = ({ data }) => {
   }, [data, map]);
   return null;
 };
+
+// A point parcel has no measured area: the farmer's own figure, optional (4 ha assumed without it).
+function PointSize({ parcel }) {
+  const [value, setValue] = useState(parcel.area_ha > 0 ? String(parcel.area_ha) : '');
+  const [note, setNote] = useState('');
+  const save = async () => {
+    const ha = Number(value.replace(',', '.'));
+    if (!(ha > 0)) { setNote('Enter the size in hectares.'); return; }
+    setNote('Saving…');
+    try { await updateParcel(parcel.id, { area_ha: ha, source: 'admin' }); setNote(ha > 4 ? 'Saved. Over 4 ha: map the boundary.' : 'Saved; it will be checked with this size.'); } catch (e) { setNote(e.message); }
+  };
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+      <label htmlFor={`size-${parcel.id}`}>GPS point · farm size (ha)</label>
+      <input id={`size-${parcel.id}`} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder="4 assumed"
+        className="w-24 px-2 py-1 rounded-lg border border-gray-300 bg-white font-mono" />
+      <button type="button" onClick={save} className="font-semibold text-green-800 hover:underline">Save</button>
+      {note && <span>{note}</span>}
+    </div>
+  );
+}
 
 const Row = ({ label, children }) => (
   <div className="flex justify-between gap-4 py-2 border-b border-gray-100 text-sm">
@@ -134,7 +155,8 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
                     <li key={p.id} className="px-4 py-3 text-sm flex items-center justify-between gap-3">
                       <div>
                         <p className="font-medium text-gray-900">{[p.crop, p.planting_year].filter(Boolean).join(', planted ') || 'Parcel'}</p>
-                        <p className="text-xs text-gray-500 font-mono">{p.area_ha != null ? `${Number(p.area_ha).toFixed(2)} ha` : ''}{p.check?.overlap_with?.length ? ` · overlaps ${p.check.overlap_with.length} other parcel(s)` : ''}</p>
+                        <p className="text-xs text-gray-500 font-mono">{p.area_ha > 0 ? `${Number(p.area_ha).toFixed(2)} ha` : ''}{p.check?.overlap_with?.length ? ` · overlaps ${p.check.overlap_with.length} other parcel(s)` : ''}</p>
+                        {['Point', 'MultiPoint'].includes(f.geometry?.type) && <PointSize parcel={p} />}
                       </div>
                       <StatusPill tone={checkTone}>{checkLabel}</StatusPill>
                     </li>

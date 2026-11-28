@@ -1,11 +1,14 @@
 /**
- * /developers tutorial: the EUDR check from your own code, step by step, in Python and JavaScript (Node 18+).
- * Each step: what it does in plain words, then the code. The same steps join into one working script.
+ * /developers/tutorial: the API from your own code, step by step, in Python and JavaScript (Node 18+), one guide
+ * per job chosen from the side menu (getting started, EUDR check, crop suitability, webhooks, wallet and usage).
+ * Each step: what it does in plain words, then the code. A product guide's steps join, after the two setup steps,
+ * into one working script.
  * Field names, endpoints, errors and the webhook signature follow api_platform/public_api.py and webhooks.py.
  */
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { copyText } from '../../utils/copyText';
+import { highlight } from './highlight';
 
 const STEPS = (api) => [
   {
@@ -210,54 +213,206 @@ app.listen(3000);`,
   },
 ];
 
-function Code({ code }) {
+// Crop suitability (public_api.py "Crop suitability", products/suitability/service.py).
+const SUIT_STEPS = [
+  {
+    title: 'Check your key and pick the crop',
+    text: 'Crop suitability must be switched on for your account (otherwise the API answers 403 product_not_allowed: ask us). GET /suitability/crops lists the crops that can be rated and the factors each one is rated on.',
+    python: `me = call("GET", "/me").json()
+suit = next(p for p in me["products"] if p["code"] == "suitability-check")
+print("price per ha:", suit["price_per_ha_minor"] / 100, "NGN | fields per request:", suit["max_plots_per_request"])
+
+for c in call("GET", "/suitability/crops").json()["data"]:
+    print(c["crop"], c["factors"])`,
+    javascript: `const me = await (await call("GET", "/me")).json();
+const suit = me.products.find((p) => p.code === "suitability-check");
+console.log("price per ha:", suit.price_per_ha_minor / 100, "NGN | fields per request:", suit.max_plots_per_request);
+
+const crops = await (await call("GET", "/suitability/crops")).json();
+for (const c of crops.data) console.log(c.crop, c.factors);`,
+  },
+  {
+    title: 'Send your fields',
+    text: 'Fields are polygons only (a rating needs an area, so GPS points are refused), each at most 5,000 ha, with your own "ref". Set irrigated to true for irrigated land: rainfall and the dry season are then measured but do not limit the class. Send an Idempotency-Key so a retry is never run or charged twice.',
+    python: `with open("fields.geojson", encoding="utf-8") as f:
+    fields = json.load(f)
+
+chk = call("POST", "/suitability/checks",
+           headers={"Idempotency-Key": "season-2027-north"},
+           json={"crop": "cocoa", "irrigated": False, "reference": "North block", "geojson": fields}).json()
+print("sent", chk["id"], chk["plots"], "| held", chk["billing"]["held_minor"] / 100, "NGN")
+for issue in chk.get("validation_issues", []):
+    print(issue["index"], issue.get("ref"), issue["code"], issue["message"])`,
+    javascript: `const fields = JSON.parse(await readFile("fields.geojson", "utf8"));
+
+let chk = await (await call("POST", "/suitability/checks", {
+  headers: { "Idempotency-Key": "season-2027-north" },
+  body: { crop: "cocoa", irrigated: false, reference: "North block", geojson: fields },
+})).json();
+console.log("sent", chk.id, chk.plots, "| held", chk.billing.held_minor / 100, "NGN");
+for (const i of chk.validation_issues || []) console.log(i.index, i.ref, i.code, i.message);`,
+  },
+  {
+    title: 'Wait for the rating',
+    text: 'Read the check until its status is done or failed, waiting a little longer each time. Most checks take a few minutes. A failed check is not charged.',
+    python: `delay = 10
+while chk["status"] not in ("done", "failed"):
+    time.sleep(delay)
+    delay = min(delay * 2, 60)
+    chk = call("GET", f"/suitability/checks/{chk['id']}").json()
+print(chk["status"], chk.get("summary"))`,
+    javascript: `for (let delay = 10; chk.status !== "done" && chk.status !== "failed"; delay = Math.min(delay * 2, 60)) {
+  await sleep(delay);
+  chk = await (await call("GET", \`/suitability/checks/\${chk.id}\`)).json();
+}
+console.log(chk.status, chk.summary);`,
+  },
+  {
+    title: 'Save the classes and the PDF report',
+    text: 'Each field comes back with its FAO class (S1 very suitable, S2 suitable, S3 marginally suitable, N not suitable), what limits it and what data was missing. The designed report of the check, as a PDF, is included in the price. It is a rating from maps and models, not a soil survey: confirm a field on the ground before planting.',
+    python: `if chk["status"] == "done":
+    with open("suitability.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["ref", "class", "class_name", "area_ha", "limiting_factors", "missing_factors"])
+        for p in chk["results"]:
+            w.writerow([p["ref"], p["class"], p["class_name"], p["area_ha"],
+                        "; ".join(p["limiting_factors"]), "; ".join(p["missing_factors"])])
+    with open("suitability_report.pdf", "wb") as f:
+        f.write(call("GET", f"/suitability/checks/{chk['id']}/report.pdf").content)
+    print("saved suitability.csv and suitability_report.pdf")`,
+    javascript: `if (chk.status === "done") {
+  const cell = (x) => \`"\${String(x ?? "").replaceAll('"', '""')}"\`;
+  const rows = ["ref,class,class_name,area_ha,limiting_factors,missing_factors"];
+  for (const p of chk.results) {
+    rows.push([p.ref, p.class, p.class_name, p.area_ha, p.limiting_factors.join("; "), p.missing_factors.join("; ")].map(cell).join(","));
+  }
+  await writeFile("suitability.csv", rows.join("\\n"));
+  const pdf = await call("GET", \`/suitability/checks/\${chk.id}/report.pdf\`);
+  await writeFile("suitability_report.pdf", Buffer.from(await pdf.arrayBuffer()));
+  console.log("saved suitability.csv and suitability_report.pdf");
+}`,
+  },
+];
+
+const ACCOUNT_STEPS = [
+  {
+    title: 'Balance and wallet entries',
+    text: 'GET /wallet gives your balance and the latest entries: top-ups, holds, releases and charges, each with the check it belongs to. To top up, pay by bank transfer quoting the payment_reference from GET /me. Amounts are in kobo.',
+    python: `w = call("GET", "/wallet", params={"limit": 20}).json()
+print("balance:", w["balance_minor"] / 100, "NGN")
+for e in w["entries"]:
+    print(e["created_at"][:10], e["kind"], e["amount_minor"] / 100, e["reference"])`,
+    javascript: `const w = await (await call("GET", "/wallet?limit=20")).json();
+console.log("balance:", w.balance_minor / 100, "NGN");
+for (const e of w.entries) console.log(e.created_at.slice(0, 10), e.kind, e.amount_minor / 100, e.reference);`,
+  },
+  {
+    title: 'What you used in a month',
+    text: 'GET /usage?month=YYYY-MM gives the checks, plots, hectares and spend of one month (this month when left out).',
+    python: `u = call("GET", "/usage", params={"month": "2026-11"}).json()
+print(json.dumps(u, indent=2))`,
+    javascript: `const u = await (await call("GET", "/usage?month=2026-11")).json();
+console.log(JSON.stringify(u, null, 2));`,
+  },
+];
+
+const guides = (api) => {
+  const all = STEPS(api);
+  const setup = all.slice(0, 2);
+  const hook = {
+    ...all[7],
+    title: 'Receive a webhook instead of polling',
+    text: all[7].text.replace('Send callback_url', 'Works for both products (events eudr.check.* and suitability.check.*). Send callback_url').replace(' (last step)', ''),
+  };
+  return [
+    { id: 'start', label: 'Getting started', intro: 'Do these two steps first: every other guide uses the key and the helper they set up.', steps: setup, setup: [] },
+    { id: 'eudr', label: 'EUDR check', intro: 'Was forest cleared on a plot after 31 December 2020? Do the two Getting started steps first.', steps: all.slice(2, 7), setup },
+    { id: 'suitability', label: 'Crop suitability', intro: 'How suitable is a field for a crop? Do the two Getting started steps first.', steps: SUIT_STEPS, setup },
+    { id: 'webhooks', label: 'Webhooks', intro: 'Let us call your server when a check finishes. This is a small server of its own.', steps: [hook], setup: [] },
+    { id: 'account', label: 'Wallet and usage', intro: 'Your balance, charges and monthly use. Do the two Getting started steps first.', steps: ACCOUNT_STEPS, setup },
+  ];
+};
+
+function CopyButton({ code, label = 'Copy code' }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="relative rounded-xl border border-gray-200 bg-[#F7F9F7] min-w-0">
-      <button type="button" aria-label="Copy" onClick={() => copyText(code).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
-        className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-600 hover:text-gray-900">
-        {done ? <Check size={13} /> : <Copy size={13} />}{done ? 'Copied' : 'Copy'}
-      </button>
-      <pre className="overflow-x-auto px-4 py-4 pr-20 font-mono text-[12.5px] leading-relaxed text-gray-800"><code>{code}</code></pre>
+    <button type="button" aria-label={label} title={done ? 'Copied' : label}
+      onClick={() => copyText(code).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => {})}
+      className="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg border border-gray-200 bg-white text-gray-600 hover:text-gray-900 hover:border-gray-400">
+      {done ? <Check size={16} className="text-[var(--brand-primary)]" /> : <Copy size={16} />}
+    </button>
+  );
+}
+
+function Code({ code, lang }) {
+  return (
+    <div className="relative rounded-xl border border-gray-200 bg-[#F7F9F7] min-w-0 self-start">
+      <div className="absolute top-2 right-2"><CopyButton code={code} /></div>
+      <pre className="overflow-x-auto px-4 py-4 pr-14 font-mono text-[12.5px] leading-relaxed text-gray-800"><code>{highlight(code, lang)}</code></pre>
     </div>
   );
 }
 
+const fromHash = () => (typeof window !== 'undefined' ? window.location.hash.slice(1) : '');
+
 export default function DevTutorial({ api }) {
   const [lang, setLang] = useState('python');
-  const steps = STEPS(api);
-  const whole = steps.slice(0, 7).map((s) => s[lang]).join('\n\n');
+  const all = guides(api);
+  const [pick, setPick] = useState(() => (all.some((g) => g.id === fromHash()) ? fromHash() : 'start'));
+  const guide = all.find((g) => g.id === pick) || all[0];
+  const whole = [...guide.setup, ...guide.steps].map((s) => s[lang]).join('\n\n');
+  const open = (id) => {
+    setPick(id);
+    window.history.replaceState(null, '', `#${id}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="Language" className="inline-flex p-1 rounded-lg bg-gray-100 border border-gray-200">
-          {[['python', 'Python'], ['javascript', 'JavaScript (Node)']].map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={lang === id} onClick={() => setLang(id)}
-              className={`px-3 py-1.5 rounded-md text-sm font-semibold ${lang === id ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600 border border-transparent hover:text-gray-900'}`}>{label}</button>
-          ))}
-        </div>
-        <button type="button" onClick={() => copyText(whole)} className="text-sm font-semibold text-[var(--brand-primary)] hover:underline">
-          Copy steps 1 to 7 as one script
-        </button>
-      </div>
-      <ol className="space-y-10">
-        {steps.map((s, i) => (
-          <li key={s.title} className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div>
-              <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {i + 1}</p>
-              <h3 className="mt-1 font-display text-lg font-semibold text-gray-900">{s.title}</h3>
-              <p className="mt-2 text-sm text-gray-600 leading-relaxed">{s.text}</p>
-            </div>
-            <Code code={s[lang]} />
-          </li>
+    <div className="grid gap-8 lg:grid-cols-[210px_minmax(0,1fr)]">
+      <nav aria-label="Tutorials" className="lg:sticky lg:top-24 self-start flex flex-wrap lg:flex-col gap-1">
+        {all.map((g) => (
+          <button key={g.id} type="button" onClick={() => open(g.id)} aria-current={pick === g.id ? 'page' : undefined}
+            className={`text-left px-3 py-2.5 rounded-lg text-sm font-semibold border ${pick === g.id ? 'border-gray-300 bg-[#F7F9F7] text-[var(--brand-primary)]' : 'border-transparent text-gray-700 hover:bg-gray-50'}`}>
+            {g.label}
+          </button>
         ))}
-      </ol>
-      <p className="text-sm text-gray-600">
-        Crop suitability works the same way: <code className="font-mono text-[13px]">POST /suitability/checks</code> with
-        <code className="font-mono text-[13px]"> crop</code> instead of commodity, then
-        <code className="font-mono text-[13px]"> GET /suitability/checks/{'{id}'}</code> and
-        <code className="font-mono text-[13px]"> /report</code> for the PDF. Every field is in the API reference.
-      </p>
+      </nav>
+
+      <div className="min-w-0 space-y-8">
+        <div className="space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-gray-900">{guide.label}</h2>
+          <p className="text-sm text-gray-600">{guide.intro}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div role="tablist" aria-label="Language" className="inline-flex p-1 rounded-lg bg-gray-100 border border-gray-200">
+              {[['python', 'Python'], ['javascript', 'JavaScript (Node)']].map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={lang === id} onClick={() => setLang(id)}
+                  className={`px-3 py-1.5 rounded-md text-sm font-semibold ${lang === id ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600 border border-transparent hover:text-gray-900'}`}>{label}</button>
+              ))}
+            </div>
+            {guide.id !== 'webhooks' && (
+              <span className="inline-flex items-center gap-2 text-sm text-gray-600">
+                <CopyButton code={whole} label="Copy the whole script" />Whole script
+              </span>
+            )}
+          </div>
+        </div>
+
+        <ol className="space-y-10">
+          {guide.steps.map((s, i) => (
+            <li key={s.title} className="grid gap-4 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+              <div>
+                <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {i + 1}</p>
+                <h3 className="mt-1 font-display text-lg font-semibold text-gray-900">{s.title}</h3>
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed">{s.text}</p>
+              </div>
+              <Code code={s[lang]} lang={lang} />
+            </li>
+          ))}
+        </ol>
+
+        {guide.id === 'start' && (
+          <button type="button" onClick={() => open('eudr')} className="text-sm font-semibold text-[var(--brand-primary)] hover:underline">Next: the EUDR check</button>
+        )}
+      </div>
     </div>
   );
 }

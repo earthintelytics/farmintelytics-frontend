@@ -16,9 +16,8 @@ export default function DevTutorialPage() {
         <header>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Step by step in Python and JavaScript</h1>
           <p className="mt-3 text-[15px] text-gray-600 leading-relaxed max-w-2xl">
-            A complete EUDR check from your own program: check your key, validate the file, send a large file in batches
-            without ever being charged twice, wait for the results, save them as CSV and as the EU GeoJSON, and receive
-            webhooks. Copy each step, or all of them as one script.
+            Choose a guide on the side: the EUDR check, crop suitability, webhooks or your wallet and usage. Every code
+            block has a copy button, and each guide can be copied as one whole script.
           </p>
         </header>
         <DevTutorial api={API} />

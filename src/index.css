@@ -187,3 +187,12 @@ button:active {
 .fi-scroll-cue { animation: fi-nudge 1.8s ease-in-out infinite; }
 @keyframes fi-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .fi-scroll-cue { animation: none; } }
+
+/* Code colours on the developer pages (pages/public/highlight.jsx). */
+.tok-comment { color: #6B7280; font-style: italic; }
+.tok-string { color: #1A7F37; }
+.tok-keyword { color: #8250DF; font-weight: 600; }
+.tok-number { color: #B35900; }
+.tok-constant { color: #CF222E; }
+.tok-function { color: #0969DA; }
+.tok-decorator { color: #953800; }

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Code2, Copy, Leaf, ShieldCheck, Terminal }
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
+import { highlight } from './highlight';
 
 /**
  * /developers: the front door of the FarmIntelytics API ("Developers" in the menu). What it is (the products), a first
@@ -60,7 +61,7 @@ check = r.json()               # 202: {"id": "chk_…", "status": "queued", …}
 const check = await r.json();  // 202: { id: "chk_…", status: "queued", … }`,
 };
 
-function Code({ code, label }) {
+function Code({ code, label, lang }) {
   const [done, setDone] = useState(false);
   return (
     <div className="relative rounded-xl border border-gray-200 bg-[#F7F9F7] min-w-0">
@@ -69,7 +70,7 @@ function Code({ code, label }) {
         className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-600 hover:text-gray-900">
         {done ? <Check size={13} /> : <Copy size={13} />}{done ? 'Copied' : 'Copy'}
       </button>
-      <pre className="overflow-x-auto px-4 py-4 pr-20 font-mono text-[12.5px] leading-relaxed text-gray-800"><code>{code}</code></pre>
+      <pre className="overflow-x-auto px-4 py-4 pr-20 font-mono text-[12.5px] leading-relaxed text-gray-800"><code>{highlight(code, lang)}</code></pre>
     </div>
   );
 }
@@ -84,7 +85,7 @@ function CodeTabs() {
             className={`px-3 py-1.5 rounded-md text-xs font-semibold ${lang === id ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600 border border-transparent hover:text-gray-900'}`}>{label}</button>
         ))}
       </div>
-      <Code code={SAMPLES[lang]} />
+      <Code code={SAMPLES[lang]} lang={lang === 'curl' ? 'python' : lang} />
     </div>
   );
 }
