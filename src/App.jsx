@@ -68,6 +68,7 @@ const PublicSuitabilitySharePage = lazyWithReload(() => import('./modules/suitab
 const TrustCenterPage = lazyWithReload(() => import('./pages/public/TrustCenterPage'));
 const PoliciesPage = lazyWithReload(() => import('./pages/public/PoliciesPage'));
 const DevelopersPage = lazyWithReload(() => import('./pages/public/DevelopersPage'));
+const DevTutorialPage = lazyWithReload(() => import('./pages/public/DevTutorialPage'));
 const AppPage = lazyWithReload(() => import('./pages/public/AppPage'));
 const PricingPage = lazyWithReload(() => import('./pages/public/PricingPage'));
 const CreditsPage = lazyWithReload(() => import('./pages/public/CreditsPage'));
@@ -373,6 +374,7 @@ const AppRoutes = () => {
         <Route path="/login"                    element={<LoginPage />} />
         <Route path="/policies"                 element={<PoliciesPage />} />
         <Route path="/developers"               element={<DevelopersPage />} />
+        <Route path="/developers/tutorial"               element={<DevTutorialPage />} />
         <Route path="/app"                      element={<AppPage />} />
         <Route path="/pricing"                  element={<PricingPage />} />
         {/* Organisation platforms hosted on the hub (custom name, menu and pages): GreenWall Observatory Nigeria */}

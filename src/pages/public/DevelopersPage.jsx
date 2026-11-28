@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Copy, Leaf, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Code2, Copy, Leaf, ShieldCheck, Terminal } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
-import DevTutorial from './DevTutorial';
 
 /**
  * /developers: the front door of the FarmIntelytics API ("Developers" in the menu). What it is (the products), a first
@@ -125,6 +124,10 @@ export default function DevelopersPage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
                 <Terminal size={16} />Try it in Swagger
               </a>
+              <a href="/developers/tutorial" target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
+                <Code2 size={16} />Python and JavaScript tutorial
+              </a>
               <button type="button" onClick={() => navigate('/contact')}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
                 Get a test key<ArrowRight size={16} />
@@ -176,11 +179,6 @@ export default function DevelopersPage() {
                 </li>
               ))}
             </ol>
-          </section>
-
-          <section className="space-y-6">
-            <H2 id="tutorial" kicker="Tutorial" text="A complete EUDR check from your own program: check your key, validate the file, send a large file in batches without ever being charged twice, wait for the results, save them as CSV and as the EU GeoJSON, and receive webhooks. Copy each step, or all of them as one script.">Step by step in Python and JavaScript</H2>
-            <DevTutorial api={`${ORIGIN}${BASE}`} />
           </section>
 
           <section className="space-y-6">
