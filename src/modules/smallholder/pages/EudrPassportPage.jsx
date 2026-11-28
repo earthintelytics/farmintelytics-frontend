@@ -4,6 +4,7 @@ import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary,
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
+import ScreenedFilesPanel from '../../services/ScreenedFilesPanel';
 
 /**
  * EUDR passport: per member, the geolocation and deforestation-check result a
@@ -158,6 +159,8 @@ const EudrPassportPage = () => {
           </Card>
         </>
       )}
+
+      <ScreenedFilesPanel />
     </div>
   );
 };
