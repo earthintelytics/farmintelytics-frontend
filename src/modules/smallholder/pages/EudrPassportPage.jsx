@@ -4,8 +4,6 @@ import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary,
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
-import ScreenedFilesPanel from '../../services/ScreenedFilesPanel';
-import ScreeningReport from '../../services/ScreeningReport';
 
 /**
  * EUDR passport: per member, the geolocation and deforestation-check result a
@@ -29,7 +27,6 @@ const EudrPassportPage = () => {
   const [exportError, setError] = useState('');
   const error = exportError || loadError;
   const [q, setQ] = useState('');
-  const [reportId, setReportId] = useState(null);   // a screened file opened as its own page
   const summaryLoader = useLoader(fetchEudrSummary);
   const quoteLoader = useLoader(fetchEudrQuote);
   const quote = quoteLoader.data?.quote;
@@ -75,8 +72,6 @@ const EudrPassportPage = () => {
       setError(e.message);
     }
   };
-
-  if (reportId) return <ScreeningReport id={reportId} onBack={() => setReportId(null)} />;
 
   return (
     <div className="p-10 space-y-8">
@@ -163,8 +158,6 @@ const EudrPassportPage = () => {
           </Card>
         </>
       )}
-
-      <ScreenedFilesPanel onOpen={setReportId} />
     </div>
   );
 };

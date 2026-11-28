@@ -37,9 +37,8 @@ const loadLogo = async () => {
   } catch { return null; }
 };
 
-/** The plots drawn on a plain grey map (no imagery, so it always prints): shapes as drawn, a point as the circle of its
- *  area, coloured by result. Returns the height used, with a gap below; 0 when no plot has a location. */
-const drawMap = (doc, results, x0, y0, w, h) => {
+/** Draws the plots onto a clean light canvas (shapes as drawn, points as scaled area circles) with bounding coords. */
+const drawExecutiveMap = (doc, results, x0, y0, w, h) => {
   const shapes = [];
   results.forEach((r) => {
     const g = r.geometry;
@@ -48,97 +47,221 @@ const drawMap = (doc, results, x0, y0, w, h) => {
     else if (g.type === 'Polygon') shapes.push({ r, ring: g.coordinates[0] });
     else if (g.type === 'MultiPolygon') g.coordinates.forEach((p) => shapes.push({ r, ring: p[0] }));
   });
-  if (!shapes.length) return 0;
+  // Soft light-grey map canvas (no heavy border)
+  doc.setFillColor(246, 248, 247);
+  doc.roundedRect(x0, y0, w, h, 3, 3, 'F');
+  if (!shapes.length) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(120, 128, 138);
+    doc.text('No plot geometries available for map preview.', x0 + w / 2, y0 + h / 2, { align: 'center' });
+    return;
+  }
   const all = shapes.flatMap((s) => (s.point ? [s.point] : s.ring));
   const lons = all.map((p) => p[0]); const lats = all.map((p) => p[1]);
   const minLon = Math.min(...lons); const maxLon = Math.max(...lons);
   const minLat = Math.min(...lats); const maxLat = Math.max(...lats);
   const cLon = (minLon + maxLon) / 2; const cLat = (minLat + maxLat) / 2;
   const kx = Math.cos((cLat * Math.PI) / 180);
-  const spanX = Math.max((maxLon - minLon) * kx, 0.002); const spanY = Math.max(maxLat - minLat, 0.002);
-  const scale = Math.min(w / spanX, h / spanY) * 0.9;
+  const spanX = Math.max((maxLon - minLon) * kx, 0.004); const spanY = Math.max(maxLat - minLat, 0.004);
+  const padW = w - 16; const padH = h - 22;
+  const scale = Math.min(padW / spanX, padH / spanY) * 0.88;
   const px = (lon) => x0 + w / 2 + (lon - cLon) * kx * scale;
-  const py = (lat) => y0 + h / 2 - (lat - cLat) * scale;
+  const py = (lat) => y0 + (h - 8) / 2 - (lat - cLat) * scale;
   const mix = (rgb, t) => rgb.map((c) => Math.round(c + (255 - c) * t));
-  doc.setFillColor(243, 244, 246); doc.rect(x0, y0, w, h, 'F');
+
+  // Subtle coordinate gridlines
+  doc.setDrawColor(232, 236, 234); doc.setLineWidth(0.15);
+  for (let i = 1; i <= 3; i += 1) {
+    doc.line(x0 + (w / 4) * i, y0 + 3, x0 + (w / 4) * i, y0 + h - 10);
+    doc.line(x0 + 3, y0 + ((h - 10) / 4) * i, x0 + w - 3, y0 + ((h - 10) / 4) * i);
+  }
+
+  // Plot features
   shapes.forEach(({ r, point, ring }) => {
     const rgb = (STATUS[r.status] || STATUS.not_checked)[2];
-    doc.setDrawColor(...rgb); doc.setFillColor(...mix(rgb, 0.6)); doc.setLineWidth(0.3);
+    doc.setDrawColor(...rgb); doc.setFillColor(...mix(rgb, 0.55)); doc.setLineWidth(0.35);
     if (point) {
       const ha = Number(r.area_ha) > 0 ? Number(r.area_ha) : 4;
       const mm = (Math.sqrt((ha * 10000) / Math.PI) / 111320) * scale;
-      doc.circle(px(point[0]), py(point[1]), Math.max(mm, 0.9), 'FD');
+      doc.circle(px(point[0]), py(point[1]), Math.min(Math.max(mm, 1.3), 8), 'FD');
     } else if (ring.length > 2) {
       const segs = ring.slice(1).map((p, i) => [px(p[0]) - px(ring[i][0]), py(p[1]) - py(ring[i][1])]);
       doc.lines(segs, px(ring[0][0]), py(ring[0][1]), [1, 1], 'FD', true);
     }
   });
-  doc.setDrawColor(209, 213, 219); doc.setLineWidth(0.2); doc.rect(x0, y0, w, h);
-  doc.setFontSize(8); doc.setTextColor(107, 114, 128); doc.setFont('helvetica', 'normal');
-  doc.text('Plots by result. A point is drawn with the circle of its area.', x0, y0 + h + 4);
-  return h + 9;
+
+  // Compact bottom legend strip inside map card
+  const ly = y0 + h - 4.5;
+  let lx = x0 + 6;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+  Object.entries(STATUS).forEach(([, [label, , rgb]]) => {
+    doc.setFillColor(...rgb); doc.circle(lx + 1.2, ly - 0.9, 1.1, 'F');
+    doc.setTextColor(75, 85, 99); doc.text(label, lx + 3.6, ly);
+    lx += doc.getTextWidth(label) + 9;
+  });
+  const extentText = `${minLat.toFixed(3)}°, ${minLon.toFixed(3)}° to ${maxLat.toFixed(3)}°, ${maxLon.toFixed(3)}°`;
+  doc.setTextColor(120, 128, 138);
+  doc.text(extentText, x0 + w - 6, ly, { align: 'right' });
 };
 
-/** The PDF: FarmIntelytics header on every page, the summary, the map, then one row per plot. */
+/** Executive 1-page FarmIntelytics EUDR Summary PDF: logo header, KPI counts, spatial map, and aggregates (no raw table). */
 async function buildPdf(report) {
   const { jsPDF } = await import('jspdf');
   const logo = await loadLogo();
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  const W = 297; const M = 12; const BOTTOM = 190;
-  const cols = [['Plot', 38], ['Farmer', 40], ['Country', 28], ['Area', 24], ['Result', 40], ['Why', 103]];
-  const header = (first) => {
-    if (logo) { const h = first ? 14 : 8; doc.addImage(logo.data, 'PNG', M, 8, h * (logo.w / logo.h), h); }
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(107, 114, 128);
-    doc.text('EUDR deforestation screening', W - M, 12, { align: 'right' });
-    return first ? 28 : 20;
-  };
-  let y = header(true);
-  doc.setTextColor(17, 24, 39); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-  doc.text(report.name || 'Screened file', M, y); y += 7;
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(75, 85, 99);
-  const who = localStorage.getItem('fi_full_name') || localStorage.getItem('fi_email') || '';
-  doc.text(`${report.plots} plots · screened ${new Date(report.created_at).toLocaleString()}${who ? ` · ${who}` : ''}`, M, y); y += 7;
-  const counts = Object.entries(STATUS).map(([k, [label]]) => [label, report.results.filter((r) => r.status === k).length]).filter(([, n]) => n);
-  doc.setFontSize(11);
-  let x = M;
-  counts.forEach(([label, n]) => { const t = `${n} ${label.toLowerCase()}`; doc.text(t, x, y); x += doc.getTextWidth(t) + 10; });
-  y += 9;
-  y += drawMap(doc, report.results, M, y, W - 2 * M, 72);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210; const H = 297; const M = 16; const CW = W - 2 * M;
+  const results = report.results || [];
+  const total = results.length;
+  const fmtHa = (v) => `${Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ha`;
+  const pct = (n) => (total ? `${Math.round((n / total) * 100)}%` : '0%');
 
-  const head = () => {
-    doc.setFillColor(243, 244, 246); doc.rect(M, y - 4.5, W - 2 * M, 7, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(55, 65, 81);
-    let cx = M + 2; cols.forEach(([t, w]) => { doc.text(t, cx, y); cx += w; });
-    y += 6;
-  };
-  head();
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
-  report.results.forEach((r) => {
-    const why = doc.splitTextToSize(String(r.reason || ''), cols[5][1] - 4);
-    const rowH = Math.max(5.5, why.length * 4 + 1.5);
-    if (y + rowH > BOTTOM) { doc.addPage(); y = header(false); head(); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); }
-    const [label, , rgb] = STATUS[r.status] || STATUS.not_checked;
-    const cells = [String(r.ref ?? ''), String(r.producer || '-'), String(r.country || '-'), r.area_ha != null ? `${r.area_ha} ha${r.geolocation === 'point' ? ' (point)' : ''}` : '-', label];
-    let cx = M + 2;
-    cells.forEach((c, i) => {
-      if (i === 4) { doc.setTextColor(...rgb); doc.setFont('helvetica', 'bold'); } else { doc.setTextColor(31, 41, 55); doc.setFont('helvetica', 'normal'); }
-      doc.text(doc.splitTextToSize(c, cols[i][1] - 3)[0] || '', cx, y); cx += cols[i][1];
-    });
-    doc.setTextColor(75, 85, 99); doc.setFont('helvetica', 'normal'); doc.text(why, cx, y);
-    doc.setDrawColor(229, 231, 235); doc.line(M, y + rowH - 3.5, W - M, y + rowH - 3.5);
-    y += rowH;
+  // Aggregates
+  const byStatus = Object.fromEntries(Object.keys(STATUS).map((k) => [k, results.filter((r) => r.status === k)]));
+  const sumHa = (arr) => arr.reduce((s, r) => s + (Number(r.area_ha) || 0), 0);
+  const totalHa = sumHa(results);
+  const forest2020Ha = results.reduce((s, r) => s + (Number(r.forest_2020_ha) || 0), 0);
+  const lossHa = results.reduce((s, r) => s + (Number(r.loss_after_cutoff_ha) || 0), 0);
+  const protectedCount = results.filter((r) => r.protected_overlap).length;
+  const pointCount = results.filter((r) => r.geolocation === 'point' || r.geometry?.type === 'Point').length;
+  const polyCount = Math.max(0, total - pointCount);
+
+  const byCountryMap = new Map();
+  results.forEach((r) => {
+    const c = r.country || 'Unspecified';
+    const cur = byCountryMap.get(c) || { name: c, total: 0, ha: 0, pass: 0, review: 0, fail: 0 };
+    cur.total += 1; cur.ha += Number(r.area_ha) || 0;
+    if (r.status === 'pass') cur.pass += 1;
+    else if (r.status === 'review') cur.review += 1;
+    else if (r.status === 'fail') cur.fail += 1;
+    byCountryMap.set(c, cur);
   });
-  if (y + 14 > BOTTOM) { doc.addPage(); y = header(false); }
-  y += 4; doc.setFontSize(8); doc.setTextColor(107, 114, 128);
-  const note = `A check from satellite maps, not a due diligence statement: confirm flagged plots on the ground. ${(report.sources || []).map((s) => s.name).join(' · ')}`;
-  doc.text(doc.splitTextToSize(note, W - 2 * M), M, y);
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p += 1) {
-    doc.setPage(p); doc.setFontSize(8); doc.setTextColor(107, 114, 128);
-    doc.text('Generated by FarmIntelytics · farmintelytics.earthintelytics.com', M, 203);
-    doc.text(`Page ${p} of ${pages}`, W - M, 203, { align: 'right' });
+  const countries = Array.from(byCountryMap.values()).sort((a, b) => b.total - a.total);
+
+  // ── 1. Clean Top Header ────────────────────────────────────────────────────
+  let y = 14;
+  if (logo) {
+    const lh = 11;
+    doc.addImage(logo.data, 'PNG', M, y - 1, lh * (logo.w / logo.h), lh);
+  } else {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(20, 83, 45);
+    doc.text('FarmIntelytics', M, y + 6);
   }
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(107, 114, 128);
+  doc.text('EUDR DEFORESTATION SCREENING SUMMARY', W - M, y + 3, { align: 'right' });
+  doc.text(`Ref ${String(report.id || '').slice(0, 8).toUpperCase()}  ·  ${new Date(report.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`, W - M, y + 8, { align: 'right' });
+  y += 15;
+  doc.setDrawColor(232, 236, 234); doc.setLineWidth(0.3); doc.line(M, y, W - M, y);
+  y += 9;
+
+  // ── 2. Title & Metadata ────────────────────────────────────────────────────
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(17, 24, 39);
+  doc.text(report.name || 'Uploaded plot screening', M, y);
+  y += 6.5;
+  const who = localStorage.getItem('fi_full_name') || localStorage.getItem('fi_email') || '';
+  const cropLabel = report.commodity ? report.commodity.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : '';
+  const meta = [`${total.toLocaleString('en-US')} plot${total === 1 ? '' : 's'}`, fmtHa(totalHa), cropLabel, who].filter(Boolean).join('   ·   ');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(100, 116, 139);
+  doc.text(meta, M, y);
+  y += 9;
+
+  // ── 3. Four Soft-Tinted KPI Cards (zero heavy borders) ─────────────────────
+  const kpis = [
+    { key: 'pass', label: 'No deforestation', bg: [240, 253, 244], fg: [22, 101, 52] },
+    { key: 'review', label: 'Needs review', bg: [255, 251, 235], fg: [146, 64, 14] },
+    { key: 'fail', label: 'Deforestation found', bg: [254, 242, 242], fg: [185, 28, 28] },
+    { key: 'not_checked', label: 'Not checked', bg: [248, 250, 252], fg: [71, 85, 105] },
+  ];
+  const gap = 4; const cardW = (CW - gap * 3) / 4; const cardH = 26;
+  kpis.forEach((k, idx) => {
+    const cx = M + idx * (cardW + gap);
+    const list = byStatus[k.key] || [];
+    doc.setFillColor(...k.bg);
+    doc.roundedRect(cx, y, cardW, cardH, 2.5, 2.5, 'F');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...k.fg);
+    doc.text(k.label, cx + 4, y + 6.5);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(17, 24, 39);
+    doc.text(String(list.length), cx + 4, y + 15.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+    doc.text(`${pct(list.length)}  ·  ${fmtHa(sumHa(list))}`, cx + 4, y + 22);
+  });
+  y += cardH + 5;
+
+  // ── 4. Stacked Compliance Proportion Bar ───────────────────────────────────
+  if (total > 0) {
+    let bx = M;
+    const barH = 3.2;
+    kpis.forEach((k) => {
+      const n = (byStatus[k.key] || []).length;
+      if (!n) return;
+      const bw = (n / total) * CW;
+      doc.setFillColor(...STATUS[k.key][2]);
+      doc.rect(bx, y, bw, barH, 'F');
+      bx += bw;
+    });
+    y += barH + 8;
+  }
+
+  // ── 5. Spatial Map View ────────────────────────────────────────────────────
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+  doc.text('Spatial overview of screened plots', M, y);
+  y += 3.5;
+  drawExecutiveMap(doc, results, M, y, CW, 94);
+  y += 102;
+
+  // ── 6. Two-Column Aggregates (Forest & Area Metrics + Country Breakdown) ───
+  const colGap = 8; const colW = (CW - colGap) / 2;
+  const leftX = M; const rightX = M + colW + colGap;
+
+  // Left: Forest, Protected Area & Geolocation Aggregates
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+  doc.text('Screening aggregates', leftX, y);
+  const metrics = [
+    ['Total area screened', fmtHa(totalHa)],
+    ['Forest cover (31 Dec 2020)', fmtHa(forest2020Ha)],
+    ['Tree cover loss (post-2020)', fmtHa(lossHa)],
+    ['Protected area overlap', `${protectedCount} plot${protectedCount === 1 ? '' : 's'} (${pct(protectedCount)})`],
+    ['Geolocation types', `${polyCount} polygon${polyCount === 1 ? '' : 's'}, ${pointCount} GPS point${pointCount === 1 ? '' : 's'}`],
+  ];
+  let my = y + 6;
+  metrics.forEach(([label, val]) => {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(100, 116, 139);
+    doc.text(label, leftX, my);
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 24, 39);
+    doc.text(val, leftX + colW, my, { align: 'right' });
+    doc.setDrawColor(241, 245, 249); doc.setLineWidth(0.2); doc.line(leftX, my + 2.2, leftX + colW, my + 2.2);
+    my += 7.5;
+  });
+
+  // Right: Country Breakdown & Compliance Takeaway
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+  doc.text('Coverage by country', rightX, y);
+  let cy = y + 6;
+  countries.slice(0, 5).forEach((c) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.8); doc.setTextColor(17, 24, 39);
+    doc.text(c.name, rightX, cy);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 116, 139);
+    doc.text(`${c.total} plots  ·  ${fmtHa(c.ha)}`, rightX + colW, cy, { align: 'right' });
+    doc.setFontSize(7.8); doc.setTextColor(71, 85, 105);
+    doc.text(`${c.pass} pass   ·   ${c.review} review   ·   ${c.fail} fail`, rightX, cy + 4);
+    doc.setDrawColor(241, 245, 249); doc.setLineWidth(0.2); doc.line(rightX, cy + 6.2, rightX + colW, cy + 6.2);
+    cy += 10.5;
+  });
+  if (countries.length > 5) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+    doc.text(`+ ${countries.length - 5} more countries (see CSV export)`, rightX, cy);
+  }
+
+  // ── 7. Methodology Note & Footer ───────────────────────────────────────────
+  const noteY = H - 28;
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(M, noteY, CW, 14, 2, 2, 'F');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(71, 85, 105);
+  const sources = (report.sources || []).map((s) => s.name).join(' · ') || 'JRC GFC2020 · Hansen/UMD Global Forest Change · WDPA Protected Areas';
+  const noteText = `Satellite screening summary (not a formal EU due diligence statement). Plot-level records are provided in the accompanying CSV and EU GeoJSON exports. Data sources: ${sources}.`;
+  doc.text(doc.splitTextToSize(noteText, CW - 8), M + 4, noteY + 5);
+
+  doc.setFontSize(7.8); doc.setTextColor(148, 163, 184);
+  doc.text('Generated by FarmIntelytics  ·  farmintelytics.earthintelytics.com', M, H - 8);
+  doc.text('Page 1 of 1', W - M, H - 8, { align: 'right' });
   return doc;
 }
 
