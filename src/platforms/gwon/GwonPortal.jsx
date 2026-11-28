@@ -18,7 +18,7 @@ import {
 import InfoTip from '../../components/page/InfoTip';
 import { useConfirm } from '../../components/ConfirmProvider';
 import MapView from './MapView';
-import { ndviDate } from './layers';
+import { periodOf, ndviDate } from './layers';
 import { fetchClimate, monthly, rainToDate } from './climate';
 import { RainBars, MonthLines, StateBars } from './Charts';
 import { SeasonCurve, YearBars, MonthVsMean } from './AnalysisCharts';
@@ -36,6 +36,7 @@ import { AccountPanel, About, Models } from './AccountInfo';
 import ResearchReport from './ResearchReport';
 import GwonHome from './GwonHome';
 import PageGuard from './PageGuard';
+import RestorationChart from './RestorationChart';
 import Help from './Help';
 import { shortName } from './gwonApi';
 import { SignInDialog, Locked } from './SignIn';
@@ -102,7 +103,6 @@ const geomHa = (g) => {
   return polys.reduce((s, p) => s + ringArea(p[0]) - p.slice(1).reduce((h, r) => h + ringArea(r), 0), 0) / 1e4;
 };
 const fmt = (n) => Math.round(n).toLocaleString('en-GB');
-const lastYear = (s) => `${Number(s.slice(0, 4)) - 1}${s.slice(4)}`;
 
 const REPORT_KINDS = [
   { id: 'summary', label: 'Summary', icon: FileText, desc: 'Area, sites, rain this year and the month charts.' },
@@ -540,11 +540,11 @@ export default function GwonPortal() {
 
           {tab === 'monitor' && page === 'monitoring' && (
             <>
-              <Title title="Restoration monitoring" tip="Each registered site compared with itself: the same 16-day picture this year and a year before. In the platform each site gets a seasonal reading (growing, holding or lost) and a flag when it needs a visit."
-                text="The same picture a year apart. Move the timeline under the right-hand map; the left follows a year earlier." />
-              <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4">
-                <MapView dark={dark} detail={!!(lgaFeature || wardFeature)} focus={scopeFeature} allStates={allStates} outlines={mapOutlines} initial={['ndvi']} states={states} sites={shownSites} date={lastYear(period)} onDate={() => {}} height="480px" title={`A year before: ${lastYear(period)}`} compact />
-                <MapView dark={dark} detail={!!(lgaFeature || wardFeature)} focus={scopeFeature} allStates={allStates} outlines={mapOutlines} initial={['ndvi']} states={states} sites={shownSites} date={period} onDate={setPeriod} height="480px" title={`Now: ${period}`} compact />
+              <Title title="Restoration monitoring" tip="How green the area or the registered sites are through the year, against another year. In the platform each site gets a seasonal reading (growing, holding or lost) and a flag when it needs a visit."
+                text="The chart and the map share one date: play, slide or click to see the change." />
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <RestorationChart areaName={all ? 'The frontline states' : scope} focus={scopeFeature} states={states} sites={shownSites?.features || []} date={periodOf(period)} onDate={setPeriod} />
+                <MapView dark={dark} detail={!!(lgaFeature || wardFeature)} focus={scopeFeature} allStates={allStates} outlines={mapOutlines} initial={['ndvi']} states={states} sites={shownSites} date={period} onDate={setPeriod} height="480px" title={`Vegetation: ${period}`} compact />
               </div>
             </>
           )}
