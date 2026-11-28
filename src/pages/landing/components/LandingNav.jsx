@@ -76,16 +76,18 @@ const LandingNav = () => {
               <Smartphone size={15} />Get the app
             </a>
           )}
-          <button type="button" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
-            className="p-2 rounded-lg border border-gray-200 text-slate-700 hover:bg-slate-100">
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
           <button
             id="top-nav-sign-in"
             onClick={() => handleNav(home || '/login')}
             className="text-sm font-semibold text-slate-800 hover:text-[var(--brand-primary)] transition-colors px-3 py-1.5 cursor-pointer bg-transparent border-0 active:scale-95"
           >
             Sign in
+          </button>
+
+          {/* Light or dark: at the far end of the bar */}
+          <button type="button" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
+            className="p-2 rounded-lg border border-gray-200 text-slate-700 hover:bg-slate-100">
+            {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           {/* Mobile Hamburger Button */}
