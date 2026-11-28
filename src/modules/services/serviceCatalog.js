@@ -131,7 +131,7 @@ export const SERVICE_CATALOG = {
       { id: 'analytics', label: 'Overview' },
       { id: 'register', label: 'Plot register' },
       { id: 'check', label: 'Deforestation check' },
-      { id: 'screen', label: 'Screen a file' },
+      { id: 'screen', label: 'Upload plots' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
@@ -227,7 +227,7 @@ export const SERVICE_CATALOG = {
     overviewText: 'Member parcels and forest-cover change since 31 December 2020.',
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
-      { id: 'screen', label: 'Screen a file' },
+      { id: 'screen', label: 'Upload plots' },
       { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },

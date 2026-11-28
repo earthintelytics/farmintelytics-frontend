@@ -1,5 +1,5 @@
 /**
- * The report page of one screened file (EUDR "Screen a file"): opens over the page that listed it, with a Back
+ * The report page of one screened file (EUDR "Upload plots"): opens over the page that listed it, with a Back
  * button. Shows the file's summary and every plot's result, and downloads it as a FarmIntelytics PDF, as the table
  * (CSV) and as the EU information system's GeoJSON. A file still running shows its percentage and time left.
  * Backend: monitoring/router/eudr_screen.py (GET /eudr/screen/{id}, /geojson) and GET /tasks/{id}.
@@ -10,6 +10,7 @@ import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { PageHeader, Card, ErrorNote, SecondaryButton, PrimaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
+import ScreeningMap from './ScreeningMap';
 
 const STATUS = {
   pass: ['No deforestation found', 'text-green-800', [22, 101, 52]],
@@ -36,7 +37,49 @@ const loadLogo = async () => {
   } catch { return null; }
 };
 
-/** The PDF: FarmIntelytics header on every page, the summary, then one row per plot. */
+/** The plots drawn on a plain grey map (no imagery, so it always prints): shapes as drawn, a point as the circle of its
+ *  area, coloured by result. Returns the height used, with a gap below; 0 when no plot has a location. */
+const drawMap = (doc, results, x0, y0, w, h) => {
+  const shapes = [];
+  results.forEach((r) => {
+    const g = r.geometry;
+    if (!g) return;
+    if (g.type === 'Point') shapes.push({ r, point: g.coordinates });
+    else if (g.type === 'Polygon') shapes.push({ r, ring: g.coordinates[0] });
+    else if (g.type === 'MultiPolygon') g.coordinates.forEach((p) => shapes.push({ r, ring: p[0] }));
+  });
+  if (!shapes.length) return 0;
+  const all = shapes.flatMap((s) => (s.point ? [s.point] : s.ring));
+  const lons = all.map((p) => p[0]); const lats = all.map((p) => p[1]);
+  const minLon = Math.min(...lons); const maxLon = Math.max(...lons);
+  const minLat = Math.min(...lats); const maxLat = Math.max(...lats);
+  const cLon = (minLon + maxLon) / 2; const cLat = (minLat + maxLat) / 2;
+  const kx = Math.cos((cLat * Math.PI) / 180);
+  const spanX = Math.max((maxLon - minLon) * kx, 0.002); const spanY = Math.max(maxLat - minLat, 0.002);
+  const scale = Math.min(w / spanX, h / spanY) * 0.9;
+  const px = (lon) => x0 + w / 2 + (lon - cLon) * kx * scale;
+  const py = (lat) => y0 + h / 2 - (lat - cLat) * scale;
+  const mix = (rgb, t) => rgb.map((c) => Math.round(c + (255 - c) * t));
+  doc.setFillColor(243, 244, 246); doc.rect(x0, y0, w, h, 'F');
+  shapes.forEach(({ r, point, ring }) => {
+    const rgb = (STATUS[r.status] || STATUS.not_checked)[2];
+    doc.setDrawColor(...rgb); doc.setFillColor(...mix(rgb, 0.6)); doc.setLineWidth(0.3);
+    if (point) {
+      const ha = Number(r.area_ha) > 0 ? Number(r.area_ha) : 4;
+      const mm = (Math.sqrt((ha * 10000) / Math.PI) / 111320) * scale;
+      doc.circle(px(point[0]), py(point[1]), Math.max(mm, 0.9), 'FD');
+    } else if (ring.length > 2) {
+      const segs = ring.slice(1).map((p, i) => [px(p[0]) - px(ring[i][0]), py(p[1]) - py(ring[i][1])]);
+      doc.lines(segs, px(ring[0][0]), py(ring[0][1]), [1, 1], 'FD', true);
+    }
+  });
+  doc.setDrawColor(209, 213, 219); doc.setLineWidth(0.2); doc.rect(x0, y0, w, h);
+  doc.setFontSize(8); doc.setTextColor(107, 114, 128); doc.setFont('helvetica', 'normal');
+  doc.text('Plots by result. A point is drawn with the circle of its area.', x0, y0 + h + 4);
+  return h + 9;
+};
+
+/** The PDF: FarmIntelytics header on every page, the summary, the map, then one row per plot. */
 async function buildPdf(report) {
   const { jsPDF } = await import('jspdf');
   const logo = await loadLogo();
@@ -60,6 +103,8 @@ async function buildPdf(report) {
   let x = M;
   counts.forEach(([label, n]) => { const t = `${n} ${label.toLowerCase()}`; doc.text(t, x, y); x += doc.getTextWidth(t) + 10; });
   y += 9;
+  y += drawMap(doc, report.results, M, y, W - 2 * M, 72);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
 
   const head = () => {
     doc.setFillColor(243, 244, 246); doc.rect(M, y - 4.5, W - 2 * M, 7, 'F');
@@ -185,6 +230,7 @@ export default function ScreeningReport({ id, onBack }) {
               </button>
             ))}
           </div>
+          <ScreeningMap rows={rows} />
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
               <Search size={15} className="text-gray-400" />

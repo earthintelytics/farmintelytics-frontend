@@ -1,5 +1,5 @@
 /**
- * "Screen a file" (EUDR pages): upload plots that need not be registered, as GeoJSON (polygons or points) or as a
+ * "Upload plots" (EUDR pages): upload plots that need not be registered, as GeoJSON (polygons or points) or as a
  * CSV of GPS points whose columns are matched to ours; the file is checked by the EU rules first, then every valid
  * plot gets the deforestation check. Results download as CSV and as the EU information system's GeoJSON.
  * Backend: monitoring/router/eudr_screen.py.
@@ -49,7 +49,7 @@ const toPoints = (rows) => ({
 });
 
 export default function EudrScreenPage() {
-  const [commodity, setCommodity] = useState('cocoa');
+  const [commodity, setCommodity] = useState('');
   const [file, setFile] = useState(null);       // {name, geojson} or {name, headers, rows}
   const [mapping, setMapping] = useState({});
   const [checked, setChecked] = useState(null); // the EU-rules check of the file
@@ -106,13 +106,14 @@ export default function EudrScreenPage() {
 
   return (
     <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Screen a file" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
+      <PageHeader title="Upload plots" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
       {error && <ErrorNote message={error} />}
 
       <Card className="p-5 sm:p-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Crop">
+          <Field label="Crop" hint="The crop decides the rules: for every crop except cattle, a GPS point stands for a plot of up to 4 ha.">
             <select value={commodity} onChange={(e) => { setCommodity(e.target.value); setChecked(null); }} className={inputCls}>
+              <option value="">Choose the crop</option>
               {CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </Field>
@@ -139,7 +140,7 @@ export default function EudrScreenPage() {
                 ))}
               </div>
             )}
-            <SecondaryButton onClick={checkFile} disabled={!!busy || missing.length > 0}><Upload size={15} />{busy === 'validate' ? 'Checking the file…' : 'Check the file'}</SecondaryButton>
+            <SecondaryButton onClick={checkFile} disabled={!!busy || missing.length > 0 || !commodity}><Upload size={15} />{busy === 'validate' ? 'Checking the file…' : 'Check the file'}</SecondaryButton>
             {missing.length > 0 && <p className="text-sm text-amber-800">Choose the column for: {missing.map((c) => c.label.toLowerCase()).join(', ')}.</p>}
           </div>
         )}
@@ -170,8 +171,8 @@ export default function EudrScreenPage() {
       </Card>
 
       <section className="space-y-3">
-        <h3 className="text-lg font-bold text-gray-900">Files screened</h3>
-        {past.length === 0 ? <EmptyState title="No file screened yet" text="Upload a list of plots above." /> : (
+        <h3 className="text-lg font-bold text-gray-900">Your uploads</h3>
+        {past.length === 0 ? <EmptyState title="Nothing uploaded yet" text="Upload a list of plots above." /> : (
           <Card className="overflow-x-auto">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-gray-100">

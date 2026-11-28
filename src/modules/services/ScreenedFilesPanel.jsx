@@ -1,5 +1,5 @@
 /**
- * The files an organisation screened ("Screen a file"), listed on the EUDR passport as well. Open one to get its
+ * The files an organisation screened ("Upload plots"), listed on the EUDR passport as well. Open one to get its
  * report page (results, PDF, table, EU file); the page that lists them decides what Open does (onOpen).
  * Backend: monitoring/router/eudr_screen.py.
  */
@@ -19,9 +19,9 @@ export default function ScreenedFilesPanel({ onOpen }) {
   if (past === null) return null;
   return (
     <section className="space-y-3">
-      <h3 className="text-lg font-bold text-gray-900">Files you screened</h3>
-      <p className="text-sm text-gray-600">The lists of plots you uploaded under Screen a file. Open one for its results, the PDF and the table.</p>
-      {past.length === 0 ? <EmptyState title="No file screened yet" text="Upload a list of plots under Screen a file and it appears here." /> : (
+      <h3 className="text-lg font-bold text-gray-900">Your uploads</h3>
+      <p className="text-sm text-gray-600">The lists of plots you uploaded under Upload plots. Open one for its results, the PDF and the table.</p>
+      {past.length === 0 ? <EmptyState title="Nothing uploaded yet" text="Upload a list of plots under Upload plots and it appears here." /> : (
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <tbody className="divide-y divide-gray-100">

@@ -147,7 +147,7 @@ export default function TasksPage({ onNavigate }) {
         <div>
           <h2 className="text-2xl font-bold text-gray-900">My tasks</h2>
           <p className="text-sm text-gray-500 mt-1">
-            Files you screened and plots you checked. Your tasks run ahead of scheduled background jobs.
+            Your uploads and plots you checked. Your tasks run ahead of scheduled background jobs.
           </p>
         </div>
         <button
