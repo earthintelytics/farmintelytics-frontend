@@ -151,6 +151,8 @@ export default function ScreeningReport({ id, onBack }) {
   const [q, setQ] = useState('');
   const [focusRef, setFocusRef] = useState(null);
   const [mapExpanded, setMapExpanded] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const running = !report || report.status === 'queued' || report.status === 'running';
   useEffect(() => {
@@ -158,7 +160,7 @@ export default function ScreeningReport({ id, onBack }) {
     let alive = true;
     const tick = () => {
       serviceCall(`/eudr/screen/${id}`, { quiet: true }).then((r) => { if (alive) setReport(r); }).catch((e) => { if (alive) setError(e.message); });
-      serviceCall(`/tasks/${id}`, { quiet: true }).then((r) => { if (alive) setLive(r); }).catch(() => {});
+      serviceCall(`/tasks/${id}`, { quiet: true }).then((r) => { if (alive) setLive(r); }).catch(() => { });
     };
     tick();
     const t = setInterval(tick, 3000);
@@ -167,6 +169,10 @@ export default function ScreeningReport({ id, onBack }) {
 
   const rows = useMemo(() => (report?.results || []).filter((r) => (filter === 'all' || r.status === filter)
     && (!q || `${r.ref} ${r.producer} ${r.country} ${r.reason}`.toLowerCase().includes(q.toLowerCase()))), [report, filter, q]);
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const pageRows = useMemo(() => rows.slice(startIdx, startIdx + pageSize), [rows, startIdx, pageSize]);
 
   const short = id.slice(0, 8);
   const downloadPdf = async () => {
@@ -236,29 +242,35 @@ export default function ScreeningReport({ id, onBack }) {
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
               <Search size={15} className="text-gray-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search plots" className="text-sm outline-none w-52" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search plots" className="text-sm outline-none w-52" />
             </label>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} className={`${inputCls} !w-auto`}>
+            <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={`${inputCls} !w-auto`}>
               <option value="all">All results</option>
               {Object.entries(STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
             </select>
-            <span className="text-sm text-gray-500">{rows.length} of {report.results.length} plots</span>
+            <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className={`${inputCls} !w-auto`}>
+              {[20, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}
+            </select>
+            <span className="text-sm text-gray-500">
+              {rows.length === 0 ? '0 plots' : `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, rows.length)} of ${rows.length} plot${rows.length === 1 ? '' : 's'}${rows.length !== report.results.length ? ` (filtered from ${report.results.length})` : ''}`}
+            </span>
           </div>
 
           {/* Balanced side-by-side: table on the left, map on the right (or full-width when expanded) */}
           <div className={`grid grid-cols-1 gap-6 items-start ${mapExpanded ? '' : 'xl:grid-cols-12'}`}>
-            <div className={mapExpanded ? 'order-2' : 'xl:col-span-6 order-2 xl:order-1'}>
+            <div className={`space-y-3 ${mapExpanded ? 'order-2' : 'xl:col-span-6 order-2 xl:order-1'}`}>
               <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[38rem] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{['Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
+                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{['#', 'Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-gray-100">
-                    {rows.map((r, n) => (
+                    {pageRows.map((r, n) => (
                       <tr
-                        key={n}
+                        key={`${startIdx + n}-${r.ref}`}
                         onClick={() => setFocusRef(r.ref)}
                         className={`cursor-pointer hover:bg-gray-50 transition-colors ${focusRef === r.ref ? 'bg-green-50/70' : ''}`}
                         title="Click to focus on map"
                       >
+                        <td className="px-3.5 py-2.5 font-mono text-xs text-gray-400 whitespace-nowrap">{startIdx + n + 1}</td>
                         <td className="px-3.5 py-2.5 font-semibold text-gray-900 whitespace-nowrap">{r.ref}</td>
                         <td className="px-3.5 py-2.5 text-gray-700">{r.producer || '—'}</td>
                         <td className="px-3.5 py-2.5 text-gray-700 whitespace-nowrap">{r.country || '—'}</td>
@@ -270,6 +282,27 @@ export default function ScreeningReport({ id, onBack }) {
                   </tbody>
                 </table>
               </div>
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-xs font-medium text-gray-600">Page {safePage} of {totalPages}</span>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
             <div className={mapExpanded ? 'order-1' : 'xl:col-span-6 xl:sticky xl:top-4 order-1 xl:order-2'}>
               <ScreeningMap rows={rows} focusRef={focusRef} expanded={mapExpanded} onToggleExpand={() => setMapExpanded((v) => !v)} />

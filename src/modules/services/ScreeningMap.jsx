@@ -82,7 +82,7 @@ const ViewportLayers = ({ showProtected, onZoomChange, onProtected }) => {
 };
 
 export default function ScreeningMap({ rows, focusRef = null, expanded = false, onToggleExpand }) {
-  const [basemap, setBasemap] = useState('light');       // 'light' | 'satellite'
+  const [basemap, setBasemap] = useState('satellite');   // 'satellite' | 'light'
   const [showForest, setShowForest] = useState(true);
   const [showProtected, setShowProtected] = useState(true);
   const [showLoss, setShowLoss] = useState(false);
@@ -155,7 +155,7 @@ export default function ScreeningMap({ rows, focusRef = null, expanded = false, 
             Zoom in to load forest &amp; protected area tiles
           </div>
         )}
-        <MapContainer center={[0, 0]} zoom={2} className="h-full w-full" scrollWheelZoom>
+        <MapContainer center={[0, 0]} zoom={2} className="h-full w-full" scrollWheelZoom preferCanvas>
           {basemap === 'light' ? (
             <TileLayer
               url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
