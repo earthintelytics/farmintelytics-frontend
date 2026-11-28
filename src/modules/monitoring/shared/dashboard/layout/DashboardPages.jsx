@@ -28,6 +28,7 @@ import { chartsFor, healthChartsFor, waterChartsFor } from '../charts/chartCatal
 import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrScreenPage from '../../../../services/EudrScreenPage';
+import TasksPage from '../../../../services/TasksPage';
 import FormsPage from '../../../../forms/FormsPage';
 import SubmissionsPage from '../../../../forms/SubmissionsPage';
 import ScenarioBuilder from '../../../../assistant/ScenarioBuilder';
@@ -480,6 +481,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
           {activeSidebarItem === 'screen' && <EudrScreenPage />}
+          {activeSidebarItem === 'my-tasks' && <TasksPage onNavigate={(page, id) => { if (page === 'screen') handleSidebarClick('screen'); else handleSidebarClick(page); }} />}
 
           {activeSidebarItem === 'register' && service?.register && (
             <RegisterPage register={service.register} plots={plotsData} />

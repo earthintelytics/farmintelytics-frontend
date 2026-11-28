@@ -130,6 +130,7 @@ export const SERVICE_CATALOG = {
       { id: 'register', label: 'Plot register' },
       { id: 'check', label: 'Deforestation check' },
       { id: 'screen', label: 'Screen a file' },
+      { id: 'my-tasks', label: 'My tasks' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
@@ -226,6 +227,7 @@ export const SERVICE_CATALOG = {
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
       { id: 'screen', label: 'Screen a file' },
+      { id: 'my-tasks', label: 'My tasks' },
       { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },

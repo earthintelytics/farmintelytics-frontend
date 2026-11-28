@@ -1,0 +1,207 @@
+/**
+ * Tasks page — shows the jobs this organisation started in the app (file screenings,
+ * single-plot deforestation checks) with live status, a progress bar, estimated
+ * finish time, and a link to the result. Polls every 4 s while any job is active.
+ *
+ * API: GET /farmintelytics-engine/agromonitoring/tasks
+ *      GET /farmintelytics-engine/agromonitoring/tasks/{job_id}   (single refresh)
+ */
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { CheckCircle, Clock, Loader2, AlertCircle, ChevronRight, RefreshCw } from 'lucide-react';
+import { serviceCall } from '../../services/serviceClient';
+
+/* ── helpers ──────────────────────────────────────────────────────────────── */
+const fmt = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+const fmtEta = (secs) => {
+  if (!secs || secs < 5) return 'almost done';
+  if (secs < 60) return `about ${Math.round(secs)} s`;
+  const m = Math.round(secs / 60);
+  return `about ${m} min${m !== 1 ? 's' : ''}`;
+};
+
+const STATUS_META = {
+  waiting:  { label: 'Waiting',    color: 'text-amber-700',  bg: 'bg-amber-50',  border: 'border-amber-200', Icon: Clock },
+  running:  { label: 'Running',    color: 'text-blue-700',   bg: 'bg-blue-50',   border: 'border-blue-200',  Icon: Loader2 },
+  done:     { label: 'Done',       color: 'text-green-700',  bg: 'bg-green-50',  border: 'border-green-200', Icon: CheckCircle },
+  failed:   { label: 'Failed',     color: 'text-red-700',    bg: 'bg-red-50',    border: 'border-red-200',   Icon: AlertCircle },
+  completed:{ label: 'Done',       color: 'text-green-700',  bg: 'bg-green-50',  border: 'border-green-200', Icon: CheckCircle },
+};
+
+/* ── single task card ─────────────────────────────────────────────────────── */
+function TaskCard({ task, onOpen }) {
+  const meta = STATUS_META[task.status] || STATUS_META.waiting;
+  const { Icon } = meta;
+  const isActive = task.status === 'waiting' || task.status === 'running';
+  const pct = task.progress ?? 0;
+
+  return (
+    <div className={`rounded-2xl border ${meta.border} ${meta.bg} p-5 flex flex-col gap-3`}>
+      {/* header row */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-gray-900 truncate">{task.title}</p>
+          <p className="text-xs text-gray-500 mt-0.5">{fmt(task.created_at)}</p>
+        </div>
+        <span className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${meta.color} ${meta.bg} ${meta.border}`}>
+          <Icon size={12} className={task.status === 'running' ? 'animate-spin' : ''} />
+          {meta.label}
+        </span>
+      </div>
+
+      {/* progress bar (waiting + running) */}
+      {isActive && (
+        <div className="space-y-1.5">
+          <div className="h-1.5 w-full bg-white rounded-full overflow-hidden border border-gray-100">
+            <div
+              className={`h-full rounded-full transition-all duration-700 ${task.status === 'running' ? 'bg-blue-500' : 'bg-amber-400'}`}
+              style={{ width: `${task.status === 'waiting' ? 2 : Math.max(4, pct)}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-[11px] text-gray-500 font-medium">
+            <span>{task.step || (task.status === 'waiting' ? `Position ${task.queue_position ?? '—'} in queue` : 'Processing…')}</span>
+            {task.eta_seconds != null && (
+              <span>{fmtEta(task.eta_seconds)} remaining</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* done: show time taken */}
+      {task.status === 'done' && task.finished_at && (
+        <p className="text-xs text-gray-500">
+          Finished {fmt(task.finished_at)}
+        </p>
+      )}
+
+      {/* failed message */}
+      {task.status === 'failed' && task.message && (
+        <p className="text-xs text-red-700">{task.message}</p>
+      )}
+
+      {/* open result button */}
+      {(task.status === 'done' || task.status === 'completed') && task.open && (
+        <button
+          onClick={() => onOpen(task.open)}
+          className="self-start flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-900"
+        >
+          View results <ChevronRight size={13} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ── main page ────────────────────────────────────────────────────────────── */
+export default function TasksPage({ onNavigate }) {
+  const [tasks, setTasks] = useState([]);
+  const [active, setActive] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const timerRef = useRef(null);
+
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const r = await serviceCall('/tasks');
+      setTasks(r.data ?? []);
+      setActive(r.active ?? 0);
+      setError('');
+    } catch (e) {
+      setError(e.message || 'Could not load tasks');
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
+
+  /* initial load + live poll every 4 s when any task is active */
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    clearInterval(timerRef.current);
+    if (active > 0) {
+      timerRef.current = setInterval(() => load(true), 4000);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [active, load]);
+
+  /* open a finished task: navigate to its page */
+  const handleOpen = ({ page, id }) => {
+    if (onNavigate) onNavigate(page, id);
+  };
+
+  const waiting = tasks.filter((t) => t.status === 'waiting');
+  const running = tasks.filter((t) => t.status === 'running');
+  const done    = tasks.filter((t) => t.status === 'done' || t.status === 'completed' || t.status === 'failed');
+
+  return (
+    <div className="p-6 md:p-10 max-w-2xl space-y-8">
+      {/* header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">My tasks</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Files you screened and plots you checked. Your tasks run ahead of scheduled background jobs.
+          </p>
+        </div>
+        <button
+          onClick={() => load()}
+          className="p-2 rounded-xl hover:bg-gray-50 text-gray-400 hover:text-gray-700 transition-colors mt-1"
+          title="Refresh"
+        >
+          <RefreshCw size={16} />
+        </button>
+      </div>
+
+      {/* error */}
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
+
+      {/* loading skeleton */}
+      {loading && (
+        <div className="space-y-3">
+          {[1, 2].map((i) => (
+            <div key={i} className="rounded-2xl border border-gray-100 bg-gray-50 h-24 animate-pulse" />
+          ))}
+        </div>
+      )}
+
+      {/* active: running first, then waiting */}
+      {!loading && (running.length > 0 || waiting.length > 0) && (
+        <section className="space-y-3">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wide">Active</h3>
+          {[...running, ...waiting].map((t) => (
+            <TaskCard key={t.id} task={t} onOpen={handleOpen} />
+          ))}
+        </section>
+      )}
+
+      {/* finished */}
+      {!loading && done.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wide">Finished</h3>
+          {done.map((t) => (
+            <TaskCard key={t.id} task={t} onOpen={handleOpen} />
+          ))}
+        </section>
+      )}
+
+      {/* empty */}
+      {!loading && tasks.length === 0 && !error && (
+        <div className="rounded-2xl border border-gray-100 bg-gray-50 px-6 py-10 text-center space-y-2">
+          <p className="text-sm font-semibold text-gray-700">No tasks yet</p>
+          <p className="text-xs text-gray-500">
+            When you screen a file or run a deforestation check, it appears here with its progress and result.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

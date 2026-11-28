@@ -3,7 +3,7 @@
  * Moved out of CropDashboardLayout.jsx unchanged: each function receives the
  * layout's state and helpers it uses as `ctx`.
  */
-import { Satellite, Map as MapIcon, Activity, Droplets, ArrowLeft, LogOut, TrendingUp, LayoutDashboard, Calendar as CalendarIcon, Shield, Bell, Info, FileText, Settings2, SlidersHorizontal, CloudRain, Leaf, Sparkles, AlertTriangle, Columns , BarChart3 } from 'lucide-react';
+import { Satellite, Map as MapIcon, Activity, Droplets, ArrowLeft, LogOut, TrendingUp, LayoutDashboard, Calendar as CalendarIcon, Shield, Bell, Info, FileText, Settings2, SlidersHorizontal, CloudRain, Leaf, Sparkles, AlertTriangle, Columns , BarChart3, Clock } from 'lucide-react';
 import { Upload as UploadIcon, MapPin as EstateIcon } from 'lucide-react';
 import { ShieldCheck as CheckIcon, Lightbulb as AdviceIcon } from 'lucide-react';
 import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon } from 'lucide-react';
@@ -189,7 +189,7 @@ export function dashboardNav(ctx) {
                   // Service-only page kinds: pick() keeps them only when the service lists them
                   ...(service ? [{ id: 'register', label: 'Register', icon: <RegisterIcon size={17} /> }, { id: 'check', label: 'Check', icon: <CheckIcon size={17} /> }, { id: 'advice', label: 'Advice', icon: <AdviceIcon size={17} /> },
                     { id: 'members', label: 'Members', icon: <MembersIcon size={17} /> }, { id: 'forms', label: 'Forms', icon: <FormsIcon size={17} /> }, { id: 'submissions', label: 'Answers', icon: <AnswersIcon size={17} /> },
-                    { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Screen a file', icon: <PassportIcon size={17} /> }] : []),
+                    { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Screen a file', icon: <PassportIcon size={17} /> }, { id: 'my-tasks', label: 'My tasks', icon: <Clock size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
                   const MAPS = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];
