@@ -24,10 +24,11 @@ const CLAIM_TABS = [
   { id: 'reports', label: 'Reports' },
   { id: 'verification', label: 'Verification' },
   { id: 'ai-assistant', label: 'Assistant' },
-  { id: 'tasks', label: 'Tasks' },
 ];
 // Verification is evidence for a buyer, auditor or lender: only where the service makes such a claim.
 const CORE_TABS = CLAIM_TABS.filter(t => t.id !== 'verification');
+// Services that run checks in the background also have a Tasks tab: what is running, its percentage and time left.
+const TASK_TABS = [...CORE_TABS, { id: 'tasks', label: 'Tasks' }];
 
 export const SERVICE_CATALOG = {
   // ── Sustainability ────────────────────────────────────────────────────────
@@ -137,7 +138,7 @@ export const SERVICE_CATALOG = {
     analytics: [
       { id: 'overview', label: 'Overview' },
     ],
-    topTabs: CORE_TABS,
+    topTabs: TASK_TABS,
   },
 
   // ── Field advisory ────────────────────────────────────────────────────────
@@ -232,7 +233,7 @@ export const SERVICE_CATALOG = {
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [{ id: 'overview', label: 'Overview' }],
-    topTabs: CORE_TABS,
+    topTabs: TASK_TABS,
   },
 
   // ── Engine ────────────────────────────────────────────────────────────────

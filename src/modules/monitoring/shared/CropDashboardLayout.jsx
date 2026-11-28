@@ -66,7 +66,7 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
   // its labels, and the default icon for each id.
   // A service that lists nothing shows nothing: it never falls back to the crop pages.
   // Crop and organisation portals (no service) monitor; they make no claim, so they have no Verification tab.
-  const pick = (defaults, list) => !list ? (service ? [] : defaults.filter(d => d.id !== 'verification')) : list
+  const pick = (defaults, list) => !list ? (service ? [] : defaults.filter(d => d.id !== 'verification' && d.id !== 'tasks')) : list
     .map(s => { const d = defaults.find(x => x.id === s.id); return d ? { ...d, label: s.label || d.label } : null; })
     .filter(Boolean);
   const cropLabel = isOrg ? '' : (CROP_CONFIG_KEYS[cropType] || cropType);
