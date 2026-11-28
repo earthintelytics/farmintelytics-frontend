@@ -126,7 +126,7 @@ export default function DevelopersPage() {
               </a>
               <a href="/developers/tutorial" target="_blank" rel="noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
-                <Code2 size={16} />Python and JavaScript tutorial
+                <Code2 size={16} />Tutorial
               </a>
               <button type="button" onClick={() => navigate('/contact')}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
