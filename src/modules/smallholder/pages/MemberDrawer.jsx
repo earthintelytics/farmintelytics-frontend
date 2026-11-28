@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { X, Download, Trash2, AlertTriangle } from 'lucide-react';
 import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { fetchParcels, updateMember, updateParcel, exportMember, deleteMember } from '../../../services/smallholderApi';
+import { fetchParcels, updateMember, updateParcel, addMemberParcel, exportMember, deleteMember } from '../../../services/smallholderApi';
 import { StatusPill, SecondaryButton, PrimaryButton, ErrorNote } from '../../../components/page/PageKit';
 import { stateFromError } from '../../../components/page/useLoader';
 import { EUDR_STATUS, MEMBER_STATUS, PARCEL_CHECK } from '../smallholderLabels';
@@ -17,23 +17,84 @@ const FitTo = ({ data }) => {
   return null;
 };
 
-// A point parcel has no measured area: the farmer's own figure, optional (4 ha assumed without it).
-function PointSize({ parcel }) {
-  const [value, setValue] = useState(parcel.area_ha > 0 ? String(parcel.area_ha) : '');
+// The farm's location, typed or uploaded (owner, 28 Nov 2026), under the EU information system's rules: a point is
+// enough up to 4 ha (give its size; 4 ha is assumed without it), a larger farm needs its boundary. The server checks it.
+const where = (g) => (g?.type === 'Point' ? `${g.coordinates[1]}, ${g.coordinates[0]}` : g?.type === 'MultiPoint' ? `${g.coordinates.length} points` : g ? 'Boundary' : '—');
+const inputSm = 'px-2 py-1.5 rounded-lg border border-gray-300 bg-white font-mono';
+
+function LocationEditor({ parcel, geometry, onSaved }) {
+  const point = geometry?.type === 'Point';
+  const [lat, setLat] = useState(point ? String(geometry.coordinates[1]) : '');
+  const [lon, setLon] = useState(point ? String(geometry.coordinates[0]) : '');
+  const [size, setSize] = useState(parcel.area_ha > 0 && point ? String(parcel.area_ha) : '');
+  const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const save = async () => {
-    const ha = Number(value.replace(',', '.'));
-    if (!(ha > 0)) { setNote('Enter the size in hectares.'); return; }
+  const num = (v) => Number(String(v).replace(',', '.'));
+  const send = async (change, ok) => {
     setNote('Saving…');
-    try { await updateParcel(parcel.id, { area_ha: ha, source: 'admin' }); setNote(ha > 4 ? 'Saved. Over 4 ha: map the boundary.' : 'Saved; it will be checked with this size.'); } catch (e) { setNote(e.message); }
+    try { await updateParcel(parcel.id, { ...change, source: 'admin' }); setNote(ok); onSaved(); } catch (e) { setNote(e.message); }
+  };
+  const saveCoordinates = () => {
+    if (![lat, lon].every((v) => String(v).trim() !== '' && Number.isFinite(num(v)))) { setNote('Enter the latitude and the longitude as numbers (decimal degrees).'); return; }
+    const change = { geometry: { type: 'Point', coordinates: [num(lon), num(lat)] } };
+    if (String(size).trim() !== '') change.area_ha = num(size);
+    send(change, 'Saved; the farm is being checked again.');
+  };
+  const saveBoundary = async (f) => {
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const g = j.type === 'FeatureCollection' ? j.features?.[0]?.geometry : j.type === 'Feature' ? j.geometry : j;
+      send({ geometry: g }, 'Boundary saved; the farm is being checked again.');
+    } catch { setNote('This is not a GeoJSON file we can read.'); }
   };
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-600">
-      <label htmlFor={`size-${parcel.id}`}>GPS point · farm size (ha)</label>
-      <input id={`size-${parcel.id}`} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder="4 assumed"
-        className="w-24 px-2 py-1 rounded-lg border border-gray-300 bg-white font-mono" />
-      <button type="button" onClick={save} className="font-semibold text-green-800 hover:underline">Save</button>
-      {note && <span>{note}</span>}
+    <div className="mt-1.5 text-xs text-gray-600 space-y-1.5">
+      <p>{point ? 'GPS point' : 'Boundary'}: <span className="font-mono">{where(geometry)}</span>{point && !(parcel.area_ha > 0) ? ' · size not given: 4 ha is assumed' : ''}</p>
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="font-semibold text-green-800 hover:underline">Edit the location</button>
+      ) : (
+        <div className="space-y-2 rounded-xl border border-gray-200 p-3">
+          <p>Type the coordinates (latitude first, decimal degrees, e.g. 7.881234 and 8.331234), or send a boundary file.</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="space-y-1"><span className="block">Latitude</span><input aria-label="Latitude" value={lat} onChange={(e) => setLat(e.target.value)} inputMode="decimal" className={`w-32 ${inputSm}`} /></label>
+            <label className="space-y-1"><span className="block">Longitude</span><input aria-label="Longitude" value={lon} onChange={(e) => setLon(e.target.value)} inputMode="decimal" className={`w-32 ${inputSm}`} /></label>
+            <label className="space-y-1"><span className="block">Farm size (ha, up to 4)</span><input aria-label="Farm size in hectares" value={size} onChange={(e) => setSize(e.target.value)} inputMode="decimal" placeholder="4 assumed" className={`w-28 ${inputSm}`} /></label>
+            <button type="button" onClick={saveCoordinates} className="px-3 py-2 rounded-lg bg-green-700 text-white font-semibold">Save point</button>
+          </div>
+          <label className="block">Or a boundary: <input type="file" accept=".geojson,.json" onChange={(e) => { saveBoundary(e.target.files?.[0]); e.target.value = ''; }} className="ml-1" /></label>
+        </div>
+      )}
+      {note && <p role="status">{note}</p>}
+    </div>
+  );
+}
+
+function AddFarm({ memberId, onSaved }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ latitude: '', longitude: '', area_ha: '', crop: '' });
+  const [note, setNote] = useState('');
+  const save = async () => {
+    setNote('Saving…');
+    try {
+      await addMemberParcel(memberId, { latitude: f.latitude, longitude: f.longitude, area_ha: f.area_ha === '' ? null : Number(String(f.area_ha).replace(',', '.')), crop: f.crop });
+      setOpen(false); setNote(''); onSaved();
+    } catch (e) { setNote(e.message); }
+  };
+  const field = (k, label, w, ph = '') => (
+    <label className="space-y-1"><span className="block">{label}</span><input aria-label={label} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} placeholder={ph} className={`${w} ${inputSm}`} /></label>
+  );
+  return !open ? (
+    <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-green-800 hover:underline">Add a farm by coordinates</button>
+  ) : (
+    <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-xs text-gray-600">
+      <p>Type where the farm is (latitude first, decimal degrees). Up to 4 ha a point is enough; a larger farm needs its boundary file in the farm's details.</p>
+      <div className="flex flex-wrap items-end gap-2">
+        {field('latitude', 'New farm latitude', 'w-32')}{field('longitude', 'New farm longitude', 'w-32')}{field('area_ha', 'New farm size (ha, up to 4)', 'w-28', '4 assumed')}{field('crop', 'New farm crop', 'w-28', 'Cocoa')}
+        <button type="button" onClick={save} className="px-3 py-2 rounded-lg bg-green-700 text-white font-semibold">Add the farm</button>
+        <button type="button" onClick={() => setOpen(false)} className="px-3 py-2 text-gray-600">Cancel</button>
+      </div>
+      {note && <p role="status">{note}</p>}
     </div>
   );
 }
@@ -48,6 +109,7 @@ const Row = ({ label, children }) => (
 /** One member: details, parcels on a map, and the checks run on each parcel. */
 const MemberDrawer = ({ member, onClose, onSaved }) => {
   const [parcels, setParcels] = useState(null);
+  const [tick, setTick] = useState(0);
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -57,13 +119,14 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
 
   useEffect(() => {
     let live = true;
-    fetchParcels({ member: member.id })
+    fetchParcels({ member: member.id, t: tick })
       .then((fc) => { if (live) { setParcels(fc); setState('ready'); } })
       .catch((e) => { if (live) { setState(stateFromError(e)); setError(e.message); } });
     return () => { live = false; };
-  }, [member.id]);
+  }, [member.id, tick]);
 
   const features = useMemo(() => parcels?.features || [], [parcels]);
+  const refresh = () => setTick((n) => n + 1);
   const [statusLabel, statusTone] = MEMBER_STATUS[member.status] || [member.status, 'neutral'];
   const [eudrLabel, eudrTone] = EUDR_STATUS[member.eudr_status] || EUDR_STATUS.not_checked;
   // The photo is shown as a picture, not as a storage path in the list.
@@ -137,7 +200,8 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
         <section className="space-y-3">
           <p className="text-sm font-semibold text-gray-800">Parcels</p>
           {state === 'not_connected' && <p className="text-sm text-gray-500">Parcel boundaries are not connected yet.</p>}
-          {state === 'ready' && features.length === 0 && <p className="text-sm text-gray-500">No parcel boundary yet. Upload one, or approve a form submission with a walked boundary.</p>}
+          {state === 'ready' && features.length === 0 && <p className="text-sm text-gray-500">No farm location yet. Add it by coordinates below, or approve a form submission with a point or a walked boundary.</p>}
+          {state === 'ready' && <AddFarm memberId={member.id} onSaved={refresh} />}
           {features.length > 0 && (
             <>
               <div className="h-64 rounded-xl overflow-hidden border border-gray-200">
@@ -156,7 +220,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
                       <div>
                         <p className="font-medium text-gray-900">{[p.crop, p.planting_year].filter(Boolean).join(', planted ') || 'Parcel'}</p>
                         <p className="text-xs text-gray-500 font-mono">{p.area_ha > 0 ? `${Number(p.area_ha).toFixed(2)} ha` : ''}{p.check?.overlap_with?.length ? ` · overlaps ${p.check.overlap_with.length} other parcel(s)` : ''}</p>
-                        {['Point', 'MultiPoint'].includes(f.geometry?.type) && <PointSize parcel={p} />}
+                        <LocationEditor key={`${p.id}-${tick}`} parcel={p} geometry={f.geometry} onSaved={refresh} />
                       </div>
                       <StatusPill tone={checkTone}>{checkLabel}</StatusPill>
                     </li>

@@ -5,6 +5,7 @@ import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, 
 import { inputCls, useLoader } from '../../../components/page/useLoader';
 import MemberDrawer from './MemberDrawer';
 import AddMemberEntry from './AddMemberEntry';
+import ImportMembers from './ImportMembers';
 import { EUDR_STATUS, MEMBER_STATUS } from '../smallholderLabels';
 
 const PAGE_SIZE = 50;
@@ -18,6 +19,7 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     const [g, m] = await Promise.all([fetchGroups(), fetchMembers({ ...filters, page, page_size: PAGE_SIZE })]);
@@ -49,6 +51,7 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
         text="Every farmer in your co-operative, their group and their land. Members come from your registration form: fill it here, or send its link to farmers and approve their answers."
         actions={<>
           <SecondaryButton onClick={exportCsv} disabled={!rows.length}><Download size={15} />Export</SecondaryButton>
+          <SecondaryButton onClick={() => setImporting(true)} disabled={!connected}>Import CSV</SecondaryButton>
           <SecondaryButton onClick={onOpenAnswers}>Answers to review</SecondaryButton>
           <SecondaryButton onClick={onOpenForms}>Registration forms</SecondaryButton>
           <PrimaryButton onClick={() => setAdding(true)} disabled={!connected}><Plus size={15} />Add member</PrimaryButton>
@@ -82,8 +85,8 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
       {state === 'ready' && rows.length === 0 && (
         <EmptyState
           title="No members yet"
-          text="Add the first member with your registration form, send the form's link to farmers, or upload a member list under Farm data."
-          action={<PrimaryButton onClick={() => setAdding(true)}><Plus size={15} />Add member</PrimaryButton>}
+          text="Add the first member with your registration form, send the form's link to farmers, or import a CSV list of farmers with their coordinates."
+          action={<div className="flex flex-wrap gap-3"><PrimaryButton onClick={() => setAdding(true)}><Plus size={15} />Add member</PrimaryButton><SecondaryButton onClick={() => setImporting(true)}>Import CSV</SecondaryButton></div>}
         />
       )}
 
@@ -134,6 +137,7 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
       )}
 
       {selected && <MemberDrawer member={selected} onClose={() => setSelected(null)} onSaved={reload} />}
+      {importing && <ImportMembers onClose={() => setImporting(false)} onDone={reload} />}
       {adding && <AddMemberEntry onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload(); }} onDesign={() => { setAdding(false); onOpenForms?.(); }} />}
     </div>
   );

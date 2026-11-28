@@ -6,6 +6,7 @@ export const fetchMembers = (params) => serviceCall(`/smallholder/members${query
 export const updateMember = (id, member) => serviceCall(`/smallholder/members/${encodeURIComponent(id)}`, { method: 'PATCH', body: member });
 
 export const updateParcel = (id, change) => serviceCall(`/smallholder/parcels/${encodeURIComponent(id)}`, { method: 'PATCH', body: change });
+export const addMemberParcel = (memberId, body) => serviceCall(`/smallholder/members/${encodeURIComponent(memberId)}/parcels`, { method: 'POST', body });
 export const fetchParcels = (params) => serviceCall(`/smallholder/parcels${query({ format: 'geojson', ...params })}`);
 
 export const fetchCarbonSummary = (params) => serviceCall(`/smallholder/carbon-summary${query(params)}`);

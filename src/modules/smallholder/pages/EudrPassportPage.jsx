@@ -83,6 +83,15 @@ const EudrPassportPage = () => {
         )}
       />
       {note && <p className="text-sm text-gray-700 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">{note}</p>}
+      <details className="rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm text-gray-700">
+        <summary className="cursor-pointer font-semibold text-gray-900">How the passport is made, and what each farm needs</summary>
+        <div className="mt-3 space-y-2 max-w-3xl leading-relaxed">
+          <p><span className="font-semibold">It is built from your register.</span> Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm's coordinates in the member's details. Nothing is kept twice.</p>
+          <p><span className="font-semibold">What a farm needs is its location.</span> A GPS point is enough for a farm of up to 4 hectares, with its size in hectares (without a size, 4 hectares is assumed, as the EU does). A farm over 4 hectares needs its boundary. A member without a location is on the register but is not checked, and the page says so.</p>
+          <p><span className="font-semibold">The rules are the EU's.</span> Every location is checked by the rules of the EU information system before it is saved: longitude and latitude in range, six decimals, boundaries closed with no holes or crossing sides. A point is checked over a circle of the farm's size around it.</p>
+          <p><span className="font-semibold">Then Check all parcels</span> measures, for each farm, the forest at the end of 2020, tree cover lost since, and overlap with protected areas. Each member takes the worst result of their farms. Download for the EU system gives the farms as the file the EU system accepts.</p>
+        </div>
+      </details>
       {summary?.last_check && (
         <p className="text-sm text-gray-600">
           Last check: {new Date(summary.last_check.created_at).toLocaleString()}, {summary.last_check.parcels} parcels, {summary.last_check.status === 'done' ? 'finished' : summary.last_check.status}.
@@ -126,7 +135,10 @@ const EudrPassportPage = () => {
                       <td className="px-5 py-3 text-gray-700">{m.group_name || '—'}</td>
                       <td className="px-5 py-3 font-mono text-gray-700">{m.parcels_count ?? 0}</td>
                       <td className="px-5 py-3 font-mono text-gray-700">{m.area_ha != null ? `${Number(m.area_ha).toFixed(2)} ha` : '—'}</td>
-                      <td className="px-5 py-3"><StatusPill tone={tone}>{label}</StatusPill></td>
+                      <td className="px-5 py-3">
+                        <StatusPill tone={tone}>{label}</StatusPill>
+                        {!(m.parcels_count > 0) && <p className="mt-1 text-xs text-gray-600">No location yet: add the farm in Members and parcels.</p>}
+                      </td>
                     </tr>
                   );
                 })}
