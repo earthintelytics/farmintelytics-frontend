@@ -1,5 +1,5 @@
 /**
- * The report page of one screened file (EUDR "Upload plots"): opens over the page that listed it, with a Back
+ * The report page of one screened file (EUDR "Screen a file"): opens over the page that listed it, with a Back
  * button. Shows the file's summary and every plot's result, and downloads it as a FarmIntelytics PDF, as the table
  * (CSV) and as the EU information system's GeoJSON. A file still running shows its percentage and time left.
  * Backend: monitoring/router/eudr_screen.py (GET /eudr/screen/{id}, /geojson) and GET /tasks/{id}.
@@ -149,6 +149,8 @@ export default function ScreeningReport({ id, onBack }) {
   const [busy, setBusy] = useState('');
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [focusRef, setFocusRef] = useState(null);
+  const [mapExpanded, setMapExpanded] = useState(false);
 
   const running = !report || report.status === 'queued' || report.status === 'running';
   useEffect(() => {
@@ -230,7 +232,7 @@ export default function ScreeningReport({ id, onBack }) {
               </button>
             ))}
           </div>
-          <ScreeningMap rows={rows} />
+          {/* Search & filter above the map and table */}
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
               <Search size={15} className="text-gray-400" />
@@ -242,22 +244,36 @@ export default function ScreeningReport({ id, onBack }) {
             </select>
             <span className="text-sm text-gray-500">{rows.length} of {report.results.length} plots</span>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[36rem] overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0"><tr>{['Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-4 py-3 bg-white">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-gray-100">
-                {rows.map((r, n) => (
-                  <tr key={n}>
-                    <td className="px-4 py-2.5 font-semibold text-gray-900">{r.ref}</td>
-                    <td className="px-4 py-2.5 text-gray-700">{r.producer || '—'}</td>
-                    <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{r.country || '—'}</td>
-                    <td className="px-4 py-2.5 font-mono text-gray-700 whitespace-nowrap">{r.area_ha != null ? `${r.area_ha} ha` : '—'}{r.geolocation === 'point' ? ' (point)' : ''}</td>
-                    <td className={`px-4 py-2.5 font-semibold whitespace-nowrap ${(STATUS[r.status] || STATUS.not_checked)[1]}`}>{(STATUS[r.status] || STATUS.not_checked)[0]}</td>
-                    <td className="px-4 py-2.5 text-gray-600 min-w-[16rem]">{r.reason}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+          {/* Balanced side-by-side: table on the left, map on the right (or full-width when expanded) */}
+          <div className={`grid grid-cols-1 gap-6 items-start ${mapExpanded ? '' : 'xl:grid-cols-12'}`}>
+            <div className={mapExpanded ? 'order-2' : 'xl:col-span-6 order-2 xl:order-1'}>
+              <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[38rem] overflow-y-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{['Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why'].map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {rows.map((r, n) => (
+                      <tr
+                        key={n}
+                        onClick={() => setFocusRef(r.ref)}
+                        className={`cursor-pointer hover:bg-gray-50 transition-colors ${focusRef === r.ref ? 'bg-green-50/70' : ''}`}
+                        title="Click to focus on map"
+                      >
+                        <td className="px-3.5 py-2.5 font-semibold text-gray-900 whitespace-nowrap">{r.ref}</td>
+                        <td className="px-3.5 py-2.5 text-gray-700">{r.producer || '—'}</td>
+                        <td className="px-3.5 py-2.5 text-gray-700 whitespace-nowrap">{r.country || '—'}</td>
+                        <td className="px-3.5 py-2.5 font-mono text-gray-700 whitespace-nowrap">{r.area_ha != null ? `${r.area_ha} ha` : '—'}{r.geolocation === 'point' ? ' (point)' : ''}</td>
+                        <td className={`px-3.5 py-2.5 font-semibold whitespace-nowrap ${(STATUS[r.status] || STATUS.not_checked)[1]}`}>{(STATUS[r.status] || STATUS.not_checked)[0]}</td>
+                        <td className="px-3.5 py-2.5 text-gray-600 min-w-[14rem]">{r.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className={mapExpanded ? 'order-1' : 'xl:col-span-6 xl:sticky xl:top-4 order-1 xl:order-2'}>
+              <ScreeningMap rows={rows} focusRef={focusRef} expanded={mapExpanded} onToggleExpand={() => setMapExpanded((v) => !v)} />
+            </div>
           </div>
           <p className="text-xs text-gray-500">A check from satellite maps, not a due diligence statement: confirm flagged plots on the ground. {(report.sources || []).map((s) => s.name).join(' · ')}</p>
         </>

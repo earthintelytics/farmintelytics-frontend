@@ -1,7 +1,7 @@
 /**
  * "Upload plots" (EUDR pages): upload plots that need not be registered, as GeoJSON (polygons or points) or as a
  * CSV of GPS points whose columns are matched to ours; the file is checked by the EU rules first, then every valid
- * plot gets the deforestation check. Results download as CSV and as the EU information system's GeoJSON.
+ * plot gets the deforestation check. Results open on their own report page (map, PDF, CSV, EU GeoJSON).
  * Backend: monitoring/router/eudr_screen.py.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -13,16 +13,45 @@ import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
-// Our template for a CSV of points.
+const CROP_IDS = new Set(CROPS.map(([v]) => v));
+const normCrop = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, '_');
+
+// Our template for a CSV of points (includes commodity so the file is self-contained).
 const COLUMNS = [
   { name: 'ref', label: 'Plot reference', required: false, aliases: ['id', 'plot', 'plot id', 'farm id', 'code'] },
   { name: 'latitude', label: 'Latitude', required: true, aliases: ['lat', 'y', 'gps latitude'] },
   { name: 'longitude', label: 'Longitude', required: true, aliases: ['lon', 'lng', 'long', 'x', 'gps longitude'] },
   { name: 'area_ha', label: 'Area (hectares, up to 4)', required: false, aliases: ['area', 'hectares', 'ha', 'size'] },
+  { name: 'commodity', label: 'Commodity / crop', required: false, aliases: ['crop', 'product', 'eudr_commodity'] },
   { name: 'producer_name', label: 'Farmer name', required: false, aliases: ['farmer', 'name', 'producer'] },
   { name: 'producer_country', label: 'Country code (e.g. NG)', required: false, aliases: ['country'] },
 ];
-const TEMPLATE = 'ref,latitude,longitude,area_ha,producer_name,producer_country\nfarm-001,7.881234,8.331234,1.5,Ada Obi,NG\n';
+
+const CSV_TEMPLATE = 'ref,latitude,longitude,area_ha,commodity,producer_name,producer_country\nfarm-001,7.881234,8.331234,1.5,cocoa,Ada Obi,NG\n';
+const GEOJSON_POINT_TEMPLATE = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { ref: 'farm-001', commodity: 'cocoa', Area: 1.5, ProducerName: 'Ada Obi', ProducerCountry: 'NG', ProductionPlace: 'Ondo State' },
+      geometry: { type: 'Point', coordinates: [8.331234, 7.881234] },
+    },
+  ],
+}, null, 2);
+const GEOJSON_POLYGON_TEMPLATE = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { ref: 'estate-001', commodity: 'cocoa', ProducerName: 'Ada Obi', ProducerCountry: 'NG', ProductionPlace: 'Ondo State' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[[5.250000, 6.250000], [5.252500, 6.250000], [5.252500, 6.252500], [5.250000, 6.252500], [5.250000, 6.250000]]],
+      },
+    },
+  ],
+}, null, 2);
+
 const save = (name, blob) => {
   const url = URL.createObjectURL(blob);
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
@@ -40,6 +69,7 @@ const toPoints = (rows) => ({
       properties: {
         ref: r.ref || `row ${i + 2}`,
         ...(area != null && !Number.isNaN(area) ? { Area: area } : {}),
+        ...(r.commodity ? { commodity: normCrop(r.commodity) } : {}),
         ...(r.producer_name ? { ProducerName: r.producer_name } : {}),
         ...(r.producer_country ? { ProducerCountry: r.producer_country.trim().toUpperCase() } : {}),
       },
@@ -61,7 +91,6 @@ export default function EudrScreenPage() {
   const loadPast = useCallback(() => serviceCall('/eudr/screen').then((r) => setPast(r.data)).catch((e) => setError(e.message)), []);
   useEffect(() => { loadPast(); }, [loadPast]);
 
-
   const choose = async (f) => {
     setError(''); setChecked(null); setFile(null);
     if (!f) return;
@@ -70,10 +99,24 @@ export default function EudrScreenPage() {
     if (/\.csv$/i.test(f.name)) {
       const { headers, rows } = parseCsv(text);
       if (!rows.length) { setError('The file has no rows.'); return; }
-      setMapping(suggestMapping(COLUMNS, headers));
+      const m = suggestMapping(COLUMNS, headers);
+      setMapping(m);
+      if (!commodity && m.commodity) {
+        const firstCrop = normCrop(rows[0]?.[m.commodity]);
+        if (CROP_IDS.has(firstCrop)) setCommodity(firstCrop);
+      }
       setFile({ name: f.name, headers, rows });
     } else {
-      try { setFile({ name: f.name, geojson: JSON.parse(text) }); } catch { setError('This is not a GeoJSON or CSV file we can read.'); }
+      try {
+        const gj = JSON.parse(text);
+        if (!commodity) {
+          const feats = gj?.type === 'FeatureCollection' ? (gj.features || []) : (gj?.type === 'Feature' ? [gj] : []);
+          const rawCrop = feats[0]?.properties?.commodity ?? feats[0]?.properties?.crop ?? gj?.commodity;
+          const firstCrop = normCrop(rawCrop);
+          if (CROP_IDS.has(firstCrop)) setCommodity(firstCrop);
+        }
+        setFile({ name: f.name, geojson: gj });
+      } catch { setError('This is not a GeoJSON or CSV file we can read.'); }
     }
   };
 
@@ -96,7 +139,7 @@ export default function EudrScreenPage() {
   };
   const show = (id) => setOpen({ id });
 
-  // A file is opened as its own page (results, PDF, table), with Back to this one.
+  // A file is opened as its own page (results, map, PDF, table), with Back to this one.
   if (open) return <ScreeningReport id={open.id} onBack={() => { setOpen(null); loadPast(); }} />;
 
   const errors = checked?.issues.filter((i) => i.severity === 'error') || [];
@@ -111,7 +154,7 @@ export default function EudrScreenPage() {
 
       <Card className="p-5 sm:p-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Crop" hint="The crop decides the rules: for every crop except cattle, a GPS point stands for a plot of up to 4 ha.">
+          <Field label="Crop" hint="The crop decides the rules: for every crop except cattle, a GPS point stands for a plot of up to 4 ha. Auto-filled if your file includes a commodity column.">
             <select value={commodity} onChange={(e) => { setCommodity(e.target.value); setChecked(null); }} className={inputCls}>
               <option value="">Choose the crop</option>
               {CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -121,9 +164,19 @@ export default function EudrScreenPage() {
             <input type="file" accept=".geojson,.json,.csv" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ''; }} className={inputCls} />
           </Field>
         </div>
-        <button type="button" onClick={() => save('eudr_points_template.csv', new Blob([TEMPLATE], { type: 'text/csv' }))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
-          <Download size={14} />CSV template for GPS points
-        </button>
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Templates</span>
+          <button type="button" onClick={() => save('eudr_points_template.csv', new Blob([CSV_TEMPLATE], { type: 'text/csv' }))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
+            <Download size={14} />CSV (GPS points)
+          </button>
+          <button type="button" onClick={() => save('eudr_points_template.geojson', new Blob([GEOJSON_POINT_TEMPLATE], { type: 'application/geo+json' }))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
+            <Download size={14} />GeoJSON (GPS points)
+          </button>
+          <button type="button" onClick={() => save('eudr_polygons_template.geojson', new Blob([GEOJSON_POLYGON_TEMPLATE], { type: 'application/geo+json' }))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
+            <Download size={14} />GeoJSON (polygons)
+          </button>
+        </div>
 
         {file && (
           <div className="space-y-4 border-t border-gray-100 pt-4">
@@ -142,6 +195,7 @@ export default function EudrScreenPage() {
             )}
             <SecondaryButton onClick={checkFile} disabled={!!busy || missing.length > 0 || !commodity}><Upload size={15} />{busy === 'validate' ? 'Checking the file…' : 'Check the file'}</SecondaryButton>
             {missing.length > 0 && <p className="text-sm text-amber-800">Choose the column for: {missing.map((c) => c.label.toLowerCase()).join(', ')}.</p>}
+            {!commodity && <p className="text-sm text-amber-800">Choose the crop above before checking the file.</p>}
           </div>
         )}
 
