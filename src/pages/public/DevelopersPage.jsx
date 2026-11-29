@@ -211,22 +211,6 @@ export default function DevelopersPage() {
               What FarmIntelytics covers — and what stays with you
             </H2>
 
-            {/* Clean borderless summary strip */}
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-[#F3F8EF] px-5 py-4">
-                <p className="font-mono text-2xl font-medium text-[#034321]">4</p>
-                <p className="mt-1 text-sm text-[#1E293B]">Satellite &amp; GIS checks automated by FarmIntelytics</p>
-              </div>
-              <div className="rounded-2xl bg-[#F8FAFC] px-5 py-4">
-                <p className="font-mono text-2xl font-medium text-[#0A224E]">2</p>
-                <p className="mt-1 text-sm text-[#1E293B]">Shared handoffs (evidence &amp; EU TRACES file)</p>
-              </div>
-              <div className="rounded-2xl bg-[#F8FAFC] px-5 py-4">
-                <p className="font-mono text-2xl font-medium text-[#64748B]">5</p>
-                <p className="mt-1 text-sm text-[#1E293B]">Legal, audit &amp; filing steps owned by the operator</p>
-              </div>
-            </div>
-
             {/* Matrix table — pure white canvas, zero borders, whisper tints */}
             <div className="overflow-x-auto rounded-2xl bg-white">
               <table className="w-full text-left text-sm border-collapse">
