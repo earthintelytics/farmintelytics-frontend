@@ -29,6 +29,18 @@ const PRODUCTS = [
   },
 ];
 
+const EUDR_SCOPE = [
+  ["Geolocation in the EU's format", 'Yes', "Checked by the EU information system's rules: points only up to 4 ha, closed polygons with no holes, 6 decimals. Exports the EU-ready GeoJSON file."],
+  ['No deforestation after 31 Dec 2020', 'Yes, from maps', "Forest at the end of 2020 from the EU's own reference map (JRC GFC2020, 10 m) and yearly tree-cover loss from 2021 (Hansen/UMD, 30 m)."],
+  ['Protected areas', 'Yes', 'Checked against the World Database on Protected Areas (WDPA) and statutory reserves uploaded by our team.'],
+  ['Country of production', 'Yes', 'Every plot is placed in its country and checked against its declared ISO country code.'],
+  ['Forest degradation', 'No', 'We measure tree-cover loss, not whether a standing forest was thinned or degraded.'],
+  ['Legal production (land rights, labour, human rights, tax)', 'No', 'Document and audit requirements under producing-country law — not satellite data. These stay with the operator.'],
+  ['Risk assessment & mitigation record', 'No', 'We provide the spatial evidence and report that feed into your written risk assessment.'],
+  ['Submitting the due diligence statement', 'No', 'The operator submits the statement in the EU Information System (TRACES) using our exported file.'],
+  ['Traceability, quantities & 5-year record keeping', 'No', 'Managed in your ERP or compliance register alongside our screening outputs.'],
+];
+
 const PLOT = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ref":"farm-1001","ProducerName":"Ada Obi","ProducerCountry":"NG"},"geometry":{"type":"Polygon","coordinates":[[[8.330123,7.880456],[8.331223,7.880456],[8.331223,7.881556],[8.330123,7.881556],[8.330123,7.880456]]]}}]}';
 
 const SAMPLES = {
@@ -159,8 +171,62 @@ export default function DevelopersPage() {
                   <ul className="mt-4 space-y-1.5 text-sm text-gray-700">
                     {p.facts.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{f}</li>)}
                   </ul>
+                  {p.code === 'eudr-check' && (
+                    <a href="#eudr-scope" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand-primary)] hover:underline">
+                      Read full EUDR scope <ArrowRight size={15} />
+                    </a>
+                  )}
                 </article>
               ))}
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <H2
+              id="eudr-scope"
+              kicker="EUDR scope"
+              text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. You get a report and the EU-ready file. Legal checks and submitting the statement stay with you, and our evidence feeds into them."
+            >
+              What our EUDR check covers — and what stays with you
+            </H2>
+            <div className="overflow-x-auto rounded-2xl bg-[#F8FAFC]">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="bg-[#F3F8EF] text-xs uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3.5 font-medium">EUDR requirement</th>
+                    <th className="px-5 py-3.5 font-medium whitespace-nowrap">Covered?</th>
+                    <th className="px-5 py-3.5 font-medium">How FarmIntelytics handles it</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EUDR_SCOPE.map(([part, covered, how], idx) => (
+                    <tr key={part} className={idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'}>
+                      <td className="px-5 py-3.5 font-medium text-gray-900">{part}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${covered === 'No' ? 'bg-gray-100 text-gray-600' : 'bg-[#F3F8EF] text-[#034321]'}`}>
+                          {covered}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-gray-600 leading-relaxed">{how}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl bg-[#F8FAFC] p-6">
+                <h3 className="font-display text-base font-medium text-gray-900">Cocoa grown under shade (agroforestry)</h3>
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                  Under the EUDR, cocoa grown under shade trees is an agricultural plantation, not forest — shaded cocoa planted before 2021 is compliant.
+                  However, satellites can read shade canopies as forest in 2020 and flag shade-tree thinning as loss. Shaded cocoa plots can therefore be flagged for review and should be confirmed on the ground.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#F8FAFC] p-6">
+                <h3 className="font-display text-base font-medium text-gray-900">Rivers, fertilizer and water</h3>
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                  Rivers, buffer zones and fertilizer use are not part of the EUDR deforestation test (they sit under national environmental law or separate certification schemes). Our EUDR check focuses strictly on geolocation validity, the 31 December 2020 forest cut-off, and protected areas.
+                </p>
+              </div>
             </div>
           </section>
 
