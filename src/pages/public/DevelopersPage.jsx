@@ -296,24 +296,6 @@ export default function DevelopersPage() {
             </ol>
           </section>
 
-          <section className="space-y-6">
-            <H2 id="reference" kicker="Reference" text="Every endpoint, field, parameter, example request and response, error code, the webhook signature and how charging works are in the API reference. Two views of the same reference:">Everything else is in the reference</H2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <a href={`${BASE}/redoc`} target="_blank" rel="noreferrer" className="group rounded-2xl border border-gray-200 p-6 hover:border-[var(--brand-primary)]">
-                <BookOpen size={22} className="text-[var(--brand-primary)]" />
-                <h3 className="mt-3 font-display text-lg font-semibold">Read the API reference</h3>
-                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">The full reference as a document, section by section, with every example. Start here.</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)]">Open the reference<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></span>
-              </a>
-              <a href={`${BASE}/docs`} target="_blank" rel="noreferrer" className="group rounded-2xl border border-gray-200 p-6 hover:border-[var(--brand-primary)]">
-                <Terminal size={22} className="text-[var(--brand-primary)]" />
-                <h3 className="mt-3 font-display text-lg font-semibold">Try it in Swagger</h3>
-                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">Press Authorize, add your test key, and send real requests from the page.</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)]">Open Swagger<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></span>
-              </a>
-            </div>
-          </section>
-
           <section className="rounded-2xl border border-gray-200 bg-[#F7F9F7] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
               <h2 className="font-display text-xl font-semibold text-gray-900">Ready to build?</h2>
