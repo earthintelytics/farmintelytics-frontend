@@ -150,7 +150,7 @@ export default function EudrScreenPage() {
 
   return (
     <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Upload plots" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
+      <PageHeader title="Upload plots" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots per upload (no hectare cap on polygons; larger portfolios can be sent in batches or via the API)." />
       <EudrCoverageInfo />
       {error && <ErrorNote message={error} />}
 

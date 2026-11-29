@@ -20,7 +20,7 @@ const PRODUCTS = [
   {
     code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr',
     text: 'Send each plot as its boundary (a polygon), or as a point for a plot of up to 4 ha, as the EU allows. For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
-    facts: ['Batch uploads: up to 1,000 plots in one request', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result'],
+    facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result'],
   },
   {
     code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability',
@@ -55,6 +55,10 @@ const EUDR_FAQS = [
   [
     'When can I send a GPS point instead of a polygon?',
     'Following the EU Information System (TRACES) rules, a single GPS point is accepted for plots up to 4 hectares (and for cattle establishments of any size). Any plot over 4 hectares for cocoa, oil palm, coffee, rubber, soya or wood must be supplied as a closed polygon.',
+  ],
+  [
+    'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
+    'The 1,000-plot default is a per-batch plot count, not a hectare cap — a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
   ],
   [
     'Is the FarmIntelytics report a legal EU Due Diligence Statement?',

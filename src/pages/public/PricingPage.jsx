@@ -119,7 +119,7 @@ export default function PricingPage() {
     { key: 'mon', img: '/crops/groundnut.webp', title: 'Crop monitoring', price: MON_PER_HA, unit: 'a hectare a month', who: 'For farms, estates and co-operatives',
       points: ['Every field watched from space, every few days', 'Crop health, water and weather advice in plain words', 'Alerts when a field needs a visit', 'Reports for your team, buyers and lenders', 'The phone app for your field teams'] },
     { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'a hectare checked', who: 'API, for farms and co-operatives',
-      points: ['Batch uploads: up to 1,000 plots in one request', 'Plot boundaries, or GPS points for plots up to 4 ha', 'Pass, review or fail for every plot', 'Forest in 2020, loss since and its year', 'Protected-area overlap', 'A GeoJSON file for the EU information system'] },
+      points: ['Batch uploads: 1,000 plots per batch by default (higher limits available per plan)', 'Plot boundaries (any hectare size), or GPS points for plots up to 4 ha', 'Pass, review or fail for every plot', 'Forest in 2020, loss since and its year', 'Protected-area overlap', 'A GeoJSON file for the EU information system'] },
     { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'a hectare checked', who: 'API, before you plant',
       points: ['How well each plot suits the crop', 'What limits it: rain, soil, slope, heat', 'A full PDF report for every check', 'Charged on the area you check'] },
     // Any other API plan the admin publishes (for example a crop monitoring API) shows here with its own name.
