@@ -180,6 +180,24 @@ export default function DevelopersPage() {
       <div className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <main className="min-w-0 space-y-16">
           <section className="space-y-6">
+            <H2 id="quickstart" kicker="Quickstart" text="Four calls from a test key to a result.">From zero to a result</H2>
+            <ol className="grid gap-4 sm:grid-cols-2">
+              {[
+                ['1', 'Get a test key', 'We set up your account and send a fi_test_ key. Test keys run the real check, free: 10 test requests, each up to 1 ha.'],
+                ['2', 'Validate your file', 'POST /eudr/validate tells you, plot by plot, what the EU rules would refuse and why. It costs nothing.'],
+                ['3', 'Send the plots', 'POST /eudr/checks (or /suitability/checks) answers 202 with a check id. Send an Idempotency-Key so a retry is never run twice.'],
+                ['4', 'Read the result', 'Poll GET …/checks/{id} until status is done, or let us call your webhook. Most checks finish in seconds to minutes.'],
+              ].map(([n, t, x]) => (
+                <li key={n} className="rounded-2xl border border-gray-200 p-5">
+                  <span className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {n}</span>
+                  <p className="mt-1 font-semibold text-gray-900">{t}</p>
+                  <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{x}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="space-y-6">
             <H2 id="products" kicker="Products" text="Each product is switched on per account, priced per hectare from a prepaid wallet. More services join the same API, keys and wallet.">What you can call</H2>
             <div className="grid gap-4 md:grid-cols-2">
               {PRODUCTS.map((p) => (
@@ -276,24 +294,6 @@ export default function DevelopersPage() {
                 ))}
               </div>
             </div>
-          </section>
-
-          <section className="space-y-6">
-            <H2 id="quickstart" kicker="Quickstart" text="Four calls from a test key to a result.">From zero to a result</H2>
-            <ol className="grid gap-4 sm:grid-cols-2">
-              {[
-                ['1', 'Get a test key', 'We set up your account and send a fi_test_ key. Test keys run the real check, free: 10 test requests, each up to 1 ha.'],
-                ['2', 'Validate your file', 'POST /eudr/validate tells you, plot by plot, what the EU rules would refuse and why. It costs nothing.'],
-                ['3', 'Send the plots', 'POST /eudr/checks (or /suitability/checks) answers 202 with a check id. Send an Idempotency-Key so a retry is never run twice.'],
-                ['4', 'Read the result', 'Poll GET …/checks/{id} until status is done, or let us call your webhook. Most checks finish in seconds to minutes.'],
-              ].map(([n, t, x]) => (
-                <li key={n} className="rounded-2xl border border-gray-200 p-5">
-                  <span className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {n}</span>
-                  <p className="mt-1 font-semibold text-gray-900">{t}</p>
-                  <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{x}</p>
-                </li>
-              ))}
-            </ol>
           </section>
 
           <section className="rounded-2xl border border-gray-200 bg-[#F7F9F7] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
