@@ -23,7 +23,7 @@ const LandingFooter = () => {
             <span className="font-display text-lg font-bold tracking-tight text-gray-900">FarmIntelytics</span>
           </button>
           <p className="mt-4 text-sm leading-relaxed max-w-xs text-gray-600">
-            Satellite insight for farms, estates and co-operatives, in plain words. Built by Earthintelytics.
+            Satellite insight for farms, estates and co-operatives. Built by Earthintelytics.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="button" onClick={() => navigate('/contact')}
