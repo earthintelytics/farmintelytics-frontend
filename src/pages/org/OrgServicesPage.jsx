@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Code2 } from 'lucide-react';
+import { ArrowRight, Code2, Wallet } from 'lucide-react';
 import { Empty } from '../../farmintelytics-admin/components/ui';
 import { paths } from '../../routes/paths';
 import { licensedServices, SERVICE_TABS } from './orgProfile';
@@ -13,11 +13,13 @@ const OrgServicesPage = ({ profile }) => {
   const [tab, setTab] = useState('all');
   const services = licensedServices(profile);
   const first = (profile.fullName || '').split(' ')[0];
-  // Developer (the API) is one of the services: it counts like the others and has its own API tab.
+  // Account (wallet, usage and, for API customers, keys) is one of the services: the EUDR check and the EUDR passport
+  // are paid from the same wallet, so it shows for them too, not only for API customers.
   const hasApi = (profile.modules || []).some((m) => String(m).endsWith('-api'));
-  const total = services.length + (hasApi ? 1 : 0);
-  const tabs = [...SERVICE_TABS, { id: 'api', label: 'API' }]
-    .map((t) => ({ ...t, count: t.id === 'all' ? total : t.id === 'api' ? (hasApi ? 1 : 0) : services.filter((s) => s.group === t.id).length }))
+  const hasWallet = hasApi || services.some((s) => s.id === 'eudr-check' || s.id === 'smallholder-eudr');
+  const total = services.length + (hasWallet ? 1 : 0);
+  const tabs = [...SERVICE_TABS, { id: 'api', label: 'Account' }]
+    .map((t) => ({ ...t, count: t.id === 'all' ? total : t.id === 'api' ? (hasWallet ? 1 : 0) : services.filter((s) => s.group === t.id).length }))
     .filter((t) => t.id === 'all' || t.count > 0);
   const shown = tab === 'all' ? services : tab === 'api' ? [] : services.filter((s) => s.group === tab);
   // Licensed crops with no estate blocks yet are marked, so nobody opens an empty dashboard expecting data.
@@ -87,15 +89,15 @@ const OrgServicesPage = ({ profile }) => {
               </div>
             </button>
           ))}
-          {hasApi && (tab === 'all' || tab === 'api') && (
+          {hasWallet && (tab === 'all' || tab === 'api') && (
             <button type="button" onClick={() => navigate(paths.orgDeveloper(profile.tenant))}
               className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
               <div className="w-full h-40 bg-[#F5FAF3] border-b border-[#E3EFDF] flex items-center justify-center">
-                <span className="w-16 h-16 rounded-2xl bg-white border border-[#E3EFDF] text-[var(--brand-primary)] flex items-center justify-center"><Code2 size={30} /></span>
+                <span className="w-16 h-16 rounded-2xl bg-white border border-[#E3EFDF] text-[var(--brand-primary)] flex items-center justify-center">{hasApi ? <Code2 size={30} /> : <Wallet size={30} />}</span>
               </div>
               <div className="flex-1 flex flex-col p-5">
-                <h3 className="font-display text-base font-semibold text-gray-900">Developer and API</h3>
-                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed flex-1">Use FarmIntelytics checks from your own software: your keys, wallet, usage and the API reference.</p>
+                <h3 className="font-display text-base font-semibold text-gray-900">Account</h3>
+                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed flex-1">{hasApi ? 'Your wallet, what each check cost and how to top up, plus your API keys and reference for using FarmIntelytics checks from your own software.' : 'Your wallet: the balance, what each EUDR check cost and how to top up.'}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
                   Open <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </span>

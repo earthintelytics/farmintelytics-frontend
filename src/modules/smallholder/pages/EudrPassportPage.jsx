@@ -4,6 +4,7 @@ import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary,
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
+import EudrCoverageInfo from '../../services/EudrCoverageInfo';
 
 /**
  * EUDR passport: per member, the geolocation and deforestation-check result a
@@ -90,9 +91,10 @@ const EudrPassportPage = () => {
       {quote && (
         <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-amber-300 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
           Checking {quoteLoader.data.parcels} farm{quoteLoader.data.parcels === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
-          {short ? ' The balance is not enough: top up your wallet by bank transfer, quoting your payment reference.' : ' You are charged only for the area really checked.'}
+          {short ? ' The balance is not enough: top up your wallet by bank transfer, quoting the payment reference shown under Account.' : ' You are charged only for the area really checked.'}
         </p>
       )}
+      <EudrCoverageInfo />
       <details className="rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm text-gray-700">
         <summary className="cursor-pointer font-semibold text-gray-900">How the passport is made, and what each farm needs</summary>
         <div className="mt-3 space-y-2 max-w-3xl leading-relaxed">

@@ -11,6 +11,7 @@ import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton
 import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
+import EudrCoverageInfo from './EudrCoverageInfo';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
 const CROP_IDS = new Set(CROPS.map(([v]) => v));
@@ -150,6 +151,7 @@ export default function EudrScreenPage() {
   return (
     <div className="p-4 sm:p-10 space-y-8">
       <PageHeader title="Upload plots" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots in a file." />
+      <EudrCoverageInfo />
       {error && <ErrorNote message={error} />}
 
       <Card className="p-5 sm:p-6 space-y-5">
@@ -216,7 +218,7 @@ export default function EudrScreenPage() {
             {quote && (
               <p className={`text-sm ${short ? 'text-amber-900' : 'text-gray-700'}`}>
                 Screening {checked.valid} plot{checked.valid === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
-                {short ? ' The balance is not enough: top up by bank transfer, quoting your payment reference.' : ' You are charged only for the area really checked.'}
+                {short ? ' The balance is not enough: top up by bank transfer, quoting the payment reference shown under Account.' : ' You are charged only for the area really checked.'}
               </p>
             )}
             <PrimaryButton onClick={start} disabled={!!busy || !checked.valid || short}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : `Screen ${checked.valid} plot${checked.valid === 1 ? '' : 's'}${quote ? ` for ${naira(quote.cost_minor)}` : ''}`}</PrimaryButton>

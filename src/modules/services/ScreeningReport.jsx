@@ -11,6 +11,7 @@ import { API_BASE } from '../../services/apiBase';
 import { PageHeader, Card, ErrorNote, SecondaryButton, PrimaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import ScreeningMap from './ScreeningMap';
+import EudrCoverageInfo from './EudrCoverageInfo';
 
 const STATUS = {
   pass: ['No deforestation found', 'text-green-800', [22, 101, 52]],
@@ -251,12 +252,12 @@ async function buildPdf(report) {
   }
 
   // ── 7. Methodology Note & Footer ───────────────────────────────────────────
-  const noteY = H - 28;
+  const noteY = H - 40;
   doc.setFillColor(248, 250, 252);
-  doc.roundedRect(M, noteY, CW, 14, 2, 2, 'F');
+  doc.roundedRect(M, noteY, CW, 26, 2, 2, 'F');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(71, 85, 105);
   const sources = (report.sources || []).map((s) => s.name).join(' · ') || 'JRC GFC2020 · Hansen/UMD Global Forest Change · WDPA Protected Areas';
-  const noteText = `Satellite screening summary (not a formal EU due diligence statement). Plot-level records are provided in the accompanying CSV and EU GeoJSON exports. Data sources: ${sources}.`;
+  const noteText = `Covers: plot locations against the EU geolocation rules, forest at 31 December 2020, tree-cover loss since 2021, and protected areas. Not covered: legal production, forest degradation, or the due diligence statement itself. This is a satellite screening, not a formal EU due diligence statement: confirm flagged plots on the ground (cocoa grown under shade can be flagged for review). Plot-level records are in the accompanying CSV and EU GeoJSON exports. Data sources: ${sources}.`;
   doc.text(doc.splitTextToSize(noteText, CW - 8), M + 4, noteY + 5);
 
   doc.setFontSize(7.8); doc.setTextColor(148, 163, 184);
@@ -432,6 +433,7 @@ export default function ScreeningReport({ id, onBack }) {
             </div>
           </div>
           <p className="text-xs text-gray-500">A check from satellite maps, not a due diligence statement: confirm flagged plots on the ground. {(report.sources || []).map((s) => s.name).join(' · ')}</p>
+          <EudrCoverageInfo />
         </>
       )}
     </div>

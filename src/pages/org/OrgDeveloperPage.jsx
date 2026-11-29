@@ -85,6 +85,10 @@ function Statement({ entries }) {
 
 export default function OrgDeveloperPage({ profile }) {
   const isAdmin = profile.role === 'admin';
+  // The page is the organisation's Account: the wallet every paid check draws from (EUDR check, EUDR passport, the API).
+  // Keys, callback and the API guide are only for organisations that use the API.
+  const hasApi = (profile.modules || []).some((m) => String(m).endsWith('-api'));
+  const subpages = hasApi ? SUBPAGES : SUBPAGES.filter((s) => s.id === 'overview' || s.id === 'transactions');
   const confirm = useConfirm();
   const [page, setPage] = useState(() => (SUBPAGES.some((s) => s.id === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'overview'));
   const [month, setMonth] = useState(thisMonth);
@@ -137,16 +141,18 @@ export default function OrgDeveloperPage({ profile }) {
       {/* Title */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Developer · API</p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-gray-900 mt-1">The FarmIntelytics API for {profile.name}</h1>
+          <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Account</p>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-gray-900 mt-1">{hasApi ? 'Wallet and API' : 'Wallet'} for {profile.name}</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></a>
-          <a href="/public-api/v1/docs" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></a>
-        </div>
+        {hasApi && (
+          <div className="flex flex-wrap gap-2">
+            <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></a>
+            <a href="/public-api/v1/docs" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></a>
+          </div>
+        )}
       </div>
 
-      {data.status !== 'active' && <Note tone="error">This API account is suspended: calls are refused. Contact FarmIntelytics.</Note>}
+      {data.status !== 'active' && <Note tone="error">This account is suspended: checks and API calls are refused. Contact FarmIntelytics.</Note>}
       {err && <Note tone="error">{err}</Note>}
 
       {/* The money, always at the top */}
@@ -158,17 +164,17 @@ export default function OrgDeveloperPage({ profile }) {
         <Figure tone="sky" label="Hectares checked this month" value={(data.usage?.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
           sub={product ? `${naira(product.price_per_unit_minor, product.currency)} per hectare` : ''}
           tip="The total area of the plots checked with live keys this month. A plot under a hectare counts its fraction." />
-        <Figure tone="amber" label="Free tests used" value={product ? `${used.requests} of ${product.test_max_requests}` : '—'}
+        {hasApi && <Figure tone="amber" label="Free tests used" value={product ? `${used.requests} of ${product.test_max_requests}` : '—'}
           sub={product ? `${Number(used.hectares).toFixed(2)} of ${product.test_units_per_day} ha, up to ${product.test_max_ha_per_request} ha a request` : ''}
           tip="Test keys run the same real check, free, up to your plan's allowance in total (not per day). After that, use a live key.">
           {product && <div className="mt-3 h-2 rounded-sm bg-white/70 border border-[#F6D9A0] overflow-hidden"><div className="h-full bg-[#D97706]" style={{ width: `${testPct}%` }} /></div>}
-        </Figure>
+        </Figure>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
         {/* Sub-pages */}
-        <nav className="lg:sticky lg:top-20 rounded-2xl border border-gray-200 bg-white p-2" aria-label="Developer pages">
-          {SUBPAGES.map(({ id, label, icon: Icon }) => (
+        <nav className="lg:sticky lg:top-20 rounded-2xl border border-gray-200 bg-white p-2" aria-label="Account pages">
+          {subpages.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => setPage(id)}
               className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-left ${page === id ? 'bg-[var(--brand-primary)] text-white font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}>
               <Icon size={16} /> {label}

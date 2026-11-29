@@ -227,6 +227,7 @@ export const SERVICE_CATALOG = {
     overviewText: 'Member parcels and forest-cover change since 31 December 2020.',
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
+      { id: 'members', label: 'Members and parcels' },
       { id: 'screen', label: 'Upload plots' },
       { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'land-restoration', label: 'Land cover change' },
