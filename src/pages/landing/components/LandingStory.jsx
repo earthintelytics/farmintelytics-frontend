@@ -23,7 +23,7 @@ const FLOW = [
 const SERVICES = [
   { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.' },
   { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.' },
-  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show, plot by plot, that no forest was cleared after 2020. Flagged plots are checked on the ground, and each shipment is linked to the farms it came from.' },
+  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', more: '/eudr', text: 'Show, plot by plot, that no forest was cleared after 2020. Flagged plots are checked on the ground, and each shipment is linked to the farms it came from.' },
   { img: '/crops/millet.webp', title: 'Land suitability', text: 'Find out where a crop will grow best before you plant a single seed.' },
   { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.' },
   { img: '/crops/finance.webp', title: 'Carbon and evidence', text: 'How much carbon your land holds and how it has changed, with clear reports for buyers, banks and ESG reporting.' },
@@ -111,6 +111,12 @@ const LandingStory = () => {
                 <div className="p-5">
                   <h3 className="font-display text-lg font-semibold text-gray-900">{s.title}</h3>
                   <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{s.text}</p>
+                  {/* Its own page, in a new tab: the free check and who covers what */}
+                  {s.more && (
+                    <a href={s.more} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline">
+                      Read more and try it free <ArrowRight size={15} />
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
