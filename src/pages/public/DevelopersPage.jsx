@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Code2, Copy, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -18,17 +18,20 @@ const ORIGIN = typeof window !== 'undefined' ? window.location.origin : 'https:/
 
 const PRODUCTS = [
   {
-    code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr',
+    code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr', more: '/eudr',
+    short: 'Pass, review or fail for each plot against the 2020 cut-off, with the file the EU accepts.',
     text: 'Send each plot as its boundary (a polygon), or as a point for a plot of up to 4 ha, as the EU allows. For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
     facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result'],
   },
   {
     code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability',
+    short: 'How well each field suits a crop (FAO S1 to N), what limits it, and a PDF report.',
     text: 'Send fields as polygons and a crop. Each field gets an FAO suitability class from S1 (very suitable) to N (not suitable), the factors that hold it back and how sure the rating is, and you get the designed suitability report as a PDF.',
     facts: ['Slope, rainfall, dry season, temperature, soil pH, water, flooding', '30 m grid, worst limiting factor (FAO)', 'The PDF report of every check, included'],
   },
   {
     code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon',
+    short: 'Biomass, root and soil carbon for each plot, as ranges, for planning and ESG.',
     text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range (IPCC 2019) and its soil carbon in the top 30 cm (ISRIC SoilGrids), in the same response. A planning estimate, not a carbon credit.',
     facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Soil carbon 0–30 cm, SoilGrids 2.0 (250 m map)', 'Sources and limits named in every response', 'For planning and disclosure support; not field-calibrated'],
   },
@@ -192,23 +195,41 @@ export default function DevelopersPage() {
 
           <section className="space-y-6">
             <H2 id="products" kicker="Products" text="Each product is switched on per account, priced per hectare from a prepaid wallet. More services join the same API, keys and wallet.">What you can call</H2>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {/* A catalogue that grows: one short row per product, the detail opens under it. New products add a row,
+                not another tall card. */}
+            <div className="rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden bg-white">
               {PRODUCTS.map((p) => (
-                <article key={p.code} className="rounded-2xl border border-gray-200 p-6 flex flex-col">
-                  <div className="flex items-center gap-3">
-                    <p.icon size={22} className="shrink-0 text-[var(--brand-primary)]" />
-                    <div className="min-w-0"><h3 className="font-display text-lg font-semibold">{p.name}</h3><code className="font-mono text-xs text-gray-500 break-all">{BASE}{p.path}</code></div>
+                <details key={p.code} className="group">
+                  <summary className="list-none cursor-pointer grid gap-2 sm:gap-6 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto] items-center px-5 py-4 hover:bg-[#F7F9F7] [&::-webkit-details-marker]:hidden">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <p.icon size={20} className="shrink-0 text-[var(--brand-primary)]" />
+                      <div className="min-w-0">
+                        <h3 className="font-display text-base font-semibold text-gray-900">{p.name}</h3>
+                        <code className="font-mono text-xs text-gray-500 break-all">{p.path}</code>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 leading-relaxed sm:pl-0 pl-8">{p.short}</p>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand-primary)]">
+                      <span className="group-open:hidden">Details</span><span className="hidden group-open:inline">Less</span>
+                      <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
+                    </span>
+                  </summary>
+                  <div className="px-5 pb-5 pl-[3.25rem] grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+                    <div>
+                      <p className="text-sm text-gray-600 leading-relaxed">{p.text}</p>
+                      <p className="mt-2 font-mono text-xs text-gray-500 break-all">{BASE}{p.path}</p>
+                    </div>
+                    <div>
+                      <ul className="space-y-1.5 text-sm text-gray-700">
+                        {p.facts.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{f}</li>)}
+                      </ul>
+                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                        {p.more && <a href={p.more} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">Read full scope <ArrowRight size={15} /></a>}
+                        <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">API reference <ArrowRight size={15} /></a>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-4 text-sm text-gray-600 leading-relaxed">{p.text}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-gray-700">
-                    {p.facts.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{f}</li>)}
-                  </ul>
-                  {p.code === 'eudr-check' && (
-                    <a href="/eudr" target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand-primary)] hover:underline">
-                      Read full EUDR scope <ArrowRight size={15} />
-                    </a>
-                  )}
-                </article>
+                </details>
               ))}
             </div>
           </section>

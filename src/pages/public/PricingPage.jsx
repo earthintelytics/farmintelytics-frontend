@@ -22,7 +22,7 @@ const ha = (n) => `${Number(n.toFixed(4)).toLocaleString('en-NG')} ha`;
 const rulesFor = (PRICE_PER_HA, test) => [
   { icon: Layers, title: 'Charged on the total area', text: `A request costs the total area of its valid plots × ${PRICE_PER_HA ? naira(PRICE_PER_HA) : 'the price per hectare'}. Fifty small plots cost exactly the same as one plot covering the same land.` },
   { icon: Coins, title: 'Smaller than a hectare? You pay the fraction', text: PRICE_PER_HA ? `A 0.4 ha plot costs 0.4 × ${naira(PRICE_PER_HA)} = ${naira(0.4 * PRICE_PER_HA)}. Nothing is rounded up to a whole hectare.` : 'A 0.4 ha plot costs 0.4 of the price per hectare. Nothing is rounded up to a whole hectare.' },
-  { icon: MapPin, title: 'Polygons, or points up to 4 ha', text: 'A plot sent as its boundary counts as measured. As the EU allows, a plot of up to 4 ha may be a single GPS point: it counts its declared area, or 4 ha when none is given.' },
+  { icon: MapPin, title: 'Polygons, or points up to 4 ha', text: 'A plot sent as its boundary counts as measured. As the EU allows, a plot of up to 4 ha may be a single GPS point: it counts its declared area, or 4 ha when none is given. Send up to 1,000 plots a batch (higher limits by plan).' },
   { icon: Wallet, title: 'From a prepaid wallet', text: 'Top up by bank transfer, quoting your payment reference. Checks draw on the wallet.' },
   { icon: ShieldCheck, title: 'Held, then charged for what was checked', text: 'Sending a check holds its cost. When it finishes, only the area really checked is charged; the rest goes back to your wallet.' },
   { icon: KeyRound, title: 'Build for free', text: `Test keys run the same real check, free: ${test ? `${test.requests} test requests per account, each up to ${test.hectares_per_request} ha` : 'a small allowance per account'}. Pay only when you go live.` },
@@ -118,17 +118,17 @@ export default function PricingPage() {
   const MON_MIN = mon?.minimum_month_minor ? mon.minimum_month_minor / 100 : 0;
   const loading = prices.state === 'loading' || subs.state === 'loading';
   const PLANS = [
-    { key: 'mon', img: '/crops/groundnut.webp', title: 'Crop monitoring', price: MON_PER_HA, unit: 'a hectare a month', who: 'For farms, estates and co-operatives',
-      points: ['Every field watched from space, every few days', 'Crop health, water and weather advice in plain words', 'Alerts when a field needs a visit', 'Reports for your team, buyers and lenders', 'The phone app for your field teams'] },
-    { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'a hectare checked', who: 'In the app and by API',
-      points: ['Batch uploads: 1,000 plots per batch by default (higher limits available per plan)', 'Plot boundaries (any hectare size), or GPS points for plots up to 4 ha', 'Pass, review or fail for every plot', 'Forest in 2020, loss since and its year', 'Protected-area overlap', 'A GeoJSON file for the EU information system'] },
-    { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'a hectare checked', who: 'In the app and by API, before you plant',
-      points: ['How well each plot suits the crop', 'What limits it: rain, soil, slope, heat', 'A full PDF report for every check', 'Charged on the area you check'] },
-    { key: 'carbon', img: '/crops/hero/estimator.webp', title: 'Carbon estimate', price: CARBON_PER_HA, unit: 'a hectare checked', who: 'By API, for planning and ESG',
-      points: ['Biomass and root carbon of each plot, as a range', 'Soil carbon in the top 30 cm', 'Sources and limits in every response', 'A planning estimate, not a carbon credit'] },
+    { key: 'mon', img: '/crops/groundnut.webp', title: 'Crop monitoring', price: MON_PER_HA, unit: 'per hectare, a month', who: 'For farms, estates and co-operatives',
+      points: ['Every field watched from space, every few days', 'Crop health, water and weather advice', 'Alerts, reports and the field team app'] },
+    { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'per hectare checked', who: 'In the app and by API',
+      points: ['Boundaries, or GPS points for plots up to 4 ha', 'Forest in 2020, loss since, protected areas', 'Pass, review or fail, plus the EU GeoJSON file'] },
+    { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'per hectare checked', who: 'In the app and by API, before you plant',
+      points: ['How well each plot suits the crop', 'What limits it: rain, soil, slope, heat', 'A PDF report with every check'] },
+    { key: 'carbon', img: '/crops/hero/estimator.webp', title: 'Carbon estimate', price: CARBON_PER_HA, unit: 'per hectare checked', who: 'By API, for planning and ESG',
+      points: ['Biomass, root and soil carbon (top 30 cm)', 'Sources and limits in every answer', 'A planning estimate, not a carbon credit'] },
     // Any other API plan the admin publishes (for example a crop monitoring API) shows here with its own name.
     ...(prices.data?.data || []).filter((p) => !['eudr-check', 'suitability-check', 'carbon-check'].includes(p.code)).map((p) => ({
-      key: p.code, img: '/crops/field_logs.webp', title: p.name, price: p.price_per_ha_minor / 100, unit: `a ${p.unit || 'hectare'}`, who: 'API',
+      key: p.code, img: '/crops/field_logs.webp', title: p.name, price: p.price_per_ha_minor / 100, unit: `per ${p.unit || 'hectare'}`, who: 'By API',
       points: ['Through the FarmIntelytics API', 'From your prepaid wallet', 'Test keys included'] })),
   ];
   return (
@@ -166,30 +166,42 @@ export default function PricingPage() {
       <main className="flex-1">
         {/* The three ways to pay */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16">
-          <div className={`grid gap-5 ${PLANS.length > 3 ? 'lg:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3'}`}>
-            {PLANS.map((pl) => (
-              <article key={pl.key} className="rounded-3xl border border-[#D8EBD3] bg-white overflow-hidden flex flex-col">
-                <div className="relative h-32">
-                  <img src={pl.img} alt="" data-credit={creditFor(pl.img)} className="absolute inset-0 w-full h-full object-cover" />
-                  <span className="absolute left-4 bottom-4 rounded-lg bg-white/95 px-3 py-1 text-sm font-semibold text-gray-900">{pl.title}</span>
-                </div>
-                <div className="p-6 flex-1 flex flex-col">
-                  <p className="text-xs font-semibold text-[#9A6A00]">{pl.who}</p>
-                  <p className="mt-2 flex items-end gap-2">
-                    {pl.price ? (<><span className="font-display text-5xl font-semibold tracking-tight text-gray-900">{naira(pl.price)}</span><span className="pb-1.5 text-gray-600">{pl.unit}</span></>)
-                      : <span className="font-display text-2xl font-semibold text-gray-900">{loading ? '…' : 'Price on request'}</span>}
-                  </p>
-                  {pl.key === 'mon' && MON_MIN > 0 && <p className="text-xs text-gray-500 mt-1">Minimum {naira(MON_MIN)} a month</p>}
-                  <ul className="mt-5 space-y-2.5 text-sm text-gray-700 flex-1">
-                    {pl.points.map((x) => <li key={x} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}
-                  </ul>
-                  <button type="button" onClick={() => navigate(pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr' ? '/contact' : '/developers')}
-                    className="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
-                    {pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr' ? 'Talk to us' : 'Get a test key'}<ArrowRight size={15} />
-                  </button>
-                </div>
-              </article>
-            ))}
+          {/* Wide, short cards, two a row: the photo on the side, the price next to the name, three points each.
+              Batch sizes, points and the rules of charging are in "How a check is charged" below. */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            {PLANS.map((pl) => {
+              const talk = pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr';
+              return (
+                <article key={pl.key} className="group rounded-2xl border border-[#D8EBD3] bg-white overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:border-[#A9CFA0] transition-colors">
+                  <div className="relative h-32 sm:h-auto overflow-hidden">
+                    <img src={pl.img} alt="" data-credit={creditFor(pl.img)} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                  </div>
+                  <div className="p-5 sm:p-6 flex flex-col">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <h3 className="font-display text-lg font-semibold text-gray-900 leading-snug">{pl.title}</h3>
+                        <p className="mt-0.5 text-xs font-semibold text-[#9A6A00]">{pl.who}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        {pl.price
+                          ? (<><p className="font-display text-3xl font-semibold tracking-tight text-gray-900 tabular-nums leading-none">{naira(pl.price)}</p><p className="mt-1 text-xs text-gray-500 whitespace-nowrap">{pl.unit}</p></>)
+                          : <p className="font-display text-base font-semibold text-gray-900 whitespace-nowrap">{loading ? '…' : 'Price on request'}</p>}
+                      </div>
+                    </div>
+                    {pl.key === 'mon' && MON_MIN > 0 && <p className="mt-1 text-xs text-gray-500 text-right">Minimum {naira(MON_MIN)} a month</p>}
+                    <ul className="mt-4 space-y-1.5 text-sm text-gray-700 flex-1">
+                      {pl.points.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}
+                    </ul>
+                    <div className="mt-4 pt-4 border-t border-gray-100">
+                      <button type="button" onClick={() => navigate(talk ? '/contact' : '/developers')}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
+                        {talk ? 'Talk to us' : 'Get a test key'}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
           <p className="mt-4 text-xs text-gray-500">All prices in naira, set by our team and shown here as they are. Contact us for very large areas.</p>
         </section>
