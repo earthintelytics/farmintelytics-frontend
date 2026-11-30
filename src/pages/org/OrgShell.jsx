@@ -6,7 +6,7 @@ import { paths } from '../../routes/paths';
 /**
  * Frame of the organisation pages (/org/<tenant> and /org/<tenant>/account): the organisation's logo and name, then
  * Services, Account and Sign out. Account holds the wallet, API keys, profile and organisation (it is not a service).
- * Field and Install app are no longer up here: Field is a card on the services page, and Install app is on Field.
+ * Field and Install app are no longer up here (Field opens from the Buddy app or /field; Install app is on Field).
  */
 const OrgShell = ({ profile, onSignOut, children }) => {
   const link = ({ isActive }) => `inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${isActive ? 'text-green-800 bg-green-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`;

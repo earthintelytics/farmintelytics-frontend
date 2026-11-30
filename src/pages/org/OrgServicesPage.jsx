@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Empty } from '../../farmintelytics-admin/components/ui';
 import { paths } from '../../routes/paths';
 import { licensedServices, SERVICE_TABS } from './orgProfile';
@@ -14,14 +14,13 @@ const OrgServicesPage = ({ profile }) => {
   const services = licensedServices(profile);
   const first = (profile.fullName || '').split(' ')[0];
   // Account (wallet, API keys, profile, organisation) is not a service: it is "Account" in the top bar (owner, 30 Nov 2026).
-  // Field (parcels on the phone, for field teams) sits next to Smallholder, in the same group; it left the top bar.
-  const smallholder = services.find((s) => s.id === 'smallholder-hub');
+  // Field (parcels on the phone) is not listed here or in the top bar (owner, 30 Nov 2026): field teams open it from
+  // the Buddy app or /field.
   const total = services.length;
   const tabs = SERVICE_TABS
     .map((t) => ({ ...t, count: t.id === 'all' ? total : services.filter((s) => s.group === t.id).length }))
     .filter((t) => t.id === 'all' || t.count > 0);
   const shown = tab === 'all' ? services : services.filter((s) => s.group === tab);
-  const showField = smallholder && (tab === 'all' || tab === smallholder.group);
   // Licensed crops with no estate blocks yet are marked, so nobody opens an empty dashboard expecting data.
   const [withBlocks, setWithBlocks] = useState(null);
   useEffect(() => {
@@ -64,21 +63,6 @@ const OrgServicesPage = ({ profile }) => {
               {t.label} <span className="font-normal text-gray-400">{t.count}</span>
             </button>
           ))}
-          {showField && (
-            <button type="button" onClick={() => navigate(paths.orgField(profile.tenant))}
-              className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
-              <div className="w-full h-40 bg-[#F5FAF3] border-b border-[#E3EFDF] flex items-center justify-center">
-                <MapPin size={34} className="text-[var(--brand-primary)]" />
-              </div>
-              <div className="flex-1 flex flex-col p-5">
-                <h3 className="font-display text-base font-semibold text-gray-900">Field</h3>
-                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed flex-1">For field teams on a phone: find a parcel nearby, see its history, record a visit or update it, even offline.</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
-                  Open <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </button>
-          )}
         </div>
       )}
 
