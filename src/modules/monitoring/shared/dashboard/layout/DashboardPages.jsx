@@ -224,7 +224,7 @@ export function renderDashboardPages(ctx) {
                     <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-5">
                       <h3 className="text-base font-bold text-gray-900 flex items-center gap-2.5">
                         <Clock size={18} className="text-gray-600" />
-                        Water the crop used, last 7 days {renderInfoTooltip("7-Day Evapotranspiration Historical Log")}</h3>
+                        Water the crop uses now, per plot {renderInfoTooltip("7-Day Evapotranspiration Historical Log")}</h3>
                       {waterDemandData && waterDemandData.length > 0 ? (
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs border-collapse">
@@ -246,7 +246,7 @@ export function renderDashboardPages(ctx) {
                             </tbody>
                           </table>
                           <div className="text-[11px] text-gray-600 mt-3">
-                            Shows each plot's current ETc snapshot — day-by-day ETo/Kc/ETa/deficit/soil-moisture history requires a backend endpoint that doesn't exist yet.
+                            Each plot's estimated water use on the latest clear satellite image (crop greenness and the weather). A day-by-day record and a soil water balance are not calculated yet.
                           </div>
                         </div>
                       ) : (
@@ -295,11 +295,11 @@ export function renderDashboardPages(ctx) {
                               </div>
                             </div>
                             <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
-                              <div className="text-[11px] font-bold text-gray-600 mb-1">Irrigation efficiency</div>
+                              <div className="text-[11px] font-bold text-gray-600 mb-1">Rain against crop water use</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {farm.irrigation_efficiency != null ? `${(farm.irrigation_efficiency * 100).toFixed(0)}%` : '—'}
                               </div>
-                              <div className="text-[11px] text-gray-600 mt-1">Rainfall received / crop water demand over the run period</div>
+                              <div className="text-[11px] text-gray-600 mt-1">Rain received as a share of what the crop used over the period. Below 100%: the crop used more than fell as rain. This is not a measure of irrigation.</div>
                             </div>
                           </div>
 

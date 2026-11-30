@@ -404,16 +404,16 @@ export const TOOLTIP_DESCRIPTIONS = {
   },
   'FAO-56 Evapotranspiration Model': {
     category: 'farmer-inputs',
-    desc: 'Shows the water demand of the crop (ETc) versus actual water used (ETa) — the gap indicates irrigation deficit.',
+    desc: 'How much water the crop uses (ETc), estimated from its greenness and the weather. Actual water use and the irrigation deficit are not measured.',
     done: 'FAO Penman-Monteith energy balance model using temperature, solar radiation, humidity, and wind speed inputs.',
     formula: 'ETo = f(Rn, G, T, u₂, eₛ−eₐ, Δ, γ)   ETc = Kc × ETo',
     references: 'Allen, R. G., et al. (1998). "Crop evapotranspiration - Guidelines for computing crop water requirements." FAO Irrigation and Drainage Paper 56.'
   },
   '7-Day Evapotranspiration Historical Log': {
     category: 'farmer-inputs',
-    desc: 'A 7-day log of daily crop water consumption and root zone soil water depletion — useful for irrigation planning.',
-    done: 'Daily water balance model tracking soil water depletion, precipitation, irrigation, and crop transpiration.',
-    formula: 'Dr,i = Dr,i−1 − (P − RO) − I + ETc + DP',
+    desc: 'Each plot’s estimated water use on the latest clear satellite image. A day-by-day soil water balance is not calculated yet: it needs the water each field was given.',
+    done: 'Crop coefficient from greenness (NDVI) times reference evapotranspiration from the weather (FAO-56).',
+    formula: 'ETc = Kc × ETo, Kc = 1.25 × NDVI + 0.2',
     references: 'Allen, R. G., et al. (1998). "Crop evapotranspiration - Guidelines for computing crop water requirements." FAO Irrigation and Drainage Paper 56.'
   },
   'Nutrient Profiling': {

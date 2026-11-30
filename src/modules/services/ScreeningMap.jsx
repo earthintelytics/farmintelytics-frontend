@@ -11,7 +11,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { serviceCall } from '../../services/serviceClient';
 
-export const RESULT_COLOURS = { pass: '#166534', review: '#b45309', fail: '#b91c1c', not_checked: '#6b7280' };
+const RESULT_COLOURS = { pass: '#166534', review: '#b45309', fail: '#b91c1c', not_checked: '#6b7280' };
 const LABELS = { pass: 'No deforestation found', review: 'Needs review', fail: 'Deforestation found', not_checked: 'Not checked' };
 const MIN_LAYER_ZOOM = 8;
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
