@@ -42,6 +42,7 @@ class ErrorBoundary extends Component {
   }
 }
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from 'react-router-dom';
+import FirstPasswordGate from './components/FirstPasswordGate';
 import Login from './pages/Login';
 import PortalHub from './pages/PortalHub';
 
@@ -365,7 +366,7 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/org/:tenant/login" element={<LoginPage />} />
-          <Route path="/org/:tenant/:moduleId" element={<PortalPage />} />
+          <Route path="/org/:tenant/:moduleId" element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />
           {/* Redirect everything else to /login */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
@@ -401,19 +402,19 @@ const AppRoutes = () => {
         <Route path="/f/:token"                 element={<PublicFormPage />} />
         <Route path="/s/:token"                 element={<PublicSuitabilitySharePage />} />
         <Route path="/suitability"              element={<Navigate to="/tools/suitability-tool" replace />} />
-        <Route path="/tools/:moduleId"          element={<PortalPage />} />
-        <Route path="/org/:tenant"              element={<OrgPage view="services" />} />
-        <Route path="/org/:tenant/account"      element={<OrgPage view="account" />} />
+        <Route path="/tools/:moduleId"          element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />
+        <Route path="/org/:tenant"              element={<FirstPasswordGate><OrgPage view="services" /></FirstPasswordGate>} />
+        <Route path="/org/:tenant/account"      element={<FirstPasswordGate><OrgPage view="account" /></FirstPasswordGate>} />
         <Route path="/org/:tenant/settings"     element={<OldAccountAddress section="profile" />} />
-        <Route path="/org/:tenant/field"        element={<OrgPage view="services" />} />
+        <Route path="/org/:tenant/field"        element={<FirstPasswordGate><OrgPage view="services" /></FirstPasswordGate>} />
         <Route path="/org/:tenant/developer"    element={<OldAccountAddress section="overview" />} />
         {/* The installed phone app opens here: the signed-in organisation's Field page. */}
         {/* The Field page was removed (owner, 30 Nov 2026): old links open the services page. */}
         <Route path="/field"                    element={<Navigate to={sessionTenant() ? paths.orgHub(sessionTenant()) : '/login'} replace />} />
         {/* FarmIntelytics Buddy, the farmers' phone app: /buddy (Ask) and /buddy/alerts. */}
-        <Route path="/buddy/*"                  element={<BuddyPage />} />
+        <Route path="/buddy/*"                  element={<FirstPasswordGate><BuddyPage /></FirstPasswordGate>} />
         <Route path="/org/:tenant/login"        element={<LoginPage />} />
-        <Route path="/org/:tenant/:moduleId"    element={<PortalPage />} />
+        <Route path="/org/:tenant/:moduleId"    element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />
         {/* Old addresses */}
         <Route path="/tenant/hub"               element={<LegacyTenantHub />} />
         <Route path="/portal/:moduleId"         element={<LegacyPortal />} />

@@ -29,13 +29,23 @@ const TeamCard = ({ profile, services, canEdit }) => {
   const used = others.length + 1;
   const full = profile.maxAccounts != null && used >= profile.maxAccounts;
 
+  // After adding someone or giving a new password: whether the sign-in email went out; if email is not set up,
+  // the password once, for the admin to pass on.
+  const [sent, setSent] = useState(null);
   const save = async (body) => {
+    let res;
     if (editing?.id) {
-      const saved = await updateTeamMember(editing.id, body);
-      setRows((r) => r.map((m) => (m.id === editing.id ? saved : m)));
+      res = await updateTeamMember(editing.id, body);
+      setRows((r) => r.map((m) => (m.id === editing.id ? res : m)));
     } else {
-      const added = await addTeamMember(body);
-      setRows((r) => [...r, added]);
+      res = await addTeamMember(body);
+      setRows((r) => [...r, res]);
+    }
+    if (res?.email_sent === true) setSent({ tone: 'success', text: `Sign-in details emailed to ${res.email}. They choose their own password at first sign-in.` });
+    else if (res?.email_sent === false) {
+      setSent({ tone: 'warning', text: res.password
+        ? `Email is not set up, so nothing was sent. Give ${res.email} this password yourself (shown only now): ${res.password}`
+        : `Email is not set up, so nothing was sent. Give ${res.email} the new password yourself.` });
     }
     setEditing(null);
   };
@@ -58,6 +68,7 @@ const TeamCard = ({ profile, services, canEdit }) => {
         {state === 'not_connected' && <Note>Adding accounts here is not switched on yet. Until it is, FarmIntelytics adds accounts for you.</Note>}
         {state === 'error' && <Note tone="warning">The team could not be loaded: {error}</Note>}
         {state === 'ready' && error && <Note tone="warning">{error}</Note>}
+        {sent && <Note tone={sent.tone}>{sent.text}</Note>}
         {full && canEdit && <Note>Your licence allows {profile.maxAccounts} accounts and all are in use. Remove one, or ask FarmIntelytics for more.</Note>}
 
         {state === 'loading' ? <Loading>Loading the team…</Loading> : (

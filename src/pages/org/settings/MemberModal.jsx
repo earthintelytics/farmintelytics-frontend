@@ -26,11 +26,11 @@ const MemberModal = ({ member, services, onSave, onClose }) => {
     if ((!editing || form.name !== (member?.name || '')) && form.name.trim().split(/\s+/).filter(Boolean).length < 2) { setError('Enter the first and last name.'); return; }
     const bad = !editing && emailError(form.email);
     if (bad) { setError(bad); return; }
-    if (!editing && form.password.length < 8) { setError('The first password needs at least 8 characters.'); return; }
+    if (!editing && form.password && form.password.length < 8) { setError('A password needs at least 8 characters, or leave it empty.'); return; }
     setBusy(true); setError('');
     try {
       const body = { name: form.name.trim(), role: form.role, services: form.services };
-      if (!editing) Object.assign(body, { email: form.email.trim(), password: form.password });
+      if (!editing) Object.assign(body, { email: form.email.trim(), ...(form.password ? { password: form.password } : {}) });
       await onSave(body);
     } catch (err) {
       setError(err.message);
@@ -41,7 +41,7 @@ const MemberModal = ({ member, services, onSave, onClose }) => {
   return (
     <Modal help={MODAL_HELP.orgAccount}
       title={editing ? 'Edit account' : 'Add an account'}
-      text={editing ? member.email : 'They sign in at your organisation’s address with this email and password.'}
+      text={editing ? member.email : 'We email them the sign-in link, their email and a password. They choose their own password at first sign-in.'}
       onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" form="member-form" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save' : 'Add account'}</Button></>}
     >
@@ -49,7 +49,7 @@ const MemberModal = ({ member, services, onSave, onClose }) => {
         {!editing && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Email"><input type="email" className={inputCls} value={form.email} onChange={(e) => set('email', e.target.value)} autoFocus /></Field>
-            <Field label="First password" hint="They can change it under Account."><input type="text" className={inputCls} value={form.password} onChange={(e) => set('password', e.target.value)} /></Field>
+            <Field label="First password (optional)" hint="Leave empty and we make one for them."><input type="text" className={inputCls} value={form.password} onChange={(e) => set('password', e.target.value)} /></Field>
           </div>
         )}
         <Field label="First and last name *"><input className={inputCls} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Amina Bello" required autoComplete="name" /></Field>

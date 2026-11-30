@@ -57,6 +57,9 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
         localStorage.setItem('fi_role', response.role || 'admin');
         if (response.full_name) localStorage.setItem('fi_full_name', response.full_name);
         else localStorage.removeItem('fi_full_name');
+        // A password someone else gave: choose their own before any page opens (FirstPasswordGate).
+        if (response.must_change_password) localStorage.setItem('fi_must_change_password', '1');
+        else localStorage.removeItem('fi_must_change_password');
         
         try {
           const config = await fetchCropMonitoringConfig();

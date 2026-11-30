@@ -267,6 +267,12 @@ export default function Integrations() {
                     <p className="text-xs text-gray-500 mt-0.5">
                       {integ.description}
                     </p>
+                    {/* Without a mail server nothing is sent: resets, invitations and new passwords would fail silently. */}
+                    {integ.integration === 'smtp' && !integ.fields.find((f) => f.key === 'host')?.is_set && (
+                      <p className="mt-2 text-xs font-semibold text-red-700">
+                        Email is not set up: password resets, invitations and new passwords are not being sent.
+                      </p>
+                    )}
                   </div>
                 </div>
 
