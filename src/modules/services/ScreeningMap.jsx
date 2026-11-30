@@ -16,7 +16,17 @@ const LABELS = { pass: 'No deforestation found', review: 'Needs review', fail: '
 const MIN_LAYER_ZOOM = 8;
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const FitTo = ({ collection, focusRef, rows }) => {
+/** The bounds a plot is drawn with: its outline, or for a point the circle of its area (4 ha when none is given). */
+const plotBounds = (geometry, areaHa) => {
+  if (geometry?.type === 'Point') {
+    const [lng, lat] = geometry.coordinates;
+    const ha = Number(areaHa) > 0 ? Number(areaHa) : 4;
+    return L.latLng(lat, lng).toBounds(2 * Math.sqrt((ha * 10000) / Math.PI));
+  }
+  return L.geoJSON({ type: 'Feature', geometry, properties: {} }).getBounds();
+};
+
+const FitTo = ({ collection, focus, mapBox }) => {
   const map = useMap();
   const fittedKey = useRef('');
   useEffect(() => {
@@ -29,15 +39,16 @@ const FitTo = ({ collection, focusRef, rows }) => {
     } catch { /* nothing to fit */ }
   }, [map, collection]);
 
+  // A row clicked in the table: zoom to the plot (every click, even the same row again), and bring the map into view.
   useEffect(() => {
-    if (!focusRef) return;
-    const target = rows.find((r) => r.ref === focusRef && r.geometry);
-    if (!target) return;
+    if (!focus?.row?.geometry) return;
     try {
-      const b = L.geoJSON({ type: 'Feature', geometry: target.geometry, properties: {} }).getBounds();
-      if (b.isValid()) map.fitBounds(b, { padding: [50, 50], maxZoom: 16 });
-    } catch { /* ignore */ }
-  }, [focusRef, rows, map]);
+      const b = plotBounds(focus.row.geometry, focus.row.area_ha);
+      if (b.isValid()) map.flyToBounds(b, { padding: [60, 60], maxZoom: 17, duration: 0.6 });
+      const box = mapBox?.current?.getBoundingClientRect();
+      if (box && (box.top < 0 || box.bottom > window.innerHeight)) mapBox.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch { /* not a drawable shape */ }
+  }, [focus, map, mapBox]);
   return null;
 };
 
@@ -81,7 +92,8 @@ const ViewportLayers = ({ showProtected, onZoomChange, onProtected }) => {
   return null;
 };
 
-export default function ScreeningMap({ rows, focusRef = null, expanded = false, onToggleExpand }) {
+export default function ScreeningMap({ rows, focus = null, expanded = false, onToggleExpand }) {
+  const mapBox = useRef(null);
   const [basemap, setBasemap] = useState('satellite');   // 'satellite' | 'light'
   const [showForest, setShowForest] = useState(true);
   const [showProtected, setShowProtected] = useState(true);
@@ -156,7 +168,7 @@ export default function ScreeningMap({ rows, focusRef = null, expanded = false, 
       </div>
 
       {/* Map canvas */}
-      <div className={`relative w-full rounded-xl overflow-hidden border border-gray-200 transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
+      <div ref={mapBox} className={`relative w-full rounded-xl overflow-hidden border border-gray-200 transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
         {!zoomedIn && (showForest || showProtected || showLoss) && (
           <div className="absolute top-3 right-3 z-[400] px-3 py-1.5 rounded-lg bg-white/95 border border-gray-200 text-xs font-medium text-gray-700 shadow-sm pointer-events-none">
             Zoom in to load forest &amp; protected area tiles
@@ -228,10 +240,14 @@ export default function ScreeningMap({ rows, focusRef = null, expanded = false, 
                 L.circleMarker(latlng, { radius: 4, color: '#ffffff', weight: 1, fillColor: colour, fillOpacity: 1 }),
               ]);
             }}
-            onEachFeature={(f, layer) => layer.bindPopup(popup(f.properties))}
+            onEachFeature={(f, layer) => {
+              layer.bindPopup(popup(f.properties));
+              // Clicking a plot on the map zooms to it too.
+              layer.on('click', () => { try { layer._map?.flyToBounds(plotBounds(f.geometry, f.properties.area_ha), { padding: [60, 60], maxZoom: 17, duration: 0.6 }); } catch { /* ignore */ } });
+            }}
           />
 
-          <FitTo collection={collection} focusRef={focusRef} rows={rows} />
+          <FitTo collection={collection} focus={focus} mapBox={mapBox} />
           <ResizeWatch expanded={expanded} />
           <ViewportLayers showProtected={showProtected} onZoomChange={setZoom} onProtected={setProtectedFc} />
         </MapContainer>

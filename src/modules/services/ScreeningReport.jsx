@@ -273,7 +273,8 @@ export default function ScreeningReport({ id, onBack }) {
   const [busy, setBusy] = useState('');
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
-  const [focusRef, setFocusRef] = useState(null);
+  // The plot to show on the map: the row itself and a counter, so clicking the same row again zooms again.
+  const [focus, setFocus] = useState(null);
   const [mapExpanded, setMapExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -390,9 +391,9 @@ export default function ScreeningReport({ id, onBack }) {
                     {pageRows.map((r, n) => (
                       <tr
                         key={`${startIdx + n}-${r.ref}`}
-                        onClick={() => setFocusRef(r.ref)}
-                        className={`cursor-pointer hover:bg-gray-50 transition-colors ${focusRef === r.ref ? 'bg-green-50/70' : ''}`}
-                        title="Click to focus on map"
+                        onClick={() => setFocus({ row: r, n: (focus?.n || 0) + 1 })}
+                        className={`cursor-pointer hover:bg-gray-50 transition-colors ${focus?.row === r ? 'bg-green-50/70' : ''}`}
+                        title="Show this plot on the map"
                       >
                         <td className="px-3.5 py-2.5 font-mono text-xs text-gray-400 whitespace-nowrap">{startIdx + n + 1}</td>
                         <td className="px-3.5 py-2.5 font-semibold text-gray-900 whitespace-nowrap">{r.ref}</td>
@@ -429,7 +430,7 @@ export default function ScreeningReport({ id, onBack }) {
               )}
             </div>
             <div className={mapExpanded ? 'order-1' : 'xl:col-span-6 xl:sticky xl:top-4 order-1 xl:order-2'}>
-              <ScreeningMap rows={rows} focusRef={focusRef} expanded={mapExpanded} onToggleExpand={() => setMapExpanded((v) => !v)} />
+              <ScreeningMap rows={rows} focus={focus} expanded={mapExpanded} onToggleExpand={() => setMapExpanded((v) => !v)} />
             </div>
           </div>
           <p className="text-xs text-gray-500">A check from satellite maps, not a due diligence statement: confirm flagged plots on the ground. {(report.sources || []).map((s) => s.name).join(' · ')}</p>
