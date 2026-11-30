@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, Minus, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, Minus, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -26,6 +26,11 @@ const PRODUCTS = [
     code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability',
     text: 'Send fields as polygons and a crop. Each field gets an FAO suitability class from S1 (very suitable) to N (not suitable), the factors that hold it back and how sure the rating is, and you get the designed suitability report as a PDF.',
     facts: ['Slope, rainfall, dry season, temperature, soil pH, water, flooding', '30 m grid, worst limiting factor (FAO)', 'The PDF report of every check, included'],
+  },
+  {
+    code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon',
+    text: 'Send plot polygons and a crop (with optional land-use, tillage and fertilizer inputs). Get IPCC 2019 biomass & root carbon stocks, live ISRIC SoilGrids 2.0 (0–30 cm) soil carbon, and a 20-year FAO EX-ACT-aligned tCO2e balance immediately.',
+    facts: ['IPCC 2019 Vol. 4 AFOLU biomass & root-to-shoot pools (t C & tCO2e)', 'Live ISRIC SoilGrids 2.0 0–30 cm Soil Organic Carbon (250 m)', '20-year FAO EX-ACT SOC management delta & IPCC AR6 N2O emissions', 'Instant synchronous response with full citations & uncertainty bounds'],
   },
 ];
 
@@ -172,7 +177,7 @@ export default function DevelopersPage() {
               </button>
             </div>
             <dl className="mt-10 grid grid-cols-3 gap-4 max-w-md">
-              {[['2', 'products'], ['202', 'async, with callbacks'], ['₦', 'per hectare, prepaid']].map(([v, l]) => (
+              {[['3', 'products'], ['200 / 202', 'sync & async with webhooks'], ['₦', 'per hectare, prepaid']].map(([v, l]) => (
                 <div key={l}><dt className="font-mono text-xl font-semibold text-gray-900">{v}</dt><dd className="text-xs text-gray-500 mt-0.5">{l}</dd></div>
               ))}
             </dl>
@@ -203,7 +208,7 @@ export default function DevelopersPage() {
 
           <section className="space-y-6">
             <H2 id="products" kicker="Products" text="Each product is switched on per account, priced per hectare from a prepaid wallet. More services join the same API, keys and wallet.">What you can call</H2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {PRODUCTS.map((p) => (
                 <article key={p.code} className="rounded-2xl border border-gray-200 p-6 flex flex-col">
                   <div className="flex items-center gap-3">
