@@ -5,8 +5,12 @@ import { paths, sessionTenant } from '../../../routes/paths';
 import { hasValidTeamToken } from '../../../services/session';
 import '../dark.css';
 
-const THEME_KEY = 'fi_site_theme';
-const savedDark = () => { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch { return false; } };
+// Light or dark follows the computer or phone until the visitor uses the switch; their choice is then remembered.
+// A new key: the old one was written on every visit, so it never meant a real choice.
+const THEME_KEY = 'fi_site_theme_choice';
+const SYSTEM_DARK = '(prefers-color-scheme: dark)';
+const savedChoice = () => { try { const v = localStorage.getItem(THEME_KEY); return v === 'dark' || v === 'light' ? v : null; } catch { return null; } };
+const systemDark = () => typeof window !== 'undefined' && !!window.matchMedia?.(SYSTEM_DARK).matches;
 
 const LandingNav = () => {
   const navigate = useNavigate();
@@ -20,13 +24,27 @@ const LandingNav = () => {
   const tenant = sessionTenant();
   const home = tenant ? paths.orgHub(tenant) : hasValidTeamToken() ? paths.teamHub : null;
 
-  // Dark mode of the public website: remembered in this browser; the class leaves with the public page.
-  const [dark, setDark] = useState(savedDark);
+  // Dark mode of the public website: the device's setting (live), or the visitor's own choice once they flip the
+  // switch. The class leaves with the public page.
+  const [choice, setChoice] = useState(savedChoice);
+  const [system, setSystem] = useState(systemDark);
+  const dark = choice ? choice === 'dark' : system;
+  useEffect(() => {
+    const mq = window.matchMedia?.(SYSTEM_DARK);
+    if (!mq) return undefined;
+    const follow = (e) => setSystem(e.matches);
+    mq.addEventListener?.('change', follow);
+    return () => mq.removeEventListener?.('change', follow);
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('fi-dark', dark);
-    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch { /* storage unavailable */ }
     return () => document.documentElement.classList.remove('fi-dark');
   }, [dark]);
+  const flipTheme = () => {
+    const next = dark ? 'light' : 'dark';
+    setChoice(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* storage unavailable */ }
+  };
 
   const handleNav = (path) => {
     setMobileMenuOpen(false);
@@ -85,7 +103,7 @@ const LandingNav = () => {
           </button>
 
           {/* Light or dark: at the far end of the bar */}
-          <button type="button" onClick={() => setDark((d) => !d)} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
+          <button type="button" onClick={flipTheme} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
             className="p-2 rounded-lg border border-gray-200 text-slate-700 hover:bg-slate-100">
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
