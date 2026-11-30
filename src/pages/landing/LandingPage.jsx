@@ -2,6 +2,7 @@ import LandingNav from './components/LandingNav';
 import HeroSection from './components/HeroSection';
 import PhotoStrip from './components/PhotoStrip';
 import LandingStory from './components/LandingStory';
+import LandingEudrTry from './components/LandingEudrTry';
 import LandingFooter from './components/LandingFooter';
 
 /** Public front page: the satellite hero, farm photos, the people it is for, how it flows, what it does, who uses it, the API.
@@ -11,6 +12,7 @@ const LandingPage = () => (
     <LandingNav />
     <HeroSection />
     <PhotoStrip />
+    <LandingEudrTry />
     <LandingStory />
     <LandingFooter />
   </div>
