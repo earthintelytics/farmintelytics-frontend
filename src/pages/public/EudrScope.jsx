@@ -4,17 +4,19 @@
  */
 import { Check, ChevronDown } from 'lucide-react';
 
-// The EUDR requirements and who covers each: [requirement, what we give, what you do]. Short on purpose; the detail
-// is in the FAQs below and in the API reference.
+// The EUDR requirements and who covers each: [requirement, what we give, what you do, where it is in Regulation (EU)
+// 2023/1115]. Short on purpose; the detail is in the FAQs below and in the API reference.
 const EUDR_MATRIX = [
-  ["Geolocation in the EU's format", 'Checked, EU GeoJSON export', '—'],
-  ['Country of production', 'Placed and checked', '—'],
-  ['No deforestation after 2020', 'Checked from maps', 'Visit flagged plots'],
-  ['Protected areas', 'Overlaps flagged', 'Decide, with permits'],
-  ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it'],
-  ['Due diligence statement', 'TRACES-ready file', 'Submit it'],
-  ['Legality, degradation, records', 'Not covered', 'Documents, audits, 5-year records'],
+  ["Geolocation in the EU's format", 'Checked, EU GeoJSON export', '—', 'Art. 9(1)(d), Art. 2(28)'],
+  ['Country of production', 'Placed and checked', '—', 'Art. 9(1)(c)'],
+  ['No deforestation after 2020', 'Checked from maps', 'Visit flagged plots', 'Art. 3(a), Art. 2(13)'],
+  ['Protected areas', 'Overlaps flagged', 'Decide, with permits', 'Art. 3(b), Art. 2(40)'],
+  ['Quantity and harvest dates (lots)', 'Recorded, checked against the land', 'Weigh and date each lot', 'Art. 9(1)(b), 9(1)(d)'],
+  ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it', 'Art. 10'],
+  ['Due diligence statement', 'TRACES-ready file', 'Submit it', 'Art. 4(2), Art. 33, Annex II'],
+  ['Legality, degradation, records', 'Not covered', 'Documents, audits, 5-year records', 'Art. 3(b), Art. 2(40), Art. 4(3), Art. 9(1)'],
 ];
+const LAW_URL = 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj';
 
 const EUDR_FAQS = [
   [
@@ -32,6 +34,10 @@ const EUDR_FAQS = [
   [
     'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
     'The 1,000-plot default is a per-batch plot count, not a hectare cap — a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
+  ],
+  [
+    'What is a lot, and why record one?',
+    'A lot is one harvest, collection or shipment, together with the plots it came from. The due diligence statement is made for what you place on the EU market or export, and it must give the quantity, the time of production and the geolocation of every plot the produce came from (Article 9(1) of Regulation (EU) 2023/1115). Recording the lot links those facts to the plots in one place: the lot is only marked ready when every plot passed the check or was cleared on the ground, the weight and harvest dates are filled in, and the weight is no more than those plots could grow in that time. Its package gives you the EU GeoJSON of exactly those plots, a plot table with the reviews, and the lot record to keep for five years (Articles 4(3) and 9(1)). Small farmers in low-risk countries (micro or small primary operators) may instead make a one-time simplified declaration (Article 4a).',
   ],
   [
     'Is the FarmIntelytics report a legal EU Due Diligence Statement?',
@@ -67,9 +73,9 @@ export default function EudrScope() {
           <colgroup><col className="w-[34%]" /><col className="w-[33%]" /><col className="w-[33%]" /></colgroup>
           <thead><tr><th>EUDR requirement</th><th>FarmIntelytics</th><th>You</th></tr></thead>
           <tbody>
-            {EUDR_MATRIX.map(([part, we, you]) => (
+            {EUDR_MATRIX.map(([part, we, you, law]) => (
               <tr key={part}>
-                <th scope="row" className="!py-3 font-semibold text-gray-900">{part}</th>
+                <th scope="row" className="!py-3 font-semibold text-gray-900">{part}<span className="block mt-0.5 text-xs font-normal text-gray-500">{law}</span></th>
                 <td className={`!py-3 ${we === 'Not covered' ? 'text-gray-400' : 'text-gray-700'}`}>{we !== 'Not covered' && <Check size={14} className="inline -mt-0.5 mr-1.5 text-[var(--brand-primary)]" />}{we}</td>
                 <td className={`!py-3 ${you === '—' ? 'text-gray-400' : 'text-gray-900'}`}>{you}</td>
               </tr>
@@ -78,13 +84,16 @@ export default function EudrScope() {
         </table>
       </div>
       <ul className="sm:hidden divide-y divide-gray-100 border-y border-gray-100 text-sm">
-        {EUDR_MATRIX.map(([part, we, you]) => (
+        {EUDR_MATRIX.map(([part, we, you, law]) => (
           <li key={part} className="py-3">
-            <p className="font-semibold text-gray-900">{part}</p>
+            <p className="font-semibold text-gray-900">{part} <span className="text-xs font-normal text-gray-500">{law}</span></p>
             <p className="text-gray-600">{we}{you !== '—' && <span className="text-gray-900"> · You: {you}</span>}</p>
           </li>
         ))}
       </ul>
+      <p className="text-xs text-gray-500">
+        Articles of <a href={LAW_URL} target="_blank" rel="noreferrer" className="underline hover:text-gray-700">Regulation (EU) 2023/1115</a>, the EU Deforestation Regulation, as amended.
+      </p>
 
       {/* EUDR FAQs */}
       <div className="space-y-3 pt-2">
