@@ -24,7 +24,6 @@ export const paths = {
   // Account (top bar): wallet, API keys, profile, organisation, team. Settings and Developer were merged into it.
   orgAccount: (tenant, section) => `/org/${enc(tenant)}/account${section ? `?section=${enc(section)}` : ''}`,
   orgSettings: (tenant) => `/org/${enc(tenant)}/account?section=profile`,
-  orgField: (tenant) => `/org/${enc(tenant)}/field`,
   orgDeveloper: (tenant) => `/org/${enc(tenant)}/account?section=overview`,
   orgLogin: (tenant) => `/org/${enc(tenant)}/login`,
   serviceLogin: (id) => `/login?module=${enc(id)}`,

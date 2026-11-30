@@ -14,8 +14,6 @@ const OrgServicesPage = ({ profile }) => {
   const services = licensedServices(profile);
   const first = (profile.fullName || '').split(' ')[0];
   // Account (wallet, API keys, profile, organisation) is not a service: it is "Account" in the top bar (owner, 30 Nov 2026).
-  // Field (parcels on the phone) is not listed here or in the top bar (owner, 30 Nov 2026): field teams open it from
-  // the Buddy app or /field.
   const total = services.length;
   const tabs = SERVICE_TABS
     .map((t) => ({ ...t, count: t.id === 'all' ? total : services.filter((s) => s.group === t.id).length }))

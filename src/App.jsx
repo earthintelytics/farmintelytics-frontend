@@ -99,7 +99,6 @@ const RESTRICTED_MODULE = import.meta.env.VITE_RESTRICT_TO_MODULE || null;
 const OrgShell = lazyWithReload(() => import('./pages/org/OrgShell'));
 const OrgServicesPage = lazyWithReload(() => import('./pages/org/OrgServicesPage'));
 const OrgSettingsPage = lazyWithReload(() => import('./pages/org/OrgSettingsPage'));
-const FieldPage = lazyWithReload(() => import('./pages/org/FieldPage'));
 import { readOrgProfile } from './pages/org/orgProfile';
 import { paths, sessionTenant } from './routes/paths';
 import { clearTenantSession, clearTeamSession, hasValidTeamToken } from './services/session';
@@ -190,7 +189,7 @@ const OrgPage = ({ view }) => {
           </button>
         </div>
       )}
-      {view === 'account' ? <OrgSettingsPage profile={profile} onProfile={setProfile} /> : view === 'field' ? <FieldPage /> : <OrgServicesPage profile={profile} />}
+      {view === 'account' ? <OrgSettingsPage profile={profile} onProfile={setProfile} /> : <OrgServicesPage profile={profile} />}
     </OrgShell>
   );
 };
@@ -406,10 +405,11 @@ const AppRoutes = () => {
         <Route path="/org/:tenant"              element={<OrgPage view="services" />} />
         <Route path="/org/:tenant/account"      element={<OrgPage view="account" />} />
         <Route path="/org/:tenant/settings"     element={<OldAccountAddress section="profile" />} />
-        <Route path="/org/:tenant/field"        element={<OrgPage view="field" />} />
+        <Route path="/org/:tenant/field"        element={<OrgPage view="services" />} />
         <Route path="/org/:tenant/developer"    element={<OldAccountAddress section="overview" />} />
         {/* The installed phone app opens here: the signed-in organisation's Field page. */}
-        <Route path="/field"                    element={<Navigate to={sessionTenant() ? paths.orgField(sessionTenant()) : '/login?next=field'} replace />} />
+        {/* The Field page was removed (owner, 30 Nov 2026): old links open the services page. */}
+        <Route path="/field"                    element={<Navigate to={sessionTenant() ? paths.orgHub(sessionTenant()) : '/login'} replace />} />
         {/* FarmIntelytics Buddy, the farmers' phone app: /buddy (Ask) and /buddy/alerts. */}
         <Route path="/buddy/*"                  element={<BuddyPage />} />
         <Route path="/org/:tenant/login"        element={<LoginPage />} />

@@ -19,7 +19,7 @@ createRoot(document.getElementById('root')).render(
 
 
 // Installable on phones: keep the app on the device (public/sw.js) and remember
-// the phone's install offer so the "Install app" button can use it.
+// the phone's install offer (window.__fiInstallPrompt) for any page that offers to install.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
