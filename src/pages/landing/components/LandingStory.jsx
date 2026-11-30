@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { creditFor } from './photoCredits';
-import { ArrowRight, Building2, Code2, Leaf, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
+import { ArrowRight, Building2, Code2, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
 
 /**
  * The warm middle of the front page: the people it is for, how a reading flows from the field to their phone,
@@ -15,18 +15,18 @@ const PEOPLE = [
 
 const FLOW = [
   { icon: Sprout, title: 'Add your fields', text: 'Draw your fields on the map or upload a file. You only need to do this once.' },
-  { icon: Satellite, title: 'Satellites watch them', text: 'Every few days, satellites capture a new image of each field, with radar that sees through cloud.' },
-  { icon: Leaf, title: 'We analyse the images', text: 'We measure growth, water, weather and land change for every field, so you do not have to.' },
-  { icon: MessageSquareText, title: 'You receive clear advice', text: 'A short update on your phone tells you what is going well and what to check this week.' },
+  { icon: Satellite, title: 'Satellites and maps watch them', text: 'Every few days, new satellite images, radar that sees through cloud, and maps of forest, soil and protected land are read for each field.' },
+  { icon: MapPinned, title: 'Your team checks on the ground', text: 'Where something needs a visit, the app sends your team there to take a GPS photo and note what they find. The ground decides, not the map alone.' },
+  { icon: MessageSquareText, title: 'You receive clear advice and proof', text: 'A short update tells you what is going well and what to check, with evidence buyers and lenders can trust.' },
 ];
 
 const SERVICES = [
   { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.' },
   { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.' },
-  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show, plot by plot, that no forest was cleared on your farm after 2020.' },
+  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show, plot by plot, that no forest was cleared after 2020. Flagged plots are checked on the ground, and each shipment is linked to the farms it came from.' },
   { img: '/crops/millet.webp', title: 'Land suitability', text: 'Find out where a crop will grow best before you plant a single seed.' },
   { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.' },
-  { img: '/crops/finance.webp', title: 'Evidence for buyers and lenders', text: 'Clear, trusted reports you can share with buyers and banks.' },
+  { img: '/crops/finance.webp', title: 'Carbon and evidence', text: 'How much carbon your land holds and how it has changed, with clear reports for buyers, banks and ESG reporting.' },
 ];
 
 const WHO = [
@@ -79,13 +79,14 @@ const LandingStory = () => {
       <section className="bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <p className="text-sm font-medium text-[var(--brand-primary)] text-center">How it works</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mt-3 text-center">From satellite to smartphone, every week</h2>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mt-3 text-center">Satellites, maps and your field team, together</h2>
+          <p className="text-gray-600 mt-4 leading-relaxed text-center max-w-2xl mx-auto">Built on research: satellite images and maps show where to look, and records from the field confirm what is really there. Each result says which part comes from space and which from the ground.</p>
           <ol className="relative mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <span aria-hidden="true" className="fi-flow-line hidden lg:block absolute top-7 left-[12.5%] right-[12.5%] h-0.5" />
             {FLOW.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="relative text-center">
-                <span className="relative mx-auto w-14 h-14 rounded-2xl bg-[#EEF6EC] border border-[#D8EBD3] text-[var(--brand-primary)] flex items-center justify-center">
-                  <Icon size={24} />
+                <span className="relative mx-auto w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-[var(--brand-primary)]">
+                  <Icon size={28} />
                 </span>
                 <p className="mt-5 text-xs font-semibold text-[#9A6A00]">Step {i + 1}</p>
                 <h3 className="font-display text-lg font-semibold text-gray-900 mt-1">{title}</h3>
@@ -128,7 +129,7 @@ const LandingStory = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             {WHO.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border border-gray-200 p-5">
-                <span className="w-10 h-10 rounded-xl bg-[#FFF5DD] text-[#9A6A00] flex items-center justify-center"><Icon size={19} /></span>
+                <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="font-display text-base font-semibold text-gray-900 mt-4">{title}</h3>
                 <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{text}</p>
               </div>
@@ -141,10 +142,10 @@ const LandingStory = () => {
       <section className="border-t border-gray-100 bg-[#FBF8F1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-2xl flex gap-4">
-            <span className="shrink-0 w-11 h-11 rounded-xl bg-white border border-[#F0E9DA] text-[var(--brand-primary)] flex items-center justify-center"><Code2 size={20} /></span>
+            <Code2 size={24} className="shrink-0 mt-1 text-[var(--brand-primary)]" />
             <div>
               <h2 className="font-display text-2xl font-semibold text-gray-900">Connect FarmIntelytics to your own systems</h2>
-              <p className="text-gray-600 mt-2 leading-relaxed">Our API runs the EUDR deforestation check and crop suitability analysis for every plot you send, charged per hectare in naira.</p>
+              <p className="text-gray-600 mt-2 leading-relaxed">Our API runs the EUDR deforestation check, crop suitability and carbon estimates for every plot you send: typed in, by latitude and longitude, as GeoJSON, or as a CSV or Excel file. Charged per hectare in naira.</p>
             </div>
           </div>
           <button type="button" onClick={() => navigate('/developers')}
