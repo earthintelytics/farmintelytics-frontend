@@ -61,20 +61,19 @@ function Figure({ label, value, sub, tip, tone, children }) {
 function Statement({ entries }) {
   if (!entries?.length) return <p className="text-sm text-gray-500 py-6 text-center border border-dashed border-gray-300 rounded-xl">Nothing in this month.</p>;
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200">
-      <table className="w-full text-sm min-w-[560px]">
-        <thead className="bg-[#0F5132] text-white text-left"><tr>
-          <th className="px-4 py-2.5 font-semibold">Date</th><th className="px-4 py-2.5 font-semibold">What</th><th className="px-4 py-2.5 font-semibold">Reference</th>
-          <th className="px-4 py-2.5 font-semibold text-right">Amount</th><th className="px-4 py-2.5 font-semibold text-right">Balance after</th>
+    <div className="fi-table-wrap">
+      <table className="fi-table min-w-[620px]">
+        <thead><tr>
+          <th>Date</th><th>What</th><th>Reference</th><th className="!text-right">Amount</th><th className="!text-right">Balance after</th>
         </tr></thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody>
           {[...entries].reverse().map((e, i) => (
             <tr key={i}>
-              <td className="px-4 py-2.5 whitespace-nowrap">{new Date(e.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-              <td className="px-4 py-2.5">{KIND[e.kind] || e.kind}{e.note ? <span className="text-gray-500"> · {e.note}</span> : null}</td>
-              <td className="px-4 py-2.5 font-mono text-xs text-gray-600">{e.reference}</td>
-              <td className={`px-4 py-2.5 text-right font-mono ${e.amount_minor < 0 ? 'text-gray-900' : 'text-green-800'}`}>{e.amount_minor > 0 ? '+' : ''}{naira(e.amount_minor)}</td>
-              <td className="px-4 py-2.5 text-right font-mono">{naira(e.balance_after_minor)}</td>
+              <td className="whitespace-nowrap text-gray-600">{new Date(e.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+              <td><span className="font-semibold text-gray-900">{KIND[e.kind] || e.kind}</span>{e.note ? <span className="block text-xs text-gray-500 mt-0.5">{e.note}</span> : null}</td>
+              <td className="font-mono text-xs text-gray-500 break-all max-w-[11rem]">{e.reference}</td>
+              <td className={`fi-num ${e.amount_minor > 0 ? 'text-green-800 font-semibold' : 'text-gray-900'}`}>{e.amount_minor > 0 ? '+' : ''}{naira(e.amount_minor)}</td>
+              <td className="fi-num text-gray-600">{naira(e.balance_after_minor)}</td>
             </tr>
           ))}
         </tbody>

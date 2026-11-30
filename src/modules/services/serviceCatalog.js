@@ -31,7 +31,7 @@ const CORE_TABS = CLAIM_TABS.filter(t => t.id !== 'verification');
 const TASK_TABS = [...CORE_TABS, { id: 'tasks', label: 'Tasks' }];
 
 export const SERVICE_CATALOG = {
-  // ── Sustainability ────────────────────────────────────────────────────────
+  // ── ESG & Compliance ────────────────────────────────────────────────────────
   'carbon-ffb': {
     title: 'Estate carbon',
     subtitle: 'Carbon stock and land-use change',
@@ -131,6 +131,8 @@ export const SERVICE_CATALOG = {
       { id: 'analytics', label: 'Overview' },
       { id: 'register', label: 'Plot register' },
       { id: 'check', label: 'Deforestation check' },
+      { id: 'review', label: 'Plots to review' },
+      { id: 'lots', label: 'Lots and shipments' },
       { id: 'screen', label: 'Upload plots' },
       { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
@@ -228,6 +230,8 @@ export const SERVICE_CATALOG = {
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
       { id: 'members', label: 'Members and parcels' },
+      { id: 'review', label: 'Parcels to review' },
+      { id: 'lots', label: 'Lots and shipments' },
       { id: 'screen', label: 'Upload plots' },
       { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'land-restoration', label: 'Land cover change' },

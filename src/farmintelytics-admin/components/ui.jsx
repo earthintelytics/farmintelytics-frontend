@@ -107,16 +107,16 @@ export const Tabs = ({ tabs, value, onChange }) => (
 
 /** Table with the admin look. columns: [{ key, label, className }]; rows rendered by the caller. */
 export const Table = ({ columns, children }) => (
-  <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
-    <table className="w-full text-sm">
-      <thead className="bg-white text-left text-xs font-semibold text-gray-600">
-        <tr>{columns.map((c) => <th key={c.key || c.label} className={`px-5 py-3 ${c.className || ''}`}>{c.label}</th>)}</tr>
+  <div className="fi-table-wrap">
+    <table className="fi-table">
+      <thead>
+        <tr>{columns.map((c) => <th key={c.key || c.label} className={c.className || ''}>{c.label}</th>)}</tr>
       </thead>
-      <tbody className="divide-y divide-gray-100">{children}</tbody>
+      <tbody>{children}</tbody>
     </table>
   </div>
 );
-export const Td = ({ className = '', children, ...props }) => <td {...props} className={`px-5 py-4 align-middle ${className}`}>{children}</td>;
+export const Td = ({ className = '', children, ...props }) => <td {...props} className={`!align-middle ${className}`}>{children}</td>;
 
 export const Empty = ({ children }) => <div className="text-center py-14 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600 px-6">{children}</div>;
 export const Loading = ({ children = 'Loading…' }) => <div className="text-center py-16 text-sm text-gray-500">{children}</div>;

@@ -19,7 +19,7 @@ export const SERVICE_PHOTOS = {
 // Services an organisation can be given at onboarding, grouped as on the hub.
 // Crop suitability is a FarmIntelytics team tool and is never granted.
 export const SERVICE_GROUPS = [
-  { id: 'sustainability', label: 'Sustainability', services: [
+  { id: 'sustainability', label: 'ESG & Compliance', services: [
     { id: 'carbon-ffb', label: 'Estate carbon', desc: 'Carbon stock and land-use change for estates' },
     { id: 'forestry-intel', label: 'Forestry intelligence', desc: 'Forest cover, condition and disturbance' },
     { id: 'carbon-estimator', label: 'Carbon estimator', desc: 'Estimates and scenarios before a project' },

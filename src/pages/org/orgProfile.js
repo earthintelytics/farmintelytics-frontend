@@ -75,7 +75,7 @@ export const ORG_SERVICES = [
 export const SERVICE_TABS = [
   { id: 'all', label: 'All' },
   { id: 'crops', label: 'Crop monitoring' },
-  { id: 'sustainability', label: 'Sustainability' },
+  { id: 'sustainability', label: 'ESG & Compliance' },
   { id: 'advisory', label: 'Field advisory' },
   { id: 'engine', label: 'Engine' },
   { id: 'management', label: 'Management' },

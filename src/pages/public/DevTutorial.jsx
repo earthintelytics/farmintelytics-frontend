@@ -1,6 +1,6 @@
 /**
  * /developers/tutorial: the API from your own code, step by step, in Python and JavaScript (Node 18+), one guide
- * per job chosen from the side menu (getting started, EUDR check, crop suitability, webhooks, wallet and usage).
+ * per job chosen from the side menu (getting started, EUDR check, crop suitability, carbon estimate, webhooks, wallet and usage).
  * Each step: what it does in plain words, then the code. A product guide's steps join, after the two setup steps,
  * into one working script.
  * Field names, endpoints, errors and the webhook signature follow api_platform/public_api.py and webhooks.py.
@@ -213,6 +213,60 @@ app.listen(3000);`,
   },
 ];
 
+// Carbon estimate (public_api.py "Carbon accounting", products/carbon/service.py). The answer is immediate.
+const CARBON_STEPS = [
+  {
+    title: 'Pick the crop (free)',
+    text: 'The carbon estimate must be switched on for your account (otherwise the API answers 403 product_not_allowed: ask us). GET /carbon/factors lists the crops, their biomass ranges and the sources.',
+    python: `factors = call("GET", "/carbon/factors").json()
+for c in factors["crops"]:
+    print(c["crop"], c["above_ground_t_c_ha"])`,
+    javascript: `const factors = await (await call("GET", "/carbon/factors")).json();
+for (const c of factors.crops) console.log(c.crop, c.above_ground_t_c_ha);`,
+  },
+  {
+    title: 'Send the plots and read the result',
+    text: 'Plots are polygons only, each at most 10,000 ha, with your own "ref". The response is the finished result: nothing to poll. Biomass is a low to high range; soil carbon is empty if the soil map could not be reached. It is a planning estimate, not a carbon credit.',
+    python: `with open("plots.geojson", encoding="utf-8") as f:
+    plots = json.load(f)
+
+chk = call("POST", "/carbon/checks",
+           headers={"Idempotency-Key": "estate-2027-north"},
+           json={"crop": "cocoa", "reference": "North block", "geojson": plots}).json()
+s = chk["summary"]
+print(s["plots"], "plots,", s["total_area_ha"], "ha")
+print("biomass t C:", s["biomass_t_c"]["low"], "to", s["biomass_t_c"]["high"])
+print("soil t C (0-30 cm):", s["soil_organic_carbon_0_30cm_t_c"])`,
+    javascript: `const plots = JSON.parse(await readFile("plots.geojson", "utf8"));
+
+const chk = await (await call("POST", "/carbon/checks", {
+  headers: { "Idempotency-Key": "estate-2027-north" },
+  body: { crop: "cocoa", reference: "North block", geojson: plots },
+})).json();
+const s = chk.summary;
+console.log(s.plots, "plots,", s.total_area_ha, "ha");
+console.log("biomass t C:", s.biomass_t_c.low, "to", s.biomass_t_c.high);
+console.log("soil t C (0-30 cm):", s.soil_organic_carbon_0_30cm_t_c);`,
+  },
+  {
+    title: 'Save the plot by plot table',
+    text: 'Each plot in results carries its own area, biomass range and soil carbon. Keep the sources and limits with the figures when you pass them on.',
+    python: `with open("carbon.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["ref", "area_ha", "biomass_low_t_c", "biomass_high_t_c", "soil_t_c"])
+    for p in chk["results"]:
+        w.writerow([p["ref"], p["area_ha"], p["total_biomass_t_c"]["low"],
+                    p["total_biomass_t_c"]["high"], p["soil_organic_carbon_0_30cm_t_c"]])
+print("\\n".join(chk["limits"]))`,
+    javascript: `const rows = [["ref", "area_ha", "biomass_low_t_c", "biomass_high_t_c", "soil_t_c"],
+  ...chk.results.map((p) => [p.ref, p.area_ha, p.total_biomass_t_c.low,
+    p.total_biomass_t_c.high, p.soil_organic_carbon_0_30cm_t_c])];
+const cell = (v) => \`"\${String(v ?? "").replace(/"/g, '""')}"\`;
+await writeFile("carbon.csv", rows.map((r) => r.map(cell).join(",")).join("\\n"));
+console.log(chk.limits.join("\\n"));`,
+  },
+];
+
 // Crop suitability (public_api.py "Crop suitability", products/suitability/service.py).
 const SUIT_STEPS = [
   {
@@ -328,6 +382,7 @@ const guides = (api) => {
     { id: 'start', label: 'Getting started', intro: 'Do these two steps first: every other guide uses the key and the helper they set up.', steps: setup, setup: [] },
     { id: 'eudr', label: 'EUDR check', intro: 'Was forest cleared on a plot after 31 December 2020? Do the two Getting started steps first.', steps: all.slice(2, 7), setup },
     { id: 'suitability', label: 'Crop suitability', intro: 'How suitable is a field for a crop? Do the two Getting started steps first.', steps: SUIT_STEPS, setup },
+    { id: 'carbon', label: 'Carbon estimate', intro: 'How much carbon do your plots hold? Do the two Getting started steps first.', steps: CARBON_STEPS, setup },
     { id: 'webhooks', label: 'Webhooks', intro: 'Let us call your server when a check finishes. This is a small server of its own.', steps: [hook], setup: [] },
     { id: 'account', label: 'Wallet and usage', intro: 'Your balance, charges and monthly use. Do the two Getting started steps first.', steps: ACCOUNT_STEPS, setup },
   ];

@@ -59,14 +59,14 @@ export function CheckPage({ page, plots, onOpenData }) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
           <Card className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-white text-left text-xs font-semibold text-gray-600"><tr><th className="px-5 py-3">Plot</th><th className="px-5 py-3">Estate</th><th className="px-5 py-3">Result</th></tr></thead>
-              <tbody className="divide-y divide-gray-100">
+            <table className="fi-table">
+              <thead><tr><th>Plot</th><th>Estate</th><th>Result</th></tr></thead>
+              <tbody>
                 {rows.map(({ plot, r }) => (
                   <tr key={plot.id} onClick={() => setPicked(plot.id)} className={`cursor-pointer ${sel?.plot.id === plot.id ? 'bg-green-50/40' : 'hover:bg-gray-50'}`}>
-                    <td className="px-5 py-3 font-semibold text-gray-900">{plot.name || plot.id}</td>
-                    <td className="px-5 py-3 text-gray-700">{plot.subfarm || '—'}</td>
-                    <td className="px-5 py-3"><span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${CHECK[r.status]?.[1] || CHECK.not_checked[1]}`}>{CHECK[r.status]?.[0] || 'Not checked'}</span></td>
+                    <td className="font-semibold text-gray-900">{plot.name || plot.id}</td>
+                    <td className="text-gray-700">{plot.subfarm || '—'}</td>
+                    <td><span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${CHECK[r.status]?.[1] || CHECK.not_checked[1]}`}>{CHECK[r.status]?.[0] || 'Not checked'}</span></td>
                   </tr>
                 ))}
               </tbody>

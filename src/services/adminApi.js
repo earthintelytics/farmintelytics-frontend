@@ -586,6 +586,17 @@ export async function fetchProtectedAreasGeojson({ active = true, source = '' } 
   return adminFetch(`/protected-areas/geojson?${p.toString()}`);
 }
 
+/** The areas of the WDPA version checks use now, from its build (search and pages). */
+export async function fetchWdpaAreas({ search = '', limit = 25, offset = 0 } = {}) {
+  const p = new URLSearchParams({ search, limit: String(limit), offset: String(offset) });
+  return adminFetch(`/protected-areas/wdpa/areas?${p.toString()}`);
+}
+
+/** The WDPA outlines for the admin map (simplified when built). */
+export async function fetchWdpaOverview() {
+  return adminFetch('/protected-areas/wdpa/overview');
+}
+
 export async function fetchProtectedArea(id) {
   return adminFetch(`/protected-areas/${id}`);
 }

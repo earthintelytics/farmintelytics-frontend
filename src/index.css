@@ -196,3 +196,18 @@ button:active {
 .tok-constant { color: #CF222E; }
 .tok-function { color: #0969DA; }
 .tok-decorator { color: #953800; }
+
+/* The one table: spending, registers, admin lists and comparison tables. White, a soft green head, thin rules,
+   numbers aligned in the figures font. In the components layer, so a utility class on a cell still wins. */
+@layer components {
+  .fi-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E5E7EB; border-radius: 0.75rem; }
+  .fi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
+  .fi-table thead th { background: #F5FAF3; color: #374151; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #E3EFDF; white-space: nowrap; }
+  .fi-table tbody td, .fi-table tbody th { padding: 0.875rem 1.25rem; border-top: 1px solid #F0F2F0; vertical-align: top; }
+  .fi-table tbody tr:first-child > * { border-top: 0; }
+  .fi-table tbody tr:hover { background: #FAFCF9; }
+  .fi-table .fi-group th { background: #fff; padding-top: 1.5rem; font-size: 0.875rem; font-weight: 600; color: #111827;
+    text-align: left; border-top: 1px solid #E5E7EB; }
+  .fi-table .fi-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+}

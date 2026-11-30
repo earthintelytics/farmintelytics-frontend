@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, Minus, ShieldCheck, Terminal, Trees } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -29,23 +29,21 @@ const PRODUCTS = [
   },
   {
     code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon',
-    text: 'Send plot polygons and a crop (with optional land-use, tillage and fertilizer inputs). Get IPCC 2019 biomass & root carbon stocks, live ISRIC SoilGrids 2.0 (0–30 cm) soil carbon, and a 20-year FAO EX-ACT-aligned tCO2e balance immediately.',
-    facts: ['IPCC 2019 Vol. 4 AFOLU biomass & root-to-shoot pools (t C & tCO2e)', 'Live ISRIC SoilGrids 2.0 0–30 cm Soil Organic Carbon (250 m)', '20-year FAO EX-ACT SOC management delta & IPCC AR6 N2O emissions', 'Instant synchronous response with full citations & uncertainty bounds'],
+    text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range (IPCC 2019) and its soil carbon in the top 30 cm (ISRIC SoilGrids), in the same response. A planning estimate, not a carbon credit.',
+    facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Soil carbon 0–30 cm, SoilGrids 2.0 (250 m map)', 'Sources and limits named in every response', 'For planning and disclosure support; not field-calibrated'],
   },
 ];
 
-// [requirement, farmIntelyticsStatus, operatorStatus, detail]
-// status: 'full' | 'maps' | 'feeds' | 'none'
+// The EUDR requirements and who covers each: [requirement, what we give, what you do]. Short on purpose; the detail
+// is in the FAQs below and in the API reference.
 const EUDR_MATRIX = [
-  ["Geolocation in the EU's format", 'full', 'none', 'Checked to TRACES rules (6 decimals, closed polygons with no holes, points up to 4 ha). Exports EU GeoJSON.'],
-  ['No deforestation after 31 Dec 2020', 'maps', 'feeds', 'JRC GFC2020 (10 m) baseline + Hansen/UMD yearly loss (30 m). Operator confirms flagged plots on the ground.'],
-  ['Protected areas', 'full', 'feeds', 'Checked against WDPA and uploaded statutory reserves. Overlaps are flagged for operator review.'],
-  ['Country of production', 'full', 'none', 'Each plot is spatially placed in its country and checked against its declared ISO alpha-2 code.'],
-  ['Forest degradation', 'none', 'full', 'We measure tree-cover loss, not thinning of standing forest. Covered by operator field assessment.'],
-  ['Legal production (land, labour, tax)', 'none', 'full', 'Producing-country legal documents and audits — not satellite data. Owned by the operator.'],
-  ['Risk assessment & mitigation record', 'feeds', 'full', 'Our executive PDF summary and plot-level CSV feed directly into your written risk assessment.'],
-  ['Due diligence statement (TRACES)', 'feeds', 'full', 'We export the compliant GeoJSON file; the operator submits the official statement in EU TRACES.'],
-  ['Traceability & 5-year record keeping', 'none', 'full', 'Volumes, batch links and 5-year archiving stay in your ERP or compliance register.'],
+  ["Geolocation in the EU's format", 'Checked, EU GeoJSON export', '—'],
+  ['Country of production', 'Placed and checked', '—'],
+  ['No deforestation after 2020', 'Checked from maps', 'Visit flagged plots'],
+  ['Protected areas', 'Overlaps flagged', 'Decide, with permits'],
+  ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it'],
+  ['Due diligence statement', 'TRACES-ready file', 'Submit it'],
+  ['Legality, degradation, records', 'Not covered', 'Documents, audits, 5-year records'],
 ];
 
 const EUDR_FAQS = [
@@ -71,37 +69,51 @@ const EUDR_FAQS = [
   ],
 ];
 
-const PLOT = '{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ref":"farm-1001","ProducerName":"Ada Obi","ProducerCountry":"NG"},"geometry":{"type":"Polygon","coordinates":[[[8.330123,7.880456],[8.331223,7.880456],[8.331223,7.881556],[8.330123,7.881556],[8.330123,7.880456]]]}}]}';
+const PLOT = `{"type": "FeatureCollection", "features": [{
+         "type": "Feature",
+         "properties": {"ref": "farm-1001", "ProducerCountry": "NG"},
+         "geometry": {"type": "Polygon", "coordinates": [[
+           [8.330123, 7.880456], [8.331223, 7.880456],
+           [8.331223, 7.881556], [8.330123, 7.881556],
+           [8.330123, 7.880456]]]}}]}`;
 
-const SAMPLES = {
-  curl: `curl -X POST ${ORIGIN}${BASE}/eudr/checks \\
+// One first request per product, in three languages. `done` is what the call answers with.
+const REQUESTS = [
+  { id: 'eudr', label: 'EUDR', url: '/eudr/checks', idem: 'po-1001', field: 'commodity', ref: 'PO-1001', done: '202: {"id": "chk_…", "status": "queued", …}' },
+  { id: 'suitability', label: 'Suitability', url: '/suitability/checks', idem: 'field-1001', field: 'crop', ref: 'North block', done: '202: {"id": "chk_…", "status": "queued", …}' },
+  { id: 'carbon', label: 'Carbon', url: '/carbon/checks', idem: 'estate-1001', field: 'crop', ref: 'Estate 1', done: '200: {"status": "done", "summary": {…}, …}' },
+];
+
+const samplesFor = ({ url, idem, field, ref, done }) => ({
+  curl: `curl -X POST \\
+  ${ORIGIN}${BASE}${url} \\
   -H "Authorization: Bearer $FI_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: po-1001" \\
-  -d '{"commodity": "cocoa", "reference": "PO-1001",
+  -H "Idempotency-Key: ${idem}" \\
+  -d '{"${field}": "cocoa", "reference": "${ref}",
        "geojson": ${PLOT}}'`,
   python: `import os, requests
 
 r = requests.post(
-    "${ORIGIN}${BASE}/eudr/checks",
+    "${ORIGIN}${BASE}${url}",
     headers={"Authorization": f"Bearer {os.environ['FI_API_KEY']}",
-             "Idempotency-Key": "po-1001"},
-    json={"commodity": "cocoa", "reference": "PO-1001",
+             "Idempotency-Key": "${idem}"},
+    json={"${field}": "cocoa", "reference": "${ref}",
           "geojson": plots},   # a GeoJSON FeatureCollection
-    timeout=60,
+    timeout=120,
 )
-check = r.json()               # 202: {"id": "chk_…", "status": "queued", …}`,
-  javascript: `const r = await fetch("${ORIGIN}${BASE}/eudr/checks", {
+check = r.json()   # ${done}`,
+  javascript: `const r = await fetch("${ORIGIN}${BASE}${url}", {
   method: "POST",
   headers: {
     "Authorization": \`Bearer \${process.env.FI_API_KEY}\`,
     "Content-Type": "application/json",
-    "Idempotency-Key": "po-1001",
+    "Idempotency-Key": "${idem}",
   },
-  body: JSON.stringify({ commodity: "cocoa", reference: "PO-1001", geojson: plots }),
+  body: JSON.stringify({ ${field}: "cocoa", reference: "${ref}", geojson: plots }),
 });
-const check = await r.json();  // 202: { id: "chk_…", status: "queued", … }`,
-};
+const check = await r.json();  // ${done}`,
+});
 
 function Code({ code, label, lang }) {
   const [done, setDone] = useState(false);
@@ -117,17 +129,28 @@ function Code({ code, label, lang }) {
   );
 }
 
+function Tabs({ label, items, value, onChange }) {
+  return (
+    <div role="tablist" aria-label={label} className="inline-flex p-1 rounded-lg bg-gray-100 border border-gray-200">
+      {items.map(([id, text]) => (
+        <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => onChange(id)}
+          className={`px-3 py-1.5 rounded-md text-xs font-semibold ${value === id ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600 border border-transparent hover:text-gray-900'}`}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
 function CodeTabs() {
+  const [product, setProduct] = useState('eudr');
   const [lang, setLang] = useState('curl');
+  const request = REQUESTS.find((r) => r.id === product);
   return (
     <div className="space-y-2 min-w-0">
-      <div role="tablist" aria-label="Language" className="inline-flex p-1 rounded-lg bg-gray-100 border border-gray-200">
-        {[['curl', 'cURL'], ['python', 'Python'], ['javascript', 'JavaScript']].map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={lang === id} onClick={() => setLang(id)}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold ${lang === id ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600 border border-transparent hover:text-gray-900'}`}>{label}</button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs label="Product" items={REQUESTS.map((r) => [r.id, r.label])} value={product} onChange={setProduct} />
+        <Tabs label="Language" items={[['curl', 'cURL'], ['python', 'Python'], ['javascript', 'JavaScript']]} value={lang} onChange={setLang} />
       </div>
-      <Code code={SAMPLES[lang]} lang={lang === 'curl' ? 'python' : lang} />
+      <Code code={samplesFor(request)[lang]} lang={lang === 'curl' ? 'python' : lang} />
     </div>
   );
 }
@@ -151,36 +174,32 @@ export default function DevelopersPage() {
       {/* Hero */}
       <header className="border-b border-gray-100">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center">
-          <div>
+          <div className="min-w-0">
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Satellite checks for farm land, <span className="text-[var(--brand-primary)]">from your own code</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-              Send plot boundaries, get back evidence: whether forest was cleared after the EUDR cut-off, and how suited each field is to a crop. Plot by plot, with the sources named.
+              Send plot boundaries and get evidence back, plot by plot, with the sources named: deforestation after the EUDR cut-off, how suited a field is to a crop, and how much carbon it holds.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={`${BASE}/redoc`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
-                <BookOpen size={16} />API reference
-              </a>
-              <a href={`${BASE}/docs`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
-                <Terminal size={16} />Try it in Swagger
-              </a>
-              <a href="/developers/tutorial" target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
-                <Code2 size={16} />Tutorial
-              </a>
               <button type="button" onClick={() => navigate('/contact')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
                 Get a test key<ArrowRight size={16} />
               </button>
+              <a href={`${BASE}/redoc`} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50">
+                <BookOpen size={16} />API reference
+              </a>
             </div>
-            <dl className="mt-10 grid grid-cols-3 gap-4 max-w-md">
-              {[['3', 'products'], ['200 / 202', 'sync & async with webhooks'], ['₦', 'per hectare, prepaid']].map(([v, l]) => (
-                <div key={l}><dt className="font-mono text-xl font-semibold text-gray-900">{v}</dt><dd className="text-xs text-gray-500 mt-0.5">{l}</dd></div>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[var(--brand-primary)]">
+              <a href="/developers/tutorial" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Code2 size={15} />Step-by-step tutorial</a>
+              <a href={`${BASE}/docs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Terminal size={15} />Try it in Swagger</a>
+            </div>
+            <ul className="mt-8 space-y-2 text-sm text-gray-600">
+              {['Test keys run the real check, free', 'Priced per hectare in naira, from a prepaid wallet', 'Idempotency keys, so a retry is never charged twice'].map((x) => (
+                <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>
               ))}
-            </dl>
+            </ul>
           </div>
           <CodeTabs />
         </div>
@@ -194,8 +213,8 @@ export default function DevelopersPage() {
               {[
                 ['1', 'Get a test key', 'We set up your account and send a fi_test_ key. Test keys run the real check, free: 10 test requests, each up to 1 ha.'],
                 ['2', 'Validate your file', 'POST /eudr/validate tells you, plot by plot, what the EU rules would refuse and why. It costs nothing.'],
-                ['3', 'Send the plots', 'POST /eudr/checks (or /suitability/checks) answers 202 with a check id. Send an Idempotency-Key so a retry is never run twice.'],
-                ['4', 'Read the result', 'Poll GET …/checks/{id} until status is done, or let us call your webhook. Most checks finish in seconds to minutes.'],
+                ['3', 'Send the plots', 'POST /eudr/checks or /suitability/checks answers 202 with a check id; /carbon/checks answers with the result at once. Send an Idempotency-Key.'],
+                ['4', 'Read the result', 'For EUDR and suitability, poll GET …/checks/{id} until status is done, or let us call your webhook.'],
               ].map(([n, t, x]) => (
                 <li key={n} className="rounded-2xl border border-gray-200 p-5">
                   <span className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {n}</span>
@@ -212,8 +231,8 @@ export default function DevelopersPage() {
               {PRODUCTS.map((p) => (
                 <article key={p.code} className="rounded-2xl border border-gray-200 p-6 flex flex-col">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-green-50 border border-green-100 flex items-center justify-center text-[var(--brand-primary)]"><p.icon size={19} /></span>
-                    <div><h3 className="font-display text-lg font-semibold">{p.name}</h3><code className="font-mono text-xs text-gray-500">{p.code} · {BASE}{p.path}</code></div>
+                    <p.icon size={22} className="shrink-0 text-[var(--brand-primary)]" />
+                    <div className="min-w-0"><h3 className="font-display text-lg font-semibold">{p.name}</h3><code className="font-mono text-xs text-gray-500 break-all">{BASE}{p.path}</code></div>
                   </div>
                   <p className="mt-4 text-sm text-gray-600 leading-relaxed">{p.text}</p>
                   <ul className="mt-4 space-y-1.5 text-sm text-gray-700">
@@ -238,67 +257,41 @@ export default function DevelopersPage() {
               What FarmIntelytics covers — and what stays with you
             </H2>
 
-            {/* Matrix table — pure white canvas, zero borders, whisper tints */}
-            <div className="overflow-x-auto rounded-2xl bg-white">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead>
-                  <tr className="bg-[#F3F8EF] text-xs uppercase tracking-wider text-[#64748B]">
-                    <th className="px-5 py-4 font-medium rounded-tl-2xl">EUDR Requirement</th>
-                    <th className="px-4 py-4 font-medium text-center whitespace-nowrap text-[#034321]">FarmIntelytics</th>
-                    <th className="px-4 py-4 font-medium text-center whitespace-nowrap text-[#0A224E]">Operator</th>
-                    <th className="px-5 py-4 font-medium rounded-tr-2xl">How it works &amp; evidence delivered</th>
-                  </tr>
-                </thead>
+            {/* Matrix: one short line per requirement; a list of the same lines on a phone */}
+            <div className="fi-table-wrap hidden sm:block max-w-4xl">
+              <table className="fi-table">
+                <thead><tr><th>EUDR requirement</th><th>FarmIntelytics</th><th>You</th></tr></thead>
                 <tbody>
-                  {EUDR_MATRIX.map(([part, fi, op, detail], idx) => {
-                    const Cell = ({ state, who }) => {
-                      if (state === 'full') {
-                        return (
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${who === 'fi' ? 'bg-[#F3F8EF] text-[#034321]' : 'bg-[#EFF6FF] text-[#0A224E]'}`}>
-                            <Check size={13} strokeWidth={2} />{who === 'fi' ? 'Automated' : 'Owner'}
-                          </span>
-                        );
-                      }
-                      if (state === 'maps') {
-                        return (
-                          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-[#F3F8EF] text-[#034321]">
-                            <Check size={13} strokeWidth={2} />From maps
-                          </span>
-                        );
-                      }
-                      if (state === 'feeds') {
-                        return (
-                          <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium bg-[#F8FAFC] text-[#475569]">
-                            {who === 'fi' ? 'Feeds input' : 'Verifies'}
-                          </span>
-                        );
-                      }
-                      return <span className="inline-flex items-center justify-center text-gray-300" aria-label="Not applicable"><Minus size={14} /></span>;
-                    };
-                    return (
-                      <tr key={part} className={idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'}>
-                        <td className="px-5 py-4 font-medium text-[#1E293B] align-top whitespace-nowrap">{part}</td>
-                        <td className="px-4 py-4 text-center align-top whitespace-nowrap"><Cell state={fi} who="fi" /></td>
-                        <td className="px-4 py-4 text-center align-top whitespace-nowrap"><Cell state={op} who="op" /></td>
-                        <td className="px-5 py-4 text-[#64748B] leading-relaxed align-top">{detail}</td>
-                      </tr>
-                    );
-                  })}
+                  {EUDR_MATRIX.map(([part, we, you]) => (
+                    <tr key={part}>
+                      <th scope="row" className="!py-3 font-semibold text-gray-900">{part}</th>
+                      <td className={`!py-3 ${we === 'Not covered' ? 'text-gray-400' : 'text-gray-700'}`}>{we !== 'Not covered' && <Check size={14} className="inline -mt-0.5 mr-1.5 text-[var(--brand-primary)]" />}{we}</td>
+                      <td className={`!py-3 ${you === '—' ? 'text-gray-400' : 'text-gray-900'}`}>{you}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
+            <ul className="sm:hidden divide-y divide-gray-100 border-y border-gray-100 text-sm">
+              {EUDR_MATRIX.map(([part, we, you]) => (
+                <li key={part} className="py-3">
+                  <p className="font-semibold text-gray-900">{part}</p>
+                  <p className="text-gray-600">{we}{you !== '—' && <span className="text-gray-900"> · You: {you}</span>}</p>
+                </li>
+              ))}
+            </ul>
 
             {/* EUDR FAQs */}
             <div className="space-y-3 pt-2">
-              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#034321]">Frequently asked questions</p>
-              <div className="space-y-2.5">
+              <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
+              <div className="divide-y divide-gray-100 border-y border-gray-100">
                 {EUDR_FAQS.map(([q, a]) => (
-                  <details key={q} className="group rounded-2xl bg-[#F8FAFC] px-6 py-4 open:bg-[#F3F8EF]/60 transition-colors">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-sm sm:text-base font-medium text-[#1E293B]">
+                  <details key={q} className="group py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
                       <span>{q}</span>
-                      <ChevronDown size={17} className="shrink-0 text-[#64748B] transition-transform group-open:rotate-180" />
+                      <ChevronDown size={17} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-4xl">{a}</p>
+                    <p className="mt-3 text-sm text-gray-600 leading-relaxed max-w-3xl">{a}</p>
                   </details>
                 ))}
               </div>

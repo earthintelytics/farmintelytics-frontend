@@ -88,6 +88,13 @@ export default function ScreeningMap({ rows, focusRef = null, expanded = false, 
   const [showLoss, setShowLoss] = useState(false);
   const [zoom, setZoom] = useState(10);
   const [protectedFc, setProtectedFc] = useState(null);
+  const [cartoKey, setCartoKey] = useState('');
+
+  useEffect(() => {
+    serviceCall('/eudr/screen/basemap', { quiet: true })
+      .then((d) => setCartoKey(d?.carto_api_key || ''))
+      .catch(() => setCartoKey(''));
+  }, []);
 
   const features = useMemo(() => rows.filter((r) => r.geometry).map((r) => ({
     type: 'Feature',
@@ -157,9 +164,13 @@ export default function ScreeningMap({ rows, focusRef = null, expanded = false, 
         )}
         <MapContainer center={[0, 0]} zoom={2} className="h-full w-full" scrollWheelZoom preferCanvas>
           {basemap === 'light' ? (
+            // CARTO needs a key; without one it stamps its tiles, so OpenStreetMap is shown instead.
             <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-              attribution="&copy; OpenStreetMap &copy; CARTO"
+              key={cartoKey ? 'carto' : 'osm'}
+              url={cartoKey
+                ? `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`
+                : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'}
+              attribution={cartoKey ? '&copy; OpenStreetMap &copy; CARTO' : '&copy; OpenStreetMap contributors'}
               maxZoom={19}
             />
           ) : (

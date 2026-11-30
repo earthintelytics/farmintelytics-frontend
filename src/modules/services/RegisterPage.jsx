@@ -62,9 +62,9 @@ const RegisterPage = ({ register, plots }) => {
         {rows.length === 0 ? (
           <div className="p-10 text-center text-sm text-gray-600">No registered plots yet. Plots appear here once their boundaries are uploaded at onboarding.</div>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-white text-left text-xs font-semibold text-gray-600"><tr>{cols.map(c => <th key={c.id} className="px-5 py-3">{c.label}</th>)}</tr></thead>
-            <tbody className="divide-y divide-gray-100">{rows.map(p => <tr key={p.id}>{cols.map(c => <td key={c.id} className="px-5 py-3 text-gray-700">{cell(c, p)}</td>)}</tr>)}</tbody>
+          <table className="fi-table">
+            <thead><tr>{cols.map(c => <th key={c.id}>{c.label}</th>)}</tr></thead>
+            <tbody>{rows.map(p => <tr key={p.id}>{cols.map(c => <td key={c.id} className="text-gray-700">{cell(c, p)}</td>)}</tr>)}</tbody>
           </table>
         )}
       </div>

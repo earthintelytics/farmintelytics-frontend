@@ -16,7 +16,7 @@ export default function DevTutorialPage() {
         <header>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Step by step in Python and JavaScript</h1>
           <p className="mt-3 text-[15px] text-gray-600 leading-relaxed max-w-2xl">
-            Choose a guide on the side: the EUDR check, crop suitability, webhooks or your wallet and usage. Every code
+            Choose a guide on the side: the EUDR check, crop suitability, the carbon estimate, webhooks or your wallet and usage. Every code
             block has a copy button, and each guide can be copied as one whole script.
           </p>
         </header>

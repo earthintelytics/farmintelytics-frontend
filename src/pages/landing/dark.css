@@ -48,3 +48,10 @@
 @media (min-width: 1024px) {
   .fi-dark .fi-hero-fade { background-image: linear-gradient(90deg, #131C17 0%, #131C17 47%, rgba(19,28,23,0.8) 52%, rgba(19,28,23,0) 60%) !important; }
 }
+
+/* the shared table */
+.fi-dark .fi-table-wrap { background: #131C17; border-color: #2A3A30; }
+.fi-dark .fi-table thead th { background: #18231D; color: #D5DFD8; border-color: #2A3A30; }
+.fi-dark .fi-table tbody td, .fi-dark .fi-table tbody th { border-color: #2A3A30; }
+.fi-dark .fi-table tbody tr:hover { background: #18231D; }
+.fi-dark .fi-table .fi-group th { background: #131C17; color: #F2F6F3; }

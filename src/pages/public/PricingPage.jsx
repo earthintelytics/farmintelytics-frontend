@@ -60,7 +60,7 @@ function CostCalculator({ plans }) {
   return (
     <div className="rounded-3xl border border-[#E3EFDF] bg-white p-6 sm:p-8">
       <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Calculator size={20} /></span>
+        <Calculator size={22} className="shrink-0 text-[var(--brand-primary)]" />
         <div>
           <h3 className="font-display text-xl font-semibold text-gray-900">Work out your cost</h3>
           <p className="text-sm text-gray-600">Tick the services you need and enter the hectares for each.</p>
@@ -107,6 +107,8 @@ export default function PricingPage() {
   const suit = (prices.data?.data || []).find((p) => p.code === 'suitability-check');
   const PRICE_PER_HA = eudr ? eudr.price_per_ha_minor / 100 : null;
   const SUIT_PER_HA = suit ? suit.price_per_ha_minor / 100 : null;
+  const carbon = (prices.data?.data || []).find((p) => p.code === 'carbon-check');
+  const CARBON_PER_HA = carbon ? carbon.price_per_ha_minor / 100 : null;
   const RULES = rulesFor(PRICE_PER_HA, eudr?.test);
   // Crop monitoring: the monthly price per hectare, from the admin.
   const loadSubs = useCallback(() => fetch(`${API_BASE}/public/subscription-prices`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { data: [] })), []);
@@ -118,12 +120,14 @@ export default function PricingPage() {
   const PLANS = [
     { key: 'mon', img: '/crops/groundnut.webp', title: 'Crop monitoring', price: MON_PER_HA, unit: 'a hectare a month', who: 'For farms, estates and co-operatives',
       points: ['Every field watched from space, every few days', 'Crop health, water and weather advice in plain words', 'Alerts when a field needs a visit', 'Reports for your team, buyers and lenders', 'The phone app for your field teams'] },
-    { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'a hectare checked', who: 'API, for farms and co-operatives',
+    { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'a hectare checked', who: 'In the app and by API',
       points: ['Batch uploads: 1,000 plots per batch by default (higher limits available per plan)', 'Plot boundaries (any hectare size), or GPS points for plots up to 4 ha', 'Pass, review or fail for every plot', 'Forest in 2020, loss since and its year', 'Protected-area overlap', 'A GeoJSON file for the EU information system'] },
-    { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'a hectare checked', who: 'API, before you plant',
+    { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'a hectare checked', who: 'In the app and by API, before you plant',
       points: ['How well each plot suits the crop', 'What limits it: rain, soil, slope, heat', 'A full PDF report for every check', 'Charged on the area you check'] },
+    { key: 'carbon', img: '/crops/hero/estimator.webp', title: 'Carbon estimate', price: CARBON_PER_HA, unit: 'a hectare checked', who: 'By API, for planning and ESG',
+      points: ['Biomass and root carbon of each plot, as a range', 'Soil carbon in the top 30 cm', 'Sources and limits in every response', 'A planning estimate, not a carbon credit'] },
     // Any other API plan the admin publishes (for example a crop monitoring API) shows here with its own name.
-    ...(prices.data?.data || []).filter((p) => !['eudr-check', 'suitability-check'].includes(p.code)).map((p) => ({
+    ...(prices.data?.data || []).filter((p) => !['eudr-check', 'suitability-check', 'carbon-check'].includes(p.code)).map((p) => ({
       key: p.code, img: '/crops/field_logs.webp', title: p.name, price: p.price_per_ha_minor / 100, unit: `a ${p.unit || 'hectare'}`, who: 'API',
       points: ['Through the FarmIntelytics API', 'From your prepaid wallet', 'Test keys included'] })),
   ];
@@ -141,7 +145,7 @@ export default function PricingPage() {
             </h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-xl">
               Pay only for the land area we monitor, not the number of files or fields. Monitoring is billed
-              monthly, while EUDR and suitability checks are charged per hectare. Top up your wallet and pay only
+              monthly, while EUDR, suitability and carbon checks are charged per hectare. Top up your wallet and pay only
               for the checks you need.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -179,9 +183,9 @@ export default function PricingPage() {
                   <ul className="mt-5 space-y-2.5 text-sm text-gray-700 flex-1">
                     {pl.points.map((x) => <li key={x} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}
                   </ul>
-                  <button type="button" onClick={() => navigate(pl.key === 'mon' ? '/contact' : '/developers')}
+                  <button type="button" onClick={() => navigate(pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr' ? '/contact' : '/developers')}
                     className="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
-                    {pl.key === 'mon' ? 'Talk to us' : 'Get a test key'}<ArrowRight size={15} />
+                    {pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr' ? 'Talk to us' : 'Get a test key'}<ArrowRight size={15} />
                   </button>
                 </div>
               </article>
@@ -210,7 +214,7 @@ export default function PricingPage() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {RULES.map(({ icon: Icon, title, text }) => (
               <article key={title} className="rounded-2xl border border-gray-200 p-6">
-                <span className="w-11 h-11 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={20} /></span>
+                <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="mt-4 font-display text-lg font-semibold text-gray-900">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
               </article>

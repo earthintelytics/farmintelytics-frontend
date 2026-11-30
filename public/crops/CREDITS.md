@@ -33,3 +33,5 @@ Also from Wikimedia Commons (1280 px, WebP here; JPEG on report covers in the ba
 | ginger.webp | [Ginger farm](https://commons.wikimedia.org/wiki/File:Ginger_farm.jpg) (Wayanad, India) | Aneesh Jose | CC BY 3.0 |
 | soybean.webp | [African Soya Bean after harvest](https://commons.wikimedia.org/wiki/File:African_Soya_Bean_after_harvest.jpg) | Nabimanya Norman | CC BY-SA 4.0 |
 | hero/gwon.webp | A snapshot of the GreenWall Observatory Nigeria map (NASA MODIS vegetation, Esri base map) | Earthintelytics | Our own screenshot; imagery NASA (public domain), base map Esri |
+
+`/farmintelytics-share.png` (the link preview) is field_logs.webp above, cropped, with our words on it: McKay Savage, CC BY 2.0.

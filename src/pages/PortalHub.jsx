@@ -151,7 +151,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
     },
     {
       id: 'sustainability',
-      title: 'Sustainability',
+      title: 'ESG & Compliance',
       description: 'Carbon, forests, restoration and deforestation evidence for estates and supply chains.',
       modules: filterModules([
         { id: 'carbon-ffb',       title: 'Estate carbon',         crop: 'Estates',                 icon: <Leaf /> },
@@ -210,7 +210,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
   // Organisations come last. Finance & ledger is not in the current plan and has no tab.
   const visibleTabs = [
     { id: 'monitoring', label: 'Crop monitoring' },
-    { id: 'sustainability', label: 'Sustainability' },
+    { id: 'sustainability', label: 'ESG & Compliance' },
     { id: 'field-advisory', label: 'Field advisory' },
     { id: 'engine', label: 'Engine' },
     { id: 'management', label: 'Management' },

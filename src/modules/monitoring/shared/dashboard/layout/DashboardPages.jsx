@@ -28,6 +28,8 @@ import { chartsFor, healthChartsFor, waterChartsFor } from '../charts/chartCatal
 import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrScreenPage from '../../../../services/EudrScreenPage';
+import EudrReviewPage from '../../../../services/EudrReviewPage';
+import EudrLotsPage from '../../../../services/EudrLotsPage';
 import TasksPage from '../../../../services/TasksPage';
 import FormsPage from '../../../../forms/FormsPage';
 import SubmissionsPage from '../../../../forms/SubmissionsPage';
@@ -481,6 +483,8 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
           {activeSidebarItem === 'screen' && <EudrScreenPage />}
+          {activeSidebarItem === 'review' && <EudrReviewPage />}
+          {activeSidebarItem === 'lots' && <EudrLotsPage />}
           {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}
 
           {activeSidebarItem === 'register' && service?.register && (

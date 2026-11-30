@@ -116,7 +116,7 @@ export const MODAL_HELP = {
     ],
   },
   protectedAreaFile: {
-    intro: 'Adds a protected area from a boundary file we found. New planting is never suggested inside an active protected area.',
+    intro: 'Adds protected areas from boundary files: one or many at once, each saved as its own area. New planting is never suggested inside an active protected area, and the EUDR check flags plots that touch one.',
     items: [
       ['Boundary file', 'GeoJSON, KML or a zipped shapefile. It is checked before anything is saved.'],
       ['Checks', 'Green passed, amber is a warning you can accept, red must be fixed before saving.'],
