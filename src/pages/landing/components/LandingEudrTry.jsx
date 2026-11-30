@@ -131,7 +131,7 @@ export default function LandingEudrTry() {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] disabled:opacity-60">
               {busy ? 'Checking…' : 'Check my farms'}<ArrowRight size={16} />
             </button>
-            <p className="text-xs text-gray-500">Free and instant: only the EU location rules. The deforestation check runs on satellite maps after you sign in.</p>
+            <p className="text-xs text-gray-500">Free and instant: only the EU location rules. The other check runs on satellite maps after you sign in.</p>
           </div>
         </div>
 
