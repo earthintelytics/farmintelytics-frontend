@@ -49,7 +49,7 @@ const MemberModal = ({ member, services, onSave, onClose }) => {
         {!editing && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Email"><input type="email" className={inputCls} value={form.email} onChange={(e) => set('email', e.target.value)} autoFocus /></Field>
-            <Field label="First password" hint="They can change it in Settings."><input type="text" className={inputCls} value={form.password} onChange={(e) => set('password', e.target.value)} /></Field>
+            <Field label="First password" hint="They can change it under Account."><input type="text" className={inputCls} value={form.password} onChange={(e) => set('password', e.target.value)} /></Field>
           </div>
         )}
         <Field label="First and last name *"><input className={inputCls} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Amina Bello" required autoComplete="name" /></Field>

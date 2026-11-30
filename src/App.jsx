@@ -98,7 +98,6 @@ const RESTRICTED_MODULE = import.meta.env.VITE_RESTRICT_TO_MODULE || null;
 const OrgShell = lazyWithReload(() => import('./pages/org/OrgShell'));
 const OrgServicesPage = lazyWithReload(() => import('./pages/org/OrgServicesPage'));
 const OrgSettingsPage = lazyWithReload(() => import('./pages/org/OrgSettingsPage'));
-const OrgDeveloperPage = lazyWithReload(() => import('./pages/org/OrgDeveloperPage'));
 const FieldPage = lazyWithReload(() => import('./pages/org/FieldPage'));
 import { readOrgProfile } from './pages/org/orgProfile';
 import { paths, sessionTenant } from './routes/paths';
@@ -163,6 +162,14 @@ const TeamHubPage = () => {
 
 // /org/<tenant> and /org/<tenant>/settings. The URL names the organisation;
 // a session for another organisation (or none) goes to this one's sign-in.
+// Old addresses of the Account page: /settings?section=… and /developer#keys open the same section under /account.
+const OldAccountAddress = ({ section }) => {
+  const { tenant } = useParams();
+  const location = useLocation();
+  const asked = new URLSearchParams(location.search).get('section') || location.hash.slice(1);
+  return <Navigate to={paths.orgAccount(tenant, asked || section)} state={location.state} replace />;
+};
+
 const OrgPage = ({ view }) => {
   const { tenant } = useParams();
   const navigate = useNavigate();
@@ -171,7 +178,7 @@ const OrgPage = ({ view }) => {
   if (sessionTenant() !== tenant) return <Navigate to={paths.orgLogin(tenant)} replace />;
   const signOut = () => { clearTenantSession(); navigate(paths.orgLogin(tenant)); };
   // Settings opened from a service page: a way straight back to where the person was.
-  const from = view === 'settings' ? location.state?.from : null;
+  const from = view === 'account' ? location.state?.from : null;
   return (
     <OrgShell profile={profile} onSignOut={signOut}>
       {from && (
@@ -182,7 +189,7 @@ const OrgPage = ({ view }) => {
           </button>
         </div>
       )}
-      {view === 'settings' ? <OrgSettingsPage profile={profile} onProfile={setProfile} /> : view === 'field' ? <FieldPage /> : view === 'developer' ? <OrgDeveloperPage profile={profile} /> : <OrgServicesPage profile={profile} />}
+      {view === 'account' ? <OrgSettingsPage profile={profile} onProfile={setProfile} /> : view === 'field' ? <FieldPage /> : <OrgServicesPage profile={profile} />}
     </OrgShell>
   );
 };
@@ -395,9 +402,10 @@ const AppRoutes = () => {
         <Route path="/suitability"              element={<Navigate to="/tools/suitability-tool" replace />} />
         <Route path="/tools/:moduleId"          element={<PortalPage />} />
         <Route path="/org/:tenant"              element={<OrgPage view="services" />} />
-        <Route path="/org/:tenant/settings"     element={<OrgPage view="settings" />} />
+        <Route path="/org/:tenant/account"      element={<OrgPage view="account" />} />
+        <Route path="/org/:tenant/settings"     element={<OldAccountAddress section="profile" />} />
         <Route path="/org/:tenant/field"        element={<OrgPage view="field" />} />
-        <Route path="/org/:tenant/developer"    element={<OrgPage view="developer" />} />
+        <Route path="/org/:tenant/developer"    element={<OldAccountAddress section="overview" />} />
         {/* The installed phone app opens here: the signed-in organisation's Field page. */}
         <Route path="/field"                    element={<Navigate to={sessionTenant() ? paths.orgField(sessionTenant()) : '/login?next=field'} replace />} />
         {/* FarmIntelytics Buddy, the farmers' phone app: /buddy (Ask) and /buddy/alerts. */}

@@ -12,8 +12,8 @@ import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
 
 /**
- * /org/<tenant>/developer: the Developer service (the FarmIntelytics API), opened from the services page under its
- * API tab. The money is always at the top: balance, spent this month, hectares checked and free tests used. Sub-pages
+ * The wallet and API part of the Account page (/org/<tenant>/account, OrgSettingsPage), which picks the sub-page;
+ * it can still stand on its own with its own menu. The money is always at the top: balance, spent this month, hectares checked and free tests used. Sub-pages
  * on the side: Overview (prices, how to pay, the latest transactions), Transactions (the statement month by month),
  * Keys, Callback and Get started. Every figure has an (i) that says what it means. Admins of the organisation make
  * and revoke keys and set the callback; everyone else can see.
@@ -82,14 +82,21 @@ function Statement({ entries }) {
   );
 }
 
-export default function OrgDeveloperPage({ profile }) {
+// The wallet and API sections, for the Account page's side menu (OrgAccountPage).
+export const ACCOUNT_SUBPAGES = SUBPAGES;
+
+export default function OrgDeveloperPage({ profile, section, onSection }) {
+  // Inside the Account page, the Account page's side menu picks the sub-page (`section`); there is no own title or menu.
+  const embedded = Boolean(section);
   const isAdmin = profile.role === 'admin';
   // The page is the organisation's Account: the wallet every paid check draws from (EUDR check, EUDR passport, the API).
   // Keys, callback and the API guide are only for organisations that use the API.
   const hasApi = (profile.modules || []).some((m) => String(m).endsWith('-api'));
   const subpages = hasApi ? SUBPAGES : SUBPAGES.filter((s) => s.id === 'overview' || s.id === 'transactions');
   const confirm = useConfirm();
-  const [page, setPage] = useState(() => (SUBPAGES.some((s) => s.id === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'overview'));
+  const [ownPage, setOwnPage] = useState(() => (SUBPAGES.some((s) => s.id === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'overview'));
+  const page = section || ownPage;
+  const setPage = onSection || setOwnPage;
   const [month, setMonth] = useState(thisMonth);
   const load = useCallback(async () => {
     const [overview, current] = await Promise.all([fetchDeveloperOverview(), fetchDeveloperStatement()]);
@@ -107,7 +114,7 @@ export default function OrgDeveloperPage({ profile }) {
   const [hookDraft, setHook] = useState(null);
   const hook = hookDraft ?? data?.callback_url ?? '';
 
-  useEffect(() => { window.history.replaceState(null, '', `#${page}`); }, [page]);
+  useEffect(() => { if (!embedded) window.history.replaceState(null, '', `#${page}`); }, [page, embedded]);
   useEffect(() => {
     if (page !== 'transactions' || month === thisMonth()) return undefined;
     let live = true;
@@ -137,19 +144,19 @@ export default function OrgDeveloperPage({ profile }) {
 
   return (
     <div className="space-y-6">
-      {/* Title */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      {/* Title (on its own page only) and, for API customers, the API reference */}
+      {(!embedded || (hasApi && ['keys', 'callback', 'start'].includes(page))) && <div className="flex flex-wrap items-end justify-between gap-4">
+        {!embedded && <div>
           <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Account</p>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-gray-900 mt-1">{hasApi ? 'Wallet and API' : 'Wallet'} for {profile.name}</h1>
-        </div>
+        </div>}
         {hasApi && (
           <div className="flex flex-wrap gap-2">
             <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></a>
             <a href="/public-api/v1/docs" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></a>
           </div>
         )}
-      </div>
+      </div>}
 
       {data.status !== 'active' && <Note tone="error">This account is suspended: checks and API calls are refused. Contact FarmIntelytics.</Note>}
       {err && <Note tone="error">{err}</Note>}
@@ -170,16 +177,16 @@ export default function OrgDeveloperPage({ profile }) {
         </Figure>}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
+      <div className={`grid grid-cols-1 gap-6 items-start ${embedded ? '' : 'lg:grid-cols-[220px_1fr]'}`}>
         {/* Sub-pages */}
-        <nav className="lg:sticky lg:top-20 rounded-2xl border border-gray-200 bg-white p-2" aria-label="Account pages">
+        {!embedded && <nav className="lg:sticky lg:top-20 rounded-2xl border border-gray-200 bg-white p-2" aria-label="Account pages">
           {subpages.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => setPage(id)}
               className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-left ${page === id ? 'bg-[var(--brand-primary)] text-white font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}>
               <Icon size={16} /> {label}
             </button>
           ))}
-        </nav>
+        </nav>}
 
         <div className="space-y-6 min-w-0">
           {page === 'overview' && (

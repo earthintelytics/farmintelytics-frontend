@@ -1,18 +1,14 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, LayoutGrid, Settings, LogOut, MapPin } from 'lucide-react';
-import InstallAppButton from '../../components/InstallAppButton';
+import { Building2, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import OrgLogo from '../../components/OrgLogo';
-import { licensedServices } from './orgProfile';
 import { paths } from '../../routes/paths';
 
 /**
- * Frame of the organisation pages (/org/<tenant> and /org/<tenant>/settings):
- * the organisation's logo and name, the two pages as links, and sign out.
+ * Frame of the organisation pages (/org/<tenant> and /org/<tenant>/account): the organisation's logo and name, then
+ * Services, Account and Sign out. Account holds the wallet, API keys, profile and organisation (it is not a service).
+ * Field and Install app are no longer up here: Field is a card on the services page, and Install app is on Field.
  */
 const OrgShell = ({ profile, onSignOut, children }) => {
-  // Field (parcels on the phone) for organisations with smallholder services.
-  const hasField = licensedServices(profile).some((s) => s.id === 'smallholder-hub');
-  // Developer (the API) is a service: it opens from the services page, under its API tab, not from the top bar.
   const link = ({ isActive }) => `inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${isActive ? 'text-green-800 bg-green-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`;
   return (
     <div className="min-h-screen bg-white">
@@ -30,10 +26,8 @@ const OrgShell = ({ profile, onSignOut, children }) => {
             </div>
           </div>
           <nav className="flex items-center gap-1">
-            {hasField && <InstallAppButton className="mr-1" />}
             <NavLink end to={paths.orgHub(profile.tenant)} className={link}><LayoutGrid size={16} /><span className="hidden sm:inline">Services</span></NavLink>
-            {hasField && <NavLink to={paths.orgField(profile.tenant)} className={link}><MapPin size={16} /><span className="hidden sm:inline">Field</span></NavLink>}
-            <NavLink to={paths.orgSettings(profile.tenant)} className={link}><Settings size={16} /><span className="hidden sm:inline">Settings</span></NavLink>
+            <NavLink to={paths.orgAccount(profile.tenant)} className={link}><UserRound size={16} /><span className="hidden sm:inline">Account</span></NavLink>
             <button type="button" onClick={onSignOut} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100">
               <LogOut size={16} /><span className="hidden sm:inline">Sign out</span>
             </button>

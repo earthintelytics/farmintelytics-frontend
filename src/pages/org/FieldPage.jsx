@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Crosshair, MapPin, Search, History, PencilLine, ClipboardCheck, Undo2, Trash2 } from 'lucide-react';
 import { useConfirm } from '../../components/ConfirmProvider';
+import InstallAppButton from '../../components/InstallAppButton';
 import { fetchParcels } from '../../services/smallholderApi';
 import { serviceCall, NotConnectedError } from '../../services/serviceClient';
 import { fetchScoutingObservations, submitScoutingObservation } from '../../services/scoutingService';
@@ -88,9 +89,13 @@ const FieldPage = () => {
 
   return (
     <div className="max-w-xl mx-auto space-y-4">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-gray-900">Field</h1>
-        <p className="text-sm text-gray-500 mt-1">Open a parcel on the farm to see its history, record a visit or update it.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-gray-900">Field</h1>
+          <p className="text-sm text-gray-500 mt-1">Open a parcel on the farm to see its history, record a visit or update it.</p>
+        </div>
+        {/* Shown only when the phone offers to install FarmIntelytics (it was in the top bar before). */}
+        <InstallAppButton className="shrink-0" />
       </div>
       {pending.length > 0 && <p className="text-sm rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3">{pending.length} parcel update{pending.length > 1 ? 's' : ''} saved on this phone, sent when the connection allows.</p>}
       <div className="flex gap-2">

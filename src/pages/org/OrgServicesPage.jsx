@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Code2, Wallet } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { Empty } from '../../farmintelytics-admin/components/ui';
 import { paths } from '../../routes/paths';
 import { licensedServices, SERVICE_TABS } from './orgProfile';
@@ -13,16 +13,15 @@ const OrgServicesPage = ({ profile }) => {
   const [tab, setTab] = useState('all');
   const services = licensedServices(profile);
   const first = (profile.fullName || '').split(' ')[0];
-  // Account (wallet, usage and, for API customers, keys) is one of the services: the EUDR check and the EUDR passport
-  // are paid from the same wallet, so it shows for them too, not only for API customers.
-  const hasApi = (profile.modules || []).some((m) => String(m).endsWith('-api'));
-  const hasWallet = hasApi || services.some((s) => s.id === 'eudr-check' || s.id === 'smallholder-eudr');
-  const total = services.length + (hasWallet ? 1 : 0);
-  // Account always comes first (right after All), as a tab and as a card (owner, 30 Nov 2026).
-  const tabs = [...SERVICE_TABS.filter((t) => t.id === 'all'), { id: 'api', label: 'Account' }, ...SERVICE_TABS.filter((t) => t.id !== 'all')]
-    .map((t) => ({ ...t, count: t.id === 'all' ? total : t.id === 'api' ? (hasWallet ? 1 : 0) : services.filter((s) => s.group === t.id).length }))
+  // Account (wallet, API keys, profile, organisation) is not a service: it is "Account" in the top bar (owner, 30 Nov 2026).
+  // Field (parcels on the phone, for field teams) sits next to Smallholder, in the same group; it left the top bar.
+  const smallholder = services.find((s) => s.id === 'smallholder-hub');
+  const total = services.length;
+  const tabs = SERVICE_TABS
+    .map((t) => ({ ...t, count: t.id === 'all' ? total : services.filter((s) => s.group === t.id).length }))
     .filter((t) => t.id === 'all' || t.count > 0);
-  const shown = tab === 'all' ? services : tab === 'api' ? [] : services.filter((s) => s.group === tab);
+  const shown = tab === 'all' ? services : services.filter((s) => s.group === tab);
+  const showField = smallholder && (tab === 'all' || tab === smallholder.group);
   // Licensed crops with no estate blocks yet are marked, so nobody opens an empty dashboard expecting data.
   const [withBlocks, setWithBlocks] = useState(null);
   useEffect(() => {
@@ -65,6 +64,21 @@ const OrgServicesPage = ({ profile }) => {
               {t.label} <span className="font-normal text-gray-400">{t.count}</span>
             </button>
           ))}
+          {showField && (
+            <button type="button" onClick={() => navigate(paths.orgField(profile.tenant))}
+              className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
+              <div className="w-full h-40 bg-[#F5FAF3] border-b border-[#E3EFDF] flex items-center justify-center">
+                <MapPin size={34} className="text-[var(--brand-primary)]" />
+              </div>
+              <div className="flex-1 flex flex-col p-5">
+                <h3 className="font-display text-base font-semibold text-gray-900">Field</h3>
+                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed flex-1">For field teams on a phone: find a parcel nearby, see its history, record a visit or update it, even offline.</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
+                  Open <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </div>
+            </button>
+          )}
         </div>
       )}
 
@@ -72,21 +86,6 @@ const OrgServicesPage = ({ profile }) => {
         <Empty>No services are set up for {profile.name} yet. FarmIntelytics adds them during onboarding; contact your FarmIntelytics team.</Empty>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {hasWallet && (tab === 'all' || tab === 'api') && (
-            <button type="button" onClick={() => navigate(paths.orgDeveloper(profile.tenant))}
-              className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
-              <div className="w-full h-40 bg-[#F5FAF3] border-b border-[#E3EFDF] flex items-center justify-center">
-                <span className="w-16 h-16 rounded-2xl bg-white border border-[#E3EFDF] text-[var(--brand-primary)] flex items-center justify-center">{hasApi ? <Code2 size={30} /> : <Wallet size={30} />}</span>
-              </div>
-              <div className="flex-1 flex flex-col p-5">
-                <h3 className="font-display text-base font-semibold text-gray-900">Account</h3>
-                <p className="mt-1.5 text-sm text-gray-500 leading-relaxed flex-1">{hasApi ? 'Your wallet, what each check cost and how to top up, plus your API keys and reference for using FarmIntelytics checks from your own software.' : 'Your wallet: the balance, what each EUDR check cost and how to top up.'}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
-                  Open <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </button>
-          )}
           {shown.map((s) => (
             <button key={s.id} type="button" onClick={() => open(s.id)}
               className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
