@@ -1,3 +1,4 @@
+import { fetchTeamDocsLink } from './services/apiPlatformAdminApi';
 import React, { useState, useEffect, Component } from 'react';
 import AdminActivity from './farmintelytics-admin/components/AdminActivity';
 
@@ -139,7 +140,9 @@ const TeamHubPage = () => {
     // A card that opens a page of its own: the API pages, a managed platform.
     if (id.startsWith('link:')) {
       const to = id.slice(5);
-      if (to.startsWith('/public-api/')) window.location.assign(to);   // served by the backend, not the portal
+      if (to.startsWith('/public-api/')) {   // served by the backend, open to customers and the team only: a signed link
+        fetchTeamDocsLink().then((d) => window.location.assign(d.redoc_url)).catch(() => window.location.assign(to));
+      }
       else navigate(to);
       return;
     }

@@ -2,6 +2,8 @@
 import { serviceCall, query } from './serviceClient';
 
 export const fetchDeveloperOverview = () => serviceCall('/developer/overview');
+// A signed link (10 minutes) that opens the API reference, which is closed to everyone who is not a customer.
+export const fetchDocsLink = () => serviceCall('/developer/docs-link');
 export const createApiKey = (name, mode) => serviceCall('/developer/keys', { method: 'POST', body: { name, mode } });
 export const revokeApiKey = (id) => serviceCall(`/developer/keys/${encodeURIComponent(id)}/revoke`, { method: 'POST', body: {} });
 export const rotateApiKey = (id) => serviceCall(`/developer/keys/${encodeURIComponent(id)}/rotate`, { method: 'POST', body: {} });

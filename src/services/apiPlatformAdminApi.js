@@ -3,6 +3,8 @@ import { adminFetch } from './adminApi';
 
 const j = (body) => JSON.stringify(body);
 export const fetchApiProducts = () => adminFetch('/api-platform/products');
+// A signed link that opens the API reference (closed to everyone who is not a customer or the team).
+export const fetchTeamDocsLink = () => adminFetch('/api-platform/docs-link');
 export const fetchApiPlans = () => adminFetch('/api-platform/plans');
 export const createApiPlan = (plan) => adminFetch('/api-platform/money/plans', { method: 'POST', body: j(plan) });
 export const updateApiPlan = (id, plan) => adminFetch(`/api-platform/money/plans/${id}`, { method: 'PUT', body: j(plan) });

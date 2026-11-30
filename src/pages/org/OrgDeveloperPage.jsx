@@ -6,7 +6,7 @@ import { useLoader } from '../../components/page/useLoader';
 import InfoTip from '../../components/page/InfoTip';
 import { Button, Field, Note } from '../../farmintelytics-admin/components/ui';
 import { API_FIELD_HELP as H } from '../../components/page/apiHelpText';
-import { createApiKey, fetchDeveloperOverview, fetchDeveloperStatement, revokeApiKey, rotateApiKey, saveWebhook } from '../../services/developerApi';
+import { createApiKey, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStatement, revokeApiKey, rotateApiKey, saveWebhook } from '../../services/developerApi';
 import { naira } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
@@ -142,6 +142,14 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
        {"type":"Feature","properties":{"ref":"farm-1","ProducerName":"Ada Obi","ProducerCountry":"NG"},
         "geometry":{"type":"Polygon","coordinates":[[[8.330001,7.880001],[8.331001,7.880001],[8.331001,7.881001],[8.330001,7.881001],[8.330001,7.880001]]]}}]}}'`;
 
+  // The reference is closed to everyone who is not a customer: a signed link opens it in a new tab.
+  const openReference = (which) => {
+    const tab = window.open('', '_blank');
+    fetchDocsLink()
+      .then((d) => { if (tab) { tab.opener = null; tab.location.href = d[which]; } else window.location.assign(d[which]); })
+      .catch(() => { if (tab) tab.close(); });
+  };
+
   return (
     <div className="space-y-6">
       {/* Title (on its own page only) and, for API customers, the API reference */}
@@ -152,8 +160,8 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
         </div>}
         {hasApi && (
           <div className="flex flex-wrap gap-2">
-            <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></a>
-            <a href="/public-api/v1/docs" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></a>
+            <button type="button" onClick={() => openReference('redoc_url')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></button>
+            <button type="button" onClick={() => openReference('swagger_url')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></button>
           </div>
         )}
       </div>}
