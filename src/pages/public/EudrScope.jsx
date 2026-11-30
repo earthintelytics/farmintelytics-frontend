@@ -45,7 +45,7 @@ function H2({ id, kicker, children, text }) {
     <div id={id} className="scroll-mt-24">
       {kicker && <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">{kicker}</p>}
       <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-gray-900">{children}</h2>
-      {text && <p className="mt-2 text-[15px] text-gray-600 leading-relaxed max-w-2xl">{text}</p>}
+      {text && <p className="mt-2 text-[15px] text-gray-600 leading-relaxed max-w-3xl">{text}</p>}
     </div>
   );
 }
@@ -62,8 +62,9 @@ export default function EudrScope() {
       </H2>
 
       {/* Matrix: one short line per requirement; a list of the same lines on a phone */}
-      <div className="fi-table-wrap hidden sm:block max-w-4xl">
-        <table className="fi-table">
+      <div className="fi-table-wrap hidden sm:block w-full">
+        <table className="fi-table w-full table-fixed">
+          <colgroup><col className="w-[34%]" /><col className="w-[33%]" /><col className="w-[33%]" /></colgroup>
           <thead><tr><th>EUDR requirement</th><th>FarmIntelytics</th><th>You</th></tr></thead>
           <tbody>
             {EUDR_MATRIX.map(([part, we, you]) => (
