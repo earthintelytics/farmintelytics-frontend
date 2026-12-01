@@ -169,7 +169,7 @@ export default function LandingEudrTry() {
                           </span>
                           {p.problems.map((x, k) => <span key={k} className="block text-xs text-gray-600 mt-0.5">{x.message}</span>)}
                         </td>
-                        <td className="text-gray-700">{p.country_name || p.country || '—'}{p.country_risk ? <span className="block text-xs text-gray-500">{RISK[p.country_risk]}</span> : null}</td>
+                        <td className="text-gray-700">{p.country_name || p.country || 'Unknown'}{p.country_risk ? <span className="block text-xs text-gray-500">{RISK[p.country_risk]}</span> : null}</td>
                       </tr>
                     ))}
                   </tbody>

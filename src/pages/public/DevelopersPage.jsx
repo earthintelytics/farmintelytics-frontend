@@ -24,13 +24,13 @@ const PRODUCTS = [
     facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result', 'Lots (/eudr/lots): a shipment linked to its checked plots, whether it is ready, and its due diligence package'],
   },
   {
-    code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability',
+    code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability', more: '/crop-suitability',
     short: 'How well each field suits a crop (FAO S1 to N), what limits it, and a PDF report.',
     text: 'Send fields as polygons and a crop. Each field gets an FAO suitability class from S1 (very suitable) to N (not suitable), the factors that hold it back and how sure the rating is, and you get the designed suitability report as a PDF.',
     facts: ['Slope, rainfall, dry season, temperature, soil pH, water, flooding', '30 m grid, worst limiting factor (FAO)', 'The PDF report of every check, included'],
   },
   {
-    code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon',
+    code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon', more: '/carbon',
     short: 'Biomass, root and soil carbon for each plot, as ranges, for planning and ESG.',
     text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range (IPCC 2019) and its soil carbon in the top 30 cm (ISRIC SoilGrids), in the same response. A planning estimate, not a carbon credit.',
     facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Soil carbon 0–30 cm, SoilGrids 2.0 (250 m map)', 'Sources and limits named in every response', 'For planning and disclosure support; not field-calibrated'],
@@ -224,7 +224,7 @@ export default function DevelopersPage() {
                         {p.facts.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{f}</li>)}
                       </ul>
                       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-                        {p.more && <a href={p.more} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">Read full scope <ArrowRight size={15} /></a>}
+                        {p.more && <a href={p.more} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">Read more <ArrowRight size={15} /></a>}
                         <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">API reference <ArrowRight size={15} /></a>
                       </div>
                     </div>

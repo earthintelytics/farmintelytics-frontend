@@ -71,6 +71,7 @@ const TrustCenterPage = lazyWithReload(() => import('./pages/public/TrustCenterP
 const PoliciesPage = lazyWithReload(() => import('./pages/public/PoliciesPage'));
 const DevelopersPage = lazyWithReload(() => import('./pages/public/DevelopersPage'));
 const EudrPage = lazyWithReload(() => import('./pages/public/EudrPage'));
+const ProductPage = lazyWithReload(() => import('./pages/public/ProductPage'));
 const DevTutorialPage = lazyWithReload(() => import('./pages/public/DevTutorialPage'));
 const AppPage = lazyWithReload(() => import('./pages/public/AppPage'));
 const PricingPage = lazyWithReload(() => import('./pages/public/PricingPage'));
@@ -386,6 +387,8 @@ const AppRoutes = () => {
         <Route path="/policies"                 element={<PoliciesPage />} />
         <Route path="/developers"               element={<DevelopersPage />} />
         <Route path="/eudr"                     element={<EudrPage />} />
+        <Route path="/crop-suitability"         element={<ProductPage product="suitability" />} />
+        <Route path="/carbon"                   element={<ProductPage product="carbon" />} />
         <Route path="/developers/tutorial"               element={<DevTutorialPage />} />
         <Route path="/app"                      element={<AppPage />} />
         <Route path="/pricing"                  element={<PricingPage />} />

@@ -13,7 +13,7 @@
 .fi-dark .bg-\[\#EEF6EC\], .fi-dark .bg-green-50 { background-color: #17301F !important; }
 .fi-dark .bg-\[\#FFF5DD\] { background-color: #33280F !important; }
 .fi-dark .hover\:bg-gray-50:hover, .fi-dark .hover\:bg-slate-50:hover, .fi-dark .hover\:bg-slate-100:hover,
-.fi-dark .hover\:bg-\[\#F5FAF3\]:hover, .fi-dark .hover\:bg-\[\#EEF6EC\]:hover, .fi-dark .hover\:bg-\[\#E2F0DE\]:hover { background-color: #1F2D24 !important; }
+.fi-dark .hover\:bg-\[\#F5FAF3\]:hover, .fi-dark .hover\:bg-\[\#F7F9F7\]:hover,.fi-dark .hover\:bg-\[\#EEF6EC\]:hover, .fi-dark .hover\:bg-\[\#E2F0DE\]:hover { background-color: #1F2D24 !important; }
 
 /* lines */
 .fi-dark [class*="border-gray-"], .fi-dark [class*="border-slate-"], .fi-dark .border-\[\#E3EFDF\], .fi-dark .border-\[\#F0E9DA\],

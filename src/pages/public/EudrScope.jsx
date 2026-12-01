@@ -7,8 +7,8 @@ import { Check, ChevronDown } from 'lucide-react';
 // The EUDR requirements and who covers each: [requirement, what we give, what you do, where it is in Regulation (EU)
 // 2023/1115]. Short on purpose; the detail is in the FAQs below and in the API reference.
 const EUDR_MATRIX = [
-  ["Geolocation in the EU's format", 'Checked, EU GeoJSON export', '—', 'Art. 9(1)(d), Art. 2(28)'],
-  ['Country of production', 'Placed and checked', '—', 'Art. 9(1)(c)'],
+  ["Geolocation in the EU's format", 'Checked, EU GeoJSON export', 'Nothing', 'Art. 9(1)(d), Art. 2(28)'],
+  ['Country of production', 'Placed and checked', 'Nothing', 'Art. 9(1)(c)'],
   ['No deforestation after 2020', 'Checked from maps', 'Visit flagged plots', 'Art. 3(a), Art. 2(13)'],
   ['Protected areas', 'Overlaps flagged', 'Decide, with permits', 'Art. 3(b), Art. 2(40)'],
   ['Quantity and harvest dates (lots)', 'Recorded, checked against the land', 'Weigh and date each lot', 'Art. 9(1)(b), 9(1)(d)'],
@@ -21,11 +21,11 @@ const LAW_URL = 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj';
 const EUDR_FAQS = [
   [
     'What about cocoa grown under shade (agroforestry)?',
-    'Under the EUDR, cocoa grown under shade trees is an agricultural plantation, not forest — shaded cocoa planted before 31 December 2020 is compliant. However, satellites can read dense shade canopies as forest in 2020 and flag shade-tree thinning as loss. Shaded cocoa plots can therefore be flagged for review and should be confirmed on the ground.',
+    'Under the EUDR, cocoa grown under shade trees is an agricultural plantation, not forest, so shaded cocoa planted before 31 December 2020 is compliant. However, satellites can read dense shade canopies as forest in 2020 and flag shade-tree thinning as loss. Shaded cocoa plots can therefore be flagged for review and should be confirmed on the ground.',
   ],
   [
     'Does the EUDR check cover rivers, buffer zones, fertilizer or water?',
-    'No. Rivers, buffer zones and fertilizer use are not part of the EUDR deforestation test — they sit under national environmental law or separate certification schemes. Our EUDR check focuses strictly on geolocation validity, the 31 December 2020 forest cut-off, and protected areas.',
+    'No. Rivers, buffer zones and fertilizer use are not part of the EUDR deforestation test, they sit under national environmental law or separate certification schemes. Our EUDR check focuses strictly on geolocation validity, the 31 December 2020 forest cut-off, and protected areas.',
   ],
   [
     'When can I send a GPS point instead of a polygon?',
@@ -33,7 +33,7 @@ const EUDR_FAQS = [
   ],
   [
     'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
-    'The 1,000-plot default is a per-batch plot count, not a hectare cap — a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
+    'The 1,000-plot default is a per-batch plot count, not a hectare cap, so a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
   ],
   [
     'What is a lot, and why record one?',
@@ -64,7 +64,7 @@ export default function EudrScope() {
         kicker="EUDR Responsibility Matrix"
         text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. Legal checks and submitting the due diligence statement stay with you, and our evidence feeds directly into them."
       >
-        What FarmIntelytics covers — and what stays with you
+        What FarmIntelytics covers, and what stays with you
       </H2>
 
       {/* Matrix: one short line per requirement; a list of the same lines on a phone */}
@@ -77,7 +77,7 @@ export default function EudrScope() {
               <tr key={part}>
                 <th scope="row" className="!py-3 font-semibold text-gray-900">{part}<span className="block mt-0.5 text-xs font-normal text-gray-500">{law}</span></th>
                 <td className={`!py-3 ${we === 'Not covered' ? 'text-gray-400' : 'text-gray-700'}`}>{we !== 'Not covered' && <Check size={14} className="inline -mt-0.5 mr-1.5 text-[var(--brand-primary)]" />}{we}</td>
-                <td className={`!py-3 ${you === '—' ? 'text-gray-400' : 'text-gray-900'}`}>{you}</td>
+                <td className={`!py-3 ${you === 'Nothing' ? 'text-gray-400' : 'text-gray-900'}`}>{you}</td>
               </tr>
             ))}
           </tbody>
@@ -87,7 +87,7 @@ export default function EudrScope() {
         {EUDR_MATRIX.map(([part, we, you, law]) => (
           <li key={part} className="py-3">
             <p className="font-semibold text-gray-900">{part} <span className="text-xs font-normal text-gray-500">{law}</span></p>
-            <p className="text-gray-600">{we}{you !== '—' && <span className="text-gray-900"> · You: {you}</span>}</p>
+            <p className="text-gray-600">{we}{you !== 'Nothing' && <span className="text-gray-900"> · You: {you}</span>}</p>
           </li>
         ))}
       </ul>

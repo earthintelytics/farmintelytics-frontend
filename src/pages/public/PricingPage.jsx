@@ -76,7 +76,7 @@ function CostCalculator({ plans }) {
             </div>
             <label className="flex items-center gap-2 text-sm text-gray-600"><input className={inputCls} inputMode="decimal" value={ha[pl.key] ?? '50'} disabled={!pick[pl.key]} onChange={(e) => setHa({ ...ha, [pl.key]: e.target.value })} aria-label={`Hectares for ${pl.title}`} /> ha</label>
             <p className={`col-span-3 sm:col-span-1 text-right font-display text-lg font-semibold tabular-nums ${pick[pl.key] ? 'text-gray-900' : 'text-gray-300'}`}>
-              {pl.price ? `${naira(line(pl))}${pl.key === 'mon' ? ' a month' : ''}` : '—'}
+              {pl.price ? `${naira(line(pl))}${pl.key === 'mon' ? ' a month' : ''}` : 'On request'}
             </p>
           </div>
         ))}
