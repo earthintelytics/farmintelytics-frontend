@@ -52,12 +52,6 @@ export default function ServicesPage() {
             </Link>
           ))}
         </div>
-
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-          <Link to="/pricing" className="font-semibold text-[var(--brand-primary)] hover:underline">Prices per hectare</Link>
-          <Link to="/developers" className="font-semibold text-[var(--brand-primary)] hover:underline">Use them through the API</Link>
-          <Link to="/contact" className="font-semibold text-[var(--brand-primary)] hover:underline">Talk to us</Link>
-        </div>
       </main>
       <LandingFooter />
     </div>

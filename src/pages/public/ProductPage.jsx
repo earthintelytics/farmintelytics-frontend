@@ -390,13 +390,6 @@ export default function ProductPage({ product }) {
               ))}
             </div>
           </section>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-gray-100 pt-8 text-sm">
-            <Link to="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">All services</Link>
-            <Link to="/pricing" className="font-semibold text-[var(--brand-primary)] hover:underline">Prices per hectare</Link>
-            {api && <Link to="/developers" className="font-semibold text-[var(--brand-primary)] hover:underline">Use it through the API</Link>}
-            <Link to="/contact" className="font-semibold text-[var(--brand-primary)] hover:underline">Talk to us</Link>
-          </div>
         </div>
       </main>
       <LandingFooter />
