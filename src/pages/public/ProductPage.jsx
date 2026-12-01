@@ -171,7 +171,8 @@ const PAGES = {
   },
 };
 
-// What makes each service page its own (owner, 1 Dec 2026): its photos, its colour, the pages a client sees in the
+// What makes each service page its own (owner, 1 Dec 2026): its pictures (FFB: our model's detections on our own
+// field photos; farmer groups and suitability: drawn examples), the brand green, the pages a client sees in the
 // platform (names from monitoring/catalogue.py and the FFB portal), and who it is for.
 const EXTRAS = {
   cropHealth: {
@@ -189,7 +190,7 @@ const EXTRAS = {
       ['Co-operatives', 'Thousands of member farms in one view.']],
   },
   water: {
-    accent: '#1C6E9C', hero: '/crops/rice.webp', gallery: ['/crops/sugarcane.webp', '/crops/sorghum.webp', '/crops/cashew.webp'],
+    accent: '#3F8432', hero: '/crops/rice.webp', gallery: ['/crops/sugarcane.webp', '/crops/sorghum.webp', '/crops/cashew.webp'],
     inside: [
       ['Water (NDMI)', 'Droplets', 'The water in the crop, block by block, compared with normal.'],
       ['Flooding and water', 'Waves', 'For rice: where fields are under water, from radar, even under cloud.'],
@@ -203,7 +204,7 @@ const EXTRAS = {
       ['Estates near rivers', 'Know which blocks flooded and for how long.']],
   },
   groups: {
-    accent: '#9A6A00', hero: '/crops/smallholder.webp', gallery: ['/crops/hero/field_logs.webp', '/crops/field_logs.webp', '/crops/cassava.webp'],
+    accent: '#3F8432', hero: '/illustrations/farmer_group_parcels.webp', gallery: ['/crops/hero/field_logs.webp', '/crops/field_logs.webp', '/crops/cassava.webp'],
     inside: [
       ['Members and parcels', 'Users', 'The register: every member, their parcels, area and check result, with search and export.'],
       ['Registration forms', 'ClipboardList', 'Your own form for the field, with photos, a walked boundary and a signature.'],
@@ -217,7 +218,7 @@ const EXTRAS = {
       ['Buyers and programmes', 'Evidence of where produce comes from, member by member.']],
   },
   ffb: {
-    accent: '#B54708', hero: '/crops/oil_palm.webp', gallery: ['/crops/suitability.webp', '/crops/estate_carbon.webp', '/crops/hero/estate_carbon.webp'],
+    accent: '#3F8432', hero: '/ffb/ffb_detect_4.webp', gallery: ['/ffb/ffb_detect_1.webp', '/ffb/ffb_detect_2.webp', '/ffb/ffb_detect_3.webp'],
     inside: [
       ['Dashboard', 'LayoutDashboard', 'Bunches harvested and picked today and over time, for the whole estate.'],
       ['Approvals', 'CheckCircle2', 'Each record with its checks, and the reason for every flag, for the supervisor to approve.'],
@@ -231,7 +232,7 @@ const EXTRAS = {
       ['Estate management', 'Harvest compared with loading, block by block, day by day.']],
   },
   suitability: {
-    accent: '#5B7F1F', hero: '/crops/suitability_palm.webp', gallery: ['/crops/maize.webp', '/crops/cassava.webp', '/crops/millet.webp'],
+    accent: '#3F8432', hero: '/illustrations/suitability_map.webp', gallery: ['/crops/maize.webp', '/crops/cassava.webp', '/crops/millet.webp'],
     inside: [
       ['Class map', 'Layers', 'Every 30 m square of the field rated S1, S2, S3 or N.'],
       ['What limits each field', 'Mountain', 'The factors that hold a field back, such as slope, rain or soil pH.'],
@@ -243,7 +244,7 @@ const EXTRAS = {
       ['Farmers', 'Pick the right crop for the field you have.']],
   },
   carbon: {
-    accent: '#2F6B5A', hero: '/crops/estate_carbon.webp', gallery: ['/crops/cocoa.webp', '/crops/hero/advisor.webp', '/crops/rubber.webp'],
+    accent: '#3F8432', hero: '/crops/estate_carbon.webp', gallery: ['/crops/cocoa.webp', '/crops/hero/advisor.webp', '/crops/rubber.webp'],
     inside: [
       ['Carbon in the crop', 'Trees', 'Above ground and in the roots, per plot, as a low to high range.'],
       ['Carbon in the soil', 'Shovel', 'The top 30 cm, from the ISRIC SoilGrids map.'],
