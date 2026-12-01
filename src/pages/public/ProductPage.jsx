@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves } from 'lucide-react';
+const ICONS = { ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves };
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
@@ -19,8 +20,8 @@ const PAGES = {
     steps: [
       ['Add your fields once', 'Upload your block boundaries or draw them. Each block is then followed on every new picture.'],
       ['Satellites read every block', 'Colour pictures from Sentinel-2 and Landsat 8 and 9, and for oil palm and rice also radar, which sees through cloud.'],
-      ['Compared with normal', 'Each block is compared with its own history, so a block that is weaker than usual stands out.'],
-      ['Alerts and where to walk', 'A weak patch gets an alert and a GPS point inside the block. Your team checks it on the ground, and the visit is recorded.'],
+      ['Compared with normal', 'TrendingUp', 'Each block is compared with its own history, so a block that is weaker than usual stands out.'],
+      ['Alerts and where to walk', 'MapPin', 'A weak patch gets an alert and a GPS point inside the block. Your team checks it on the ground, and the visit is recorded.'],
     ],
     covers: [
       '8 crops: oil palm, cocoa, rubber, rice, cassava, sugarcane, cashew and maize',
@@ -147,7 +148,7 @@ const PAGES = {
     steps: [
       ['Send your plots', 'Send them through the API as polygons, each up to 10,000 ha, typed in or as a file, with the crop.'],
       ['Carbon in the crop and roots', 'Worked out from the crop and the area, as a low to high range, with the published IPCC 2019 figures and field studies.'],
-      ['Carbon in the soil', 'Read for each plot from the ISRIC SoilGrids map, for the top 30 cm.'],
+      ['Carbon in the soil', 'Shovel', 'Read for each plot from the ISRIC SoilGrids map, for the top 30 cm.'],
       ['The change, and the answer at once', 'Compared with the earlier land use, with the effect of tillage, inputs and nitrogen fertiliser. The answer comes back straight away.'],
     ],
     covers: [
@@ -176,12 +177,12 @@ const EXTRAS = {
   cropHealth: {
     accent: '#3F8432', hero: '/crops/hero/estate_carbon.webp', gallery: ['/crops/maize.webp', '/crops/cocoa.webp', '/crops/rice.webp'],
     inside: [
-      ['Farm overview', 'Every block on the map, coloured by how it is doing, with the ones to visit first.'],
-      ['Crop health', 'The main health measure for the crop (EVI or NDVI), block by block and over time.'],
-      ['Leaf colour and canopy', 'Leaf colour (RECI) for nitrogen, canopy cover (LAI) for cocoa, early growth (MSAVI2) for young crops.'],
-      ['Compared with normal', 'Each block against its own history (VCI), so an unusual season stands out.'],
-      ['Alerts and where to walk', 'What changed, where, and a GPS point in the block for the field team.'],
-      ['Executive reports', 'A designed PDF for the estate, with the evidence behind every finding.'],
+      ['Farm overview', 'LayoutDashboard', 'Every block on the map, coloured by how it is doing, with the ones to visit first.'],
+      ['Crop health', 'Leaf', 'The main health measure for the crop (EVI or NDVI), block by block and over time.'],
+      ['Leaf colour and canopy', 'Sprout', 'Leaf colour (RECI) for nitrogen, canopy cover (LAI) for cocoa, early growth (MSAVI2) for young crops.'],
+      ['Compared with normal', 'TrendingUp', 'Each block against its own history (VCI), so an unusual season stands out.'],
+      ['Alerts and where to walk', 'MapPin', 'What changed, where, and a GPS point in the block for the field team.'],
+      ['Executive reports', 'FileText', 'A designed PDF for the estate, with the evidence behind every finding.'],
     ],
     who: [['Estates and plantations', 'Every block followed, with early warnings before small problems spread.'],
       ['Farm managers and agronomists', 'Know which blocks to visit this week, and why.'],
@@ -190,12 +191,12 @@ const EXTRAS = {
   water: {
     accent: '#1C6E9C', hero: '/crops/rice.webp', gallery: ['/crops/sugarcane.webp', '/crops/sorghum.webp', '/crops/cashew.webp'],
     inside: [
-      ['Water (NDMI)', 'The water in the crop, block by block, compared with normal.'],
-      ['Flooding and water', 'For rice: where fields are under water, from radar, even under cloud.'],
-      ['Cloudy-season view', 'Radar pictures for oil palm and rice when clouds hide the colour pictures.'],
-      ['Water demand', 'For sugarcane: how much water the crop needs (ETc).'],
-      ['Flowering weather', 'For cashew: the weather at flowering, when it matters most.'],
-      ['Weather and climate', 'Daily rain and temperature on the farm.'],
+      ['Water (NDMI)', 'Droplets', 'The water in the crop, block by block, compared with normal.'],
+      ['Flooding and water', 'Waves', 'For rice: where fields are under water, from radar, even under cloud.'],
+      ['Cloudy-season view', 'CloudRain', 'Radar pictures for oil palm and rice when clouds hide the colour pictures.'],
+      ['Water demand', 'Gauge', 'For sugarcane: how much water the crop needs (ETc).'],
+      ['Flowering weather', 'Flower2', 'For cashew: the weather at flowering, when it matters most.'],
+      ['Weather and climate', 'Thermometer', 'Daily rain and temperature on the farm.'],
     ],
     who: [['Irrigated schemes', 'Rice and sugarcane: water on time, in the right fields.'],
       ['Rain-fed farms', 'See dry spells in the crop, not only in the rain gauge.'],
@@ -204,12 +205,12 @@ const EXTRAS = {
   groups: {
     accent: '#9A6A00', hero: '/crops/smallholder.webp', gallery: ['/crops/hero/field_logs.webp', '/crops/field_logs.webp', '/crops/cassava.webp'],
     inside: [
-      ['Members and parcels', 'The register: every member, their parcels, area and check result, with search and export.'],
-      ['Registration forms', 'Your own form for the field, with photos, a walked boundary and a signature.'],
-      ['Answers to review', 'What the field team sent, checked before it joins the register.'],
-      ['Parcel map', "Every member's parcels on a satellite map."],
-      ['Field monitoring', 'Crop health, water and weather for member farms, and which need a visit.'],
-      ['Group carbon and EUDR passport', 'Carbon per group and member, and where each member’s land is for EU buyers.'],
+      ['Members and parcels', 'Users', 'The register: every member, their parcels, area and check result, with search and export.'],
+      ['Registration forms', 'ClipboardList', 'Your own form for the field, with photos, a walked boundary and a signature.'],
+      ['Answers to review', 'Inbox', 'What the field team sent, checked before it joins the register.'],
+      ['Parcel map', 'Map', "Every member's parcels on a satellite map."],
+      ['Field monitoring', 'Satellite', 'Crop health, water and weather for member farms, and which need a visit.'],
+      ['Group carbon and EUDR passport', 'ShieldCheck', 'Carbon per group and member, and where each member’s land is for EU buyers.'],
     ],
     who: [['Co-operatives', 'One clean register for every member and parcel.'],
       ['Outgrower schemes', 'Follow every outgrower’s farm without visiting each one.'],
@@ -218,12 +219,12 @@ const EXTRAS = {
   ffb: {
     accent: '#B54708', hero: '/crops/oil_palm.webp', gallery: ['/crops/suitability.webp', '/crops/estate_carbon.webp', '/crops/hero/estate_carbon.webp'],
     inside: [
-      ['Dashboard', 'Bunches harvested and picked today and over time, for the whole estate.'],
-      ['Approvals', 'Each record with its checks, and the reason for every flag, for the supervisor to approve.'],
-      ['Workers', 'What each harvester and picker did, and how efficiently.'],
-      ['Blocks and yield', 'Harvest per block, bunch weight and yield, compared with history.'],
-      ['Map', 'Every block’s harvest status, and where each record was made.'],
-      ['Settlement and pay', 'Pay rates, settlement runs, and itemised and total pay lists to export.'],
+      ['Dashboard', 'LayoutDashboard', 'Bunches harvested and picked today and over time, for the whole estate.'],
+      ['Approvals', 'CheckCircle2', 'Each record with its checks, and the reason for every flag, for the supervisor to approve.'],
+      ['Workers', 'UserCheck', 'What each harvester and picker did, and how efficiently.'],
+      ['Blocks and yield', 'BarChart3', 'Harvest per block, bunch weight and yield, compared with history.'],
+      ['Map', 'MapPinned', 'Every block’s harvest status, and where each record was made.'],
+      ['Settlement and pay', 'Wallet', 'Pay rates, settlement runs, and itemised and total pay lists to export.'],
     ],
     who: [['Oil palm estates', 'Every bunch counted where it is cut.'],
       ['Supervisors and payroll', 'Approve with evidence, pay from approved work only.'],
@@ -232,10 +233,10 @@ const EXTRAS = {
   suitability: {
     accent: '#5B7F1F', hero: '/crops/suitability_palm.webp', gallery: ['/crops/maize.webp', '/crops/cassava.webp', '/crops/millet.webp'],
     inside: [
-      ['Class map', 'Every 30 m square of the field rated S1, S2, S3 or N.'],
-      ['What limits each field', 'The factors that hold a field back, such as slope, rain or soil pH.'],
-      ['How sure the rating is', 'Shown with every result, with the sources named.'],
-      ['PDF report', 'The designed suitability report, ready to share.'],
+      ['Class map', 'Layers', 'Every 30 m square of the field rated S1, S2, S3 or N.'],
+      ['What limits each field', 'Mountain', 'The factors that hold a field back, such as slope, rain or soil pH.'],
+      ['How sure the rating is', 'Target', 'Shown with every result, with the sources named.'],
+      ['PDF report', 'FileText', 'The designed suitability report, ready to share.'],
     ],
     who: [['Investors and estates', 'Choose land, or plan an expansion, before planting.'],
       ['Programmes and agencies', 'Know where a crop will do well across a region.'],
@@ -244,10 +245,10 @@ const EXTRAS = {
   carbon: {
     accent: '#2F6B5A', hero: '/crops/estate_carbon.webp', gallery: ['/crops/cocoa.webp', '/crops/hero/advisor.webp', '/crops/rubber.webp'],
     inside: [
-      ['Carbon in the crop', 'Above ground and in the roots, per plot, as a low to high range.'],
-      ['Carbon in the soil', 'The top 30 cm, from the ISRIC SoilGrids map.'],
-      ['The change', 'Compared with the earlier land use, with tillage, inputs and fertiliser.'],
-      ['Sources and limits', 'Named in every result, so the estimate can be checked.'],
+      ['Carbon in the crop', 'Trees', 'Above ground and in the roots, per plot, as a low to high range.'],
+      ['Carbon in the soil', 'Shovel', 'The top 30 cm, from the ISRIC SoilGrids map.'],
+      ['The change', 'ArrowRightLeft', 'Compared with the earlier land use, with tillage, inputs and fertiliser.'],
+      ['Sources and limits', 'BookOpen', 'Named in every result, so the estimate can be checked.'],
     ],
     who: [['Estates reporting ESG', 'A clear, sourced figure for disclosure.'],
       ['Lenders and buyers', 'Evidence of how the land has changed.'],
@@ -275,8 +276,7 @@ export default function ProductPage({ product }) {
       <header className="border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center">
           <div className="min-w-0">
-            <span className="block h-1 w-12 rounded-full" style={{ background: x.accent }} />
-            <p className="mt-4 text-sm font-semibold" style={{ color: x.accent }}>{p.title}</p>
+            <p className="text-sm font-semibold" style={{ color: x.accent }}>{p.title}</p>
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-2 leading-[1.08]">{p.headline}</h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed">{p.intro}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -296,12 +296,18 @@ export default function ProductPage({ product }) {
           <Kicker color={x.accent}>In the platform</Kicker>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">What you see</h2>
           <div className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-            {x.inside.map(([t, d]) => (
-              <div key={t} className="border-l-2 pl-4" style={{ borderColor: x.accent }}>
-                <h3 className="font-semibold text-gray-900">{t}</h3>
-                <p className="mt-1 text-sm text-gray-600 leading-relaxed">{d}</p>
-              </div>
-            ))}
+            {x.inside.map(([t, icon, d]) => {
+              const Icon = ICONS[icon] || Check;
+              return (
+                <div key={t} className="flex gap-3.5">
+                  <Icon size={22} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: x.accent }} aria-hidden="true" />
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{t}</h3>
+                    <p className="mt-1 text-sm text-gray-600 leading-relaxed">{d}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
