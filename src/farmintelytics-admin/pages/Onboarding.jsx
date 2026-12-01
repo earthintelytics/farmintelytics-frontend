@@ -181,7 +181,8 @@ const Onboarding = () => {
   // 5. Login
   const [cred, setCred] = useState(() => ({ ...draftValue('cred', { full_name: '', email: '', role: 'admin', label: 'Primary' }), access_code: '' }));
   // 6. Schedule
-  const [autoSchedule, setAutoSchedule] = useState(() => draftValue('autoSchedule', true));
+  // Off unless chosen (owner, 1 Dec 2026): a new organisation's services never run by themselves.
+  const [autoSchedule, setAutoSchedule] = useState(() => draftValue('autoSchedule', false));
   const [sched, setSched] = useState(() => draftValue('sched', { mode: 'days', every: 5, weekday: 1, monthday: 1, hour: 3 }));
   // Finish
   const [logoUrl, setLogoUrl] = useState('');

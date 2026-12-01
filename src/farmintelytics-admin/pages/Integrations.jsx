@@ -143,11 +143,13 @@ export default function Integrations() {
     }
   };
 
+  // The test email goes to the address typed here, or to the signed-in admin when it is left empty.
+  const [testTo, setTestTo] = useState('');
   const handleTestSmtp = async () => {
     setBusy('test:smtp');
     setTestResult((prev) => ({ ...prev, smtp: null }));
     try {
-      const res = await testSmtpConnection();
+      const res = await testSmtpConnection(testTo.trim());
       setTestResult((prev) => ({
         ...prev,
         smtp: { type: 'success', message: res.message || 'Test email sent successfully.' },
@@ -437,6 +439,10 @@ export default function Integrations() {
               {/* Actions Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center gap-2">
+                  {integ.integration === 'smtp' && (
+                    <input type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="Send to (empty: your own email)" aria-label="Send the test email to"
+                      className="w-64 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs text-gray-900" />
+                  )}
                   {integ.integration === 'smtp' && (
                     <button
                       type="button"
