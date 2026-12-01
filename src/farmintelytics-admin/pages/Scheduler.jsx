@@ -138,6 +138,8 @@ function JobModal({ job, orgs, configs, onSave, onClose }) {
   const [schedule, setSchedule] = useState(parsed || { ...DEFAULT_SCHEDULE, mode: 'custom', custom: job?.cron || '' });
   const [org, setOrg] = useState(() => (job ? orgs.find((o) => (job.company_id && o.schema_name === job.company_id) || job.name.startsWith(o.schema_name))?.schema_name || '' : ''));
   const [configPath, setConfigPath] = useState(job?.config_path || '');
+  // One schedule per service (owner, 1 Dec 2026): empty = all the organisation's services.
+  const [service, setService] = useState(job?.service || '');
   const [name, setName] = useState(job?.name || '');
   const [description, setDescription] = useState(job?.description || '');
   const [isBatch, setIsBatch] = useState(job ? job.is_batch : true);
@@ -147,7 +149,9 @@ function JobModal({ job, orgs, configs, onSave, onClose }) {
 
   const orgConfigs = org ? configs.filter((c) => c.filename.startsWith(org) || (c.batch_name || '').startsWith(org)) : configs;
   const cron = cronFor(schedule);
-  const autoName = configPath ? `${configPath.replace('configs/', '').replace(/\.ya?ml$/, '')}_scheduled_monitoring` : (org ? `${org}_monitoring` : '');
+  const orgRow = orgs.find((o) => o.schema_name === org);
+  const serviceChoices = orgRow ? runnableServiceOptions(orgRow) : [];
+  const autoName = configPath ? `${configPath.replace('configs/', '').replace(/\.ya?ml$/, '')}_scheduled_monitoring` : (org ? `${org}_${service ? `${service}_` : ''}monitoring` : '');
 
   const save = async () => {
     if (!configPath && !org) return setError('Choose an organisation or site configuration.');
@@ -162,6 +166,7 @@ function JobModal({ job, orgs, configs, onSave, onClose }) {
         is_batch: isBatch,
         enabled: job ? job.enabled : true,
         company_id: org || undefined,
+        service: service || undefined,
         description: description.trim() || `Satellite monitoring for ${site?.batch_name || org || configPath}`,
       });
     } catch (e) { setError(e.message); } finally { setSaving(false); }
@@ -180,11 +185,21 @@ function JobModal({ job, orgs, configs, onSave, onClose }) {
           <div className="grid grid-cols-1 gap-4">
             <label className="space-y-1.5 block">
               <span className="text-sm font-semibold text-gray-800">Organisation</span>
-              <select className={inputCls} value={org} onChange={(e) => { setOrg(e.target.value); setConfigPath(''); }}>
+              <select className={inputCls} value={org} onChange={(e) => { setOrg(e.target.value); setConfigPath(''); setService(''); }}>
                 <option value="">All organisations</option>
                 {orgs.map((o) => <option key={o.schema_name} value={o.schema_name}>{o.display_name || o.schema_name}</option>)}
               </select>
             </label>
+            {org && (
+              <label className="space-y-1.5 block">
+                <span className="text-sm font-semibold text-gray-800">Service</span>
+                <select className={inputCls} value={service} onChange={(e) => setService(e.target.value)}>
+                  <option value="">All its monitored services</option>
+                  {serviceChoices.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+                <span className="block text-xs text-gray-500">Make one schedule per service to run each on its own days, and switch each on or off.</span>
+              </label>
+            )}
             <label className="space-y-1.5 block">
               <span className="text-sm font-semibold text-gray-800">Site or configuration</span>
               <select className={inputCls} value={configPath} onChange={(e) => setConfigPath(e.target.value)}>
@@ -353,7 +368,7 @@ const Scheduler = () => {
       </Note>
 
       {loading ? <div className="text-center py-16 text-sm text-gray-500">Loading schedules…</div> : groups.list.length === 0 && rows.length === 0 ? (
-        <div className="text-center py-16 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600">No organisations or schedules yet. Onboarding creates schedules automatically, or add one with “New schedule”.</div>
+        <div className="text-center py-16 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600">No schedules yet. Nothing runs by itself: add one with “New schedule” when a client is ready, or use Run now.</div>
       ) : [...groups.list, ...(groups.unassigned.length ? [{ org: null, rows: groups.unassigned }] : [])].map(({ org: gOrg, rows: gRows }) => {
         const services = gOrg ? runnableServiceOptions(gOrg) : [];
         const key = gOrg?.schema_name || 'unassigned';
