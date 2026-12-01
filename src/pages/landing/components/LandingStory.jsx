@@ -121,6 +121,7 @@ const LandingStory = () => {
               </article>
             ))}
           </div>
+          <a href="/services" onClick={(e) => { e.preventDefault(); navigate('/services'); }} className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline">See all services <ArrowRight size={15} /></a>
         </div>
       </section>
 

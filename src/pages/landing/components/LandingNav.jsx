@@ -65,14 +65,9 @@ const LandingNav = () => {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-            <button onClick={() => handleNav('/trust')} aria-current={on('/trust') ? 'page' : undefined} className={deskCls('/trust')}>
-              Trust centre
-            </button>
-            <button onClick={() => handleNav('/policies')} aria-current={on('/policies') ? 'page' : undefined} className={deskCls('/policies')}>
-              Policies
-            </button>
-            <button onClick={() => handleNav('/docs')} aria-current={on('/docs') ? 'page' : undefined} className={deskCls('/docs')}>
-              Guide
+            {/* Services first; Trust centre, Policies and Contact are in the footer (Talk to us is on every page) */}
+            <button onClick={() => handleNav('/services')} aria-current={on('/services') ? 'page' : undefined} className={deskCls('/services')}>
+              Services
             </button>
             <button onClick={() => handleNav('/pricing')} aria-current={on('/pricing') ? 'page' : undefined} className={deskCls('/pricing')}>
               Pricing
@@ -80,8 +75,8 @@ const LandingNav = () => {
             <button onClick={() => handleNav('/developers')} aria-current={on('/developers') ? 'page' : undefined} className={deskCls('/developers')}>
               Developers
             </button>
-            <button onClick={() => handleNav('/contact')} aria-current={on('/contact') ? 'page' : undefined} className={deskCls('/contact')}>
-              Contact
+            <button onClick={() => handleNav('/docs')} aria-current={on('/docs') ? 'page' : undefined} className={deskCls('/docs')}>
+              Guide
             </button>
           </nav>
         </div>
@@ -123,47 +118,17 @@ const LandingNav = () => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-4 ">
           <nav className="flex flex-col space-y-1 text-sm font-medium text-slate-700">
-            <button
-              onClick={() => handleNav('/trust')}
-              aria-current={on('/trust') ? 'page' : undefined}
-              className={mobCls('/trust')}
-            >
-              Trust centre
+            <button onClick={() => handleNav('/services')} aria-current={on('/services') ? 'page' : undefined} className={mobCls('/services')}>
+              Services
             </button>
-            <button
-              onClick={() => handleNav('/policies')}
-              aria-current={on('/policies') ? 'page' : undefined}
-              className={mobCls('/policies')}
-            >
-              Policies
-            </button>
-            <button
-              onClick={() => handleNav('/docs')}
-              aria-current={on('/docs') ? 'page' : undefined}
-              className={mobCls('/docs')}
-            >
-              Guide
-            </button>
-            <button
-              onClick={() => handleNav('/pricing')}
-              aria-current={on('/pricing') ? 'page' : undefined}
-              className={mobCls('/pricing')}
-            >
+            <button onClick={() => handleNav('/pricing')} aria-current={on('/pricing') ? 'page' : undefined} className={mobCls('/pricing')}>
               Pricing
             </button>
-            <button
-              onClick={() => handleNav('/developers')}
-              aria-current={on('/developers') ? 'page' : undefined}
-              className={mobCls('/developers')}
-            >
+            <button onClick={() => handleNav('/developers')} aria-current={on('/developers') ? 'page' : undefined} className={mobCls('/developers')}>
               Developers
             </button>
-            <button
-              onClick={() => handleNav('/contact')}
-              aria-current={on('/contact') ? 'page' : undefined}
-              className={mobCls('/contact')}
-            >
-              Contact
+            <button onClick={() => handleNav('/docs')} aria-current={on('/docs') ? 'page' : undefined} className={mobCls('/docs')}>
+              Guide
             </button>
             {(
               <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }} className="text-left py-2.5 px-3 rounded inline-flex items-center gap-2 font-semibold text-[var(--brand-primary-dark)] hover:bg-[#EEF6EC]">
