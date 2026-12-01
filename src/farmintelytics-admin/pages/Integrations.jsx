@@ -277,20 +277,7 @@ export default function Integrations() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                      isConfigured
-                        ? 'bg-green-50 text-green-700 border-green-200'
-                        : 'bg-white text-gray-600 border-gray-200'
-                    }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        isConfigured ? 'bg-green-500' : 'bg-gray-400'
-                      }`}
-                    />
-                    {isConfigured ? 'Configured' : 'Not configured'}
-                  </span>
+                  <span className={`text-xs font-semibold ${isConfigured ? 'text-green-700' : 'text-gray-500'}`}>{isConfigured ? 'Configured' : 'Not configured'}</span>
                 </div>
               </div>
 

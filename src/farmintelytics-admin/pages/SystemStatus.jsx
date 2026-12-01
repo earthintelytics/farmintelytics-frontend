@@ -260,22 +260,7 @@ export default function SystemStatus() {
                       </div>
                       <h3 className="font-medium text-sm text-gray-900">{meta.name}</h3>
                     </div>
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        isOk
-                          ? 'bg-green-50 text-green-700'
-                          : isCritical
-                          ? 'bg-red-50 text-red-700'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isOk ? 'bg-green-600' : isCritical ? 'bg-red-600' : 'bg-amber-500'
-                        }`}
-                      />
-                      {s.status ? s.status.toUpperCase() : 'UNKNOWN'}
-                    </span>
+                    <span className={`text-xs font-semibold ${isOk ? 'text-green-700' : isCritical ? 'text-red-700' : 'text-amber-700'}`}>{s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : 'Unknown'}</span>
                   </div>
                   <p className="text-xs text-gray-500 mt-2">{meta.desc}</p>
                 </div>
