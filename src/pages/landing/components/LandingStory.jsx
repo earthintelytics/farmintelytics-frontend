@@ -20,15 +20,6 @@ const FLOW = [
   { icon: MessageSquareText, title: 'You receive clear advice and proof', text: 'A short update tells you what is going well and what to check, with evidence buyers and lenders can trust.' },
 ];
 
-const SERVICES = [
-  { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.' },
-  { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.' },
-  { img: '/crops/eudr.webp', title: 'EUDR deforestation check', more: '/eudr', text: 'Show, plot by plot, that no forest was cleared after 2020. Flagged plots are checked on the ground, and each shipment is linked to the farms it came from.' },
-  { img: '/crops/millet.webp', title: 'Land suitability', more: '/crop-suitability', text: 'Find out where a crop will grow best before you plant a single seed.' },
-  { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.' },
-  { img: '/crops/finance.webp', title: 'Carbon and evidence', more: '/carbon', text: 'How much carbon your land holds and how it has changed, with clear reports for buyers, banks and ESG reporting.' },
-];
-
 const WHO = [
   { icon: Wheat, title: 'Estates and plantations', text: 'Every block on one map, with early warnings before small problems spread.' },
   { icon: Users, title: 'Co-operatives and groups', text: 'Thousands of small farms in one clear view, with every member connected by phone.' },
@@ -94,34 +85,6 @@ const LandingStory = () => {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* What it can do */}
-      <section className="bg-[#F5FAF3] border-y border-[#E3EFDF]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium text-[var(--brand-primary)]">One platform</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mt-3">Everything your land is telling you, in one place</h2>
-          </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s) => (
-              <article key={s.title} className="group rounded-3xl bg-white border border-[#E3EFDF] overflow-hidden">
-                <div className="h-40 overflow-hidden"><img src={s.img} alt="" data-credit={creditFor(s.img)} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></div>
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-semibold text-gray-900">{s.title}</h3>
-                  <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{s.text}</p>
-                  {/* Its own page, in a new tab: the free check and who covers what */}
-                  {s.more && (
-                    <a href={s.more} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline">
-                      {s.more === '/eudr' ? 'Read more and try it free' : 'Read more'} <ArrowRight size={15} />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-          <a href="/services" onClick={(e) => { e.preventDefault(); navigate('/services'); }} className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline">See all services <ArrowRight size={15} /></a>
         </div>
       </section>
 

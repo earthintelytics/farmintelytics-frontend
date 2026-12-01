@@ -27,8 +27,8 @@ export default function ServicesPage() {
       <LandingNav />
       <header className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12 sm:pt-32 sm:pb-14">
-          <p className="text-sm font-medium text-[var(--brand-primary)]">Services</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3 max-w-3xl">Everything FarmIntelytics does for your land</h1>
+          <p className="text-sm font-medium text-[var(--brand-primary)]">Services · One platform</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3 max-w-3xl">Everything your land is telling you, in one place</h1>
           <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-2xl">
             Satellites and maps show where to look, and your field team confirms what is really there. Each service is switched on for your organisation, and some can also be called from your own software.
           </p>
