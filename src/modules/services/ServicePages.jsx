@@ -5,7 +5,7 @@ import { serviceCall } from '../../services/serviceClient';
 /**
  * Service page kinds: Check, Log, Advice (docs/services/00-shared-principles.md).
  * Same design as every page. Each reads its backend endpoint from the shared
- * contract (docs/WORK_SPLIT.md) and says so honestly until it exists.
+ * contract (docs/API_CONTRACTS.md) and says so honestly until it exists.
  */
 const getJson = (path) => serviceCall(path);
 

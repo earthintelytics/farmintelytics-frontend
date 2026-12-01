@@ -1,6 +1,6 @@
 /**
  * Assistant scenarios — interim copy until the catalogue serves them
- * (docs/WORK_SPLIT.md, "Assistant scenarios"). The Assistant is an advisor,
+ * (docs/API_CONTRACTS.md, "Assistant scenarios"). The Assistant is an advisor,
  * not only a question box: each template is a what-if case with parameters
  * the user fills in. Scenarios come from the crop and service documents
  * (docs/services); none promises a certified or measured result.

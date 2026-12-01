@@ -1,5 +1,5 @@
 /**
- * Estates of the signed-in organisation — contract in docs/WORK_SPLIT.md
+ * Estates of the signed-in organisation — contract in docs/API_CONTRACTS.md
  * ("Estates"). Built by the backend team; until GET /estates exists the
  * portal falls back to the estate names carried by the plots.
  */

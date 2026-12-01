@@ -2,7 +2,7 @@ import { API_BASE } from './apiBase';
 import { trackChange } from '../farmintelytics-admin/components/activityBus';
 import { responseError } from './apiError';
 /**
- * Client data (open questions and calibration) — contract in docs/WORK_SPLIT.md,
+ * Client data (open questions and calibration) — contract in docs/API_CONTRACTS.md,
  * "Client data". Endpoints are built by the backend team; until they exist
  * every call rejects with NotConnectedError and the UI says so honestly.
  */

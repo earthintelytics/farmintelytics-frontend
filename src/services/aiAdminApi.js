@@ -2,7 +2,7 @@ import { hasValidTeamToken, redirectToTeamSignIn } from './session';
 import { ADMIN_API_BASE } from './apiBase';
 import { trackChange } from '../farmintelytics-admin/components/activityBus';
 /**
- * AI settings, usage and limits (super admin). Contract: docs/WORK_SPLIT.md,
+ * AI settings, usage and limits (super admin). Contract: docs/API_CONTRACTS.md,
  * "AI settings (G13)". Built by the backend team; until the endpoints exist
  * every call rejects with AiNotConnected and the page says so.
  */

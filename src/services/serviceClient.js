@@ -1,6 +1,6 @@
 /**
  * Shared fetch for tenant services built against a contract in
- * docs/WORK_SPLIT.md. A missing endpoint (404/405/non-JSON) or no network
+ * docs/API_CONTRACTS.md. A missing endpoint (404/405/non-JSON) or no network
  * rejects with NotConnectedError, so screens can say "not connected yet"
  * honestly; other failures reject with the backend's message.
  */

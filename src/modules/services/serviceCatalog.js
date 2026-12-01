@@ -16,7 +16,7 @@
  *   topTabs    CORE_TABS: Monitor, Reports, Assistant. No service has a Verification tab (owner, 24 Nov 2026):
  *              EUDR results live on the EUDR service's own pages (Plot register, Deforestation check).
  *
- * The backend catalogue (GET /crop-monitoring/catalogue/{id}, WORK_SPLIT.md)
+ * The backend catalogue (GET /crop-monitoring/catalogue/{id}, API_CONTRACTS.md)
  * has the same shape and replaces this copy when it is live.
  */
 const CLAIM_TABS = [

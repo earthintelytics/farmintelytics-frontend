@@ -1,5 +1,5 @@
 /**
- * Suitability API client (contract SU1 in docs/WORK_SPLIT.md).
+ * Suitability API client (contract SU1 in docs/API_CONTRACTS.md).
  * Suitability is a FarmIntelytics team tool: every call uses the team
  * (superadmin) token. Failures are thrown, never replaced by invented results.
  */

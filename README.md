@@ -10,7 +10,7 @@ Conventions (component layout, tokens, API client) are in the root repo's [`docs
 | --- | --- |
 | `src/pages/` | Login and portal hub |
 | `src/modules/monitoring/` | Crop monitoring dashboard (the part wired to live data) |
-| `src/modules/*` | Management, finance, cooperative, advisor, sustainability portals (sample data — see `docs/FINDINGS.md`, W1) |
+| `src/modules/*` | Management, finance, cooperative, advisor, sustainability portals |
 | `src/farmintelytics-admin/` | Super-admin portal |
 | `src/services/` | API clients (base URL, auth, 401 redirect) |
 | `src/index.css`, `tailwind.config.js` | Design tokens, including `--status-*` for live and severity colours |

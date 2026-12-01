@@ -28,7 +28,7 @@ import { getCssToken } from '../../utils/tokens';
 import { ADMIN_API_BASE } from '../../services/apiBase';
 
 /**
- * Onboard an organisation — one flow, dynamic by design (docs/FINDINGS.md,
+ * Onboard an organisation — one flow, dynamic by design (
  * "Admin console audit"): organisation → crops and services (with the pages
  * each brings) → estates (as many as needed, each with its boundary) →
  * blocks and filters → login → schedule → finish (checklist, client links,

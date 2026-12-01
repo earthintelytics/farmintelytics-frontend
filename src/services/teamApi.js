@@ -1,5 +1,5 @@
 /**
- * The organisation's own team (contract "Team" in docs/WORK_SPLIT.md, G35).
+ * The organisation's own team (contract "Team" in docs/API_CONTRACTS.md, G35).
  * Until the backend ships it every call rejects with NotConnectedError and the
  * settings page says so; nothing is kept only in the browser.
  */
