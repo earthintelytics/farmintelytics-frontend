@@ -36,21 +36,20 @@ export default function ServicesPage() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-        <ul className="divide-y divide-gray-200 border-y border-gray-200">
+        {/* The front page's service cards (owner, 1 Dec 2026): picture, name, what it does, where, and its page */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s) => (
-            <li key={s.title}>
-              <Link to={s.more} className="group grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] items-center py-5 hover:bg-gray-50 sm:px-3 -mx-0 sm:-mx-3 rounded-xl">
-                <img src={s.img} alt="" data-credit={creditFor(s.img)} loading="lazy" className="hidden sm:block h-20 w-28 rounded-xl object-cover" />
-                <div className="min-w-0">
-                  <h2 className="font-display text-lg font-semibold text-gray-900">{s.title}</h2>
-                  <p className="mt-1 text-sm text-gray-600 leading-relaxed max-w-2xl">{s.text}</p>
-                  <p className="mt-1.5 text-xs text-gray-500">{s.where}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] group-hover:underline">Read more <ArrowRight size={15} /></span>
-              </Link>
-            </li>
+            <Link key={s.title} to={s.more} className="group flex flex-col rounded-3xl bg-white border border-[#E3EFDF] overflow-hidden">
+              <div className="h-40 overflow-hidden"><img src={s.img} alt="" data-credit={creditFor(s.img)} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></div>
+              <div className="flex flex-1 flex-col p-5">
+                <h2 className="font-display text-lg font-semibold text-gray-900">{s.title}</h2>
+                <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{s.text}</p>
+                <p className="mt-2 text-xs text-gray-500">{s.where}</p>
+                <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] group-hover:underline">Read more <ArrowRight size={15} /></span>
+              </div>
+            </Link>
           ))}
-        </ul>
+        </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
           <Link to="/pricing" className="font-semibold text-[var(--brand-primary)] hover:underline">Prices per hectare</Link>
