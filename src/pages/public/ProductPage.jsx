@@ -218,7 +218,7 @@ const EXTRAS = {
       ['Buyers and programmes', 'Evidence of where produce comes from, member by member.']],
   },
   ffb: {
-    accent: '#3F8432', hero: '/ffb/ffb_detect_4.webp', gallery: ['/ffb/ffb_detect_1.webp', '/ffb/ffb_detect_2.webp', '/ffb/ffb_detect_3.webp'],
+    accent: '#3F8432', hero: '/ffb-pictures/ffb_detect_4.webp', gallery: ['/ffb-pictures/ffb_detect_1.webp', '/ffb-pictures/ffb_detect_2.webp', '/ffb-pictures/ffb_detect_3.webp'],
     inside: [
       ['Dashboard', 'LayoutDashboard', 'Bunches harvested and picked today and over time, for the whole estate.'],
       ['Approvals', 'CheckCircle2', 'Each record with its checks, and the reason for every flag, for the supervisor to approve.'],
