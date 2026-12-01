@@ -18,6 +18,7 @@ import {
   fetchSystemStatus,
   updateSystemAlertSettings,
   resolveSystemAlert,
+  resolveSystemAlerts,
   sendTestSystemAlert,
 } from '../../services/adminApi';
 import { Tabs } from '../components/ui';
@@ -88,6 +89,24 @@ export default function SystemStatus() {
       clearInterval(interval);
     };
   }, [loadStatus]);
+
+  // Many incidents at once (owner, 1 Dec 2026): tick them, or Select all, then Resolve selected.
+  const [picked, setPicked] = useState(() => new Set());
+  const [resolvingMany, setResolvingMany] = useState(false);
+  const togglePick = (id) => setPicked((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const handleResolveMany = async (ids) => {
+    if (!ids.length) return;
+    try {
+      setResolvingMany(true);
+      await resolveSystemAlerts({ ids });
+      setPicked(new Set());
+      await loadStatus();
+    } catch (err) {
+      setError(`Could not resolve the incidents: ${err.message}`);
+    } finally {
+      setResolvingMany(false);
+    }
+  };
 
   const handleResolveAlert = async (alertId) => {
     try {
@@ -326,8 +345,25 @@ export default function SystemStatus() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold text-gray-900">Active incidents</h2>
-          <span className="text-xs text-gray-400">{activeAlerts.length} unresolved</span>
+          <span className="text-xs text-gray-500">{activeAlerts.length} unresolved</span>
         </div>
+        {activeAlerts.length > 0 && (() => {
+          const ids = activeAlerts.map((a) => a.id);
+          const chosen = ids.filter((id) => picked.has(id));
+          const allOn = chosen.length === ids.length;
+          return (
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(ids))} className="w-4 h-4 accent-green-700" />
+                Select all
+              </label>
+              <button type="button" onClick={() => handleResolveMany(chosen)} disabled={!chosen.length || resolvingMany}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-green-700 hover:bg-green-800 disabled:bg-gray-200 disabled:text-gray-500">
+                <Check size={15} />{resolvingMany ? 'Resolving…' : `Resolve selected${chosen.length ? ` (${chosen.length})` : ''}`}
+              </button>
+            </div>
+          );
+        })()}
 
         {activeAlerts.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
@@ -341,14 +377,12 @@ export default function SystemStatus() {
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
             {activeAlerts.map((alert) => (
               <div key={alert.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
+                <div className="flex items-start gap-3 min-w-0">
+                <input type="checkbox" checked={picked.has(alert.id)} onChange={() => togglePick(alert.id)} aria-label={`Select ${alert.title}`} className="mt-1 w-4 h-4 shrink-0 accent-green-700" />
+                <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                        alert.severity === 'critical'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
+                      className={`text-xs font-semibold ${alert.severity === 'critical' ? 'text-red-700' : 'text-amber-700'}`}
                     >
                       {alert.category_label || alert.category}
                     </span>
@@ -363,6 +397,7 @@ export default function SystemStatus() {
                   </div>
                   <h4 className="text-sm font-semibold text-gray-900">{alert.title}</h4>
                   <p className="text-xs text-gray-600 whitespace-pre-wrap">{alert.details}</p>
+                </div>
                 </div>
                 <button
                   onClick={() => handleResolveAlert(alert.id)}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
+import { creditFor } from '../landing/components/photoCredits';
 
 /**
  * The "Read more" page of a product, like /eudr has for the EUDR check (owner, 1 Dec 2026): /crop-suitability and
@@ -169,77 +170,227 @@ const PAGES = {
   },
 };
 
+// What makes each service page its own (owner, 1 Dec 2026): its photos, its colour, the pages a client sees in the
+// platform (names from monitoring/catalogue.py and the FFB portal), and who it is for.
+const EXTRAS = {
+  cropHealth: {
+    accent: '#3F8432', hero: '/crops/hero/estate_carbon.webp', gallery: ['/crops/maize.webp', '/crops/cocoa.webp', '/crops/rice.webp'],
+    inside: [
+      ['Farm overview', 'Every block on the map, coloured by how it is doing, with the ones to visit first.'],
+      ['Crop health', 'The main health measure for the crop (EVI or NDVI), block by block and over time.'],
+      ['Leaf colour and canopy', 'Leaf colour (RECI) for nitrogen, canopy cover (LAI) for cocoa, early growth (MSAVI2) for young crops.'],
+      ['Compared with normal', 'Each block against its own history (VCI), so an unusual season stands out.'],
+      ['Alerts and where to walk', 'What changed, where, and a GPS point in the block for the field team.'],
+      ['Executive reports', 'A designed PDF for the estate, with the evidence behind every finding.'],
+    ],
+    who: [['Estates and plantations', 'Every block followed, with early warnings before small problems spread.'],
+      ['Farm managers and agronomists', 'Know which blocks to visit this week, and why.'],
+      ['Co-operatives', 'Thousands of member farms in one view.']],
+  },
+  water: {
+    accent: '#1C6E9C', hero: '/crops/rice.webp', gallery: ['/crops/sugarcane.webp', '/crops/sorghum.webp', '/crops/cashew.webp'],
+    inside: [
+      ['Water (NDMI)', 'The water in the crop, block by block, compared with normal.'],
+      ['Flooding and water', 'For rice: where fields are under water, from radar, even under cloud.'],
+      ['Cloudy-season view', 'Radar pictures for oil palm and rice when clouds hide the colour pictures.'],
+      ['Water demand', 'For sugarcane: how much water the crop needs (ETc).'],
+      ['Flowering weather', 'For cashew: the weather at flowering, when it matters most.'],
+      ['Weather and climate', 'Daily rain and temperature on the farm.'],
+    ],
+    who: [['Irrigated schemes', 'Rice and sugarcane: water on time, in the right fields.'],
+      ['Rain-fed farms', 'See dry spells in the crop, not only in the rain gauge.'],
+      ['Estates near rivers', 'Know which blocks flooded and for how long.']],
+  },
+  groups: {
+    accent: '#9A6A00', hero: '/crops/smallholder.webp', gallery: ['/crops/hero/field_logs.webp', '/crops/field_logs.webp', '/crops/cassava.webp'],
+    inside: [
+      ['Members and parcels', 'The register: every member, their parcels, area and check result, with search and export.'],
+      ['Registration forms', 'Your own form for the field, with photos, a walked boundary and a signature.'],
+      ['Answers to review', 'What the field team sent, checked before it joins the register.'],
+      ['Parcel map', "Every member's parcels on a satellite map."],
+      ['Field monitoring', 'Crop health, water and weather for member farms, and which need a visit.'],
+      ['Group carbon and EUDR passport', 'Carbon per group and member, and where each member’s land is for EU buyers.'],
+    ],
+    who: [['Co-operatives', 'One clean register for every member and parcel.'],
+      ['Outgrower schemes', 'Follow every outgrower’s farm without visiting each one.'],
+      ['Buyers and programmes', 'Evidence of where produce comes from, member by member.']],
+  },
+  ffb: {
+    accent: '#B54708', hero: '/crops/oil_palm.webp', gallery: ['/crops/suitability.webp', '/crops/estate_carbon.webp', '/crops/hero/estate_carbon.webp'],
+    inside: [
+      ['Dashboard', 'Bunches harvested and picked today and over time, for the whole estate.'],
+      ['Approvals', 'Each record with its checks, and the reason for every flag, for the supervisor to approve.'],
+      ['Workers', 'What each harvester and picker did, and how efficiently.'],
+      ['Blocks and yield', 'Harvest per block, bunch weight and yield, compared with history.'],
+      ['Map', 'Every block’s harvest status, and where each record was made.'],
+      ['Settlement and pay', 'Pay rates, settlement runs, and itemised and total pay lists to export.'],
+    ],
+    who: [['Oil palm estates', 'Every bunch counted where it is cut.'],
+      ['Supervisors and payroll', 'Approve with evidence, pay from approved work only.'],
+      ['Estate management', 'Harvest compared with loading, block by block, day by day.']],
+  },
+  suitability: {
+    accent: '#5B7F1F', hero: '/crops/suitability_palm.webp', gallery: ['/crops/maize.webp', '/crops/cassava.webp', '/crops/millet.webp'],
+    inside: [
+      ['Class map', 'Every 30 m square of the field rated S1, S2, S3 or N.'],
+      ['What limits each field', 'The factors that hold a field back, such as slope, rain or soil pH.'],
+      ['How sure the rating is', 'Shown with every result, with the sources named.'],
+      ['PDF report', 'The designed suitability report, ready to share.'],
+    ],
+    who: [['Investors and estates', 'Choose land, or plan an expansion, before planting.'],
+      ['Programmes and agencies', 'Know where a crop will do well across a region.'],
+      ['Farmers', 'Pick the right crop for the field you have.']],
+  },
+  carbon: {
+    accent: '#2F6B5A', hero: '/crops/estate_carbon.webp', gallery: ['/crops/cocoa.webp', '/crops/hero/advisor.webp', '/crops/rubber.webp'],
+    inside: [
+      ['Carbon in the crop', 'Above ground and in the roots, per plot, as a low to high range.'],
+      ['Carbon in the soil', 'The top 30 cm, from the ISRIC SoilGrids map.'],
+      ['The change', 'Compared with the earlier land use, with tillage, inputs and fertiliser.'],
+      ['Sources and limits', 'Named in every result, so the estimate can be checked.'],
+    ],
+    who: [['Estates reporting ESG', 'A clear, sourced figure for disclosure.'],
+      ['Lenders and buyers', 'Evidence of how the land has changed.'],
+      ['Agroforestry projects', 'Plan what the land could hold.']],
+  },
+};
+
+// Only these services are in the public API (api_platform/products): the others are offered in the platform and app.
+const IN_API = new Set(['suitability', 'carbon']);
+
+function Kicker({ color, children }) {
+  return <p className="font-mono text-xs font-semibold uppercase tracking-wide" style={{ color }}>{children}</p>;
+}
+
 export default function ProductPage({ product }) {
   const p = PAGES[product];
+  const x = EXTRAS[product];
+  const api = IN_API.has(product);
   useEffect(() => { document.title = `${p.title} | FarmIntelytics`; }, [p.title]);
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-900 font-sans">
       <LandingNav />
-      <header className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-32 sm:pb-16 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-end">
-          <div>
-            <p className="text-sm font-medium text-[var(--brand-primary)]">{p.title}</p>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3">{p.headline}</h1>
-            <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-2xl">{p.intro}</p>
+
+      {/* Hero: the service's own photo and colour */}
+      <header className="border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center">
+          <div className="min-w-0">
+            <span className="block h-1 w-12 rounded-full" style={{ background: x.accent }} />
+            <p className="mt-4 text-sm font-semibold" style={{ color: x.accent }}>{p.title}</p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-2 leading-[1.08]">{p.headline}</h1>
+            <p className="mt-5 text-lg text-gray-600 leading-relaxed">{p.intro}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/contact" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">Talk to us <ArrowRight size={16} /></Link>
+              <Link to={api ? '/developers' : '/services'} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50">{api ? 'Use it through the API' : 'All services'}</Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link to="/contact" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">Talk to us <ArrowRight size={16} /></Link>
-            <Link to="/developers" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50">Use it through the API</Link>
-          </div>
+          <figure className="relative overflow-hidden rounded-3xl h-64 sm:h-80 lg:h-[26rem]">
+            <img src={x.hero} alt="" data-credit={creditFor(x.hero)} className="absolute inset-0 w-full h-full object-cover" />
+          </figure>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-16">
-        <section>
-          <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">How it works</p>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {p.steps.map(([t, x], i) => (
-              <li key={t} className="rounded-2xl border border-gray-200 p-5">
-                <span className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {i + 1}</span>
-                <p className="mt-1 font-semibold text-gray-900">{t}</p>
-                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{x}</p>
+      <main className="flex-1 w-full">
+        {/* What the client sees: the service's own pages */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <Kicker color={x.accent}>In the platform</Kicker>
+          <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">What you see</h2>
+          <div className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+            {x.inside.map(([t, d]) => (
+              <div key={t} className="border-l-2 pl-4" style={{ borderColor: x.accent }}>
+                <h3 className="font-semibold text-gray-900">{t}</h3>
+                <p className="mt-1 text-sm text-gray-600 leading-relaxed">{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Photos */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-3 grid-cols-3">
+            {x.gallery.map((src) => (
+              <figure key={src} className="relative overflow-hidden rounded-2xl h-32 sm:h-48 lg:h-56">
+                <img src={src} alt="" data-credit={creditFor(src)} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <Kicker color={x.accent}>How it works</Kicker>
+          <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">From your fields to an answer</h2>
+          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {p.steps.map(([t, d], i) => (
+              <li key={t}>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ background: x.accent }}>{i + 1}</span>
+                <p className="mt-3 font-semibold text-gray-900">{t}</p>
+                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{d}</p>
               </li>
             ))}
           </ol>
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2 text-sm text-gray-700">
-            {p.covers.map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{c}</li>)}
-          </ul>
         </section>
 
-        {p.sources && <section>
-          <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">Sources</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-gray-900">The maps and figures behind every result</h2>
-          <div className="fi-table-wrap mt-5 w-full">
-            <table className="fi-table w-full">
-              <thead><tr><th>Source</th><th>What it gives</th></tr></thead>
-              <tbody>
-                {p.sources.map(([n, m]) => (
-                  <tr key={n}><th scope="row" className="!py-3 font-semibold text-gray-900">{n}</th><td className="!py-3 text-gray-700">{m}</td></tr>
+        {/* Who it is for, and what it covers */}
+        <section className="bg-[#F5FAF3] border-y border-[#E3EFDF]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div>
+              <Kicker color={x.accent}>Who it is for</Kicker>
+              <div className="mt-6 space-y-5">
+                {x.who.map(([t, d]) => (
+                  <div key={t}>
+                    <h3 className="font-semibold text-gray-900">{t}</h3>
+                    <p className="mt-1 text-sm text-gray-600 leading-relaxed">{d}</p>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>}
-
-        <section className="space-y-3">
-          <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
-          <div className="divide-y divide-gray-100 border-y border-gray-100">
-            {p.faqs.map(([q, a]) => (
-              <details key={q} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
-                  <span>{q}</span>
-                  <ChevronDown size={17} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 text-sm text-gray-600 leading-relaxed max-w-3xl">{a}</p>
-              </details>
-            ))}
+              </div>
+            </div>
+            <div>
+              <Kicker color={x.accent}>What it covers</Kicker>
+              <ul className="mt-6 space-y-3 text-sm text-gray-700">
+                {p.covers.map((c) => <li key={c} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0" style={{ color: x.accent }} />{c}</li>)}
+              </ul>
+            </div>
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-gray-100 pt-8 text-sm">
-          <Link to="/pricing" className="font-semibold text-[var(--brand-primary)] hover:underline">Prices per hectare</Link>
-          <Link to="/developers" className="font-semibold text-[var(--brand-primary)] hover:underline">Use it through the API</Link>
-          <Link to="/contact" className="font-semibold text-[var(--brand-primary)] hover:underline">Talk to us</Link>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-16">
+          {p.sources && <section>
+            <Kicker color={x.accent}>Sources</Kicker>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-gray-900">The maps and figures behind every result</h2>
+            <div className="fi-table-wrap mt-6 w-full">
+              <table className="fi-table w-full">
+                <thead><tr><th>Source</th><th>What it gives</th></tr></thead>
+                <tbody>
+                  {p.sources.map(([n, m]) => (
+                    <tr key={n}><th scope="row" className="!py-3 font-semibold text-gray-900">{n}</th><td className="!py-3 text-gray-700">{m}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>}
+
+          <section className="space-y-3">
+            <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
+            <div className="divide-y divide-gray-100 border-y border-gray-100">
+              {p.faqs.map(([q, a]) => (
+                <details key={q} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
+                    <span>{q}</span>
+                    <ChevronDown size={17} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-3 text-sm text-gray-600 leading-relaxed max-w-3xl">{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-gray-100 pt-8 text-sm">
+            <Link to="/services" className="font-semibold text-[var(--brand-primary)] hover:underline">All services</Link>
+            <Link to="/pricing" className="font-semibold text-[var(--brand-primary)] hover:underline">Prices per hectare</Link>
+            {api && <Link to="/developers" className="font-semibold text-[var(--brand-primary)] hover:underline">Use it through the API</Link>}
+            <Link to="/contact" className="font-semibold text-[var(--brand-primary)] hover:underline">Talk to us</Link>
+          </div>
         </div>
       </main>
       <LandingFooter />

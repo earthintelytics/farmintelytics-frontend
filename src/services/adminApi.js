@@ -540,6 +540,11 @@ export async function updateSystemAlertSettings(teamEmails) {
   });
 }
 
+/** POST /admin/system-status/alerts/resolve { ids } or { all: true }: resolve many incidents at once */
+export async function resolveSystemAlerts({ ids = [], all = false } = {}) {
+  return adminFetch('/system-status/alerts/resolve', { method: 'POST', body: JSON.stringify({ ids, all }) });
+}
+
 /** POST /admin/system-status/alerts/{id}/resolve */
 export async function resolveSystemAlert(alertId) {
   return adminFetch(`/system-status/alerts/${encodeURIComponent(alertId)}/resolve`, {
