@@ -6,7 +6,7 @@ import { ArrowUpRight, Mail, Smartphone } from 'lucide-react';
  * small print. Soft green, plain words; links only to pages that exist.
  */
 const COLUMNS = [
-  { title: 'Services', links: [['Crop health and growth', '/docs'], ['Water and weather', '/docs'], ['EUDR deforestation check', '/eudr'], ['Crop suitability', '/crop-suitability'], ['Carbon accounting', '/carbon'], ['Farmer groups', '/docs'], ['All services', '/services']] },
+  { title: 'Services', links: [['Crop health and growth', '/crop-health'], ['Water and weather', '/water-weather'], ['EUDR deforestation check', '/eudr'], ['Crop suitability', '/crop-suitability'], ['Carbon accounting', '/carbon'], ['Farmer groups', '/farmer-groups'], ['Oil palm harvest (FFB)', '/ffb'], ['All services', '/services']] },
   { title: 'Company', links: [['Pricing', '/pricing'], ['Trust centre', '/trust'], ['Policies', '/policies'], ['Guide', '/docs'], ['Contact', '/contact']] },
   { title: 'Developers', links: [['API reference', '/public-api/v1/redoc', true], ['Try it in Swagger', '/public-api/v1/docs', true], ['Developer guide', '/developers']] },
 ];

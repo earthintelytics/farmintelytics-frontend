@@ -12,12 +12,14 @@ import { creditFor } from '../landing/components/photoCredits';
  * (/eudr, /crop-suitability, /carbon) links there, the others to the guide.
  */
 const SERVICES = [
-  { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.', where: 'Platform and app', more: '/docs' },
-  { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.', where: 'Platform and app', more: '/docs' },
+  { img: '/crops/groundnut.webp', title: 'Crop health and growth', text: 'See at a glance which fields are doing well and which need attention.', where: 'Platform and app', more: '/crop-health' },
+  { img: '/crops/sorghum.webp', title: 'Water and weather', text: 'Know when crops are short of water or flooded, and what to do next.', where: 'Platform and app', more: '/water-weather' },
   { img: '/crops/eudr.webp', title: 'EUDR deforestation check', text: 'Show, plot by plot, that no forest was cleared after 2020. Flagged plots are checked on the ground, and each shipment is linked to the farms it came from.', where: 'Platform and API', more: '/eudr' },
   { img: '/crops/millet.webp', title: 'Crop suitability', text: 'Find out where a crop will grow best before you plant a single seed.', where: 'Platform and API', more: '/crop-suitability' },
   { img: '/crops/finance.webp', title: 'Carbon accounting', text: 'How much carbon your land holds and how it has changed, with clear reports for buyers, banks and ESG reporting.', where: 'Platform and API', more: '/carbon' },
-  { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.', where: 'Platform and app', more: '/docs' },
+  { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.', where: 'Platform and app', more: '/farmer-groups' },
+  { img: '/crops/oil_palm.webp', title: 'Oil palm harvest (FFB)', text: 'Every bunch counted on the phone, checked nine ways, approved and paid, block by block.', where: 'Platform and FFB Counter app', more: '/ffb' },
+  { img: '/crops/advisor.webp', title: 'FarmIntelytics Buddy app', text: 'The phone app for the people in the field: ask the farm advisor, see alerts and where to walk.', where: 'Android app', more: '/app' },
 ];
 
 export default function ServicesPage() {
@@ -30,7 +32,7 @@ export default function ServicesPage() {
           <p className="text-sm font-medium text-[var(--brand-primary)]">Services · One platform</p>
           <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3 max-w-3xl">Everything your land is telling you, in one place</h1>
           <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-2xl">
-            Satellites and maps show where to look, and your field team confirms what is really there. Each service is switched on for your organisation, and some can also be called from your own software.
+            Satellite imagery and maps help identify areas of interest, while field teams verify conditions on the ground. Each service can be enabled based on your organisation's needs, and some can also be integrated directly into your own software.
           </p>
         </div>
       </header>

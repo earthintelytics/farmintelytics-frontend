@@ -11,6 +11,104 @@ import LandingFooter from '../landing/components/LandingFooter';
  * carbon/service.py SOURCES and LIMITS) and the limits per plot (MAX_PLOT_HA). Change them together.
  */
 const PAGES = {
+  cropHealth: {
+    title: 'Crop health and growth',
+    headline: 'See which fields are doing well, and which need a visit',
+    intro: 'Every block of your farm is read from satellite pictures as new ones arrive. Each crop has its own measures, every block is compared with its own normal, and anything unusual becomes an alert with the spot to walk to.',
+    steps: [
+      ['Add your fields once', 'Upload your block boundaries or draw them. Each block is then followed on every new picture.'],
+      ['Satellites read every block', 'Colour pictures from Sentinel-2 and Landsat 8 and 9, and for oil palm and rice also radar, which sees through cloud.'],
+      ['Compared with normal', 'Each block is compared with its own history, so a block that is weaker than usual stands out.'],
+      ['Alerts and where to walk', 'A weak patch gets an alert and a GPS point inside the block. Your team checks it on the ground, and the visit is recorded.'],
+    ],
+    covers: [
+      '8 crops: oil palm, cocoa, rubber, rice, cassava, sugarcane, cashew and maize',
+      'Measures chosen per crop: crop health, leaf colour, canopy cover, early growth and more',
+      'Executive reports, and the Farm AI advisor to ask questions in plain words',
+      'In the portal, and in the FarmIntelytics Buddy phone app for the field',
+    ],
+    sources: [
+      ['Sentinel-2 (ESA Copernicus)', 'Colour pictures, 10 to 20 m, every few days'],
+      ['Landsat 8 and 9 (USGS and NASA)', 'More clear pictures in the rainy season, 30 m'],
+      ['Sentinel-1 radar (ESA Copernicus)', 'Sees through cloud, used for oil palm and rice'],
+    ],
+    faqs: [
+      ['What happens when it is cloudy?', 'Clouds are the main limit of satellite pictures in the rainy season. Adding Landsat to Sentinel-2 gives more clear days, and for oil palm and rice the radar keeps working through cloud. A block without a clear picture is shown as not seen, never guessed.'],
+      ['Does the map decide what is wrong?', 'No. The map shows where to look. Your team visits the spot, takes a photo and answers two questions, and the farm record shows whether the ground agreed with the satellite.'],
+      ['How often is a block checked?', 'Each time a new clear picture of it arrives, which is every few days in the dry season and less often when it is cloudy.'],
+    ],
+  },
+  water: {
+    title: 'Water and weather',
+    headline: 'Know when crops are short of water or flooded',
+    intro: 'Each block shows how much water its crop holds, compared with normal, next to the daily rain and temperature on the farm. Flooding is mapped from radar for rice, and the weather that matters for each crop is shown with it.',
+    steps: [
+      ['Water in the crop', "A water measure (NDMI) is read for every block on each clear picture, and compared with the block's normal."],
+      ['Flooding', 'For rice, radar maps where fields are under water, even under cloud.'],
+      ['Weather on the farm', 'Daily rain and temperature for the farm, next to the water in the crop.'],
+      ['Alerts', 'A block short of water, or flooded, gets an alert, so the team knows where to go first.'],
+    ],
+    covers: [
+      'Water in the crop for every crop we monitor',
+      'Flooding and water for rice, from radar',
+      'Water demand for sugarcane, and flowering weather for cashew',
+      'Daily rain and temperature for every farm',
+    ],
+    sources: [
+      ['Sentinel-2 and Landsat 8 and 9', 'Water in the crop (NDMI)'],
+      ['Sentinel-1 radar', 'Flooding, through cloud'],
+      ['Open-Meteo', 'Daily rain and temperature'],
+    ],
+    faqs: [
+      ['Does it measure soil water directly?', "No. It reads the water in the crop's leaves from the satellite, and the rain that fell. A block that looks dry is a reason to check it, together with what your team sees on the ground."],
+      ['Is the weather a forecast?', 'No. It shows the weather that happened on the farm, day by day.'],
+    ],
+  },
+  groups: {
+    title: 'Farmer groups',
+    headline: 'Every member, their land and their visits, in one place',
+    intro: 'For co-operatives, outgrower schemes and buyers working with many small farms. Members are registered with your own form, their parcels are checked, and the whole group is followed from the satellite.',
+    steps: [
+      ['Register members', 'Use your own registration form, or start from ours: name, phone, group, photo, crop, a walked boundary and a signature. Or upload your member list.'],
+      ['Every parcel is checked', "For overlap with other members' parcels, a size that is too large for a smallholder, forest in 2020 and protected areas."],
+      ['Follow the group', 'Crop health, water and weather for member farms, so you know which farms need a visit.'],
+      ['Carbon and EUDR', "Carbon per group and per member, as an estimate, and an EUDR passport showing where each member's land is."],
+    ],
+    covers: [
+      'A member register with search, filters and export',
+      'Answers from the field reviewed before they join the register',
+      "Each member's parcels on a satellite map, with their check result",
+      'Group carbon and the EUDR passport as part of the same service',
+    ],
+    sources: null,
+    faqs: [
+      ['Can we use our own form?', 'Yes. You design the registration form, or start from ours and change it. The same form is used in the field and when you add a member in the portal.'],
+      ['What happens when two members claim the same land?', 'The parcel check finds the overlap and the parcel is marked for review, so the register stays clean.'],
+    ],
+  },
+  ffb: {
+    title: 'Oil palm harvest (FFB)',
+    headline: 'Every bunch counted, checked and paid for, block by block',
+    intro: 'For oil palm estates. Harvest recorders count fresh fruit bunches with the FFB Counter phone app, with AI on the phone that counts the bunches in a photo. Every record is checked before it is approved, and approved work feeds the pay run.',
+    steps: [
+      ['Count in the field', 'Recorders sign in on the phone and count bunches per block, with a photo the phone counts by itself. It works offline and sends when there is signal.'],
+      ['Loading is recorded too', 'Loading clerks record what leaves each block, so the harvest and the loading can be compared.'],
+      ['Every record is checked', 'Nine checks: the right place, duplicates, travel time, device limits, counts that never change, unusual counts for the block, the same spot claimed twice, sudden jumps against history, and harvest against loading.'],
+      ['Approve and pay', 'Supervisors approve the records, and approved work goes into the pay run, using your pay rates.'],
+    ],
+    covers: [
+      'Dashboards for harvest, workers, blocks, bunch weight and yield',
+      "A map of each block's harvest status",
+      'Approvals with the reason for every flagged record',
+      'Pay rates, settlement runs and itemised pay lists to export',
+    ],
+    sources: null,
+    faqs: [
+      ['Does it work without signal?', 'Yes. Recorders sign in and record offline, and the phone sends the records when it has signal again.'],
+      ['Which count is used for pay?', "The supervisor's approved count first, then the count from the photo, then the typed count."],
+      ['Can it be used with satellite monitoring?', 'Yes. The same estate can have oil palm crop health, water and alerts from the satellite next to its harvest records.'],
+    ],
+  },
   suitability: {
     title: 'Crop suitability',
     headline: 'Know where a crop will grow well, before you plant',
@@ -108,7 +206,7 @@ export default function ProductPage({ product }) {
           </ul>
         </section>
 
-        <section>
+        {p.sources && <section>
           <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">Sources</p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-gray-900">The maps and figures behind every result</h2>
           <div className="fi-table-wrap mt-5 w-full">
@@ -121,7 +219,7 @@ export default function ProductPage({ product }) {
               </tbody>
             </table>
           </div>
-        </section>
+        </section>}
 
         <section className="space-y-3">
           <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>

@@ -391,6 +391,10 @@ const AppRoutes = () => {
         <Route path="/services"                 element={<ServicesPage />} />
         <Route path="/crop-suitability"         element={<ProductPage product="suitability" />} />
         <Route path="/carbon"                   element={<ProductPage product="carbon" />} />
+        <Route path="/crop-health"              element={<ProductPage product="cropHealth" />} />
+        <Route path="/water-weather"            element={<ProductPage product="water" />} />
+        <Route path="/farmer-groups"            element={<ProductPage product="groups" />} />
+        <Route path="/ffb"                      element={<ProductPage product="ffb" />} />
         <Route path="/developers/tutorial"               element={<DevTutorialPage />} />
         <Route path="/app"                      element={<AppPage />} />
         <Route path="/pricing"                  element={<PricingPage />} />
