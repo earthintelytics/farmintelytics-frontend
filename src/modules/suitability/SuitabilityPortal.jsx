@@ -6,6 +6,7 @@ import { PrimaryButton, NotConnectedNote, ErrorNote, EmptyState } from '../../co
 import { useLoader } from '../../components/page/useLoader';
 import { CROPS } from './suitabilityLabels';
 import RunWizard from './pages/RunWizard';
+import SuitabilityTasks from './pages/SuitabilityTasks';
 import RunResult from './pages/RunResult';
 import FactorGuide from './pages/FactorGuide';
 import RunsTable from './pages/RunsTable';
@@ -35,6 +36,7 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
   const [cropTab, setCropTab] = useState('runs');
   const [openRun, setOpenRun] = useState(null);
   const [wizard, setWizard] = useState(null);
+  const [started, setStarted] = useState(null);   // the run just started, marked on the Tasks tab
 
   const load = useCallback(async () => {
     // Every client's runs, registered organisations or not (suitability is our own engine).
@@ -91,11 +93,11 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-tight">Where each crop fits</h1>
-            <p className="text-sm text-gray-500 mt-2 max-w-2xl">Choose a crop to see its analyses, start a new one, and see which client data improves it. Rainfall, temperature, terrain, soil and flooding are scored; forest and protected land are excluded.</p>
+            <p className="text-sm text-gray-500 mt-2 max-w-2xl">Choose a crop to see its analyses, start a new one, and see which client data improves it. Rainfall, temperature, terrain, soil and flooding are scored; land in a protected area or forest reserve is masked out. A started analysis is followed under Tasks.</p>
           </div>
         </div>
-        <Tabs tabs={[['crops', 'Crops'], ['all', 'All analyses', runs.length]]} value={tab} onChange={setTab} />
-        {tab === 'all' ? (runsState || (runs.length ? <RunsTable runs={runs} onOpen={open} /> : <EmptyState title="No analyses yet" text="Choose a crop to start one." />)) : (
+        <Tabs tabs={[['crops', 'Crops'], ['tasks', 'Tasks'], ['all', 'All analyses', runs.length]]} value={tab} onChange={setTab} />
+        {tab === 'tasks' ? <SuitabilityTasks onOpen={open} highlight={started} /> : tab === 'all' ? (runsState || (runs.length ? <RunsTable runs={runs} onOpen={open} /> : <EmptyState title="No analyses yet" text="Choose a crop to start one." />)) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {CROPS.map((c) => {
               const mine = runs.filter((r) => r.crop === c.id || r.crop === c.admin);
@@ -138,7 +140,7 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
       <main className="max-w-6xl mx-auto px-6 lg:px-10 py-10 space-y-8">{body()}</main>
       {wizard && (
         <RunWizard orgs={orgs} initialCrop={wizard.crop} onClose={() => setWizard(null)}
-          onStarted={(run, companyId) => { setWizard(null); reload(); setOpenRun({ runId: run.run_id, companyId }); }} />
+          onStarted={(run) => { setWizard(null); reload(); setStarted(run.run_id); setCropId(null); setTab('tasks'); }} />
       )}
     </div>
   );

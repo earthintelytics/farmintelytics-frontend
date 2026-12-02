@@ -14,7 +14,7 @@ const EUDR_MATRIX = [
   ['Protected areas', 'Overlaps flagged', 'Decide, with permits', 'Art. 3(b), Art. 2(40)'],
   ['Quantity and harvest dates (lots)', 'Recorded, checked against the land', 'Weigh and date each lot', 'Art. 9(1)(b), 9(1)(d)'],
   ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it', 'Art. 10'],
-  ['Legality of production', 'Questions, documents, review and the due diligence report (DDR)', 'Answer, review, sign', 'Art. 3(b), Art. 2(40)'],
+  ['Legality of production', 'Questions, documents and the due diligence report (DDR)', 'Answer; your third-party auditor reviews and signs', 'Art. 3(b), Art. 2(40)'],
   ['Due diligence statement', 'DDS draft per lot and the EU GeoJSON', 'File it in the EU system', 'Art. 4(2), Art. 33, Annex II'],
   ['Forest degradation', 'Second forest record per plot (JRC Tropical Moist Forest, humid tropics)', 'Check flagged plots', 'Art. 2(7)'],
   ['Records for 5 years', 'Signed legality assessments kept 5 years; reports to download', 'Keep the reports and statements', 'Art. 4(3), Art. 9(1)'],
@@ -65,7 +65,7 @@ export default function EudrScope() {
       <H2
         id="eudr-scope"
         kicker="EUDR Responsibility Matrix"
-        text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. Legal checks and submitting the due diligence statement stay with you, and our evidence feeds directly into them."
+        text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. For legal production we collect the answers and documents, your third-party auditor reviews and signs them, and the due diligence report carries it all. Filing the due diligence statement stays with you; we give you its draft."
       >
         What FarmIntelytics covers, and what stays with you
       </H2>

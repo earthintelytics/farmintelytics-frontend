@@ -45,6 +45,8 @@ export const fetchSuitabilityRuns = async (companyId, cropId = null) => {
 };
 
 export const fetchSuitabilityRun = (runId) => call(`/runs/${encodeURIComponent(runId)}`);
+/** The analyses waiting, running or finished in the last day, with progress and time left (the portal's Tasks tab). */
+export const fetchSuitabilityTasks = () => call('/tasks');
 
 export const submitSuitabilityRun = (payload) => call('/runs', { method: 'POST', body: JSON.stringify(payload) });
 
