@@ -132,12 +132,13 @@ export default function RunResult({ runId, companyId, onBack }) {
     );
   }
 
-  if (!run) {
+  // While an analysis is being deleted, a loading screen stays up until it is gone (owner, 2 Dec 2026).
+  if (!run || deleting) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-gray-50 flex items-center justify-center" role="status" aria-live="polite">
         <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-2xl shadow-sm border border-gray-200">
           <div className="w-5 h-5 border-2 border-green-700 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-semibold text-gray-700">Loading suitability analysis…</span>
+          <span className="text-sm font-semibold text-gray-700">{deleting ? 'Deleting the analysis, its maps and results…' : 'Loading suitability analysis…'}</span>
         </div>
       </div>
     );

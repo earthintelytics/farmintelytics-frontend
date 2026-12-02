@@ -40,6 +40,7 @@ import Integrations from './pages/Integrations';
 import ApiClients from './pages/ApiClients';
 import EmailLog from './pages/EmailLog';
 import ProtectedAreas from './pages/ProtectedAreas';
+import LegalityQuestions from './pages/LegalityQuestions';
 import SystemStatus from './pages/SystemStatus';
 import ActivityLog from './pages/Activity';
 import FfbControlPlane from './pages/FfbControlPlane';
@@ -74,6 +75,7 @@ const NAV_GROUPS = [
   { label: 'Configuration', items: [
     { id: 'thresholds',      label: 'Map classes',     icon: SlidersHorizontal, path: '/admin/thresholds' },
     { id: 'protected-areas', label: 'Protected areas', icon: Shield,            path: '/admin/protected-areas' },
+    { id: 'eudr-legality', label: 'EUDR legality questions', icon: Shield, path: '/admin/eudr-legality' },
     { id: 'ai',              label: 'AI settings',     icon: Sparkles,          path: '/admin/ai', owner: true },
     { id: 'ffb',             label: 'Plantation360 & Mobile',icon: ShieldCheck,       path: '/admin/ffb' },
     { id: 'api-clients',     label: 'API clients',     icon: Code2,             path: '/admin/api-clients' },
@@ -267,6 +269,7 @@ const AdminPortal = () => {
             <Route path="activity"        element={<ActivityLog />} />
             <Route path="thresholds"      element={<CropThresholds />} />
             <Route path="protected-areas" element={<ProtectedAreas />} />
+            <Route path="eudr-legality" element={<LegalityQuestions />} />
             <Route path="ai"              element={ownerOnly(<AiSettings />)} />
             <Route path="ffb"             element={<FfbControlPlane />} />
             <Route path="api-clients"     element={<ApiClients />} />

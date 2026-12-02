@@ -30,6 +30,7 @@ import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrScreenPage from '../../../../services/EudrScreenPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLotsPage from '../../../../services/EudrLotsPage';
+import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import TasksPage from '../../../../services/TasksPage';
 import FormsPage from '../../../../forms/FormsPage';
 import SubmissionsPage from '../../../../forms/SubmissionsPage';
@@ -485,6 +486,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'screen' && <EudrScreenPage />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {activeSidebarItem === 'lots' && <EudrLotsPage />}
+          {activeSidebarItem === 'legality' && <EudrLegalityPage />}
           {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}
 
           {activeSidebarItem === 'register' && service?.register && (

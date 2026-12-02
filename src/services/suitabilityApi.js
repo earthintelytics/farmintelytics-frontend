@@ -48,6 +48,8 @@ export const fetchSuitabilityRun = (runId) => call(`/runs/${encodeURIComponent(r
 
 export const submitSuitabilityRun = (payload) => call('/runs', { method: 'POST', body: JSON.stringify(payload) });
 
+export const fetchSuitabilityCropDefaults = (crop) => call(`/crop-defaults/${encodeURIComponent(crop)}`);
+
 export const deleteSuitabilityRun = (runId) => call(`/runs/${encodeURIComponent(runId)}`, { method: 'DELETE' });
 
 // "Similar land elsewhere, and a plan" for a run's report (team only): make it (AI search of published

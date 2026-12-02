@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download, CheckCircle2, X } from 'lucide-react';
-import { submitSuitabilityRun } from '../../../services/suitabilityApi';
+import { submitSuitabilityRun, fetchSuitabilityCropDefaults } from '../../../services/suitabilityApi';
 import { fetchFarms, fetchSuitabilityThresholds } from '../../../services/adminApi';
 import { boundaryCheck } from '../../../farmintelytics-admin/components/validation';
 import { readGeoFile } from '../../forms/geo';
@@ -10,6 +10,8 @@ import { CROPS } from '../suitabilityLabels';
 import { dataForCrop } from '../suitabilityData';
 import { DATASET_DEFINITIONS } from '../../data/datasetDefinitions';
 import { MODAL_HELP } from '../../../components/page/modalHelpText';
+import SuitabilityConfigPanel from '../components/SuitabilityConfigPanel';
+import { buildInitialCustomConfig, serializeCustomConfig, validateCustomConfig } from '../suitabilityConfig';
 
 const STRICTNESS = [
   { id: 'estate', label: 'Commercial estate', text: 'Stricter: only the best land counts as well suited' },
@@ -134,7 +136,37 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [tried, setTried] = useState(false);
+  const [cropFactors, setCropFactors] = useState([]);
+  const [loadingDefaults, setLoadingDefaults] = useState(true);
+  const [configMode, setConfigMode] = useState('default'); // 'default' | 'custom'
+  const [customConfig, setCustomConfig] = useState({ selected: {}, weights: {}, thresholds: {} });
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  useEffect(() => {
+    let live = true;
+    Promise.resolve().then(() => { if (live) setLoadingDefaults(true); });
+    fetchSuitabilityCropDefaults(crop)
+      .then((d) => {
+        if (!live) return;
+        const list = Array.isArray(d?.factors) ? d.factors : [];
+        setCropFactors(list);
+        setCustomConfig(buildInitialCustomConfig(list));
+        setLoadingDefaults(false);
+      })
+      .catch(() => {
+        if (!live) return;
+        setCropFactors([]);
+        setLoadingDefaults(false);
+      });
+    return () => { live = false; };
+  }, [crop]);
+
+  const customValidation = useMemo(
+    () => (configMode === 'custom'
+      ? validateCustomConfig(cropFactors, customConfig, form.irrigated)
+      : { valid: true, errors: [], fieldErrors: {}, weightSumPct: 100 }),
+    [configMode, cropFactors, customConfig, form.irrigated],
+  );
 
   useEffect(() => {
     let live = true;
@@ -207,6 +239,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
   const problems = {
     org: !companyId ? "Type the client's name." : null,
     area: (form.area === 'upload' || !registered) && !geojson ? (fileError || 'Choose the area file (GeoJSON polygons in longitude/latitude).') : null,
+    custom: configMode === 'custom' && !customValidation.valid ? customValidation.errors[0] : null,
   };
   const missing = Object.values(problems).filter(Boolean);
   const start = async () => {
@@ -214,6 +247,9 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
     if (missing.length) { setError(`The analysis cannot start yet: ${missing.join(' ')}`); return; }
     setBusy(true); setError('');
     try {
+      const customPayload = configMode === 'custom'
+        ? serializeCustomConfig(cropFactors, customConfig, form.irrigated)
+        : { use_custom_config: false };
       const run = await submitSuitabilityRun({
         crop, company_id: companyId, client_name: orgText.trim(),
         farm_id: form.area === 'estate' && registered ? form.farm_id || null : null,
@@ -221,6 +257,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
         variant: form.variant || null, irrigated: form.irrigated, strictness: form.strictness,
         use_soil_samples: registered && form.use_soil_samples,
         soil_samples: pointSamples.length ? pointSamples : null,
+        ...customPayload,
       });
       onStarted(run, companyId);
     } catch (e) { setError(e.message); setBusy(false); }
@@ -335,13 +372,26 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
         </Field>
       </div>
 
+      {/* Default vs Custom factors, AHP weights, and S1-N thresholds */}
+      <SuitabilityConfigPanel
+        factors={cropFactors}
+        loading={loadingDefaults}
+        mode={configMode}
+        onModeChange={setConfigMode}
+        config={customConfig}
+        onChange={setCustomConfig}
+        irrigated={form.irrigated}
+        validation={customValidation}
+        showErrors={tried || configMode === 'custom'}
+      />
+
       {/* What the analysis will use, so nothing is a surprise in the result. */}
       <div className="border-t border-gray-100 pt-5 space-y-2">
         <p className="text-sm font-semibold text-gray-900">What the analysis will use</p>
         <ul className="text-xs text-gray-600 space-y-1">
           {[
             ['Slope and height', 'Copernicus DEM, 30 m'],
-            ['Rainfall, dry months, temperature', form.irrigated ? 'NASA POWER long-term means (not limiting: irrigated)' : 'NASA POWER long-term means'],
+            ['Rainfall, water deficit (IRHO), dry months, temperature', form.irrigated ? 'NASA POWER long-term means (not limiting: irrigated)' : 'NASA POWER long-term means'],
             ['Soil pH', pointSamples.length ? `Your ${pointSamples.length} sample points, then SoilGrids 250 m between them` : 'ISRIC SoilGrids, 250 m'],
             ['Flooding and distance to water', 'JRC Global Surface Water, 30 m'],
             ['Land cover and forest in 2020', 'ESA WorldCover 2020 and 2021, 10 m'],

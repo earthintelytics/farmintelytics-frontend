@@ -34,6 +34,9 @@ async function rawCall(path, options = {}) {
 }
 
 export const fetchDatasets = () => call('/datasets');
+/** Every upload of a dataset (newest first), and deleting one with all the records it saved. */
+export const fetchUploads = (id) => call(`/datasets/${encodeURIComponent(id)}/uploads`);
+export const deleteUpload = (id, version) => call(`/datasets/${encodeURIComponent(id)}/uploads/${version}`, { method: 'DELETE' });
 export const saveMapping = (id, mapping) =>
   call(`/datasets/${encodeURIComponent(id)}/mapping`, { method: 'PUT', body: JSON.stringify({ mapping }) });
 // Rows already mapped to our column names travel as a CSV file: the backend

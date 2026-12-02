@@ -5,16 +5,17 @@
  * Backend: monitoring/router/eudr_screen.py.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Download, ShieldCheck, Upload } from 'lucide-react';
+import { Download, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { useConfirm } from '../../components/ConfirmProvider';
 import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
 import EudrCoverageInfo from './EudrCoverageInfo';
+import EudrFaq from './EudrFaq';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
-const CROP_IDS = new Set(CROPS.map(([v]) => v));
 const normCrop = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, '_');
 
 // Our template for a CSV of points (includes commodity so the file is self-contained).
@@ -88,6 +89,7 @@ export default function EudrScreenPage() {
   const [open, setOpen] = useState(null);       // the screening shown
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const confirm = useConfirm();
 
   const loadPast = useCallback(() => serviceCall('/eudr/screen').then((r) => setPast(r.data)).catch((e) => setError(e.message)), []);
   useEffect(() => { loadPast(); }, [loadPast]);
@@ -102,20 +104,10 @@ export default function EudrScreenPage() {
       if (!rows.length) { setError('The file has no rows.'); return; }
       const m = suggestMapping(COLUMNS, headers);
       setMapping(m);
-      if (!commodity && m.commodity) {
-        const firstCrop = normCrop(rows[0]?.[m.commodity]);
-        if (CROP_IDS.has(firstCrop)) setCommodity(firstCrop);
-      }
       setFile({ name: f.name, headers, rows });
     } else {
       try {
         const gj = JSON.parse(text);
-        if (!commodity) {
-          const feats = gj?.type === 'FeatureCollection' ? (gj.features || []) : (gj?.type === 'Feature' ? [gj] : []);
-          const rawCrop = feats[0]?.properties?.commodity ?? feats[0]?.properties?.crop ?? gj?.commodity;
-          const firstCrop = normCrop(rawCrop);
-          if (CROP_IDS.has(firstCrop)) setCommodity(firstCrop);
-        }
         setFile({ name: f.name, geojson: gj });
       } catch { setError('This is not a GeoJSON or CSV file we can read.'); }
     }
@@ -139,6 +131,10 @@ export default function EudrScreenPage() {
     setBusy('');
   };
   const show = (id) => setOpen({ id });
+  const remove = async (p) => {
+    if (!(await confirm(`Delete "${p.name || 'this upload'}" with its results? The file and its report are removed and cannot be brought back.`, { typed: true, action: 'Delete' }))) return;
+    try { await serviceCall(`/eudr/screen/${p.id}`, { method: 'DELETE', quiet: true }); loadPast(); } catch (e) { setError(e.message); }
+  };
 
   // A file is opened as its own page (results, map, PDF, table), with Back to this one.
   if (open) return <ScreeningReport id={open.id} onBack={() => { setOpen(null); loadPast(); }} />;
@@ -156,9 +152,9 @@ export default function EudrScreenPage() {
 
       <Card className="p-5 sm:p-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Crop" hint="The crop decides the rules: for every crop except cattle, a GPS point stands for a plot of up to 4 ha. Auto-filled if your file includes a commodity column.">
+          <Field label="Crop" hint="Optional. Leave it empty if your file already has the crop on each plot (it can hold several crops). Without a crop, a GPS point stands for a plot of up to 4 ha; for cattle a point can be any size.">
             <select value={commodity} onChange={(e) => { setCommodity(e.target.value); setChecked(null); }} className={inputCls}>
-              <option value="">Choose the crop</option>
+              <option value="">Not chosen: use the crops in my file</option>
               {CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </Field>
@@ -195,15 +191,29 @@ export default function EudrScreenPage() {
                 ))}
               </div>
             )}
-            <SecondaryButton onClick={checkFile} disabled={!!busy || missing.length > 0 || !commodity}><Upload size={15} />{busy === 'validate' ? 'Checking the file…' : 'Check the file'}</SecondaryButton>
+            <SecondaryButton onClick={checkFile} disabled={!!busy || missing.length > 0 }><Upload size={15} />{busy === 'validate' ? 'Checking the file…' : 'Check the file'}</SecondaryButton>
             {missing.length > 0 && <p className="text-sm text-amber-800">Choose the column for: {missing.map((c) => c.label.toLowerCase()).join(', ')}.</p>}
-            {!commodity && <p className="text-sm text-amber-800">Choose the crop above before checking the file.</p>}
           </div>
         )}
 
         {checked && (
           <div className="space-y-3 border-t border-gray-100 pt-4">
             <p className="text-sm text-gray-800">{checked.valid} of {checked.summary.plots} plots can be checked{errors.length ? '; the others have the problems below.' : '.'}</p>
+            {checked.plots && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-gray-200 px-4 py-3">
+                <span className="text-sm text-gray-700">Only need the geolocation verification? Free:</span>
+                <button type="button" onClick={() => {
+                  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                  const head = ['Plot', 'Result', 'Geolocation', 'Area (ha)', 'Country', 'Crop', 'Why refused', 'Warnings'];
+                  const lines = checked.plots.map((p) => [p.ref ?? `Plot ${p.index + 1}`, p.result, p.geolocation, p.area_ha ?? '', p.country, p.crop, p.errors, p.warnings].map(cell).join(','));
+                  save(`${(file?.name || 'plots').replace(/\.[^.]+$/, '')}_geolocation_verification.csv`, new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' }));
+                }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><Download size={14} />Verification report (CSV)</button>
+                {checked.valid > 0 && (
+                  <button type="button" onClick={() => save(`${(file?.name || 'plots').replace(/\.[^.]+$/, '')}_eu_ready.geojson`, new Blob([JSON.stringify(checked.eu_geojson)], { type: 'application/geo+json' }))}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><Download size={14} />Cleaned file for the EU system ({checked.valid} plots)</button>
+                )}
+              </div>
+            )}
             {checked.issues.length > 0 && (
               <div className="max-h-52 overflow-y-auto rounded-xl border border-gray-200">
                 <table className="w-full text-sm">
@@ -238,7 +248,8 @@ export default function EudrScreenPage() {
                     <td className="px-5 py-3 text-gray-600">{p.plots} plots</td>
                     <td className="px-5 py-3 text-gray-600 whitespace-nowrap">{new Date(p.created_at).toLocaleDateString()}</td>
                     <td className="px-5 py-3 text-gray-600 capitalize">{p.status}</td>
-                    <td className="px-5 py-3 text-right"><button type="button" onClick={() => show(p.id)} className="text-sm font-semibold text-green-800 hover:underline">Open</button></td>
+                    <td className="px-5 py-3 text-right"><button type="button" onClick={() => show(p.id)} className="text-sm font-semibold text-green-800 hover:underline">Open</button>
+                      {!['queued', 'running'].includes(p.status) && <button type="button" onClick={() => remove(p)} aria-label="Delete" className="ml-4 inline-flex align-middle text-gray-500 hover:text-red-700"><Trash2 size={15} /></button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -246,6 +257,7 @@ export default function EudrScreenPage() {
           </Card>
         )}
       </section>
+      <EudrFaq />
     </div>
   );
 }

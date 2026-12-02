@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Upload, FileSpreadsheet, PencilLine, BookOpen, CheckCircle2, AlertTriangle, Download, ArrowRight, Plus, Trash2, Info } from 'lucide-react';
-import { fetchDatasets, validateRows, commitRows, saveMapping, NotConnectedError } from '../../services/datasetsApi';
+import { fetchDatasets, validateRows, commitRows, saveMapping, NotConnectedError, fetchUploads, deleteUpload } from '../../services/datasetsApi';
+import { useConfirm } from '../../components/ConfirmProvider';
 import { DATASET_DEFINITIONS, scopeKeys, datasetsForScope, scopedDatasets } from './datasetDefinitions';
 import { parseCsv, suggestMapping, applyMapping, checkRows, templateCsv, buildFieldIndex } from './tabular';
 
@@ -370,6 +371,44 @@ function ColumnGuide({ dataset }) {
   );
 }
 
+/** The uploads of a dataset: which file, who, when, how many rows; each can be deleted with every record it saved. */
+function UploadsTab({ dataset }) {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(null);
+  const confirm = useConfirm();
+  const load = React.useCallback(() => fetchUploads(dataset.id).then((r) => setRows(r.uploads)).catch((e) => setErr(e.message)), [dataset.id]);
+  useEffect(() => { load(); }, [load]);
+  const remove = async (u) => {
+    if (!(await confirm(`Delete the upload of ${u.source_filename || 'this file'} (${u.rows_saved} rows)? Every record it saved is deleted from the server and cannot be brought back.`, { typed: true, action: 'Delete' }))) return;
+    setBusy(u.version); setErr('');
+    try { await deleteUpload(dataset.id, u.version); await load(); } catch (e) { setErr(e.message); }
+    setBusy(null);
+  };
+  if (err) return <p className="text-sm text-red-700">{err}</p>;
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!rows.length) return <p className="text-sm text-gray-600">Nothing uploaded for this dataset yet.</p>;
+  return (
+    <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <table className="w-full text-sm"><tbody className="divide-y divide-gray-100">
+        {rows.map((u, i) => (
+          <tr key={u.version}>
+            <td className="px-4 py-3 font-semibold text-gray-900">{u.source_filename || 'Entered by hand'}{i === 0 && <span className="ml-2 text-xs font-medium text-green-800">in use</span>}</td>
+            <td className="px-4 py-3 text-gray-600">{u.rows_saved} rows</td>
+            <td className="px-4 py-3 text-gray-600">{u.uploaded_by}</td>
+            <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{u.uploaded_at ? new Date(u.uploaded_at).toLocaleString() : ''}</td>
+            <td className="px-4 py-3 text-right">
+              <button type="button" onClick={() => remove(u)} disabled={busy === u.version} aria-label="Delete" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-red-700 disabled:opacity-50">
+                <Trash2 size={15} />{busy === u.version ? 'Deleting…' : ''}
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody></table>
+    </div>
+  );
+}
+
 const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
   const [datasets, setDatasets] = useState(null);
   const [connected, setConnected] = useState(false);
@@ -449,7 +488,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
               </div>
 
               <div className="flex border-b border-gray-200">
-                {[['upload', 'Upload a file', <Upload size={15} key="u" />], ['manual', 'Enter by hand', <PencilLine size={15} key="m" />], ['guide', 'Column guide', <BookOpen size={15} key="g" />]].map(([id, label, icon]) => (
+                {[['upload', 'Upload a file', <Upload size={15} key="u" />], ['manual', 'Enter by hand', <PencilLine size={15} key="m" />], ['guide', 'Column guide', <BookOpen size={15} key="g" />], ['uploads', 'Uploads', <FileSpreadsheet size={15} key="f" />]].map(([id, label, icon]) => (
                   <button key={id} onClick={() => setTab(id)} className={`-mb-px flex items-center gap-2 px-4 py-3 border-b-2 text-sm font-semibold transition-colors ${tab === id ? 'border-green-600 text-green-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
                     {icon}{label}
                   </button>
@@ -463,6 +502,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
               {tab === 'upload' && <UploadTab key={selected.id} dataset={selected} fieldIndex={fieldIndex} connected={connected} />}
               {tab === 'manual' && <ManualTab key={selected.id} dataset={selected} fieldIndex={fieldIndex} blockOptions={blockOptions} connected={connected} />}
               {tab === 'guide' && <ColumnGuide dataset={selected} />}
+              {tab === 'uploads' && <UploadsTab key={selected.id} dataset={selected} />}
             </Card>
           )}
         </div>

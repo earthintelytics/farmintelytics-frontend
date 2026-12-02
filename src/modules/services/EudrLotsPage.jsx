@@ -103,6 +103,42 @@ function LotForm({ lot, hsHints, onSaved, onCancel }) {
   );
 }
 
+/** The due diligence statement draft (EU DDS V4 fields): what stops it being filed, and the draft to download. Never submitted by us. */
+function DdsDraft({ lot }) {
+  const [activity, setActivity] = useState('EXPORT');
+  const [out, setOut] = useState(null);
+  const [err, setErr] = useState('');
+  const make = async () => {
+    setErr('');
+    try { setOut(await serviceCall(`/eudr/lots/${lot.id}/dds-draft?activity=${activity}`)); } catch (e) { setErr(e.message); }
+  };
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: `${lot.reference}-dds-draft.json` }).click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Card className="p-5 space-y-3">
+      <p className="text-sm font-semibold text-gray-900">Due diligence statement draft</p>
+      <p className="text-sm text-gray-600">The lot in the fields of the EU Information System (DDS V4), checked against its rules. You file the statement in the EU system and stay responsible for it; this draft and the due diligence reports of the plots are the evidence behind it. FarmIntelytics does not submit it.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <select value={activity} onChange={(e) => { setActivity(e.target.value); setOut(null); }} className="rounded-xl border border-gray-200 px-3 py-2 text-sm">
+          <option value="EXPORT">Export</option><option value="IMPORT">Import</option><option value="DOMESTIC">Domestic</option>
+        </select>
+        <SecondaryButton type="button" onClick={make}>Make the draft</SecondaryButton>
+        {out && <SecondaryButton type="button" onClick={save}><Download size={15} />Download (JSON)</SecondaryButton>}
+      </div>
+      {err && <ErrorNote message={err} />}
+      {out && (
+        <div className="space-y-2">
+          <p className={`text-sm font-semibold ${out.can_be_filed ? 'text-[var(--brand-primary-dark)]' : 'text-red-700'}`}>{out.can_be_filed ? `Can be filed: ${out.plots_in_geojson} plots, ${(out.geojson_bytes / 1024).toFixed(0)} KB of geolocation.` : 'Not yet: fix these first.'}</p>
+          {out.issues.length > 0 && <ul className="space-y-1 text-sm">{out.issues.map((i, n) => <li key={n} className={i.severity === 'error' ? 'text-red-700' : 'text-amber-800'}><span className="font-mono text-xs">{i.field}</span> {i.message}</li>)}</ul>}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function LotDetail({ id, onBack, onEdit }) {
   const load = useCallback(() => serviceCall(`/eudr/lots/${id}`), [id]);
   const { state, data, error, reload } = useLoader(load);
@@ -124,6 +160,7 @@ function LotDetail({ id, onBack, onEdit }) {
         </div>
       </div>
       {err && <ErrorNote message={err} />}
+      <DdsDraft lot={lot} />
       <Card className="p-5">
         <ul className="divide-y divide-gray-100">
           {lot.checks.map((c) => (
