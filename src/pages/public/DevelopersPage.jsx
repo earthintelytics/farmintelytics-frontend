@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, FileCheck2, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -21,7 +21,13 @@ const PRODUCTS = [
     code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr', more: '/eudr',
     short: 'Pass, review or fail for each plot against the 2020 cut-off, with the file the EU accepts.',
     text: 'Send each plot as its boundary (a polygon), or as a point for a plot of up to 4 ha, as the EU allows. For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
-    facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result', 'Lots (/eudr/lots): a shipment linked to its checked plots, whether it is ready, and its due diligence package'],
+    facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result', 'Lots (/eudr/lots): a shipment linked to its checked plots, whether it is ready, and its due diligence package', 'Land since 2020 per plot (Esri 10 m yearly) and a second forest record (JRC Tropical Moist Forest); savanna conversion shown, never changing the result', 'DDS draft per lot (/eudr/lots/{id}/dds-draft): the lot in the EU DDS V4 fields, checked against its rules, for you to file'],
+  },
+  {
+    code: 'eudr-legality', icon: FileCheck2, name: 'EUDR legality and due diligence report', path: '/legality', more: '/eudr',
+    short: 'Legal production for each plot (Article 2(40)): questions, documents, your review, and the due diligence report.',
+    text: 'Start an assessment per plot by your own reference, answer the questions that apply (land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities, tax and trade), upload documents, verify or reject them as the operator’s reviewer, and sign. The due diligence report (JSON or PDF) carries the plot’s satellite EUDR check and every finding. It supports your due diligence statement; it is not one, and FarmIntelytics does not certify compliance.',
+    facts: ['Questions as data: read them from /legality/questions, follow-ups shown only when they apply', 'Outcomes per question, category and plot: pass, n/a, verify, flag, critical', 'Documents: photo or PDF up to 15 MB per upload', 'Link your EUDR check so the report carries its satellite result', 'Uses your EUDR key; free in this first release', 'Assessments also show in your organisation’s portal'],
   },
   {
     code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability', more: '/crop-suitability',

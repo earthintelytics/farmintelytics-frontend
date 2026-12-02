@@ -11,7 +11,6 @@ import { API_BASE } from '../../services/apiBase';
 import { PageHeader, Card, ErrorNote, SecondaryButton, PrimaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import ScreeningMap from './ScreeningMap';
-import EudrCoverageInfo from './EudrCoverageInfo';
 
 const STATUS = {
   pass: ['No deforestation found', 'text-green-800', [22, 101, 52]],
@@ -501,7 +500,6 @@ export default function ScreeningReport({ id, onBack }) {
             </div>
           </div>
           <p className="text-xs text-gray-500">A check from satellite maps, not a due diligence statement: confirm flagged plots on the ground. {(report.sources || []).map((s) => s.name).join(' · ')}</p>
-          <EudrCoverageInfo />
         </>
       )}
     </div>

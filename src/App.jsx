@@ -239,6 +239,13 @@ const LoginPage = () => {
     const tenant = sessionTenant();
     if (!tenant) return;
     if (moduleId === 'buddy') { navigate('/buddy', { replace: true }); return; } // FarmIntelytics Buddy phone app
+    if (moduleId === 'api-docs') {
+      // Sent here by the API reference's sign-in link: open the reference itself (a 10-minute signed link), not the hub.
+      import('./services/developerApi').then(({ fetchDocsLink }) => fetchDocsLink())
+        .then((r) => { window.location.assign(r.redoc_url || r.swagger_url); })
+        .catch(() => navigate(paths.orgHub(tenant), { replace: true }));
+      return;
+    }
     navigate(moduleId ? paths.service(moduleId, tenant) : paths.orgHub(tenant), { replace: true });
   };
 
@@ -252,7 +259,7 @@ const LoginPage = () => {
       onLogin={handleLogin}
       moduleId={moduleId}
       tenant={urlTenant || null}
-      moduleName={moduleDisplayName(moduleId) || moduleId}
+      moduleName={moduleId === 'api-docs' ? 'the API reference' : (moduleDisplayName(moduleId) || moduleId)}
       onBack={handleBack}
     />
   );

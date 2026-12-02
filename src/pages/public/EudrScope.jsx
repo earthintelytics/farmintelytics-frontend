@@ -3,6 +3,7 @@
  * page (/eudr), which "Read more" on the front page's EUDR card and "Read full EUDR scope" on /developers open.
  */
 import { Check, ChevronDown } from 'lucide-react';
+import { EUDR_QA } from '../../modules/services/eudrFaqData';
 
 // The EUDR requirements and who covers each: [requirement, what we give, what you do, where it is in Regulation (EU)
 // 2023/1115]. Short on purpose; the detail is in the FAQs below and in the API reference.
@@ -13,8 +14,10 @@ const EUDR_MATRIX = [
   ['Protected areas', 'Overlaps flagged', 'Decide, with permits', 'Art. 3(b), Art. 2(40)'],
   ['Quantity and harvest dates (lots)', 'Recorded, checked against the land', 'Weigh and date each lot', 'Art. 9(1)(b), 9(1)(d)'],
   ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it', 'Art. 10'],
-  ['Due diligence statement', 'TRACES-ready file', 'Submit it', 'Art. 4(2), Art. 33, Annex II'],
-  ['Legality, degradation, records', 'Not covered', 'Documents, audits, 5-year records', 'Art. 3(b), Art. 2(40), Art. 4(3), Art. 9(1)'],
+  ['Legality of production', 'Questions, documents, review and the due diligence report (DDR)', 'Answer, review, sign', 'Art. 3(b), Art. 2(40)'],
+  ['Due diligence statement', 'DDS draft per lot and the EU GeoJSON', 'File it in the EU system', 'Art. 4(2), Art. 33, Annex II'],
+  ['Forest degradation', 'Second forest record per plot (JRC Tropical Moist Forest, humid tropics)', 'Check flagged plots', 'Art. 2(7)'],
+  ['Records for 5 years', 'Signed legality assessments kept 5 years; reports to download', 'Keep the reports and statements', 'Art. 4(3), Art. 9(1)'],
 ];
 const LAW_URL = 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj';
 
@@ -99,7 +102,7 @@ export default function EudrScope() {
       <div className="space-y-3 pt-2">
         <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
         <div className="divide-y divide-gray-100 border-y border-gray-100">
-          {EUDR_FAQS.map(([q, a]) => (
+          {[...EUDR_QA, ...EUDR_FAQS].map(([q, a]) => (
             <details key={q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
                 <span>{q}</span>

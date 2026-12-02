@@ -1,13 +1,5 @@
-/**
- * EUDR questions and answers (Upload plots, Legality): what we give and what we do not, savanna, points and polygons,
- * the free geolocation verification, and what the land history shows. Plain words; facts as built (see
- * docs/research/EUDR_LEGALITY.md for the law behind them).
- */
-import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { Card } from '../../components/page/PageKit';
-
-const QA = [
+/** EUDR questions and answers, shared by the portal's EUDR pages (EudrFaq) and the public /eudr page (EudrScope). */
+export const EUDR_QA = [
   ['Do you give us the due diligence statement (DDS)?',
     'No. The statement is filed by the operator who places the product on the EU market, in the EU information system, and the operator stays responsible for it. We give the due diligence report (DDR): the evidence behind your statement, for each plot: the satellite deforestation check, the ground review, the legality answers and documents, and who reviewed and signed them. Our cleaned GeoJSON is ready to upload with your statement.'],
   ['Can I only check the locations (geolocation verification), without the deforestation check?',
@@ -33,23 +25,3 @@ const QA = [
   ['Which data do you use?',
     'Forest at the end of 2020: JRC Global Forest Cover 2020 (the EU\'s own reference map, 10 m). Tree cover lost each year since 2021: Global Forest Change (Hansen/UMD, 30 m). Protected areas: WDPA and the areas our team loads. Land since 2020: Esri / Impact Observatory 10 m yearly land cover. Second forest record: JRC Tropical Moist Forest. Each report names the sources and dates it used.'],
 ];
-
-export default function EudrFaq() {
-  const [open, setOpen] = useState(null);
-  return (
-    <section className="space-y-3">
-      <h3 className="text-lg font-bold text-gray-900">Questions and answers</h3>
-      <Card className="divide-y divide-gray-100">
-        {QA.map(([q, a], i) => (
-          <div key={q}>
-            <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-              className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-gray-900 hover:bg-gray-50">
-              {q}<ChevronDown size={16} className={`shrink-0 text-gray-500 transition-transform ${open === i ? 'rotate-180' : ''}`} />
-            </button>
-            {open === i && <p className="px-5 pb-4 text-sm leading-relaxed text-gray-700">{a}</p>}
-          </div>
-        ))}
-      </Card>
-    </section>
-  );
-}

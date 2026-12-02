@@ -13,7 +13,6 @@ import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton
 import { inputCls } from '../../components/page/useLoader';
 import { useConfirm } from '../../components/ConfirmProvider';
 import LegalityBulkImport from './LegalityBulkImport';
-import EudrFaq from './EudrFaq';
 
 const TONE = { pass: 'good', na: 'neutral', verify: 'info', flag: 'warning', critical: 'critical' };
 const WORD = { pass: 'Pass', na: 'Not applicable', verify: 'Verification required', flag: 'Flag', critical: 'Critical' };
@@ -327,7 +326,6 @@ export default function EudrLegalityPage() {
           </Card>
         )}
       </section>
-      <EudrFaq />
     </div>
   );
 }
