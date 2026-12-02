@@ -26,7 +26,7 @@ const PRODUCTS = [
   {
     code: 'eudr-legality', icon: FileCheck2, name: 'EUDR legality and due diligence report', path: '/legality', more: '/eudr',
     short: 'Legal production for each plot (Article 2(40)): questions, documents, your review, and the due diligence report.',
-    text: 'Start an assessment per plot by your own reference, answer the questions that apply (land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities, tax and trade), upload documents, verify or reject them as the operator’s reviewer, and sign. The due diligence report (JSON or PDF) carries the plot’s satellite EUDR check and every finding. It supports your due diligence statement; it is not one, and FarmIntelytics does not certify compliance.',
+    text: 'Start an assessment per plot by your own reference, answer the questions that apply (land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities, tax and trade), and upload documents; your third-party auditor verifies, rejects and signs in the portal. The due diligence report (JSON or PDF) carries the plot’s satellite EUDR check and every finding. It supports your due diligence statement; it is not one, and FarmIntelytics does not certify compliance.',
     facts: ['Questions as data: read them from /legality/questions, follow-ups shown only when they apply', 'Outcomes per question, category and plot: pass, n/a, verify, flag, critical', 'Documents: photo or PDF up to 15 MB per upload', 'Link your EUDR check so the report carries its satellite result', 'Uses your EUDR key; free in this first release', 'Assessments also show in your organisation’s portal'],
   },
   {

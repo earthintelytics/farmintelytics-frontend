@@ -43,6 +43,7 @@ export const ROLES = [
   { id: 'admin', label: 'Admin', text: 'Everything in their services, plus this team and the logo' },
   { id: 'analyst', label: 'Analyst', text: 'Monitoring, reports, uploads and the Assistant' },
   { id: 'viewer', label: 'Viewer', text: 'Read only: monitoring, reports and the Assistant' },
+  { id: 'auditor', label: 'Auditor', text: 'Third-party auditor: reads, and reviews and signs EUDR legality assessments' },
 ];
 export const roleLabel = (id) => ROLES.find((r) => r.id === String(id || '').toLowerCase())?.label || id || 'Admin';
 

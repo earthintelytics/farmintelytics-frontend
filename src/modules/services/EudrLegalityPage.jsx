@@ -173,7 +173,8 @@ function Assessment({ id, onBack }) {
   const asked = useMemo(() => (a?.questions || []).filter((q) => q.response_type !== 'auto'), [a]);
   if (!a) return err ? <ErrorNote message={err} /> : <p className="text-sm text-gray-500">Loading…</p>;
   const locked = a.status === 'signed';
-  const saved = (out) => setA((prev) => ({ ...out, can_review: prev?.can_review }));
+  const readOnly = locked || a.can_answer === false;   // the auditor reviews; staff answer
+  const saved = (out) => setA((prev) => ({ ...out, can_review: prev?.can_review, can_answer: prev?.can_answer }));
   const act = async (what, body) => {
     setBusy(what); setErr('');
     try { saved(await serviceCall(`/eudr/legality/${a.id}/${what}`, { method: 'POST', quiet: true, body: body || {} })); } catch (e) { setErr(e.message); }
@@ -204,15 +205,15 @@ function Assessment({ id, onBack }) {
           <p className="mt-1 text-sm text-gray-600">{a.progress.answered} of {a.progress.asked} answered</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!locked && <PrimaryButton onClick={() => setStep(Math.max(0, asked.findIndex((q) => !q.answer)))}><PenLine size={15} />{a.progress.answered ? 'Continue answering' : 'Start answering'}</PrimaryButton>}
+          {!readOnly && <PrimaryButton onClick={() => setStep(Math.max(0, asked.findIndex((q) => !q.answer)))}><PenLine size={15} />{a.progress.answered ? 'Continue answering' : 'Start answering'}</PrimaryButton>}
           {step !== null && <SecondaryButton onClick={() => setStep(null)}>Summary</SecondaryButton>}
-          {a.status === 'draft' && <SecondaryButton onClick={() => act('submit')} disabled={!!busy}><Send size={15} />Send for review</SecondaryButton>}
+          {a.status === 'draft' && !readOnly && <SecondaryButton onClick={() => act('submit')} disabled={!!busy}><Send size={15} />Send for review</SecondaryButton>}
           {a.status === 'signed' && a.can_review && <SecondaryButton onClick={() => act('reopen')} disabled={!!busy}><RotateCcw size={15} />Reopen</SecondaryButton>}
         </div>
       </Card>
 
       {step !== null && asked[step] ? (
-        <QuestionScreen key={asked[step].id} q={asked[step]} a={a} locked={locked} index={step} total={asked.length} onSaved={saved}
+        <QuestionScreen key={asked[step].id} q={asked[step]} a={a} locked={readOnly} index={step} total={asked.length} onSaved={saved}
           onBack={() => setStep(Math.max(0, step - 1))} onNext={() => setStep(step + 1 < asked.length ? step + 1 : null)} />
       ) : (
         <>
@@ -241,7 +242,7 @@ function Assessment({ id, onBack }) {
                   <p className="text-sm text-gray-600">{q.response_type === 'auto' ? q.why : (q.answer?.na_reason ? `Does not apply: ${q.answer.na_reason}` : (q.answer?.value ?? 'Not answered'))}{q.response_type !== 'auto' && q.outcome && q.outcome !== 'pass' ? ` · ${q.why}` : ''}</p>
                   {(q.answer?.evidence || []).length > 0 && <p className="text-xs text-gray-500">{q.answer.evidence.length} document{q.answer.evidence.length > 1 ? 's' : ''}{q.answer.review ? ` · ${q.answer.review.state} by ${q.answer.review.by}` : ''}</p>}
                   <div className="flex flex-wrap items-center gap-3">
-                    {i >= 0 && !locked && <button type="button" onClick={() => setStep(i)} className="text-sm font-semibold text-green-800 hover:underline">Answer</button>}
+                    {i >= 0 && !readOnly && <button type="button" onClick={() => setStep(i)} className="text-sm font-semibold text-green-800 hover:underline">Answer</button>}
                   </div>
                   {a.can_review && !locked && q.answer && q.response_type !== 'auto' && <ReviewActions q={q} a={a} onSaved={saved} />}
                 </Card>
@@ -251,7 +252,7 @@ function Assessment({ id, onBack }) {
           {a.can_review && !locked && (
             <Card className="p-5 space-y-3">
               <p className="text-sm font-semibold text-gray-900">Sign the assessment</p>
-              <p className="text-sm text-gray-600">Verify or reject every document first. After signing nothing changes; the report states who signed and when.</p>
+              <p className="text-sm text-gray-600">As the third-party auditor: verify or reject every document first. After signing nothing changes; the report names you as the auditor who signed, and when.</p>
               <input className={inputCls} placeholder="Note for the report (optional)" value={signNote} onChange={(e) => setSignNote(e.target.value)} />
               <PrimaryButton onClick={() => act('sign', { note: signNote })} disabled={!!busy}><Check size={15} />Sign</PrimaryButton>
             </Card>
@@ -287,9 +288,12 @@ export default function EudrLegalityPage() {
 
   return (
     <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then an admin reviews and signs. The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />
+      <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />
       {err && <ErrorNote message={err} />}
-      <Card className="p-5 space-y-4">
+      {data && data.can_answer === false && (
+        <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>
+      )}
+      {(!data || data.can_answer !== false) && <Card className="p-5 space-y-4">
         <p className="text-sm font-semibold text-gray-900">Start an assessment</p>
         <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] items-end">
           <Field label="Find a plot"><input className={inputCls} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Plot, estate or farmer" /></Field>
@@ -302,8 +306,8 @@ export default function EudrLegalityPage() {
           <PrimaryButton onClick={start} disabled={!pick}><Upload size={15} />Start</PrimaryButton>
         </div>
         <button type="button" onClick={() => setBulk(!bulk)} className="text-sm font-semibold text-green-800 hover:underline">{bulk ? 'Hide the upload of many plots' : 'Or upload many plots at once: a CSV of answers and the documents'}</button>
-      </Card>
-      {bulk && <LegalityBulkImport onDone={load} />}
+      </Card>}
+      {bulk && data?.can_answer !== false && <LegalityBulkImport onDone={load} />}
       <section className="space-y-3">
         <h3 className="text-lg font-bold text-gray-900">Assessments</h3>
         {!data ? <p className="text-sm text-gray-500">Loading…</p> : data.assessments.length === 0 ? <EmptyState title="No assessment yet" text="Start one above for a plot or a member parcel." /> : (

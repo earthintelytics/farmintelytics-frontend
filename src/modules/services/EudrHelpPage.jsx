@@ -13,12 +13,12 @@ const COVERED = [
   ['Forest lost since 2021', 'Yearly tree-cover loss from Global Forest Change (Hansen/UMD, 30 m). A plot fails or needs review when the forest lost reaches the limits your administrator set.'],
   ['Protected areas', 'The World Database on Protected Areas and the areas our team uploaded. A plot that touches one needs review.'],
   ['Land since 2020, and a second forest record', 'What each plot was every year since 2020 (Esri 10 m yearly land cover), natural land such as savanna turned into cropland since, and, in the humid tropics, the EU JRC Tropical Moist Forest record of 2020 forest cleared or degraded since. Shown next to the result; it never changes it.'],
-  ['Legality of production', 'The Legality page: questions on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your own admin, and the due diligence report.'],
+  ['Legality of production', 'The Legality page: questions on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your third-party auditor, and the due diligence report.'],
   ['What you hand on', 'Reports (PDF), tables (CSV), the file the EU system accepts, and a due diligence statement draft per lot.'],
 ];
 const NOT_COVERED = [
   ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it (the due diligence report) and a draft of its fields.'],
-  ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. The questions are a draft not yet reviewed by counsel; your reviewer decides.'],
+  ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are a draft not yet reviewed by counsel.'],
   ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (Plots to review).'],
 ];
 const PASSPORT = [

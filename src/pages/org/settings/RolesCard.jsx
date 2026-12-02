@@ -6,7 +6,7 @@ import { ROLES } from '../orgProfile';
 // and the /team admin check), so this table never promises more than the
 // server allows.
 const ACTIONS = [
-  { label: 'See maps, alerts, charts and reports', roles: ['admin', 'analyst', 'viewer'] },
+  { label: 'See maps, alerts, charts and reports', roles: ['admin', 'analyst', 'viewer', 'auditor'] },
   { label: 'Ask the Assistant', roles: ['admin', 'analyst', 'viewer'] },
   { label: 'Create and download reports', roles: ['admin', 'analyst', 'viewer'] },
   { label: 'Mark alerts as seen', roles: ['admin', 'analyst'] },
@@ -14,6 +14,8 @@ const ACTIONS = [
   { label: 'Change form links and review submissions', roles: ['admin', 'analyst'] },
   { label: 'Add, change and remove accounts', roles: ['admin'] },
   { label: 'Change the logo', roles: ['admin'] },
+  { label: 'Answer EUDR legality questions and add documents', roles: ['admin', 'analyst'] },
+  { label: 'Review and sign EUDR legality (third-party auditor)', roles: ['auditor'] },
 ];
 
 /** The three roles side by side, with the signed-in person's own role marked. */
