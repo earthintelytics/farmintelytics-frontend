@@ -4,6 +4,10 @@ import { CLASSES, classLabel, cropName, adviceFor } from '../suitabilityLabels';
 import ClassBarChart from './ClassBarChart';
 import { Sparkles, ShieldCheck, Sprout } from 'lucide-react';
 
+const FACTOR_LABEL = { slope: 'Slope', rainfall: 'Rainfall', dry_season: 'Dry season duration', water_deficit: 'Annual water deficit',
+  temperature: 'Temperature', soil_ph: 'Soil acidity (pH)', distance_to_water: 'Distance to water', flood_frequency: 'Flooding' };
+const label = (k) => FACTOR_LABEL[k] || k.replace(/_/g, ' ');
+const n0 = (v) => Math.round(Number(v) || 0).toLocaleString();
 const ha = (v) => (v != null ? `${Number(v).toLocaleString(undefined, { maximumFractionDigits: 1 })} ha` : '—');
 
 export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
@@ -19,8 +23,13 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
         counts[clean] = (counts[clean] || 0) + 1;
       });
     });
+    // From the run's squares when it has them: hectares each counted factor holds back (it sets the final class there).
+    const fs = run?.factor_summary || {};
+    const byArea = Object.entries(fs).filter(([, v]) => v.counted && Number(v.limits_final_ha) >= 0.5)
+      .map(([k, v]) => [label(k), Number(v.limits_final_ha), 'ha']).sort((a, b) => b[1] - a[1]);
+    if (byArea.length) return byArea;
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  }, [run?.fields]);
+  }, [run?.fields, run?.factor_summary]);
 
   // Compute terrain statistics from fields
   const terrainStats = useMemo(() => {
@@ -60,12 +69,20 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
       // The real reasons: what the run excluded (largest first) and the top limiting factors, never a generic list.
       const excluded = Object.entries(run?.excluded_area_ha || {}).filter(([, ha]) => Number(ha) > 0)
         .sort((a, b) => Number(b[1]) - Number(a[1])).map(([why, ha]) => `${why} (${Math.round(Number(ha)).toLocaleString()} ha)`);
-      const reasons = excluded.length ? excluded.join(', ') : limitingStats.slice(0, 2).map(([name]) => name.toLowerCase()).join(' and ');
-      exclusions = ` About ${Math.round(n).toLocaleString()} ha (${totalArea > 0 ? Math.round((n / totalArea) * 100) : 0}%) is not suited (N)${reasons ? `, mainly because of ${reasons}` : ''}.`;
+      // The factors that put land in N, by hectares (largest first), then the land that cannot be planted: never only
+      // the excluded land when a factor holds back far more (the Ghana oil palm run, 3 Dec 2026).
+      const byN = Object.entries(run?.factor_summary || {}).filter(([, v]) => v.counted && Number(v.classes_area_ha?.N) >= 0.5)
+        .sort((a, b) => Number(b[1].classes_area_ha.N) - Number(a[1].classes_area_ha.N)).slice(0, 2)
+        .map(([k, v]) => `${label(k).toLowerCase()} (${n0(v.classes_area_ha.N)} ha)`);
+      const parts = [];
+      if (byN.length) parts.push(`mainly because of ${byN.join(' and ')}`);
+      if (excluded.length) parts.push(`${byN.length ? 'and ' : 'mainly because of '}land that cannot be planted: ${excluded.join(', ')}`);
+      const reasons = parts.length ? parts.join(', ') : (limitingStats.length ? `mainly because of ${limitingStats.slice(0, 2).map(([name]) => name.toLowerCase()).join(' and ')}` : '');
+      exclusions = ` About ${n0(n)} ha (${totalArea > 0 ? Math.round((n / totalArea) * 100) : 0}%) is not suited (N)${reasons ? `, ${reasons}` : ''}.`;
     }
 
     return { lead, obstacles, exclusions };
-  }, [run?.classes_area_ha, run?.excluded_area_ha, totalArea, crop, limitingStats]);
+  }, [run?.classes_area_ha, run?.excluded_area_ha, run?.factor_summary, totalArea, crop, limitingStats]);
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
@@ -150,7 +167,7 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
             </div>
           ) : (
             <div className="space-y-3">
-              {limitingStats.slice(0, 6).map(([factorName, count]) => {
+              {limitingStats.slice(0, 6).map(([factorName, count, unit]) => {
                 const maxCount = Math.max(1, ...limitingStats.map(([, c]) => c));
                 const barWidth = Math.round((count / maxCount) * 100);
 
@@ -159,7 +176,7 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-gray-800">{factorName}</span>
                       <span className="font-mono text-gray-500 text-[11px]">
-                        Limits {count} {count === 1 ? 'parcel' : 'parcels'}
+                        {unit === 'ha' ? `Sets the class on ${n0(count)} ha` : `Limits ${count} ${count === 1 ? 'parcel' : 'parcels'}`}
                       </span>
                     </div>
                     <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
