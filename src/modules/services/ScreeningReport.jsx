@@ -25,11 +25,14 @@ const STATUS = {
   not_checked: ['Not checked', 'text-gray-600', [75, 85, 99]],
 };
 const CSV_COLS = ['ref', 'producer', 'country', 'geolocation', 'area_ha', 'status', 'reason', 'forest_2020_ha', 'loss_after_cutoff_ha', 'loss_year', 'protected_overlap',
-  'land_2020', 'land_now', 'land_now_year', 'land_by_year', 'converted_natural_ha', 'conversion_note', 'jrc_tmf_forest_2020_ha', 'jrc_tmf_cleared_ha', 'jrc_tmf_degraded_ha'];
+  'land_2020', 'land_now', 'land_now_year', 'land_by_year', 'converted_natural_ha', 'conversion_note', 'jrc_tmf_forest_2020_ha', 'jrc_tmf_cleared_ha', 'jrc_tmf_degraded_ha',
+  'legality_status', 'legality_result', 'verdict'];
 /** The land of a plot each year since 2020, as one line: "2020: Savanna, grass or shrub (90%); 2023: Cropland (95%)". */
 const landByYear = (r) => (r.land_history || []).map((h) => `${h.year}: ${h.main}${h.shares?.[h.main] != null ? ` (${Math.round(h.shares[h.main])}%)` : ''}`).join('; ');
 const csvRow = (r) => ({ ...r, land_by_year: landByYear(r), jrc_tmf_forest_2020_ha: r.tmf?.covered ? r.tmf.forest_2020_ha : (r.tmf ? 'outside the humid tropics' : ''),
-  jrc_tmf_cleared_ha: r.tmf?.covered ? r.tmf.cleared_ha : '', jrc_tmf_degraded_ha: r.tmf?.covered ? r.tmf.degraded_ha : '' });
+  jrc_tmf_cleared_ha: r.tmf?.covered ? r.tmf.cleared_ha : '', jrc_tmf_degraded_ha: r.tmf?.covered ? r.tmf.degraded_ha : '',
+  // Legality and the plot's verdict, layer by layer (empty when legality was not chosen for this upload).
+  legality_status: r.legality?.status || '', legality_result: r.legality?.result || '', verdict: r.legality?.reason || '' });
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 const save = (name, blob) => {
   const url = URL.createObjectURL(blob);
@@ -267,7 +270,7 @@ async function buildPdf(report) {
   doc.roundedRect(M, noteY, CW, 26, 2, 2, 'F');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(71, 85, 105);
   const sources = (report.sources || []).map((s) => s.name).join(' · ') || 'JRC GFC2020 · Hansen/UMD Global Forest Change · WDPA Protected Areas';
-  const noteText = `Covers: plot locations against the EU geolocation rules, forest at 31 December 2020, tree-cover loss since 2021, and protected areas. Not covered: legal production, forest degradation, or the due diligence statement itself. This is a satellite screening, not a formal EU due diligence statement: confirm flagged plots on the ground (cocoa grown under shade can be flagged for review). Plot-level records are in the accompanying CSV and EU GeoJSON exports. Data sources: ${sources}.`;
+  const noteText = `Covers: plot locations against the EU geolocation rules, forest at 31 December 2020, tree-cover loss since 2021, and protected areas. Legal production is in each plot's legality assessment and due diligence report. Not covered: the due diligence statement itself. This is a satellite screening, not a formal EU due diligence statement: confirm flagged plots on the ground (cocoa grown under shade can be flagged for review). Plot-level records are in the accompanying CSV and EU GeoJSON exports. Data sources: ${sources}.`;
   doc.text(doc.splitTextToSize(noteText, CW - 8), M + 4, noteY + 5);
 
   // ── Page 2: the land before and after 2020, and the plots the EU rules refused ─────────────────────

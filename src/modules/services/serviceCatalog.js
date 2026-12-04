@@ -232,7 +232,6 @@ export const SERVICE_CATALOG = {
       { id: 'review', label: 'Parcels to review' },
       { id: 'screen', label: 'Plots and checks' },
       { id: 'eudr-help', label: 'Help and FAQ' },
-      { id: 'intelligence-layers', label: 'Parcel map' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [{ id: 'overview', label: 'Overview' }],
