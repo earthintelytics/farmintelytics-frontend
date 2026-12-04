@@ -199,7 +199,8 @@ export function dashboardNav(ctx) {
                   // Block summary sits after the last map page of the service.
                   const MAPS = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];
                   const lastMap = all.map(x => x.id).filter(id => MAPS.includes(id)).pop();
-                  return item.id === lastMap ? [item, { id: 'block-summary', label: 'Block summary', icon: <BarChart3 size={17} /> }] : [item];});
+                  // EUDR services have no Block summary (owner, 4 Dec 2026).
+                  return item.id === lastMap && !all.some(x => x.id === 'eudr-help') ? [item, { id: 'block-summary', label: 'Block summary', icon: <BarChart3 size={17} /> }] : [item];});
   const tools = [
                   { id: 'calendar-tool', label: 'Calendar',     icon: <CalendarIcon size={17} />, active: showCalendarTool, toggle: () => setShowCalendarTool(!showCalendarTool) },
                   { id: 'slider-tool',   label: 'Time slider',  icon: <SlidersHorizontal size={17} />, active: showTimeSliderTool, toggle: () => setShowTimeSliderTool(!showTimeSliderTool) },

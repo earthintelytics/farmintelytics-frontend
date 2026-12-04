@@ -135,7 +135,6 @@ export const SERVICE_CATALOG = {
       { id: 'lots', label: 'Lots and shipments' },
       { id: 'screen', label: 'Plots and checks' },
       { id: 'eudr-help', label: 'Help and FAQ' },
-      { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [
@@ -236,7 +235,6 @@ export const SERVICE_CATALOG = {
       { id: 'screen', label: 'Plots and checks' },
       { id: 'eudr-help', label: 'Help and FAQ' },
       { id: 'intelligence-layers', label: 'Parcel map' },
-      { id: 'land-restoration', label: 'Land cover change' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [{ id: 'overview', label: 'Overview' }],
