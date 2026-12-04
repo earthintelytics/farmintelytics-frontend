@@ -130,7 +130,7 @@ export default function EudrScreenPage() {
     setBusy('start'); setError('');
     try {
       const job = await serviceCall('/eudr/screen', { method: 'POST', body: body(), quiet: true });
-      setOpen(job); setFile(null); setChecked(null); loadPast();
+      setOpen({ ...job, startLegality: wantLegal }); setFile(null); setChecked(null); loadPast();
     } catch (e) { setError(e.message); }
     setBusy('');
   };
@@ -141,7 +141,7 @@ export default function EudrScreenPage() {
   };
 
   // A file is opened as its own page (results, map, PDF, table), with Back to this one.
-  if (open) return <ScreeningReport id={open.id} onBack={() => { setOpen(null); loadPast(); }} />;
+  if (open) return <ScreeningReport id={open.id} startLegality={!!open.startLegality} onBack={() => { setOpen(null); loadPast(); }} />;
 
   const errors = checked?.issues.filter((i) => i.severity === 'error') || [];
   const quote = checked?.quote;
@@ -249,7 +249,7 @@ export default function EudrScreenPage() {
                 </label>
                 <label className="flex items-start gap-3 text-sm text-gray-700">
                   <input type="checkbox" className="mt-1 accent-green-700" checked={wantLegal} onChange={(e) => setWantLegal(e.target.checked)} />
-                  <span><span className="font-semibold text-gray-900">Legality questions.</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Questions in sections: land documents, workers, community consent, tax and more. Your third-party auditor checks the documents and signs." /> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered on the results page one plot at a time or many by CSV; your third-party auditor reviews and signs.</span>
+                  <span><span className="font-semibold text-gray-900">Legality questions.</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Questions in sections: land documents, workers, community consent, tax and more. Your third-party auditor checks the documents and signs." /> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered once for every plot of the file, one question at a time (Yes asks for the document, No moves on); your third-party auditor reviews and signs.</span>
                 </label>
                 {short && <p className="text-sm text-amber-900">The balance is not enough for the deforestation check: top up by bank transfer, quoting the payment reference shown under Account, or start the legality questions alone.</p>}
                 <PrimaryButton onClick={start} disabled={!!busy || !n || short || (!wantCheck && !wantLegal)}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : startText}</PrimaryButton>

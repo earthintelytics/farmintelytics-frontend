@@ -11,7 +11,7 @@ import { API_BASE } from '../../services/apiBase';
 import { PageHeader, Card, ErrorNote, SecondaryButton, PrimaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import ScreeningMap from './ScreeningMap';
-import { Assessment } from './EudrLegalityPage';
+import { Assessment, VerdictDownloads } from './EudrLegalityPage';
 import LegalityBulkImport from './LegalityBulkImport';
 import InfoTip from './InfoTip';
 
@@ -319,7 +319,8 @@ async function buildPdf(report) {
   return doc;
 }
 
-export default function ScreeningReport({ id, onBack }) {
+// startLegality: just uploaded with legality chosen: the questions open at once (answered once for every plot).
+export default function ScreeningReport({ id, onBack, startLegality = false }) {
   const [report, setReport] = useState(null);
   const [live, setLive] = useState(null);
   const [error, setError] = useState('');
@@ -331,7 +332,7 @@ export default function ScreeningReport({ id, onBack }) {
   const [mapExpanded, setMapExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [answering, setAnswering] = useState(null);   // a plot's legality assessment, opened in place
+  const [answering, setAnswering] = useState(startLegality ? 'upload' : null);   // 'upload' (all plots at once) or one plot's assessment
   const [bulk, setBulk] = useState(false);
   const refresh = () => serviceCall(`/eudr/screen/${id}`, { quiet: true }).then(setReport).catch((e) => setError(e.message));
   const addLegality = async () => {
@@ -384,7 +385,8 @@ export default function ScreeningReport({ id, onBack }) {
   const done = !!report?.results;
   const defo = report?.deforestation !== false;      // false: the upload was sent for legality only
   const lg = report?.legality || { total: 0, signed: 0, critical: 0 };
-  if (answering) return <div className="p-4 sm:p-10"><Assessment id={answering} onBack={() => { setAnswering(null); refresh(); }} /></div>;
+  if (answering) return <div className="p-4 sm:p-10">{answering === 'upload' ? <Assessment uploadJob={id} onBack={() => { setAnswering(null); refresh(); }} />
+    : <Assessment id={answering} onBack={() => { setAnswering(null); refresh(); }} />}</div>;
   return (
     <div className="p-4 sm:p-10 space-y-8">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
@@ -432,12 +434,16 @@ export default function ScreeningReport({ id, onBack }) {
         </Card>
       )}
 
-      {done && (
+      {(done || lg.total > 0) && (
         <Card className="p-5 space-y-3">
           {lg.total ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-gray-800"><span className="font-semibold">Legality</span> <InfoTip section="verdict" text="Each plot goes layer by layer: location, deforestation, each legality section, then the auditor's sign-off. Its verdict says where it stops and why." />: {lg.signed} of {lg.total} plots signed by your third-party auditor{lg.critical ? `, ${lg.critical} critical` : ''}. Open a plot's questions with Answer in the table.</p>
-              <SecondaryButton onClick={() => setBulk(!bulk)}>{bulk ? 'Hide the CSV upload' : 'Answer many by CSV'}</SecondaryButton>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-800"><span className="font-semibold">Legality</span> <InfoTip section="verdict" text="Each plot goes layer by layer: location, deforestation, each legality section, then the auditor's sign-off. Its verdict says where it stops and why." />: {lg.signed} of {lg.total} plots signed by your third-party auditor{lg.critical ? `, ${lg.critical} critical` : ''}. The questions are answered once for every plot; change a single plot with Answer in the table.</p>
+              <div className="flex flex-wrap gap-2">
+                <PrimaryButton onClick={() => setAnswering('upload')}>Legality questions for all {lg.total} plots</PrimaryButton>
+                {done && <VerdictDownloads job={id} onError={setError} />}
+                <SecondaryButton onClick={() => setBulk(!bulk)}>{bulk ? 'Hide the CSV upload' : 'Different answers per plot (CSV)'}</SecondaryButton>
+              </div>
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">

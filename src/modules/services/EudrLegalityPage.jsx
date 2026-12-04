@@ -23,7 +23,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem('fi_token') 
 
 async function saveFile(path, name) {
   const r = await fetch(`${API_BASE}${path}`, { headers: auth() });
-  if (!r.ok) throw new Error('The report could not be made.');
+  if (!r.ok) throw new Error(r.status === 409 ? 'The deforestation check of this upload is still running: the verdicts come when it has finished.' : 'The report could not be made.');
   const url = URL.createObjectURL(await r.blob());
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -38,7 +38,8 @@ function DocLink({ path }) {
 }
 
 /** One question on its own screen: big answer buttons, documents, "does not apply". */
-function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total }) {
+// base: /eudr/legality/{id} for one plot, /eudr/screen/{job}/legality for every plot of an upload (answered once).
+function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, index, total }) {
   const cur = q.answer || {};
   const [value, setValue] = useState(cur.value ?? '');
   const [note, setNote] = useState(cur.note || '');
@@ -49,9 +50,12 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const types = q.evidence?.types || [];
+  const [wantDoc, setWantDoc] = useState(false);
+  // Does this answer need a document? "Yes" to a right usually does; "No" usually does not, and moves on at once.
+  const needsDoc = (v) => !!q.evidence?.required || (q.evidence?.required_if || []).map((x) => String(x).toLowerCase()).includes(String(v).toLowerCase());
   const options = q.response_type === 'yes_no' ? [['yes', 'Yes'], ['no', 'No']] : (q.choices || []).map((c) => [c, c]);
 
-  const save = async (next) => {
+  const save = async (next, picked = value) => {
     setBusy(true); setErr('');
     try {
       const evidence = [];
@@ -61,18 +65,21 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
         const up = await serviceCall('/eudr/legality/file', { method: 'POST', form, quiet: true });
         evidence.push({ ...doc, file_path: up.file_path });
       }
-      const out = await serviceCall(`/eudr/legality/${a.id}/answers/${q.id}`, { method: 'PUT', quiet: true,
-        body: { value: na ? null : (value === '' ? null : value), note, na_reason: na ? naReason : '', evidence } });
+      const out = await serviceCall(`${base}/answers/${q.id}`, { method: 'PUT', quiet: true,
+        body: { value: na ? null : (picked === '' ? null : picked), note, na_reason: na ? naReason : '', evidence } });
       setFile(null);
       onSaved(out);
       if (next) onNext();
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   };
 
+  const pick = (v) => { setValue(v); if (!locked && !na && !file && !needsDoc(v)) save(true, v); };
+  const showDoc = !locked && (needsDoc(value) || wantDoc);
+
   return (
     <Card className="p-5 sm:p-8 space-y-6 max-w-2xl">
       <div className="flex items-center justify-between gap-3 text-sm text-gray-500">
-        <span>{q.category_name} · question {index + 1} of {total}</span>
+        <span>{q.category_name}{q.subcategory ? ` › ${q.subcategory}` : ''} · question {index + 1} of {total}{upload ? ` · for all ${upload} plots` : ''}</span>
         <Outcome value={q.outcome} />
       </div>
       <div className="space-y-2">
@@ -87,7 +94,7 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
       {!na && (options.length ? (
         <div className={`grid gap-3 ${q.response_type === 'yes_no' ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
           {options.map(([v, l]) => (
-            <button key={v} type="button" disabled={locked} onClick={() => setValue(v)}
+            <button key={v} type="button" disabled={locked || busy} onClick={() => pick(v)}
               className={`min-h-14 rounded-xl border px-4 py-3 text-left text-base font-semibold ${String(value).toLowerCase() === String(v).toLowerCase() ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300'}`}>{l}</button>
           ))}
         </div>
@@ -97,7 +104,7 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
 
       {!locked && (
         <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={na} onChange={(e) => setNa(e.target.checked)} />This does not apply to this plot
+          <input type="checkbox" checked={na} onChange={(e) => setNa(e.target.checked)} />{upload ? 'This does not apply to these plots' : 'This does not apply to this plot'}
         </label>
       )}
       {na && <Field label="Why it does not apply" hint="A reviewer must accept the reason."><input className={inputCls} disabled={locked} value={naReason} onChange={(e) => setNaReason(e.target.value)} /></Field>}
@@ -109,14 +116,17 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
             <div key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-700">
               <span className="font-medium">{e.document_type || 'Document'}</span>{e.issuer && <span>{e.issuer}</span>}{e.reference && <span>No. {e.reference}</span>}
               {e.file_path && <DocLink path={e.file_path} />}
-              {!locked && <button type="button" onClick={async () => onSaved(await serviceCall(`/eudr/legality/${a.id}/answers/${q.id}/evidence/${e.id}`, { method: 'DELETE', quiet: true }))} className="text-gray-500 hover:text-red-700" aria-label="Remove the document"><X size={14} /></button>}
+              {!locked && <button type="button" onClick={async () => onSaved(await serviceCall(upload ? `${base}/answers/${q.id}/evidence?file_path=${encodeURIComponent(e.file_path || '')}` : `${base}/answers/${q.id}/evidence/${e.id}`, { method: 'DELETE', quiet: true }))} className="text-gray-500 hover:text-red-700" aria-label="Remove the document"><X size={14} /></button>}
             </div>
           ))}
         </div>
       )}
-      {!locked && (types.length > 0 || q.evidence?.required) && (
+      {!locked && !showDoc && types.length > 0 && (
+        <button type="button" onClick={() => setWantDoc(true)} className="text-sm font-semibold text-green-800 hover:underline">Add a document</button>
+      )}
+      {showDoc && (
         <div className="space-y-3 rounded-xl border border-gray-200 p-4">
-          <p className="text-sm font-semibold text-gray-800">Add a document</p>
+          <p className="text-sm font-semibold text-gray-800">{needsDoc(value) ? 'Upload the document that shows it' : 'Add a document'}{upload ? ' (it goes with every plot of the upload)' : ''}</p>
           <p className="text-xs text-gray-500">Take a photo of each page or choose a PDF. No document? Say what else shows it in the note.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="What it is">
@@ -142,13 +152,13 @@ function QuestionScreen({ q, a, locked, onSaved, onBack, onNext, index, total })
   );
 }
 
-function ReviewActions({ q, a, onSaved }) {
+function ReviewActions({ q, base, onSaved }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const act = async (state) => {
     setBusy(true); setErr('');
-    try { onSaved(await serviceCall(`/eudr/legality/${a.id}/review/${q.id}`, { method: 'POST', quiet: true, body: { state, note: reason } })); setReason(''); } catch (e) { setErr(e.message); }
+    try { onSaved(await serviceCall(`${base}/review/${q.id}`, { method: 'POST', quiet: true, body: { state, note: reason } })); setReason(''); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
   const ans = q.answer || {};
@@ -164,22 +174,36 @@ function ReviewActions({ q, a, onSaved }) {
   );
 }
 
-/** One plot's legality assessment: questions one per screen, documents, the auditor's review and sign-off, the DDR. */
-export function Assessment({ id, onBack }) {
+/** The final verdict of every plot of an upload, as CSV, JSON or PDF (answers by section, documents attached). */
+export function VerdictDownloads({ job, onError }) {
+  const get = (fmt) => saveFile(`/eudr/screen/${job}/verdicts?format=${fmt}`, `eudr_verdicts_${String(job).slice(0, 8)}.${fmt}`).catch((e) => onError(e.message));
+  return (
+    <>
+      <SecondaryButton onClick={() => get('pdf')}><Download size={15} />Final verdicts (PDF)</SecondaryButton>
+      <SecondaryButton onClick={() => get('csv')}><Download size={15} />CSV</SecondaryButton>
+      <SecondaryButton onClick={() => get('json')}><Download size={15} />JSON</SecondaryButton>
+    </>
+  );
+}
+
+/** One plot's legality assessment: questions one per screen, documents, the auditor's review and sign-off, the DDR.
+ * uploadJob: the questions of a whole upload, answered once for all its plots (owner, 4 Dec 2026). */
+export function Assessment({ id, uploadJob, onBack }) {
   const [a, setA] = useState(null);
   const [step, setStep] = useState(null);     // index of the question on screen, or null for the summary
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
   const [signNote, setSignNote] = useState('');
-  useEffect(() => { serviceCall(`/eudr/legality/${id}`).then(setA).catch((e) => setErr(e.message)); }, [id]);
+  const base = uploadJob ? `/eudr/screen/${uploadJob}/legality` : `/eudr/legality/${id}`;
+  useEffect(() => { serviceCall(base).then(setA).catch((e) => setErr(e.message)); }, [base]);
   const asked = useMemo(() => (a?.questions || []).filter((q) => q.response_type !== 'auto'), [a]);
   if (!a) return err ? <ErrorNote message={err} /> : <p className="text-sm text-gray-500">Loading…</p>;
   const locked = a.status === 'signed';
   const readOnly = locked || a.can_answer === false;   // the auditor reviews; staff answer
-  const saved = (out) => setA((prev) => ({ ...out, can_review: prev?.can_review, can_answer: prev?.can_answer }));
+  const saved = (out) => setA((prev) => ({ ...prev, ...out, can_review: prev?.can_review, can_answer: prev?.can_answer }));
   const act = async (what, body) => {
     setBusy(what); setErr('');
-    try { saved(await serviceCall(`/eudr/legality/${a.id}/${what}`, { method: 'POST', quiet: true, body: body || {} })); } catch (e) { setErr(e.message); }
+    try { saved(await serviceCall(`${base}/${what}`, { method: 'POST', quiet: true, body: body || {} })); } catch (e) { setErr(e.message); }
     setBusy('');
   };
   const pct = a.progress.asked ? Math.round((100 * a.progress.answered) / a.progress.asked) : 0;
@@ -187,12 +211,17 @@ export function Assessment({ id, onBack }) {
 
   return (
     <div className="space-y-6">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All assessments</button>
-      <PageHeader title={a.label} text={`${a.commodity || 'Crop not given'} · ${a.status_word}${a.signed_at ? ` by ${a.signed_by} on ${day(a.signed_at)}` : ''}`}
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />{uploadJob ? 'Back to the upload' : 'All assessments'}</button>
+      <PageHeader title={uploadJob ? `Legality: ${a.label}` : a.label}
+        text={uploadJob ? `Answered once for all ${a.plots} plots of this upload; ${a.plots_signed} signed. A single plot can still be changed from the upload's table.`
+          : `${a.commodity || 'Crop not given'} · ${a.status_word}${a.signed_at ? ` by ${a.signed_by} on ${day(a.signed_at)}` : ''}`}
         actions={<div className="flex flex-wrap gap-2">
-          <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.pdf`, `due_diligence_report_${a.subject_id}.pdf`).catch((e) => setErr(e.message))}><Download size={15} />Report (PDF)</SecondaryButton>
-          <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.json`, `due_diligence_report_${a.subject_id}.json`).catch((e) => setErr(e.message))}><Download size={15} />JSON</SecondaryButton>
+          {uploadJob ? <VerdictDownloads job={uploadJob} onError={setErr} /> : <>
+            <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.pdf`, `due_diligence_report_${a.subject_id}.pdf`).catch((e) => setErr(e.message))}><Download size={15} />Report (PDF)</SecondaryButton>
+            <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.json`, `due_diligence_report_${a.subject_id}.json`).catch((e) => setErr(e.message))}><Download size={15} />JSON</SecondaryButton>
+          </>}
         </div>} />
+      {a.skipped?.length > 0 && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Not done on {a.skipped.length} plot{a.skipped.length > 1 ? 's' : ''}: {a.skipped.slice(0, 3).map((s) => `${s.plot} (${s.why})`).join('; ')}</p>}
       {err && <ErrorNote message={err} />}
 
       {a.verdict && (
@@ -231,8 +260,18 @@ export function Assessment({ id, onBack }) {
         </div>
       </Card>
 
+      {uploadJob && step === null && a.progress.asked > 0 && a.progress.answered >= a.progress.asked && (
+        <Card className="p-5 space-y-3 border border-green-200">
+          <p className="text-base font-semibold text-gray-900">Every question is answered for all {a.plots} plots.</p>
+          <p className="text-sm text-gray-700">{a.status === 'draft' ? 'Send it to your third-party auditor, who checks the documents and signs. ' : ''}The final verdict of every plot (location, deforestation, each legality section, sign-off) is ready to download.</p>
+          <div className="flex flex-wrap gap-2">
+            {a.status === 'draft' && !readOnly && <PrimaryButton onClick={() => act('submit')} disabled={!!busy}><Send size={15} />Send for review</PrimaryButton>}
+            <VerdictDownloads job={uploadJob} onError={setErr} />
+          </div>
+        </Card>
+      )}
       {step !== null && asked[step] ? (
-        <QuestionScreen key={asked[step].id} q={asked[step]} a={a} locked={readOnly} index={step} total={asked.length} onSaved={saved}
+        <QuestionScreen key={asked[step].id} q={asked[step]} base={base} upload={uploadJob ? a.plots : 0} locked={readOnly} index={step} total={asked.length} onSaved={saved}
           onBack={() => setStep(Math.max(0, step - 1))} onNext={() => setStep(step + 1 < asked.length ? step + 1 : null)} />
       ) : (
         <>
@@ -248,25 +287,40 @@ export function Assessment({ id, onBack }) {
               </tbody></table>
             </Card>
           </section>
-          <section className="space-y-3">
-            <h3 className="text-lg font-bold text-gray-900">Every question</h3>
-            {a.questions.map((q) => {
-              const i = asked.findIndex((x) => x.id === q.id);
-              return (
-                <Card key={q.id} className="p-4 space-y-1">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-gray-900">{q.text}</p><Outcome value={q.outcome} />
+          <section className="space-y-4">
+            <h3 className="text-lg font-bold text-gray-900">Every answer, section by section</h3>
+            {(a.sections || []).map((s) => (
+              <Card key={s.code} className="overflow-x-auto">
+                <div className="flex flex-wrap items-center gap-3 px-5 pt-4">
+                  <p className="text-base font-semibold text-gray-900">{s.name}</p><Outcome value={s.outcome} />
+                  {!s.counts && <span className="text-xs text-gray-500">information, not legality</span>}
+                </div>
+                {s.subsections.map((sub) => (
+                  <div key={sub.name} className="px-5 pb-4">
+                    <p className="pt-3 pb-1 text-sm font-semibold text-gray-700">{sub.name}</p>
+                    <table className="w-full text-sm">
+                      <thead><tr className="text-left text-xs text-gray-500"><th className="py-1.5 pr-3 font-medium w-2/5">Question</th><th className="py-1.5 pr-3 font-medium">Answer</th><th className="py-1.5 pr-3 font-medium">Result</th><th className="py-1.5 pr-3 font-medium">Documents</th><th /></tr></thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {sub.questions.map((sq) => {
+                          const q = a.questions.find((x) => x.id === sq.id) || {};
+                          const i = asked.findIndex((x) => x.id === sq.id);
+                          return (
+                            <tr key={sq.id} className="align-top">
+                              <td className="py-2 pr-3 text-gray-900">{sq.text}{q.answer?.review?.state === 'rejected' && <span className="block text-red-700">Rejected by {q.answer.review.by}: {q.answer.review.note}</span>}
+                                {a.can_review && !locked && q.answer && q.response_type !== 'auto' && <ReviewActions q={q} base={base} onSaved={saved} />}</td>
+                              <td className="py-2 pr-3 text-gray-700">{sq.na_reason ? `Does not apply: ${sq.na_reason}` : (sq.answer ?? 'Not answered')}{sq.outcome && sq.outcome !== 'pass' && sq.why ? <span className="block text-xs text-gray-500">{sq.why}</span> : null}</td>
+                              <td className="py-2 pr-3"><Outcome value={sq.outcome} /></td>
+                              <td className="py-2 pr-3 text-gray-700">{(q.answer?.evidence || []).length ? q.answer.evidence.map((d) => <span key={d.id} className="block">{d.document_type || 'Document'}{d.file_path ? <> · <DocLink path={d.file_path} /></> : ''}</span>) : '–'}</td>
+                              <td className="py-2 text-right">{i >= 0 && !readOnly && <button type="button" onClick={() => setStep(i)} className="text-sm font-semibold text-green-800 hover:underline">Answer</button>}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  {q.answer?.review?.state === 'rejected' && <p className="text-sm text-red-700">Rejected by {q.answer.review.by}: {q.answer.review.note}</p>}
-                  <p className="text-sm text-gray-600">{q.response_type === 'auto' ? q.why : (q.answer?.na_reason ? `Does not apply: ${q.answer.na_reason}` : (q.answer?.value ?? 'Not answered'))}{q.response_type !== 'auto' && q.outcome && q.outcome !== 'pass' ? ` · ${q.why}` : ''}</p>
-                  {(q.answer?.evidence || []).length > 0 && <p className="text-xs text-gray-500">{q.answer.evidence.length} document{q.answer.evidence.length > 1 ? 's' : ''}{q.answer.review ? ` · ${q.answer.review.state} by ${q.answer.review.by}` : ''}</p>}
-                  <div className="flex flex-wrap items-center gap-3">
-                    {i >= 0 && !readOnly && <button type="button" onClick={() => setStep(i)} className="text-sm font-semibold text-green-800 hover:underline">Answer</button>}
-                  </div>
-                  {a.can_review && !locked && q.answer && q.response_type !== 'auto' && <ReviewActions q={q} a={a} onSaved={saved} />}
-                </Card>
-              );
-            })}
+                ))}
+              </Card>
+            ))}
           </section>
           {a.can_review && !locked && (
             <Card className="p-5 space-y-3">
