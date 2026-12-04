@@ -29,7 +29,6 @@ import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrScreenPage from '../../../../services/EudrScreenPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
-import EudrLotsPage from '../../../../services/EudrLotsPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import EudrHelpPage from '../../../../services/EudrHelpPage';
 import TasksPage from '../../../../services/TasksPage';
@@ -486,7 +485,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
           {activeSidebarItem === 'screen' && <EudrScreenPage />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
-          {activeSidebarItem === 'lots' && <EudrLotsPage />}
+          {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}
           {activeSidebarItem === 'eudr-help' && <EudrHelpPage />}
           {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}

@@ -7,7 +7,7 @@ import { Satellite, Map as MapIcon, Activity, Droplets, ArrowLeft, LogOut, Trend
 import { Upload as UploadIcon, MapPin as EstateIcon } from 'lucide-react';
 import { ShieldCheck as CheckIcon, Lightbulb as AdviceIcon } from 'lucide-react';
 import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon } from 'lucide-react';
-import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, Package as LotsIcon, LifeBuoy as HelpIcon } from 'lucide-react';
+import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, LifeBuoy as HelpIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import OrgLogo from '../../../../../components/OrgLogo';
 import { paths } from '../../../../../routes/paths';
@@ -194,7 +194,7 @@ export function dashboardNav(ctx) {
                     { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Upload plots', icon: <PassportIcon size={17} /> },
                     // EUDR pages: they were missing here, so pick() dropped them from the menu although the service lists them.
                     { id: 'review', label: 'Plots to review', icon: <ReviewIcon size={17} /> }, { id: 'legality', label: 'Legality', icon: <LegalityIcon size={17} /> },
-                    { id: 'lots', label: 'Lots and shipments', icon: <LotsIcon size={17} /> }, { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
+                    { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
                   const MAPS = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];

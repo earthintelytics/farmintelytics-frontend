@@ -23,7 +23,7 @@ export default function EudrPage() {
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3">Show, plot by plot, that no forest was cleared after 2020</h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-2xl">
               Every plot is checked against the EU's own 2020 forest map, yearly tree loss since 2021 and protected areas. Flagged plots are
-              visited on the ground, and each shipment is linked to the farms it came from, ready for your due diligence statement.
+              visited on the ground, and every plot gets its evidence, ready for your traceability system and your due diligence statement.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 lg:justify-end">

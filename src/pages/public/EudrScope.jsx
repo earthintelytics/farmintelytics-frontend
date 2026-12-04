@@ -12,10 +12,10 @@ const EUDR_MATRIX = [
   ['Country of production', 'Placed and checked', 'Nothing', 'Art. 9(1)(c)'],
   ['No deforestation after 2020', 'Checked from maps', 'Visit flagged plots', 'Art. 3(a), Art. 2(13)'],
   ['Protected areas', 'Overlaps flagged', 'Decide, with permits', 'Art. 3(b), Art. 2(40)'],
-  ['Quantity and harvest dates (lots)', 'Recorded, checked against the land', 'Weigh and date each lot', 'Art. 9(1)(b), 9(1)(d)'],
+  ['Quantity and harvest dates (lots)', 'Plot results your traceability system links to each lot', 'Weigh and date each lot (your traceability system)', 'Art. 9(1)(b), 9(1)(d)'],
   ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it', 'Art. 10'],
   ['Legality of production', 'Questions, documents and the due diligence report (DDR)', 'Answer; your third-party auditor reviews and signs', 'Art. 3(b), Art. 2(40)'],
-  ['Due diligence statement', 'DDS draft per lot and the EU GeoJSON', 'File it in the EU system', 'Art. 4(2), Art. 33, Annex II'],
+  ['Due diligence statement', 'The EU GeoJSON and the due diligence report per plot', 'File it in the EU system', 'Art. 4(2), Art. 33, Annex II'],
   ['Forest degradation', 'Second forest record per plot (JRC Tropical Moist Forest, humid tropics)', 'Check flagged plots', 'Art. 2(7)'],
   ['Records for 5 years', 'Signed legality assessments kept 5 years; reports to download', 'Keep the reports and statements', 'Art. 4(3), Art. 9(1)'],
 ];
@@ -39,8 +39,8 @@ const EUDR_FAQS = [
     'The 1,000-plot default is a per-batch plot count, not a hectare cap, so a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
   ],
   [
-    'What is a lot, and why record one?',
-    'A lot is one harvest, collection or shipment, together with the plots it came from. The due diligence statement is made for what you place on the EU market or export, and it must give the quantity, the time of production and the geolocation of every plot the produce came from (Article 9(1) of Regulation (EU) 2023/1115). Recording the lot links those facts to the plots in one place: the lot is only marked ready when every plot passed the check or was cleared on the ground, the weight and harvest dates are filled in, and the weight is no more than those plots could grow in that time. Its package gives you the EU GeoJSON of exactly those plots, a plot table with the reviews, and the lot record to keep for five years (Articles 4(3) and 9(1)). Small farmers in low-risk countries (micro or small primary operators) may instead make a one-time simplified declaration (Article 4a).',
+    'Do you link lots and shipments to their plots?',
+    'No. FarmIntelytics checks plots: where each one is, deforestation since 31 December 2020, legality, and the evidence. Linking a lot or shipment to its plots, its quantity and harvest dates is traceability, done in your traceability system or by a traceability partner, which can read our plot results through the API. Every plot of a lot must have passed: under the EUDR one failed plot keeps the whole lot off the EU market (Articles 3 and 9 of Regulation (EU) 2023/1115).',
   ],
   [
     'Is the FarmIntelytics report a legal EU Due Diligence Statement?',

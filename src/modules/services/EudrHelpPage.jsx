@@ -16,10 +16,10 @@ const COVERED = [
   ['Protected areas', 'The World Database on Protected Areas and the areas our team uploaded. A plot that touches one needs review.'],
   ['Land since 2020, and a second forest record', 'What each plot was every year since 2020 (Esri 10 m yearly land cover), natural land such as savanna turned into cropland since, and, in the humid tropics, the EU JRC Tropical Moist Forest record of 2020 forest cleared or degraded since. Shown next to the result; it never changes it.'],
   ['Legality of production', 'Questions (chosen when you upload, or for registered plots) on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your third-party auditor, and the due diligence report.'],
-  ['What you hand on', 'Reports (PDF), tables (CSV), the file the EU system accepts, and a due diligence statement draft per lot.'],
+  ['What you hand on', 'Reports (PDF), tables (CSV), the file the EU system accepts, and the due diligence report of each plot.'],
 ];
 const NOT_COVERED = [
-  ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it (the due diligence report) and a draft of its fields.'],
+  ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it: each plot’s result and its due diligence report.'],
   ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are a draft not yet reviewed by counsel.'],
   ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (Plots to review).'],
 ];
@@ -40,7 +40,7 @@ const STEPS = [
   ['1. Upload your plots', 'In Plots and checks, a CSV or GeoJSON of points or boundaries (up to 1,000 per file). The EU location rules are checked at once, free, with every refused plot and why.'],
   ['2. Choose the checks', 'Deforestation check (paid by the hectare, ticked by default), legality questions (free), or both. Choose only what you need; legality can be added later.'],
   ['3. Read and act per plot', "One results page per upload: each plot's location, deforestation, land since 2020 and legality, with its verdict and what to fix. Answer legality there, one plot at a time or many by CSV."],
-  ['4. Ship it', 'In Lots and shipments, group the plots a shipment came from, check it is ready, and make the due diligence statement draft to file in the EU system.'],
+  ['4. Hand it on', "Download each plot's due diligence report, the results table and the file for the EU system, or let your traceability system read them through the API."],
 ];
 const LAYERS = [
   ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha).'],
@@ -49,12 +49,12 @@ const LAYERS = [
   ['Sign-off', 'Your third-party auditor has checked the documents and signed.'],
 ];
 const DDS = [
-  ['What it is.', "Your lot in the fields of the EU information system's due diligence statement (DDS V4): activity, commodities, HS heading, net mass, producers and their geolocation."],
-  ['What it checks.', "The Commission's own rules: description up to 150 characters, HS heading of 2 to 10 digits, net mass, species for wood, EU country codes, producer limits, 25 MB of geolocation."],
-  ['What it is not.', 'It is never submitted by us: you file it in the EU system with your EORI and stay responsible for it. The due diligence report of each plot is the evidence behind it.'],
+  ['FarmIntelytics checks plots.', 'Each plot: where it is, deforestation since 31 December 2020, legality, the verdict and its due diligence report.'],
+  ['Lots and shipments are traceability.', 'Linking a lot or shipment to its plots, its quantity, and the due diligence statement is done in your traceability system, or by your traceability partner, using our plot results through the API.'],
+  ['The statement is yours.', 'You, or your partner, file the due diligence statement in the EU information system with your EORI and stay responsible for it. Every plot in a lot must have passed: one failed plot stops the whole lot.'],
 ];
 const TOC = [['how', 'How it works'], ['covers', 'What is checked, and what is not'], ['verdict', 'How a plot is judged'], ['passport', 'The EUDR passport'],
-  ['dds', 'The due diligence statement draft'], ['notes', 'Good to know'], ['faq', 'Questions and answers']];
+  ['dds', 'Lots and the due diligence statement'], ['notes', 'Good to know'], ['faq', 'Questions and answers']];
 
 const Section = ({ id, title, children }) => (
   <section id={id} className="space-y-4 scroll-mt-24">
@@ -120,7 +120,7 @@ export default function EudrHelpPage() {
             </ol>
           </Section>
           <Section id="passport" title="The EUDR passport"><Card className="p-5"><Lines items={PASSPORT} /></Card></Section>
-          <Section id="dds" title="The due diligence statement draft"><Card className="p-5"><Lines items={DDS} /></Card></Section>
+          <Section id="dds" title="Lots and the due diligence statement"><Card className="p-5"><Lines items={DDS} /></Card></Section>
           <Section id="notes" title="Good to know"><Card className="p-5"><Lines items={NOTES} /></Card></Section>
           <Section id="faq" title="Questions and answers">
             <label className="flex max-w-md items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2">
