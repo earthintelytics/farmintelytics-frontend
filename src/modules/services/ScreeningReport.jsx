@@ -11,6 +11,11 @@ import { API_BASE } from '../../services/apiBase';
 import { PageHeader, Card, ErrorNote, SecondaryButton, PrimaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import ScreeningMap from './ScreeningMap';
+import { Assessment } from './EudrLegalityPage';
+import LegalityBulkImport from './LegalityBulkImport';
+
+const LEGAL = { pass: ['Pass', 'text-[var(--brand-primary-dark)]'], na: ['Not applicable', 'text-gray-600'], verify: ['To verify', 'text-sky-700'],
+  flag: ['Flag', 'text-amber-700'], critical: ['Critical', 'text-red-700'] };
 
 const STATUS = {
   pass: ['No deforestation found', 'text-green-800', [22, 101, 52]],
@@ -322,6 +327,14 @@ export default function ScreeningReport({ id, onBack }) {
   const [mapExpanded, setMapExpanded] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [answering, setAnswering] = useState(null);   // a plot's legality assessment, opened in place
+  const [bulk, setBulk] = useState(false);
+  const refresh = () => serviceCall(`/eudr/screen/${id}`, { quiet: true }).then(setReport).catch((e) => setError(e.message));
+  const addLegality = async () => {
+    setBusy('legality'); setError('');
+    try { await serviceCall(`/eudr/screen/${id}/legality`, { method: 'POST', quiet: true }); await refresh(); } catch (e) { setError(e.message); }
+    setBusy('');
+  };
 
   const running = !report || report.status === 'queued' || report.status === 'running';
   useEffect(() => {
@@ -365,6 +378,9 @@ export default function ScreeningReport({ id, onBack }) {
   };
 
   const done = !!report?.results;
+  const defo = report?.deforestation !== false;      // false: the upload was sent for legality only
+  const lg = report?.legality || { total: 0, signed: 0, critical: 0 };
+  if (answering) return <div className="p-4 sm:p-10"><Assessment id={answering} onBack={() => { setAnswering(null); refresh(); }} /></div>;
   return (
     <div className="p-4 sm:p-10 space-y-8">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline">
@@ -372,10 +388,10 @@ export default function ScreeningReport({ id, onBack }) {
       </button>
       <PageHeader
         title={report?.name || 'Screened file'}
-        text={report ? `${report.plots} plots · screened ${new Date(report.created_at).toLocaleString()}${report.billing ? ` · ${(report.billing.held_minor / 100).toLocaleString('en-NG')} held from your wallet, charged on the area checked` : ''}` : 'Loading…'}
+        text={report ? `${report.plots} plots · ${defo ? 'checked' : 'uploaded for legality'} ${new Date(report.created_at).toLocaleString()}${report.billing ? ` · ${(report.billing.held_minor / 100).toLocaleString('en-NG')} held from your wallet, charged on the area checked` : ''}` : 'Loading…'}
         actions={done && (
           <div className="flex flex-wrap gap-2">
-            <PrimaryButton onClick={downloadPdf} disabled={!!busy}><FileText size={15} />{busy === 'pdf' ? 'Making the PDF…' : 'Download PDF'}</PrimaryButton>
+            {defo && <PrimaryButton onClick={downloadPdf} disabled={!!busy}><FileText size={15} />{busy === 'pdf' ? 'Making the PDF…' : 'Download PDF'}</PrimaryButton>}
             <SecondaryButton onClick={downloadCsv}><Download size={15} />Table (CSV)</SecondaryButton>
             <SecondaryButton onClick={downloadEu}><Download size={15} />File for the EU system</SecondaryButton>
           </div>
@@ -413,8 +429,25 @@ export default function ScreeningReport({ id, onBack }) {
       )}
 
       {done && (
+        <Card className="p-5 space-y-3">
+          {lg.total ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-gray-800"><span className="font-semibold">Legality:</span> {lg.signed} of {lg.total} plots signed by your third-party auditor{lg.critical ? `, ${lg.critical} critical` : ''}. Open a plot's questions with Answer in the table.</p>
+              <SecondaryButton onClick={() => setBulk(!bulk)}>{bulk ? 'Hide the CSV upload' : 'Answer many by CSV'}</SecondaryButton>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Legality questions</span> were not started for this upload. They are free: land rights, labour, consent and tax, per plot.</p>
+              <SecondaryButton onClick={addLegality} disabled={!!busy}>{busy === 'legality' ? 'Starting…' : 'Add legality questions'}</SecondaryButton>
+            </div>
+          )}
+          {bulk && lg.total > 0 && <LegalityBulkImport onDone={refresh} />}
+        </Card>
+      )}
+
+      {done && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {defo && <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {Object.entries(STATUS).map(([k, [label, cls]]) => (
               <button key={k} type="button" onClick={() => setFilter(filter === k ? 'all' : k)} className="text-left">
                 <Card className={`p-5 ${filter === k ? 'ring-2 ring-green-600' : ''}`}>
@@ -423,17 +456,17 @@ export default function ScreeningReport({ id, onBack }) {
                 </Card>
               </button>
             ))}
-          </div>
+          </div>}
           {/* Search & filter above the map and table */}
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
               <Search size={15} className="text-gray-400" />
               <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search plots" className="text-sm outline-none w-52" />
             </label>
-            <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={`${inputCls} !w-auto`}>
+            {defo && <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={`${inputCls} !w-auto`}>
               <option value="all">All results</option>
               {Object.entries(STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
-            </select>
+            </select>}
             <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className={`${inputCls} !w-auto`}>
               {[20, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}
             </select>
@@ -447,7 +480,7 @@ export default function ScreeningReport({ id, onBack }) {
             <div className={`space-y-3 ${mapExpanded ? 'order-2' : 'xl:col-span-6 order-2 xl:order-1'}`}>
               <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[38rem] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{['#', 'Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why', 'Land since 2020'].map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
+                  <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{(defo ? ['#', 'Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why', 'Land since 2020', 'Legality'] : ['#', 'Plot', 'Farmer', 'Country', 'Area', 'Legality']).map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-gray-100">
                     {pageRows.map((r, n) => (
                       <tr
@@ -461,12 +494,21 @@ export default function ScreeningReport({ id, onBack }) {
                         <td className="px-3.5 py-2.5 text-gray-700">{r.producer || '—'}</td>
                         <td className="px-3.5 py-2.5 text-gray-700 whitespace-nowrap">{r.country || '—'}</td>
                         <td className="px-3.5 py-2.5 font-mono text-gray-700 whitespace-nowrap">{r.area_ha != null ? `${r.area_ha} ha` : '—'}{r.geolocation === 'point' ? ' (point)' : ''}</td>
-                        <td className={`px-3.5 py-2.5 font-semibold whitespace-nowrap ${(STATUS[r.status] || STATUS.not_checked)[1]}`}>{(STATUS[r.status] || STATUS.not_checked)[0]}</td>
-                        <td className="px-3.5 py-2.5 text-gray-600 min-w-[14rem]">{r.reason}</td>
-                        <td className="px-3.5 py-2.5 text-gray-600 min-w-[12rem]">
+                        {defo && <td className={`px-3.5 py-2.5 font-semibold whitespace-nowrap ${(STATUS[r.status] || STATUS.not_checked)[1]}`}>{(STATUS[r.status] || STATUS.not_checked)[0]}</td>}
+                        {defo && <td className="px-3.5 py-2.5 text-gray-600 min-w-[14rem]">{r.reason}</td>}
+                        {defo && <td className="px-3.5 py-2.5 text-gray-600 min-w-[12rem]">
                           {r.land_2020 ? `${r.land_2020}${r.land_now && r.land_now !== r.land_2020 ? ` → ${r.land_now} (${r.land_now_year})` : ''}` : '—'}
                           {r.conversion_note && <span className="block text-xs text-amber-800">{r.conversion_note}</span>}
                           {r.tmf?.covered && r.tmf.cleared_ha > 0 && <span className="block text-xs text-red-700">JRC forest record: {r.tmf.cleared_ha} ha of 2020 forest cleared by {r.tmf.last_year}.</span>}
+                        </td>}
+                        <td className="px-3.5 py-2.5 whitespace-nowrap">
+                          {r.legality ? (
+                            <span className="inline-flex items-center gap-3">
+                              <span className={`text-sm font-semibold ${(LEGAL[r.legality.result] || ['Not started', 'text-gray-500'])[1]}`}>{r.legality.status === 'signed' ? 'Signed · ' : ''}{(LEGAL[r.legality.result] || ['Not started'])[0]}</span>
+                              <button type="button" onClick={(e) => { e.stopPropagation(); setAnswering(r.legality.id); }} className="text-sm font-semibold text-green-800 hover:underline">{r.legality.status === 'signed' ? 'Open' : 'Answer'}</button>
+                            </span>
+                          ) : <span className="text-gray-400">—</span>}
+                          {r.legality?.reason ? <span className="block mt-1 max-w-xs whitespace-normal text-xs text-gray-500">{r.legality.reason}</span> : null}
                         </td>
                       </tr>
                     ))}

@@ -12,6 +12,7 @@ import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton
 import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
+import EudrLegalityPage from './EudrLegalityPage';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
 const normCrop = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, '_');
@@ -87,6 +88,10 @@ export default function EudrScreenPage() {
   const [open, setOpen] = useState(null);       // the screening shown
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  // One flow (owner, 3 Dec 2026): after the file check, choose what to do with the plots.
+  const [wantCheck, setWantCheck] = useState(true);
+  const [wantLegal, setWantLegal] = useState(false);
+  const [tab, setTab] = useState('upload');
   const confirm = useConfirm();
 
   const loadPast = useCallback(() => serviceCall('/eudr/screen').then((r) => setPast(r.data)).catch((e) => setError(e.message)), []);
@@ -113,7 +118,7 @@ export default function EudrScreenPage() {
 
   const geojson = () => file.geojson || toPoints(applyMapping(file.rows, mapping));
   const missing = file?.rows ? COLUMNS.filter((c) => c.required && !mapping[c.name]) : [];
-  const body = () => ({ commodity, geojson: geojson(), name: file.name });
+  const body = () => ({ commodity, geojson: geojson(), name: file.name, deforestation: wantCheck, legality: wantLegal });
 
   const checkFile = async () => {
     setBusy('validate'); setError('');
@@ -140,11 +145,22 @@ export default function EudrScreenPage() {
   const errors = checked?.issues.filter((i) => i.severity === 'error') || [];
   const quote = checked?.quote;
   const naira = (minor) => `₦${(minor / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
-  const short = quote && quote.balance_minor < quote.cost_minor;
+  const short = wantCheck && quote && quote.balance_minor < quote.cost_minor;
+  const n = checked?.valid || 0;
+  const startText = wantCheck && wantLegal ? `Check ${n} plot${n === 1 ? '' : 's'} and start legality${quote ? ` (${naira(quote.cost_minor)})` : ''}`
+    : wantCheck ? `Check ${n} plot${n === 1 ? '' : 's'}${quote ? ` for ${naira(quote.cost_minor)}` : ''}`
+      : `Start legality for ${n} plot${n === 1 ? '' : 's'} (free)`;
 
   return (
     <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Upload plots" text="Check any list of plots for deforestation after 31 December 2020, without registering them. The cost is shown before you send it and is drawn from your wallet. Boundaries (GeoJSON, grouped shapes too), or GPS points for plots up to 4 ha (GeoJSON or CSV). Up to 1,000 plots per upload (no hectare cap on polygons; larger portfolios can be sent in batches or via the API)." />
+      <PageHeader title="Plots and checks" text="Upload your plots (CSV or GeoJSON, points or boundaries, up to 1,000 per file). They are checked against the EU location rules at once, free. Then choose: the deforestation check, the legality questions, or both. Each upload has one results page with every plot's location, deforestation and legality, and its reports." />
+      <div className="flex gap-2 border-b border-gray-200">
+        {[['upload', 'Upload and check'], ['registered', 'Registered plots']].map(([id, label]) => (
+          <button key={id} type="button" onClick={() => setTab(id)}
+            className={`-mb-px px-4 py-2.5 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-green-800' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
+        ))}
+      </div>
+      {tab === 'registered' ? <EudrLegalityPage embedded /> : (<>
       {error && <ErrorNote message={error} />}
 
       <Card className="p-5 sm:p-6 space-y-5">
@@ -222,13 +238,22 @@ export default function EudrScreenPage() {
                 </table>
               </div>
             )}
-            {quote && (
-              <p className={`text-sm ${short ? 'text-amber-900' : 'text-gray-700'}`}>
-                Screening {checked.valid} plot{checked.valid === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
-                {short ? ' The balance is not enough: top up by bank transfer, quoting the payment reference shown under Account.' : ' You are charged only for the area really checked.'}
-              </p>
+            {checked.valid > 0 && (
+              <div className="space-y-3 rounded-xl border border-gray-200 p-4">
+                <p className="text-sm font-semibold text-gray-900">What should we do with these {n} plots?</p>
+                <label className="flex items-start gap-3 text-sm text-gray-700">
+                  <input type="checkbox" className="mt-1 accent-green-700" checked={wantCheck} onChange={(e) => setWantCheck(e.target.checked)} />
+                  <span><span className="font-semibold text-gray-900">Deforestation check.</span> Pass, review or fail against the 31 December 2020 cut-off, with protected areas and the land since 2020.
+                    {quote ? <> Costs <span className="font-semibold">{naira(quote.cost_minor)}</span> ({quote.area_ha} ha at {naira(quote.price_per_ha_minor)} a hectare) from your wallet (balance {naira(quote.balance_minor)}); you pay only for the area really checked.</> : null}</span>
+                </label>
+                <label className="flex items-start gap-3 text-sm text-gray-700">
+                  <input type="checkbox" className="mt-1 accent-green-700" checked={wantLegal} onChange={(e) => setWantLegal(e.target.checked)} />
+                  <span><span className="font-semibold text-gray-900">Legality questions.</span> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered on the results page one plot at a time or many by CSV; your third-party auditor reviews and signs.</span>
+                </label>
+                {short && <p className="text-sm text-amber-900">The balance is not enough for the deforestation check: top up by bank transfer, quoting the payment reference shown under Account, or start the legality questions alone.</p>}
+                <PrimaryButton onClick={start} disabled={!!busy || !n || short || (!wantCheck && !wantLegal)}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : startText}</PrimaryButton>
+              </div>
             )}
-            <PrimaryButton onClick={start} disabled={!!busy || !checked.valid || short}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : `Screen ${checked.valid} plot${checked.valid === 1 ? '' : 's'}${quote ? ` for ${naira(quote.cost_minor)}` : ''}`}</PrimaryButton>
           </div>
         )}
       </Card>
@@ -244,7 +269,8 @@ export default function EudrScreenPage() {
                     <td className="px-5 py-3 font-semibold text-gray-900">{p.name || 'Screening'}</td>
                     <td className="px-5 py-3 text-gray-600">{p.plots} plots</td>
                     <td className="px-5 py-3 text-gray-600 whitespace-nowrap">{new Date(p.created_at).toLocaleDateString()}</td>
-                    <td className="px-5 py-3 text-gray-600 capitalize">{p.status}</td>
+                    <td className="px-5 py-3 text-gray-600">{p.deforestation === false ? 'Legality only' : <span className="capitalize">{p.status}</span>}</td>
+                    <td className="px-5 py-3 text-gray-600 whitespace-nowrap">{p.legality?.total ? `Legality ${p.legality.signed} of ${p.legality.total} signed${p.legality.critical ? `, ${p.legality.critical} critical` : ''}` : ''}</td>
                     <td className="px-5 py-3 text-right"><button type="button" onClick={() => show(p.id)} className="text-sm font-semibold text-green-800 hover:underline">Open</button>
                       {!['queued', 'running'].includes(p.status) && <button type="button" onClick={() => remove(p)} aria-label="Delete" className="ml-4 inline-flex align-middle text-gray-500 hover:text-red-700"><Trash2 size={15} /></button>}</td>
                   </tr>
@@ -254,6 +280,7 @@ export default function EudrScreenPage() {
           </Card>
         )}
       </section>
+      </>)}
     </div>
   );
 }

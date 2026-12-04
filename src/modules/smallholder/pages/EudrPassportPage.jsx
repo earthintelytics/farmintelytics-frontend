@@ -4,6 +4,9 @@ import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary,
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
+import { serviceCall } from '../../../services/serviceClient';
+
+const loadLegality = () => serviceCall('/eudr/legality/summary?subject=parcel');
 
 /**
  * EUDR passport: per member, the geolocation and deforestation-check result a
@@ -35,6 +38,16 @@ const EudrPassportPage = () => {
   const summary = summaryLoader.data;
   const reloadSummary = summaryLoader.reload;
   const [note, setNote] = useState('');
+  // Legality of the members' parcels next to their deforestation result (one passport, owner 3 Dec 2026).
+  const legal = useLoader(loadLegality);
+  const startLegality = async () => {
+    setError(''); setNote('');
+    try {
+      const r = await serviceCall('/eudr/legality/start-all', { method: 'POST', body: { subject: 'parcel' }, quiet: true });
+      setNote(r.started ? `Legality started for ${r.started} parcel${r.started === 1 ? '' : 's'}: answer them in Plots and checks, Registered plots (one by one, or many by CSV).` : 'Every parcel already has its legality assessment.');
+      legal.reload();
+    } catch (e) { setError(e.message); }
+  };
   const checking = RUNNING.includes(summary?.last_check?.status);
   // While a check runs, look again every 15 seconds; when it ends, the members' statuses are reloaded.
   useEffect(() => {
@@ -87,6 +100,16 @@ const EudrPassportPage = () => {
         )}
       />
       {note && <p className="text-sm text-gray-700 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">{note}</p>}
+      {legal.data && legal.data.total > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
+          <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Legality:</span>{' '}
+            {legal.data.started ? `${legal.data.started} of ${legal.data.total} parcels started, ${legal.data.signed} signed by your third-party auditor${legal.data.critical ? `, ${legal.data.critical} critical` : ''}.`
+              : `not started. It is free: land rights, labour, consent and tax for each parcel (EUDR Article 2(40)).`}</p>
+          {legal.data.can_answer && legal.data.started < legal.data.total && (
+            <SecondaryButton onClick={startLegality}>{legal.data.started ? 'Start for the other parcels' : 'Start legality for all parcels'}</SecondaryButton>
+          )}
+        </div>
+      )}
       {quote && (
         <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-amber-300 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
           Checking {quoteLoader.data.parcels} farm{quoteLoader.data.parcels === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).

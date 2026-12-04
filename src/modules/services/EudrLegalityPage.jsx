@@ -163,7 +163,8 @@ function ReviewActions({ q, a, onSaved }) {
   );
 }
 
-function Assessment({ id, onBack }) {
+/** One plot's legality assessment: questions one per screen, documents, the auditor's review and sign-off, the DDR. */
+export function Assessment({ id, onBack }) {
   const [a, setA] = useState(null);
   const [step, setStep] = useState(null);     // index of the question on screen, or null for the summary
   const [err, setErr] = useState('');
@@ -193,6 +194,23 @@ function Assessment({ id, onBack }) {
         </div>} />
       {err && <ErrorNote message={err} />}
 
+      {a.verdict && (
+        <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-green-200' : 'border-amber-200'}`}>
+          <p className={`text-base font-semibold ${a.verdict.ready ? 'text-[var(--brand-primary-dark)]' : 'text-gray-900'}`}>{a.verdict.summary}</p>
+          {a.verdict.reasons.length > 0 && (
+            <ol className="space-y-2 text-sm">
+              {a.verdict.reasons.map((r, i) => (
+                <li key={i} className="flex flex-wrap gap-x-2">
+                  <span className="font-semibold text-gray-900">{r.layer}{r.section ? ` › ${r.section}` : ''}</span>
+                  <Outcome value={r.outcome} />
+                  <span className="text-gray-700">{r.question ? `${r.question}: ` : ''}{r.why}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="text-xs text-gray-500">The plot goes layer by layer: location, deforestation, each legality section, then the auditor's sign-off. Ready only when nothing stops it.</p>
+        </Card>
+      )}
       <Card className="p-5 space-y-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <span className="text-sm text-gray-600">Legality result</span><Outcome value={a.result} />
@@ -263,7 +281,8 @@ function Assessment({ id, onBack }) {
   );
 }
 
-export default function EudrLegalityPage() {
+/** Legality of registered plots and parcels (and every assessment). `embedded`: inside Plots and checks, without its own header. */
+export default function EudrLegalityPage({ embedded = false }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
   const [pick, setPick] = useState('');
@@ -274,7 +293,7 @@ export default function EudrLegalityPage() {
   const load = useCallback(() => serviceCall('/eudr/legality').then(setData).catch((e) => setErr(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
-  if (open) return <div className="p-4 sm:p-10"><Assessment id={open} onBack={() => { setOpen(null); load(); }} /></div>;
+  if (open) return <div className={embedded ? '' : 'p-4 sm:p-10'}><Assessment id={open} onBack={() => { setOpen(null); load(); }} /></div>;
   const candidates = (data?.to_start || []).filter((c) => !find || `${c.label} ${c.group}`.toLowerCase().includes(find.toLowerCase()));
   const start = async () => {
     const c = data.to_start.find((x) => `${x.subject}:${x.subject_id}` === pick);
@@ -287,8 +306,8 @@ export default function EudrLegalityPage() {
   };
 
   return (
-    <div className="p-4 sm:p-10 space-y-8">
-      <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />
+    <div className={embedded ? 'space-y-8' : 'p-4 sm:p-10 space-y-8'}>
+      {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload get their questions from the upload's own results page.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />}
       {err && <ErrorNote message={err} />}
       {data && data.can_answer === false && (
         <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>
@@ -318,7 +337,7 @@ export default function EudrLegalityPage() {
                   <td className="px-5 py-3 font-semibold text-gray-900">{r.label}</td>
                   <td className="px-5 py-3 text-gray-600">{r.commodity || '—'}</td>
                   <td className="px-5 py-3 text-gray-600">{r.status_word}</td>
-                  <td className="px-5 py-3"><Outcome value={r.result} /></td>
+                  <td className="px-5 py-3"><Outcome value={r.result} />{r.reason && <span className="block mt-1 max-w-xs text-xs text-gray-500">{r.reason}</span>}</td>
                   <td className="px-5 py-3 text-gray-600 whitespace-nowrap">{day(r.updated_at)}</td>
                   <td className="px-5 py-3 text-right whitespace-nowrap">
                     <button type="button" onClick={() => setOpen(r.id)} className="text-sm font-semibold text-green-800 hover:underline">Open</button>
