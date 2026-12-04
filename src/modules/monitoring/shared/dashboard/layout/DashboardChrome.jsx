@@ -194,7 +194,6 @@ export function dashboardNav(ctx) {
                     { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'Upload plots', icon: <PassportIcon size={17} /> },
                     // EUDR pages: they were missing here, so pick() dropped them from the menu although the service lists them.
                     { id: 'review', label: 'Plots to review', icon: <ReviewIcon size={17} /> }, { id: 'legality', label: 'Legality', icon: <LegalityIcon size={17} /> },
-                    { id: 'legality-collect', label: 'Legality: share and collect', icon: <FormsIcon size={17} /> }, { id: 'legality-answers', label: 'Legality answers', icon: <AnswersIcon size={17} /> }, { id: 'legality-form', label: 'Legality form', icon: <LegalityIcon size={17} /> },
                     { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.

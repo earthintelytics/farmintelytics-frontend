@@ -1,53 +1,20 @@
 /**
- * The EUDR legality form, managed from the Smallholder EUDR screen (backend: monitoring/services/legality_form.py):
- * - LegalityFormEditor: our questions (locked) and the organisation's own questions;
+ * The EUDR legality form, managed in Smallholder farmers › Registration forms (FormsPage: locked design, Share and collect) (backend: monitoring/services/legality_form.py):
  * - LegalityCollect: every parcel, with "Fill the form" (the team, counts straight away) and a link per parcel for the
  *   farmer (WhatsApp, copy, or all of them as a CSV); field agents fill it in the FarmIntelytics app;
  * - LegalityFill: the form for one parcel, one question per screen, with what is already known filled in.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Copy, Download, Link2, MessageCircle, PenLine, Smartphone } from 'lucide-react';
-import { addEntry, createLink, createParcelLinks, fetchLegalityForm, fetchLegalityKnown, saveForm } from '../../services/formsApi';
+import { addEntry, createLink, createParcelLinks, fetchLegalityForm, fetchLegalityKnown } from '../../services/formsApi';
 import { fetchParcels } from '../../services/smallholderApi';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
-import FormBuilder from './FormBuilder';
 import StepForm from './StepForm';
 import { submissionBody } from './submission';
 
 const linkUrl = (token) => `${window.location.origin}/f/${token}`;
 const whatsapp = (label, token) => `https://wa.me/?text=${encodeURIComponent(`Please answer the EUDR legality questions for ${label}: ${linkUrl(token)}`)}`;
-
-export function LegalityFormEditor() {
-  const [form, setForm] = useState(null);
-  const [err, setErr] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [key, setKey] = useState(0);
-  useEffect(() => { fetchLegalityForm().then(setForm).catch((e) => setErr(e.message)); }, []);
-  const save = async (f) => {
-    setSaving(true); setErr(''); setSaved(false);
-    try { const out = await saveForm(form.id, { title: f.title, description: f.description, fields: f.fields }); setForm(out); setKey((k) => k + 1); setSaved(true); } catch (e) { setErr(e.message); }
-    setSaving(false);
-  };
-  const counts = useMemo(() => {
-    const q = (form?.fields || []).filter((f) => f.type !== 'section');
-    return { ours: q.filter((f) => f.source === 'eudr' && !f.doc_for).length, own: q.filter((f) => f.source !== 'eudr').length };
-  }, [form]);
-  return (
-    <div className="p-4 sm:p-10 space-y-6">
-      <PageHeader title="Legality form" text="The questions your team, field agents and farmers answer for each parcel. Ours come from the EUDR legality rules and are locked; add your own questions after any of them (they are kept with the answers and printed in the report, but do not decide legality). The forest questions are answered by the satellite check, and the farmer and parcel come from the register, so the form never asks them." />
-      {err && <ErrorNote message={err} />}
-      {saved && <p className="text-sm text-green-800">Saved.</p>}
-      {!form ? <p className="text-sm text-gray-500">Loading…</p> : (
-        <>
-          <p className="text-sm text-gray-600">{counts.ours} EUDR questions · {counts.own} of your own</p>
-          <FormBuilder key={key} locked initial={form} onSave={save} onCancel={() => setKey((k) => k + 1)} saving={saving} />
-        </>
-      )}
-    </div>
-  );
-}
 
 export function LegalityFill({ parcelId, onBack, onDone }) {
   const [form, setForm] = useState(null);
@@ -96,7 +63,7 @@ export function LegalityFill({ parcelId, onBack, onDone }) {
   );
 }
 
-export function LegalityCollect() {
+export function LegalityCollect({ embedded = false }) {
   const [parcels, setParcels] = useState(null);
   const [form, setForm] = useState(null);
   const [links, setLinks] = useState({});
@@ -144,11 +111,11 @@ export function LegalityCollect() {
     setBusy(false);
   };
 
-  if (fill) return <div className="p-4 sm:p-10"><LegalityFill parcelId={fill} onBack={() => setFill(null)} onDone={() => setFill(null)} /></div>;
+  if (fill) return <div className={embedded ? '' : 'p-4 sm:p-10'}><LegalityFill parcelId={fill} onBack={() => setFill(null)} onDone={() => setFill(null)} /></div>;
 
   return (
-    <div className="p-4 sm:p-10 space-y-6">
-      <PageHeader title="Share and collect" text="Three ways to answer the legality form for a parcel: your team fills it here, a field agent fills it in the FarmIntelytics app (even without signal), or the farmer answers from a link sent by WhatsApp. Answers from the app and from links wait in Legality answers for your approval; answers about the farmer are asked once and used for all their parcels." />
+    <div className={embedded ? 'space-y-6' : 'p-4 sm:p-10 space-y-6'}>
+      <PageHeader title="Share and collect" text="Three ways to answer the legality form for a parcel: your team fills it here, a field agent fills it in the FarmIntelytics app (even without signal), or the farmer answers from a link sent by WhatsApp. Answers from the app and from links wait in Answers to review for your approval; answers about the farmer are asked once and used for all their parcels." />
       {err && <ErrorNote message={err} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4 text-sm text-gray-700"><p className="font-semibold text-gray-900 flex items-center gap-2"><PenLine size={15} />Your team</p><p className="mt-1">Fill the form below. It counts straight away.</p></Card>

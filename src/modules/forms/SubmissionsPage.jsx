@@ -61,7 +61,7 @@ const DocOpen = ({ path, name }) => {
  * Answers farmers sent through form links. Approving copies mapped answers
  * into the member and parcel register and starts the parcel checks.
  */
-const SubmissionsPage = ({ formId: initialFormId, legality = false }) => {
+const SubmissionsPage = ({ formId: initialFormId }) => {
   const [chosenForm, setFormId] = useState(initialFormId || '');
   const [status, setStatus] = useState('new');
   const [open, setOpen] = useState(null);
@@ -69,31 +69,32 @@ const SubmissionsPage = ({ formId: initialFormId, legality = false }) => {
   // The forms, then the answers to the chosen one (the first form until one is chosen).
   const load = useCallback(async () => {
     const list = await fetchForms();
-    const forms = (Array.isArray(list) ? list : []).filter((f) => (legality ? f.purpose === 'legality' : f.purpose !== 'legality'));
+    const forms = Array.isArray(list) ? list : [];
     const formId = chosenForm || forms[0]?.id || '';
     const rows = formId ? await fetchSubmissions(formId, { status }) : [];
     return { forms, formId, rows: Array.isArray(rows) ? rows : [] };
-  }, [chosenForm, status, legality]);
+  }, [chosenForm, status]);
   const { data, state, error, reload } = useLoader(load);
   const forms = data?.forms || [];
   const formId = data?.formId || chosenForm;
   const rows = data?.rows || [];
   const form = forms.find((f) => f.id === formId);
+  // The EUDR legality form: answers are per parcel, from the team, the app or a farmer's link.
+  const legality = form?.purpose === 'legality';
 
   return (
     <div className="p-10 space-y-8">
-      {legality
-        ? <PageHeader title="Legality answers" text="What farmers sent from their link and field agents from the app. Approve to put the answers into the parcel's legality assessment (and the answers about the farmer into all their parcels), ask for changes, or reject." />
-        : <PageHeader title="Form answers" text="Review what farmers sent. Approve to add them to the member register, ask for changes, or reject." />}
+      <PageHeader title="Form answers" text={legality
+        ? "Legality form: what farmers sent from their link and field agents from the app. Approve to put the answers into the parcel's legality assessment (and the answers about the farmer into all their parcels), ask for changes, or reject."
+        : 'Review what farmers sent. Approve to add them to the member register, ask for changes, or reject.'} />
       {state === 'not_connected' && <NotConnectedNote what="Forms" />}
       {state === 'error' && <ErrorNote message={error} onRetry={reload} />}
 
       {forms.length > 0 && (
         <div className="flex flex-wrap gap-3">
-          {legality ? null : (
           <select className={`${inputCls} w-auto`} value={formId} onChange={(e) => setFormId(e.target.value)}>
             {forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
-          </select>)}
+          </select>
           <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
             {Object.entries(STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
             <option value="all">All answers</option>
@@ -101,9 +102,7 @@ const SubmissionsPage = ({ formId: initialFormId, legality = false }) => {
         </div>
       )}
 
-      {state === 'ready' && !forms.length && (legality
-        ? <EmptyState title="No legality answers yet" text="Send links from Share and collect, or let field agents fill the form in the app." />
-        : <EmptyState title="No forms yet" text="Create a form on the Forms page and send its link to farmers." />)}
+      {state === 'ready' && !forms.length && <EmptyState title="No forms yet" text="Create a form on the Forms page and send its link to farmers." />}
       {state === 'ready' && forms.length > 0 && rows.length === 0 && <EmptyState title="Nothing here" text="No answers with this status yet." />}
 
       {rows.length > 0 && form && (
