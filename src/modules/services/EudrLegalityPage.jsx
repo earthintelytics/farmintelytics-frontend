@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Download, FileText, PenLine, RotateCcw, Send, Trash2, Upload, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
+import { redirectToTenantSignIn } from '../../services/session';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, StatusPill } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { useConfirm } from '../../components/ConfirmProvider';
@@ -23,6 +24,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem('fi_token') 
 
 async function saveFile(path, name) {
   const r = await fetch(`${API_BASE}${path}`, { headers: auth() });
+  if (r.status === 401 && !localStorage.getItem('fi_admin_token')) { redirectToTenantSignIn(); throw new Error('Your session has ended. Sign in again.'); }
   if (!r.ok) throw new Error(r.status === 409 ? 'The deforestation check of this upload is still running: the verdicts come when it has finished.' : 'The report could not be made.');
   const url = URL.createObjectURL(await r.blob());
   Object.assign(document.createElement('a'), { href: url, download: name }).click();

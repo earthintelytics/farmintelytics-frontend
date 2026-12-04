@@ -6,6 +6,7 @@
  */
 import { NotConnectedError } from './datasetsApi';
 import { API_BASE } from './apiBase';
+import { redirectToTenantSignIn } from './session';
 
 
 import { trackChange } from '../farmintelytics-admin/components/activityBus';
@@ -27,6 +28,14 @@ async function rawServiceCall(path, { method = 'GET', body, form, auth = true } 
     res = await fetch(`${API_BASE}${path}`, { method, headers, body: form || (body !== undefined ? JSON.stringify(body) : undefined) });
   } catch {
     throw new NotConnectedError();
+  }
+  // An ended session goes back to the organisation's sign-in (and returns here after), as the other portal calls do,
+  // rather than showing "Invalid or expired token" on the page. A superadmin looking at an organisation is left as is.
+  if (res.status === 401 && token && !path.startsWith('/auth/') && !localStorage.getItem('fi_admin_token')) {
+    redirectToTenantSignIn();
+    const err = new Error('Your session has ended. Sign in again.');
+    err.status = 401;
+    throw err;
   }
   if (res.status === 404 || res.status === 405) throw new NotConnectedError();
   if (res.status === 204) return null;
