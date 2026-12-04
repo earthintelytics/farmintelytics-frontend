@@ -112,6 +112,12 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
   const [glossaryFocus, setGlossaryFocus] = useState(null);
   const [activeTab, setActiveTab] = useState(() => isAiOnly ? 'ai-assistant' : 'monitor');
   const openGlossary = (key) => { setGlossaryFocus(key); setActiveTab('monitor'); setActiveSidebarItem('help'); };
+  // "More in Help and FAQ" from an (i) on an EUDR page (InfoTip): open the Help page; it scrolls to the section itself.
+  useEffect(() => {
+    const open = () => { setActiveTab('monitor'); setActiveSidebarItem('eudr-help'); };
+    window.addEventListener('fi:open-help', open);
+    return () => window.removeEventListener('fi:open-help', open);
+  }, []);
   const [activeAnalyticsSubpage, setActiveAnalyticsSubpage] = useState('overview');
 
   useEffect(() => {

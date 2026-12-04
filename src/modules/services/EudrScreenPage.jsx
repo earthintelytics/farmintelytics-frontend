@@ -13,6 +13,7 @@ import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
 import EudrLegalityPage from './EudrLegalityPage';
+import InfoTip from './InfoTip';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
 const normCrop = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, '_');
@@ -240,15 +241,15 @@ export default function EudrScreenPage() {
             )}
             {checked.valid > 0 && (
               <div className="space-y-3 rounded-xl border border-gray-200 p-4">
-                <p className="text-sm font-semibold text-gray-900">What should we do with these {n} plots?</p>
+                <p className="text-sm font-semibold text-gray-900">What should we do with these {n} plots? <InfoTip section="how" text="Choose only what you need: the deforestation check, the legality questions, or both. You can add legality later from the upload's results." /></p>
                 <label className="flex items-start gap-3 text-sm text-gray-700">
                   <input type="checkbox" className="mt-1 accent-green-700" checked={wantCheck} onChange={(e) => setWantCheck(e.target.checked)} />
-                  <span><span className="font-semibold text-gray-900">Deforestation check.</span> Pass, review or fail against the 31 December 2020 cut-off, with protected areas and the land since 2020.
+                  <span><span className="font-semibold text-gray-900">Deforestation check.</span> <InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and what the land was each year since 2020. Paid by the hectare really checked." /> Pass, review or fail against the 31 December 2020 cut-off, with protected areas and the land since 2020.
                     {quote ? <> Costs <span className="font-semibold">{naira(quote.cost_minor)}</span> ({quote.area_ha} ha at {naira(quote.price_per_ha_minor)} a hectare) from your wallet (balance {naira(quote.balance_minor)}); you pay only for the area really checked.</> : null}</span>
                 </label>
                 <label className="flex items-start gap-3 text-sm text-gray-700">
                   <input type="checkbox" className="mt-1 accent-green-700" checked={wantLegal} onChange={(e) => setWantLegal(e.target.checked)} />
-                  <span><span className="font-semibold text-gray-900">Legality questions.</span> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered on the results page one plot at a time or many by CSV; your third-party auditor reviews and signs.</span>
+                  <span><span className="font-semibold text-gray-900">Legality questions.</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Questions in sections: land documents, workers, community consent, tax and more. Your third-party auditor checks the documents and signs." /> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered on the results page one plot at a time or many by CSV; your third-party auditor reviews and signs.</span>
                 </label>
                 {short && <p className="text-sm text-amber-900">The balance is not enough for the deforestation check: top up by bank transfer, quoting the payment reference shown under Account, or start the legality questions alone.</p>}
                 <PrimaryButton onClick={start} disabled={!!busy || !n || short || (!wantCheck && !wantLegal)}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : startText}</PrimaryButton>

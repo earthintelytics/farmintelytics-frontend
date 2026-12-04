@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Download, Plus, Search, X, AlertTriangle } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
+import InfoTip from './InfoTip';
 import { API_BASE } from '../../services/apiBase';
 import { useLoader, inputCls } from '../../components/page/useLoader';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
@@ -119,7 +120,7 @@ function DdsDraft({ lot }) {
   };
   return (
     <Card className="p-5 space-y-3">
-      <p className="text-sm font-semibold text-gray-900">Due diligence statement draft</p>
+      <p className="text-sm font-semibold text-gray-900">Due diligence statement draft <InfoTip section="dds" text="Your lot in the EU system's DDS fields, checked against the Commission's rules. You file it in the EU system with your EORI; we never submit it." /></p>
       <p className="text-sm text-gray-600">The lot in the fields of the EU Information System (DDS V4), checked against its rules. You file the statement in the EU system and stay responsible for it; this draft and the due diligence reports of the plots are the evidence behind it. FarmIntelytics does not submit it.</p>
       <div className="flex flex-wrap items-center gap-3">
         <select value={activity} onChange={(e) => { setActivity(e.target.value); setOut(null); }} className="rounded-xl border border-gray-200 px-3 py-2 text-sm">

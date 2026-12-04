@@ -13,6 +13,7 @@ import { inputCls } from '../../components/page/useLoader';
 import ScreeningMap from './ScreeningMap';
 import { Assessment } from './EudrLegalityPage';
 import LegalityBulkImport from './LegalityBulkImport';
+import InfoTip from './InfoTip';
 
 const LEGAL = { pass: ['Pass', 'text-[var(--brand-primary-dark)]'], na: ['Not applicable', 'text-gray-600'], verify: ['To verify', 'text-sky-700'],
   flag: ['Flag', 'text-amber-700'], critical: ['Critical', 'text-red-700'] };
@@ -432,7 +433,7 @@ export default function ScreeningReport({ id, onBack }) {
         <Card className="p-5 space-y-3">
           {lg.total ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-gray-800"><span className="font-semibold">Legality:</span> {lg.signed} of {lg.total} plots signed by your third-party auditor{lg.critical ? `, ${lg.critical} critical` : ''}. Open a plot's questions with Answer in the table.</p>
+              <p className="text-sm text-gray-800"><span className="font-semibold">Legality</span> <InfoTip section="verdict" text="Each plot goes layer by layer: location, deforestation, each legality section, then the auditor's sign-off. Its verdict says where it stops and why." />: {lg.signed} of {lg.total} plots signed by your third-party auditor{lg.critical ? `, ${lg.critical} critical` : ''}. Open a plot's questions with Answer in the table.</p>
               <SecondaryButton onClick={() => setBulk(!bulk)}>{bulk ? 'Hide the CSV upload' : 'Answer many by CSV'}</SecondaryButton>
             </div>
           ) : (

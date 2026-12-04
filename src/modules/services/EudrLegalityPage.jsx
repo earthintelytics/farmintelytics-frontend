@@ -13,6 +13,7 @@ import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton
 import { inputCls } from '../../components/page/useLoader';
 import { useConfirm } from '../../components/ConfirmProvider';
 import LegalityBulkImport from './LegalityBulkImport';
+import InfoTip from './InfoTip';
 
 const TONE = { pass: 'good', na: 'neutral', verify: 'info', flag: 'warning', critical: 'critical' };
 const WORD = { pass: 'Pass', na: 'Not applicable', verify: 'Verification required', flag: 'Flag', critical: 'Critical' };
@@ -196,7 +197,7 @@ export function Assessment({ id, onBack }) {
 
       {a.verdict && (
         <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-green-200' : 'border-amber-200'}`}>
-          <p className={`text-base font-semibold ${a.verdict.ready ? 'text-[var(--brand-primary-dark)]' : 'text-gray-900'}`}>{a.verdict.summary}</p>
+          <p className={`text-base font-semibold ${a.verdict.ready ? 'text-[var(--brand-primary-dark)]' : 'text-gray-900'}`}>{a.verdict.summary} <InfoTip section="verdict" text="Ready only when every layer passes: location, deforestation, each legality section, and the third-party auditor's signature." /></p>
           {a.verdict.reasons.length > 0 && (
             <ol className="space-y-2 text-sm">
               {a.verdict.reasons.map((r, i) => (

@@ -120,7 +120,7 @@ export default function TasksPage({ onNavigate }) {
 
   /* initial load + live poll every 4 s when any task is active */
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);   // after this render, not inside it
   }, [load]);
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, 
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
 import { serviceCall } from '../../../services/serviceClient';
+import InfoTip from '../../services/InfoTip';
 
 const loadLegality = () => serviceCall('/eudr/legality/summary?subject=parcel');
 
@@ -102,7 +103,7 @@ const EudrPassportPage = () => {
       {note && <p className="text-sm text-gray-700 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">{note}</p>}
       {legal.data && legal.data.total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-          <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Legality:</span>{' '}
+          <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="passport" text="Each member's parcels get the legality questions; your third-party auditor checks the documents and signs. Free." />:{' '}
             {legal.data.started ? `${legal.data.started} of ${legal.data.total} parcels started, ${legal.data.signed} signed by your third-party auditor${legal.data.critical ? `, ${legal.data.critical} critical` : ''}.`
               : `not started. It is free: land rights, labour, consent and tax for each parcel (EUDR Article 2(40)).`}</p>
           {legal.data.can_answer && legal.data.started < legal.data.total && (

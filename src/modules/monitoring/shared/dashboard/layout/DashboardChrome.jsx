@@ -218,7 +218,9 @@ export function dashboardNav(ctx) {
   const settings = [
                   { id: 'farm-data', label: 'Farm data',        icon: <UploadIcon size={17} /> },
                   { id: 'help',      label: 'Glossary',         icon: <Info size={17} /> }];
-  return { main, tools, settings };
+  // Help and FAQ is always the last item of the sidebar (owner, 4 Dec 2026).
+  const helpItem = main.find((x) => x.id === 'eudr-help');
+  return { main: main.filter((x) => x.id !== 'eudr-help'), tools, settings: helpItem ? [...settings, helpItem] : settings };
 }
 
 export function renderDashboardSidebar(ctx) {
