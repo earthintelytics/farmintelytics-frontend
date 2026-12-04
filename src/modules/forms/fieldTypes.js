@@ -6,6 +6,8 @@ import { geometryAreaHa, toServerGeometry } from './geo';
  */
 export const FIELD_TYPES = [
   { type: 'text', label: 'Short text' },
+  { type: 'yes_no', label: 'Yes or no' },
+  { type: 'document', label: 'Document (photo or PDF)', photos: true },
   { type: 'number', label: 'Number', range: true },
   { type: 'choice', label: 'One choice', choices: true },
   { type: 'multi_choice', label: 'Several choices', choices: true },

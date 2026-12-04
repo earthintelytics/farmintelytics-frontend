@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, GripVertical, Lock, Trash2 } from 'lucide-react';
 import { FIELD_TYPES, newField, typeInfo, validateAnswers } from './fieldTypes';
 import FieldEditor from './FieldEditor';
 import FormRenderer from './FormRenderer';
@@ -8,9 +8,10 @@ import { inputCls } from '../../components/page/useLoader';
 
 /**
  * Design a form: add fields, order them (drag or arrows), set each one up, and
- * see it as a farmer will on a phone.
+ * see it as a farmer will on a phone. Locked mode (the EUDR legality form): our questions are fixed and shown with a
+ * lock; the organisation adds its own questions after any of them.
  */
-const FormBuilder = ({ initial, onSave, onCancel, saving, error }) => {
+const FormBuilder = ({ initial, onSave, onCancel, saving, error, locked = false }) => {
   const [form, setForm] = useState(() => ({ title: '', description: '', fields: [], ...initial }));
   const [selectedId, setSelectedId] = useState(form.fields[0]?.id || null);
   const [dragId, setDragId] = useState(null);
@@ -20,7 +21,15 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error }) => {
   const setFields = (next) => setForm((f) => ({ ...f, fields: next }));
   const selected = fields.find((f) => f.id === selectedId);
 
-  const add = (type) => { const f = newField(type); setFields([...fields, f]); setSelectedId(f.id); };
+  const ours = (f) => locked && f.source === 'eudr';
+  // A new field goes after the selected one (so it sits in the right section), else at the end.
+  const add = (type) => {
+    const f = newField(type);
+    const at = fields.findIndex((x) => x.id === selectedId);
+    let pos = at < 0 ? fields.length : at + 1;
+    if (locked) while (pos < fields.length && fields[pos].doc_for) pos += 1;   // keep a question and its proof together
+    const next = [...fields]; next.splice(pos, 0, f); setFields(next); setSelectedId(f.id);
+  };
   const move = (i, d) => { const next = [...fields]; const [x] = next.splice(i, 1); next.splice(i + d, 0, x); setFields(next); };
   const remove = (id) => {
     // Conditions that pointed at the removed field are dropped with it.
@@ -48,10 +57,10 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error }) => {
         <Field label="Form title"><input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. New member registration" /></Field>
         <Field label="Description" hint="Shown to farmers at the top of the form."><input className={inputCls} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm text-gray-800">
+      {!locked && <label className="flex items-center gap-2 text-sm text-gray-800">
         <input type="checkbox" checked={form.purpose === 'registration'} onChange={(e) => setForm({ ...form, purpose: e.target.checked ? 'registration' : '' })} />
         This form registers members and their farms (used by Add member)
-      </label>
+      </label>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px_340px] gap-6 items-start">
         <Card className="p-5 space-y-4">
@@ -60,25 +69,27 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error }) => {
           <ul className="space-y-2">
             {fields.map((f, i) => (
               <li
-                key={f.id} draggable
+                key={f.id} draggable={!ours(f)}
                 onDragStart={() => setDragId(f.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => drop(f.id)}
                 onClick={() => setSelectedId(f.id)}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer ${selectedId === f.id ? 'border-green-600 bg-green-50/40' : 'border-gray-200 bg-white hover:bg-gray-50'}`}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer ${selectedId === f.id ? 'border-green-600 bg-green-50/40' : 'border-gray-200 bg-white hover:bg-gray-50'} ${ours(f) && typeInfo(f.type).noAnswer ? 'bg-gray-50' : ''}`}
               >
-                <GripVertical size={15} className="text-gray-400 cursor-grab" />
+                {ours(f) ? <Lock size={14} className="text-gray-400" aria-label="Set by FarmIntelytics" /> : <GripVertical size={15} className="text-gray-400 cursor-grab" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-gray-900 truncate">{f.label || 'Untitled'}{f.required && <span className="text-red-700"> *</span>}</p>
-                  <p className="text-xs text-gray-500">{typeInfo(f.type).label}{f.maps_to ? ' · fills the register' : ''}{f.show_if ? ' · conditional' : ''}</p>
+                  <p className="text-xs text-gray-500">{ours(f) ? `Set by FarmIntelytics${f.scope === 'member' && !typeInfo(f.type).noAnswer ? ' · once per farmer' : ''}` : `${typeInfo(f.type).label}${locked ? ' · your question' : ''}`}{f.maps_to ? ' · fills the register' : ''}{f.show_if ? ' · conditional' : ''}</p>
                 </div>
+                {!ours(f) && <>
                 <button type="button" aria-label="Move up" disabled={i === 0} onClick={(e) => { e.stopPropagation(); move(i, -1); }} className="p-1 text-gray-500 disabled:opacity-30"><ArrowUp size={14} /></button>
                 <button type="button" aria-label="Move down" disabled={i === fields.length - 1} onClick={(e) => { e.stopPropagation(); move(i, 1); }} className="p-1 text-gray-500 disabled:opacity-30"><ArrowDown size={14} /></button>
                 <button type="button" aria-label="Duplicate" onClick={(e) => { e.stopPropagation(); duplicate(i); }} className="p-1 text-gray-500"><Copy size={14} /></button>
                 <button type="button" aria-label="Remove" onClick={(e) => { e.stopPropagation(); remove(f.id); }} className="p-1 text-gray-500 hover:text-red-700"><Trash2 size={14} /></button>
+                </>}
               </li>
             ))}
           </ul>
           <div className="pt-3 border-t border-gray-100">
-            <p className="text-xs font-medium text-gray-600 mb-2">Add a field</p>
+            <p className="text-xs font-medium text-gray-600 mb-2">{locked ? 'Add your own question (after the selected one)' : 'Add a field'}</p>
             <div className="flex flex-wrap gap-2">
               {FIELD_TYPES.map((t) => (
                 <button key={t.type} type="button" onClick={() => add(t.type)} className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50">{t.label}</button>
@@ -88,7 +99,13 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error }) => {
         </Card>
 
         <Card className="p-5">
-          {selected ? <FieldEditor field={selected} fields={fields} onChange={(f) => setFields(fields.map((x) => (x.id === f.id ? f : x)))} /> : <p className="text-sm text-gray-500">Select a field to set it up.</p>}
+          {selected && ours(selected) ? (
+            <div className="space-y-2 text-sm text-gray-700">
+              <p className="font-semibold text-gray-900 flex items-center gap-2"><Lock size={14} />Set by FarmIntelytics</p>
+              <p>This comes from the EUDR legality rules, so it cannot be changed or removed. {selected.scope === 'member' ? 'It is about the farmer: asked once and used for all their parcels.' : 'It is about the land: asked for each parcel.'}</p>
+              <p className="text-gray-500">Add your own questions after it with the buttons on the left.</p>
+            </div>
+          ) : selected ? <FieldEditor field={selected} fields={fields} onChange={(f) => setFields(fields.map((x) => (x.id === f.id ? f : x)))} /> : <p className="text-sm text-gray-500">Select a field to set it up.</p>}
         </Card>
 
         <div className="space-y-2">

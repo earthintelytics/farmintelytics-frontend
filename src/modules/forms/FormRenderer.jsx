@@ -1,11 +1,11 @@
 import { isShown, typeInfo } from './fieldTypes';
 import { GpsPointInput, BoundaryWalkInput, BoundaryFileInput } from './inputs/GpsInputs';
-import { PhotoInput, SignatureInput } from './inputs/MediaInputs';
+import { DocumentInput, PhotoInput, SignatureInput } from './inputs/MediaInputs';
 import MapDrawInput from './inputs/MapDrawInput';
 
 const inputCls = 'w-full px-3.5 py-3 rounded-xl border border-gray-300 bg-white text-base text-gray-900 focus:border-green-600 focus:outline-none';
 
-function Input({ field, value, onChange, near }) {
+export function Input({ field, value, onChange, near }) {
   switch (field.type) {
     case 'number':
       return <input type="number" inputMode="decimal" className={inputCls} value={value ?? ''} min={field.min ?? undefined} max={field.max ?? undefined} onChange={(e) => onChange(e.target.value)} />;
@@ -36,6 +36,16 @@ function Input({ field, value, onChange, near }) {
       );
     }
     case 'photo': return <PhotoInput value={value} onChange={onChange} max={field.max_photos || 1} />;
+    case 'document': return <DocumentInput value={value} onChange={onChange} max={field.max_photos || 5} />;
+    case 'yes_no':
+      return (
+        <div className="grid grid-cols-2 gap-3">
+          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => (
+            <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
+              className={`py-3.5 rounded-xl border text-base font-semibold ${value === v ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-300 bg-white text-gray-800'}`}>{word}</button>
+          ))}
+        </div>
+      );
     case 'draw_point': return <MapDrawInput shape="point" value={value} onChange={onChange} near={near} />;
     case 'draw_line': return <MapDrawInput shape="line" value={value} onChange={onChange} near={near} />;
     case 'draw_polygon': return <MapDrawInput shape="area" value={value} onChange={onChange} near={near} />;

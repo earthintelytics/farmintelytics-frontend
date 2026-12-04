@@ -34,6 +34,7 @@ import EudrHelpPage from '../../../../services/EudrHelpPage';
 import TasksPage from '../../../../services/TasksPage';
 import FormsPage from '../../../../forms/FormsPage';
 import SubmissionsPage from '../../../../forms/SubmissionsPage';
+import { LegalityCollect, LegalityFormEditor } from '../../../../forms/LegalityFormPages';
 import ScenarioBuilder from '../../../../assistant/ScenarioBuilder';
 import AdvisorChat from '../../../../../components/ai/AdvisorChat';
 
@@ -487,6 +488,9 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}
+          {activeSidebarItem === 'legality-form' && <LegalityFormEditor />}
+          {activeSidebarItem === 'legality-collect' && <LegalityCollect />}
+          {activeSidebarItem === 'legality-answers' && <SubmissionsPage legality />}
           {activeSidebarItem === 'eudr-help' && <EudrHelpPage />}
           {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}
 

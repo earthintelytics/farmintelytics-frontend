@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchPublicForm, submitPublicForm } from '../../services/formsApi';
 import FormRenderer from './FormRenderer';
+import StepForm from './StepForm';
 import { validateAnswers } from './fieldTypes';
 import { submissionBody, draftable as draftAnswers } from './submission';
 import { consentText, consentRecord } from './consent';
@@ -26,7 +27,7 @@ const PublicFormPage = () => {
 
   useEffect(() => {
     fetchPublicForm(token)
-      .then((f) => { setForm(f); setState('ready'); })
+      .then((f) => { setForm(f); setAnswers((a) => ({ ...(f.known || {}), ...a })); setState('ready'); })
       .catch((e) => setState(e.status === 410 ? 'closed' : 'missing'));
   }, [token]);
 
@@ -34,14 +35,17 @@ const PublicFormPage = () => {
   const draftable = useMemo(() => draftAnswers(answers), [answers]);
   useEffect(() => { try { localStorage.setItem(draftKey(token), JSON.stringify(draftable)); } catch { /* storage full or blocked */ } }, [draftable, token]);
 
-  const send = async () => {
-    const errs = validateAnswers(form.fields, answers);
+  const send = async (final = answers) => {
+    const errs = validateAnswers(form.fields, final);
     setErrors(errs);
     if (Object.keys(errs).length) { setSendError('Some answers need attention.'); return; }
     // Consent first: checking it after "Sending…" left the button stuck.
     if (!agreed) { setSendError('Please read and tick the consent box before sending.'); return; }
     setSending(true); setSendError('');
-    const body = submissionBody(answers, consentRecord(form.organisation_name, 'farmer'));
+    // Only what changed is sent: answers already known stay as they are (and keep their review).
+    const known = form.known || {};
+    const changed = Object.fromEntries(Object.entries(final).filter(([k, v]) => v !== known[k]));
+    const body = submissionBody(changed, consentRecord(form.organisation_name, 'farmer'));
     try {
       await submitPublicForm(token, body);
       localStorage.removeItem(draftKey(token));
@@ -63,6 +67,24 @@ const PublicFormPage = () => {
   if (state === 'missing') return shell(<Message title="Form not found" text="Check the link with the organisation that sent it." />);
   if (state === 'sent') return shell(<Message title="Thank you" text="Your answers were sent. The organisation will review them." />);
 
+  const consentBox = (
+    <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-white text-sm text-gray-700">
+      <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+      <span>{consentText(form.organisation_name)}</span>
+    </label>
+  );
+
+  // The legality form: one question per screen, the parcel's known facts shown, not asked.
+  if (form.purpose === 'legality') {
+    return shell(
+      <>
+        <header><p className="text-sm text-gray-600">{form.organisation_name}</p><h1 className="font-display text-2xl font-semibold mt-1">{form.title}</h1></header>
+        <StepForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known || {}} parcel={form.parcel}
+          onSubmit={send} submitting={sending} footer={consentBox} error={sendError} />
+      </>,
+    );
+  }
+
   return shell(
     <>
       <header className="flex items-center gap-3">
@@ -74,12 +96,9 @@ const PublicFormPage = () => {
         {form.description && <p className="text-sm text-gray-600 mt-2">{form.description}</p>}
       </div>
       <FormRenderer fields={form.fields} answers={answers} onChange={setAnswers} errors={errors} />
-      <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-white text-sm text-gray-700">
-        <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>{consentText(form.organisation_name)}</span>
-      </label>
+      {consentBox}
       {sendError && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{sendError}</p>}
-      <button onClick={send} disabled={sending} className="w-full py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">{sending ? 'Sending…' : 'Send answers'}</button>
+      <button onClick={() => send()} disabled={sending} className="w-full py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">{sending ? 'Sending…' : 'Send answers'}</button>
       <p className="text-xs text-gray-500 text-center">Sent with FarmIntelytics</p>
     </>,
   );
