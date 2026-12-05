@@ -14,6 +14,9 @@ import { parseCsv, suggestMapping, applyMapping } from '../data/tabular';
 import ScreeningReport from './ScreeningReport';
 import EudrLegalityPage from './EudrLegalityPage';
 import InfoTip from './InfoTip';
+import StepForm from '../forms/StepForm';
+import { typeInfo } from '../forms/fieldTypes';
+import { fetchLegalityForm } from '../../services/formsApi';
 
 const CROPS = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
 const normCrop = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, '_');
@@ -93,13 +96,16 @@ export default function EudrScreenPage() {
   const [wantCheck, setWantCheck] = useState(true);
   const [wantLegal, setWantLegal] = useState(false);
   const [tab, setTab] = useState('upload');
+  // Legality chosen: the form (ours and your own questions) is filled here before the run, or skipped (owner, 5 Dec 2026).
+  const [legalForm, setLegalForm] = useState(null);
+  const [legalAnswers, setLegalAnswers] = useState({});
   const confirm = useConfirm();
 
   const loadPast = useCallback(() => serviceCall('/eudr/screen').then((r) => setPast(r.data)).catch((e) => setError(e.message)), []);
   useEffect(() => { loadPast(); }, [loadPast]);
 
   const choose = async (f) => {
-    setError(''); setChecked(null); setFile(null);
+    setError(''); setChecked(null); setFile(null); setLegalForm(null);
     if (!f) return;
     if (f.size > 25 * 1024 * 1024) { setError('The file is larger than 25 MB (the EU limit): split it.'); return; }
     const text = await f.text();
@@ -126,11 +132,42 @@ export default function EudrScreenPage() {
     try { setChecked(await serviceCall('/eudr/screen/validate', { method: 'POST', body: body(), quiet: true })); } catch (e) { setError(e.message); }
     setBusy('');
   };
-  const start = async () => {
+  // Continue: with legality, the form opens here first; without, the run starts at once.
+  const next = async () => {
+    if (!wantLegal) { start(null); return; }
+    setBusy('form'); setError('');
+    try {
+      const f = await fetchLegalityForm();
+      setLegalForm({ ...f, fields: (f.fields || []).filter((x) => !typeInfo(x.type).geo) });   // the plots come from the file
+      setLegalAnswers({});
+    } catch (e) { setError(e.message); }
+    setBusy('');
+  };
+  // Runs the upload end to end; the form's answers (null when skipped) go to every plot of the file.
+  const start = async (answers) => {
     setBusy('start'); setError('');
     try {
       const job = await serviceCall('/eudr/screen', { method: 'POST', body: body(), quiet: true });
-      setOpen({ ...job, startLegality: wantLegal }); setFile(null); setChecked(null); loadPast();
+      const given = Object.entries(answers || {}).filter(([, v]) => !(v == null || v === '' || (Array.isArray(v) && !v.length)));
+      let note = '';
+      if (given.length) {
+        const out = {};
+        for (const [k, v] of given) {
+          if (Array.isArray(v) && v[0] instanceof File) {
+            out[k] = [];
+            for (const file of v) {
+              const form = new FormData();
+              form.append('file', file);
+              const up = await serviceCall('/eudr/legality/file', { method: 'POST', form, quiet: true });
+              out[k].push({ file_path: up.file_path, name: file.name, document_type: legalForm?.fields.find((x) => x.id === k)?.label || 'Document' });
+            }
+          } else out[k] = v;
+        }
+        const r = await serviceCall(`/eudr/screen/${job.id}/legality/form`, { method: 'PUT', body: { answers: out }, quiet: true });
+        if (r.issues?.length) note = r.issues.map((i) => `${i.question}: ${i.message}`).join(' ');
+      }
+      if (note) setError(note);
+      setOpen({ ...job }); setFile(null); setChecked(null); setLegalForm(null); loadPast();
     } catch (e) { setError(e.message); }
     setBusy('');
   };
@@ -252,7 +289,23 @@ export default function EudrScreenPage() {
                   <span><span className="font-semibold text-gray-900">Legality questions.</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Questions in sections: land documents, workers, community consent, tax and more. Your third-party auditor checks the documents and signs." /> Free. Each plot gets the questions on land rights, labour, consent and tax (EUDR Article 2(40)), answered once for every plot of the file, one question at a time (Yes asks for the document, No moves on); your third-party auditor reviews and signs.</span>
                 </label>
                 {short && <p className="text-sm text-amber-900">The balance is not enough for the deforestation check: top up by bank transfer, quoting the payment reference shown under Account, or start the legality questions alone.</p>}
-                <PrimaryButton onClick={start} disabled={!!busy || !n || short || (!wantCheck && !wantLegal)}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : startText}</PrimaryButton>
+                {!legalForm && <PrimaryButton onClick={next} disabled={!!busy || !n || short || (!wantCheck && !wantLegal)}><ShieldCheck size={15} />{busy === 'start' ? 'Sending…' : busy === 'form' ? 'Opening the form…' : wantLegal ? 'Continue: the legality form' : startText}</PrimaryButton>}
+              </div>
+            )}
+            {legalForm && (
+              <div className="space-y-4 rounded-xl border border-gray-200 p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Legality form: answered once for all {n} plots of this file</p>
+                    <p className="text-sm text-gray-600 mt-1">Our questions and your own, one per screen. Fill it now, or skip it and answer later from the upload's results.</p>
+                  </div>
+                  <SecondaryButton onClick={() => start(null)} disabled={!!busy}>{busy === 'start' ? 'Sending…' : `Skip the form: ${startText.charAt(0).toLowerCase()}${startText.slice(1)}`}</SecondaryButton>
+                </div>
+                <div className="max-w-lg">
+                  <StepForm fields={legalForm.fields} answers={legalAnswers} onChange={setLegalAnswers} onSubmit={start}
+                    submitting={busy === 'start'} submitLabel={`Save and ${startText.charAt(0).toLowerCase()}${startText.slice(1)}`} />
+                </div>
+                <button type="button" onClick={() => setLegalForm(null)} className="text-sm font-semibold text-gray-600 hover:underline">Back to the choice</button>
               </div>
             )}
           </div>
