@@ -15,6 +15,8 @@ import { inputCls } from '../../components/page/useLoader';
 import { useConfirm } from '../../components/ConfirmProvider';
 import LegalityBulkImport from './LegalityBulkImport';
 import InfoTip from './InfoTip';
+import StepForm from '../forms/StepForm';
+import { typeInfo } from '../forms/fieldTypes';
 
 const TONE = { pass: 'good', na: 'neutral', verify: 'info', flag: 'warning', critical: 'critical' };
 const WORD = { pass: 'Pass', na: 'Not applicable', verify: 'Verification required', flag: 'Flag', critical: 'Critical' };
@@ -188,6 +190,43 @@ export function VerdictDownloads({ job, onError }) {
   );
 }
 
+/** The organisation's own questions (its legality form) for a whole upload, one per screen, after ours. Saved for
+ * every plot; files go up first. Map fields are left out: the plots come from the file. */
+function OwnQuestions({ base, fields, initial, plots, onSaved, onBack }) {
+  const [answers, setAnswers] = useState(initial || {});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const send = async (final) => {
+    setBusy(true); setErr('');
+    try {
+      const body = {};
+      for (const f of fields) {
+        if (f.type === 'section' || !(f.id in final)) continue;
+        const v = final[f.id];
+        if (Array.isArray(v) && v[0] instanceof File) {
+          const docs = [];
+          for (const file of v) {
+            const form = new FormData();
+            form.append('file', file);
+            const up = await serviceCall('/eudr/legality/file', { method: 'POST', form, quiet: true });
+            docs.push({ file_path: up.file_path, name: file.name, document_type: f.label });
+          }
+          body[f.id] = docs;
+        } else body[f.id] = v;
+      }
+      onSaved(await serviceCall(`${base}/own`, { method: 'PUT', quiet: true, body: { answers: body } }));
+      onBack();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  return (
+    <Card className="p-5 max-w-lg">
+      <StepForm fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} error={err}
+        submitLabel={`Save for all ${plots} plots`} />
+    </Card>
+  );
+}
+
 /** One plot's legality assessment: questions one per screen, documents, the auditor's review and sign-off, the DDR.
  * uploadJob: the questions of a whole upload, answered once for all its plots (owner, 4 Dec 2026). */
 export function Assessment({ id, uploadJob, onBack }) {
@@ -199,6 +238,9 @@ export function Assessment({ id, uploadJob, onBack }) {
   const base = uploadJob ? `/eudr/screen/${uploadJob}/legality` : `/eudr/legality/${id}`;
   useEffect(() => { serviceCall(base).then(setA).catch((e) => setErr(e.message)); }, [base]);
   const asked = useMemo(() => (a?.questions || []).filter((q) => q.response_type !== 'auto'), [a]);
+  // The organisation's own questions (uploads only); map fields are not asked, the plots come from the file.
+  const own = useMemo(() => (a?.own_fields || []).filter((f) => !typeInfo(f.type).geo), [a]);
+  const ownCount = own.filter((f) => f.type !== 'section').length;
   if (!a) return err ? <ErrorNote message={err} /> : <p className="text-sm text-gray-500">Loading…</p>;
   const locked = a.status === 'signed';
   const readOnly = locked || a.can_answer === false;   // the auditor reviews; staff answer
@@ -272,9 +314,17 @@ export function Assessment({ id, uploadJob, onBack }) {
           </div>
         </Card>
       )}
-      {step !== null && asked[step] ? (
+      {uploadJob && ownCount > 0 && step === null && !readOnly && (
+        <Card className="p-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Your own questions</span>: {Object.keys(a.own_answers || {}).length} of {ownCount} answered. Kept with every plot and printed in the report and the CSV; they do not decide legality.</p>
+          <SecondaryButton onClick={() => setStep('own')}><PenLine size={15} />Answer your own questions</SecondaryButton>
+        </Card>
+      )}
+      {step === 'own' ? (
+        <OwnQuestions base={base} fields={own} initial={a.own_answers} plots={a.plots} onSaved={saved} onBack={() => setStep(null)} />
+      ) : step !== null && asked[step] ? (
         <QuestionScreen key={asked[step].id} q={asked[step]} base={base} upload={uploadJob ? a.plots : 0} locked={readOnly} index={step} total={asked.length} onSaved={saved}
-          onBack={() => setStep(Math.max(0, step - 1))} onNext={() => setStep(step + 1 < asked.length ? step + 1 : null)} />
+          onBack={() => setStep(Math.max(0, step - 1))} onNext={() => setStep(step + 1 < asked.length ? step + 1 : (uploadJob && ownCount > 0 && !readOnly ? 'own' : null))} />
       ) : (
         <>
           <section className="space-y-3">
