@@ -27,7 +27,7 @@ import OverviewCharts from '../charts/OverviewCharts';
 import { chartsFor, healthChartsFor, waterChartsFor } from '../charts/chartCatalog';
 import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
-import EudrScreenPage from '../../../../services/EudrScreenPage';
+import EudrBatchesPage from '../../../../services/EudrBatchesPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import EudrHelpPage from '../../../../services/EudrHelpPage';
@@ -483,7 +483,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'submissions' && <SubmissionsPage key={answersForm || 'all'} formId={answersForm} />}
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
-          {activeSidebarItem === 'screen' && <EudrScreenPage />}
+          {activeSidebarItem === 'screen' && <EudrBatchesPage />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}

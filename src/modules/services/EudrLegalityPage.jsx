@@ -388,7 +388,7 @@ export function Assessment({ id, uploadJob, onBack }) {
   );
 }
 
-/** Legality of registered plots and parcels (and every assessment). `embedded`: inside Plots and checks, without its own header. */
+/** Legality of registered plots and parcels (and every assessment). `embedded`: inside EUDR checks, Legality check, without its own header. */
 export default function EudrLegalityPage({ embedded = false }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
@@ -414,7 +414,7 @@ export default function EudrLegalityPage({ embedded = false }) {
 
   return (
     <div className={embedded ? 'space-y-8' : 'p-4 sm:p-10 space-y-8'}>
-      {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload get their questions from the upload's own results page.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />}
+      {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload are answered in the list of uploaded plots.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />}
       {err && <ErrorNote message={err} />}
       {data && data.can_answer === false && (
         <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>

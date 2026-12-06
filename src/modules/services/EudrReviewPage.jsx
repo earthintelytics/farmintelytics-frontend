@@ -167,7 +167,7 @@ function Decide({ row, onSaved }) {
   );
 }
 
-function Detail({ row, canDecide, onChanged }) {
+export function Detail({ row, canDecide, onChanged }) {
   const load = useCallback(() => serviceCall(`/eudr/reviews/${row.subject}/${encodeURIComponent(row.subject_id)}`), [row.subject, row.subject_id]);
   const { state, data, error, reload } = useLoader(load);
   const d = data || row;
@@ -175,7 +175,7 @@ function Detail({ row, canDecide, onChanged }) {
   return (
     <Card className="p-6 space-y-6 lg:sticky lg:top-4">
       <div>
-        <p className="text-xs text-gray-500">{row.subject === 'parcel' ? 'Member parcel' : 'Estate plot'}{row.group ? ` · ${row.group}` : ''}</p>
+        <p className="text-xs text-gray-500">{{ parcel: 'Member parcel', upload: 'Uploaded farm' }[row.subject] || 'Estate plot'}{row.group ? ` · ${row.group}` : ''}</p>
         <h3 className="font-display text-xl font-semibold text-gray-900">{row.label}</h3>
         <p className="mt-1 text-sm font-semibold text-gray-900">{d.decision_words}{d.out_of_date ? ' (a newer check reopened it)' : ''}</p>
         {d.decision_note && <p className="text-sm text-gray-600 mt-1">“{d.decision_note}”, {d.decided_by}, {day(d.decided_at)}</p>}
@@ -216,7 +216,7 @@ function Detail({ row, canDecide, onChanged }) {
   );
 }
 
-export default function EudrReviewPage() {
+export default function EudrReviewPage({ embedded = false }) {
   const [tab, setTab] = useState('open');
   const [picked, setPicked] = useState(null);
   const load = useCallback(() => serviceCall('/eudr/reviews'), []);
@@ -226,8 +226,8 @@ export default function EudrReviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Plots to review"
-        text="Plots the satellite check flagged. Maps can be wrong, above all for crops under shade trees, so each flagged plot is checked on the ground: add what was found, then an admin clears it or excludes it from EU shipments. Everything is kept for 5 years." />
+      <PageHeader title={embedded ? undefined : 'Plots to review'}
+        text="Registered plots and parcels the satellite check flagged. Maps can be wrong, above all for crops under shade trees, so each flagged plot is checked on the ground: add what was found, then an admin clears it or excludes it from EU shipments. Everything is kept for 5 years." />
       {state === 'error' && <ErrorNote message={error} onRetry={reload} />}
       <nav className="flex gap-8 border-b border-gray-200 overflow-x-auto">
         {TABS.map(([id, label]) => (

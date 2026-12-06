@@ -9,8 +9,8 @@ import { useModalHelp } from './ModalHelp';
 export const PageHeader = ({ title, text, actions }) => (
   <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
     <div>
-      <h2 className="font-display text-3xl font-semibold text-gray-900 tracking-tight">{title}</h2>
-      {text && <p className="text-sm text-gray-500 mt-2 max-w-2xl">{text}</p>}
+      {title && <h2 className="font-display text-3xl font-semibold text-gray-900 tracking-tight">{title}</h2>}
+      {text && <p className={`text-sm text-gray-500 max-w-2xl${title ? ' mt-2' : ''}`}>{text}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
   </div>

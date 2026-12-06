@@ -1,0 +1,710 @@
+/**
+ * EUDR checks (owner, 6 Dec 2026): work arrives as a batch of files, from one record to tens of thousands, so the page
+ * is built around batches. Backend: monitoring/router/eudr_batches.py.
+ * - Home: every batch (and older single uploads) with where it stands.
+ * - New batch, step by step: add files, check locations, choose the checks, the legality form; then it runs.
+ * - A batch: Farms (paged, filtered; a farm's form and report in a side panel), Files, Ground check.
+ * The same layout whatever the size: everything is paged and worked out on the server.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
+import { serviceCall } from '../../services/serviceClient';
+import { API_BASE } from '../../services/apiBase';
+import { useConfirm } from '../../components/ConfirmProvider';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
+import { inputCls } from '../../components/page/useLoader';
+import { parseCsv, suggestMapping } from '../data/tabular';
+import { fetchLegalityForm } from '../../services/formsApi';
+import LongForm from '../forms/LongForm';
+import { typeInfo } from '../forms/fieldTypes';
+import { changedOnly, issuesText, withFiles } from './legalityFormSend';
+import { DEFO, LEGAL, word, naira, num } from './eudrWords';
+import { Detail as GroundDetail } from './EudrReviewPage';
+import ScreeningReport from './ScreeningReport';
+import InfoTip from './InfoTip';
+
+const CROPS = [['', 'Use the crops in my files'], ['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
+const COLUMNS = [
+  { name: 'ref', label: 'Plot reference', aliases: ['id', 'plot', 'plot id', 'farm id', 'code'] },
+  { name: 'latitude', label: 'Latitude', required: true, aliases: ['lat', 'y', 'gps latitude'] },
+  { name: 'longitude', label: 'Longitude', required: true, aliases: ['lon', 'lng', 'long', 'x', 'gps longitude'] },
+  { name: 'area_ha', label: 'Area (ha)', aliases: ['area', 'hectares', 'ha', 'size'] },
+  { name: 'commodity', label: 'Crop', aliases: ['crop', 'product', 'eudr_commodity'] },
+  { name: 'producer_name', label: 'Farmer name', aliases: ['farmer', 'name', 'producer'] },
+  { name: 'producer_country', label: 'Country code', aliases: ['country'] },
+];
+const B = '/eudr/batches';
+const CSV_TEMPLATE = 'ref,latitude,longitude,area_ha,commodity,producer_name,producer_country\nfarm-001,7.881234,8.331234,1.5,cocoa,Ada Obi,NG\n';
+const GEOJSON_POINT_TEMPLATE = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { ref: 'farm-001', commodity: 'cocoa', Area: 1.5, ProducerName: 'Ada Obi', ProducerCountry: 'NG', ProductionPlace: 'Ondo State' },
+      geometry: { type: 'Point', coordinates: [8.331234, 7.881234] },
+    },
+  ],
+}, null, 2);
+const GEOJSON_POLYGON_TEMPLATE = JSON.stringify({
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { ref: 'estate-001', commodity: 'cocoa', ProducerName: 'Ada Obi', ProducerCountry: 'NG', ProductionPlace: 'Ondo State' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[[5.250000, 6.250000], [5.252500, 6.250000], [5.252500, 6.252500], [5.250000, 6.252500], [5.250000, 6.250000]]],
+      },
+    },
+  ],
+}, null, 2);
+const saveBlob = (name, text, type) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+};
+const live = (s) => ['checking', 'running', 'waiting_funds'].includes(s);
+
+async function download(path, name) {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${localStorage.getItem('fi_token') || ''}` } });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Error ${res.status}`);
+  const url = URL.createObjectURL(await res.blob());
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+}
+const slug = (s) => (s || 'batch').replace(/[^\w-]+/g, '_');
+
+// ── Shared pieces ─────────────────────────────────────────────────────────────────────────────────────────────
+
+function Progress({ b }) {
+  const p = b.progress || {};
+  const items = [
+    ['Locations', b.status === 'draft' ? '—' : b.status === 'checking' ? 'checking…' : `${num(p.farms)} farms`],
+    ...(b.options?.deforestation ? [['Deforestation', p.parts ? `${p.parts_done} of ${p.parts} part${p.parts === 1 ? '' : 's'}${p.parts_failed ? `, ${p.parts_failed} failed` : ''}` : '—']] : []),
+    ...(b.options?.legality && b.options.legality !== 'none' ? [['Legality', `${num(p.legality_answered)} of ${num(p.legality)} answered`], ['Signed', num(p.signed)]] : []),
+  ];
+  return (
+    <p className="text-sm text-gray-700 flex flex-wrap gap-x-5 gap-y-1">
+      {items.map(([k, v]) => <span key={k}><span className="text-gray-500">{k}</span> <span className="font-semibold text-gray-900">{v}</span></span>)}
+    </p>
+  );
+}
+
+function Pager({ page, size, total, onPage }) {
+  const last = Math.max(1, Math.ceil(total / size));
+  return (
+    <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-600 border-t border-gray-100">
+      <span>{total ? `${num((page - 1) * size + 1)}–${num(Math.min(total, page * size))} of ${num(total)}` : 'None'}</span>
+      <span className="flex gap-1">
+        <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} /></button>
+        <button type="button" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} /></button>
+      </span>
+    </div>
+  );
+}
+
+function ReportIcons({ base, name, onError }) {
+  const icon = (fmt, Icon, label) => (
+    <button key={fmt} type="button" title={`${label} report`} aria-label={`${label} report`}
+      onClick={(e) => { e.stopPropagation(); download(`${base}?format=${fmt}`, `${name}.${fmt}`).catch((x) => onError(x.message)); }}
+      className="inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800">
+      <Icon size={17} /><span className="text-[11px] font-semibold">{label}</span>
+    </button>
+  );
+  return <div className="flex justify-end gap-0.5">{icon('pdf', FileText, 'PDF')}{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
+}
+
+const legalFields = async () => {
+  const f = await fetchLegalityForm();
+  return (f.fields || []).filter((x) => !typeInfo(x.type).geo);   // the farms are already mapped
+};
+
+// ── Home ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+function Home({ onOpen }) {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
+  const load = useCallback(() => serviceCall(B, { quiet: true }).then((r) => setRows(r.data || [])).catch((e) => setErr(e.message)), []);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!(rows || []).some((r) => live(r.status) || ['queued', 'running'].includes(r.status))) return undefined;
+    const t = setInterval(load, 5000);
+    return () => clearInterval(t);
+  }, [rows, load]);
+  const create = async () => {
+    setBusy(true);
+    try { const b = await serviceCall(B, { method: 'POST', body: { name: `Batch of ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const remove = async (r) => {
+    if (!(await confirm(`Delete "${r.name || 'this batch'}" with its files and results? Signed legality is kept for 5 years.`, { typed: true, action: 'Delete' }))) return;
+    try { await serviceCall(r.kind === 'batch' ? `${B}/${r.id}` : `/eudr/screen/${r.id}`, { method: 'DELETE', quiet: true }); load(); } catch (e) { setErr(e.message); }
+  };
+  return (
+    <div className="p-4 sm:p-10 space-y-6">
+      <PageHeader title="EUDR checks"
+        text="Send your farms as a batch: one file or many (CSV of GPS points, GeoJSON of points, polygons or multipolygons), from one record to tens of thousands. Each batch is checked against the EU location rules, then for deforestation and legality, and gives every farm its verdict and report."
+        actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />New batch</PrimaryButton>} />
+      {err && <ErrorNote message={err} />}
+      {!rows ? <p className="text-sm text-gray-500">Loading…</p> : rows.length === 0 ? (
+        <EmptyState title="No batch yet" text="Start a batch, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />New batch</PrimaryButton>} />
+      ) : (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>Batch</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={`${r.kind}:${r.id}`} className="cursor-pointer" onClick={() => onOpen({ kind: r.kind, id: r.id })}>
+                  <td className="font-semibold text-gray-900">{r.name || 'Batch'}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
+                  <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
+                  <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
+                  <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
+                    {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500"> · deforestation {r.progress.parts_done}/{r.progress.parts} · legality {num(r.progress.legality_answered)}/{num(r.progress.legality)}</span> : null}</td>
+                  <td className="text-gray-600 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td className="text-right whitespace-nowrap">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); remove(r); }} aria-label="Delete" className="text-gray-400 hover:text-red-700"><Trash2 size={15} /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── New batch, step by step ───────────────────────────────────────────────────────────────────────────────────
+
+const STEPS = ['Add files', 'Check locations', 'Choose the checks', 'Legality form'];
+
+function Stepper({ at, onStep, reached }) {
+  return (
+    <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {STEPS.map((s, i) => (
+        <li key={s}>
+          <button type="button" disabled={i > reached} onClick={() => onStep(i)}
+            className={`w-full flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold disabled:opacity-50 ${i === at ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 bg-white text-gray-700'}`}>
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${i < at ? 'bg-green-700 text-white' : i === at ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-600'}`}>{i < at ? <Check size={13} /> : i + 1}</span>{s}
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function FilesStep({ b, setB, onNext, setErr }) {
+  const [sending, setSending] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const input = useRef(null);
+  const add = async (list) => {
+    const files = [...list];
+    if (!files.length) return;
+    setErr('');
+    setSending(files.map((f) => ({ name: f.name, state: 'waiting' })));
+    let cur = b;
+    for (const [i, f] of files.entries()) {
+      setSending((s) => s.map((x, j) => (j === i ? { ...x, state: 'sending' } : x)));
+      try {
+        const form = new FormData();
+        form.append('file', f);
+        if (/\.csv$/i.test(f.name)) {
+          const { headers } = parseCsv(await f.slice(0, 65536).text());
+          const same = (cur.files || []).find((x) => x.kind === 'csv' && JSON.stringify(x.headers) === JSON.stringify(headers));
+          form.append('mapping', JSON.stringify(same ? same.mapping : suggestMapping(COLUMNS, headers)));
+        }
+        cur = await serviceCall(`${B}/${b.id}/files`, { method: 'POST', form, quiet: true });
+        setB(cur);
+        setSending((s) => s.map((x, j) => (j === i ? { ...x, state: 'done' } : x)));
+      } catch (e) {
+        setSending((s) => s.map((x, j) => (j === i ? { ...x, state: 'error', why: e.message } : x)));
+      }
+    }
+  };
+  const patch = async (body) => { try { setB(await serviceCall(`${B}/${b.id}`, { method: 'PATCH', body, quiet: true })); } catch (e) { setErr(e.message); } };
+  const map = async (f, col, header) => {
+    try { setB(await serviceCall(`${B}/${b.id}/files/${f.id}`, { method: 'PUT', body: { mapping: { ...f.mapping, [col]: header } }, quiet: true })); } catch (e) { setErr(e.message); }
+  };
+  const drop = async (f) => { try { setB(await serviceCall(`${B}/${b.id}/files/${f.id}`, { method: 'DELETE', quiet: true })); } catch (e) { setErr(e.message); } };
+  const check = async () => {
+    setBusy(true); setErr('');
+    try { setB(await serviceCall(`${B}/${b.id}/check`, { method: 'POST', quiet: true })); onNext(); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const unmatched = (b.files || []).filter((f) => f.kind === 'csv' && !(f.mapping?.latitude && f.mapping?.longitude));
+  return (
+    <Card className="p-5 sm:p-6 space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Name of the batch"><input className={inputCls} defaultValue={b.name} onBlur={(e) => e.target.value !== b.name && patch({ name: e.target.value, commodity: b.commodity })} /></Field>
+        <Field label="Crop" hint="Leave it to your files when they carry the crop on each farm (they can hold several).">
+          <select className={inputCls} value={b.commodity} onChange={(e) => patch({ name: b.name, commodity: e.target.value })}>{CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        </Field>
+      </div>
+      <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
+        className={`rounded-xl border-2 border-dashed px-6 py-8 text-center ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50'}`}>
+        <FileUp size={24} className="mx-auto text-gray-500" />
+        <p className="mt-2 text-sm font-semibold text-gray-900">Drop your files here, or <button type="button" onClick={() => input.current?.click()} className="text-green-800 underline">choose them</button></p>
+        <p className="mt-1 text-xs text-gray-500">CSV of GPS points, or GeoJSON of points, polygons or multipolygons. Up to {b.limits?.files} files and {num(b.limits?.farms)} farms a batch, 25 MB a file.</p>
+        <input ref={input} type="file" multiple accept=".csv,.geojson,.json" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+        <p className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+          <span className="font-semibold uppercase tracking-wide text-gray-500">Templates</span>
+          <button type="button" onClick={() => saveBlob('eudr_points_template.csv', CSV_TEMPLATE, 'text/csv')} className="font-semibold text-green-800 hover:underline">CSV (GPS points)</button>
+          <button type="button" onClick={() => saveBlob('eudr_points_template.geojson', GEOJSON_POINT_TEMPLATE, 'application/geo+json')} className="font-semibold text-green-800 hover:underline">GeoJSON (points)</button>
+          <button type="button" onClick={() => saveBlob('eudr_polygons_template.geojson', GEOJSON_POLYGON_TEMPLATE, 'application/geo+json')} className="font-semibold text-green-800 hover:underline">GeoJSON (polygons)</button>
+        </p>
+      </div>
+      {sending.some((s) => s.state !== 'done') && (
+        <ul className="space-y-1 text-sm">
+          {sending.filter((s) => s.state !== 'done').map((s) => <li key={s.name} className={s.state === 'error' ? 'text-red-700' : 'text-gray-600'}>{s.name}: {s.state === 'error' ? s.why : s.state === 'sending' ? 'sending…' : 'waiting'}</li>)}
+        </ul>
+      )}
+      {(b.files || []).length > 0 && (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>File</th><th>Kind</th><th className="!text-right">Rows</th><th>Columns</th><th /></tr></thead>
+            <tbody>
+              {b.files.map((f) => (
+                <tr key={f.id}>
+                  <td className="font-semibold text-gray-900">{f.name}</td>
+                  <td className="text-gray-600 uppercase text-xs">{f.kind}</td>
+                  <td className="fi-num">{num(f.rows)}</td>
+                  <td>{f.kind !== 'csv' ? <span className="text-gray-500">GeoJSON: nothing to match</span> : (
+                    <details>
+                      <summary className={`cursor-pointer text-sm font-semibold ${f.mapping?.latitude && f.mapping?.longitude ? 'text-green-800' : 'text-amber-800'}`}>
+                        {f.mapping?.latitude && f.mapping?.longitude ? `Matched (${Object.values(f.mapping).filter(Boolean).length} columns)` : 'Choose the latitude and longitude columns'}
+                      </summary>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {COLUMNS.map((c) => (
+                          <label key={c.name} className="text-xs text-gray-600">{c.label}{c.required ? ' *' : ''}
+                            <select className={`${inputCls} mt-1`} value={f.mapping?.[c.name] || ''} onChange={(e) => map(f, c.name, e.target.value)}>
+                              <option value="">Not in this file</option>{(f.headers || []).map((h) => <option key={h} value={h}>{h}</option>)}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  )}</td>
+                  <td className="text-right"><button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="text-gray-400 hover:text-red-700"><X size={16} /></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="flex justify-end">
+        <PrimaryButton onClick={check} disabled={busy || !(b.files || []).length || unmatched.length > 0}>{busy ? 'Checking…' : 'Next: check the locations (free)'}</PrimaryButton>
+      </div>
+    </Card>
+  );
+}
+
+function CheckStep({ b, onBack, onNext, setErr }) {
+  const [refused, setRefused] = useState(null);
+  const [page, setPage] = useState(1);
+  const s = b.summary || {};
+  useEffect(() => {
+    if (b.status !== 'checked') return;
+    serviceCall(`${B}/${b.id}/refused?page=${page}&size=20`, { quiet: true }).then(setRefused).catch((e) => setErr(e.message));
+  }, [b.id, b.status, page, setErr]);
+  if (b.status === 'checking') return <Card className="p-6 text-sm text-gray-700">Checking {num((b.files || []).reduce((n, f) => n + (f.rows || 0), 0))} rows against the EU location rules… This page updates by itself.</Card>;
+  if (s.error) return <Card className="p-6 space-y-3"><ErrorNote message={s.error} /><SecondaryButton onClick={onBack}>Back to the files</SecondaryButton></Card>;
+  return (
+    <Card className="p-5 sm:p-6 space-y-5">
+      <p className="text-base text-gray-900"><span className="font-semibold">{num(s.valid)} of {num(s.plots)} farms</span> can be checked{s.refused ? `; ${num(s.refused)} refused by the EU rules` : ''}{s.duplicates ? `; ${num(s.duplicates)} sent twice (the first is kept)` : ''}.</p>
+      <div className="fi-table-wrap">
+        <table className="fi-table">
+          <thead><tr><th>File</th><th className="!text-right">Accepted</th><th className="!text-right">Refused</th><th className="!text-right">Sent twice</th><th /></tr></thead>
+          <tbody>{(b.files || []).map((f) => (
+            <tr key={f.id}><td className="font-semibold text-gray-900">{f.name}</td><td className="fi-num">{num(f.valid)}</td><td className="fi-num">{num(f.refused)}</td><td className="fi-num">{num(f.duplicates)}</td>
+              <td className="text-red-700 text-sm">{f.error}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      {refused?.total > 0 && (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>Farm</th><th>File</th><th>Why it was refused</th></tr></thead>
+            <tbody>{refused.data.map((r, i) => <tr key={i}><td className="font-semibold text-gray-900 whitespace-nowrap">{r.ref ?? `Plot ${(r.index ?? 0) + 1}`}</td><td className="text-gray-600">{r.file}</td><td className="text-red-700">{r.message}</td></tr>)}</tbody>
+          </table>
+          <Pager page={page} size={20} total={refused.total} onPage={setPage} />
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex gap-2">
+          <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Files</SecondaryButton>
+          <SecondaryButton onClick={() => download(`${B}/${b.id}/verification.csv`, `${slug(b.name)}_geolocation_verification.csv`).catch((e) => setErr(e.message))}><Download size={15} />Verification report (CSV, free)</SecondaryButton>
+        </span>
+        <PrimaryButton onClick={onNext} disabled={!s.valid}>Next: choose the checks</PrimaryButton>
+      </div>
+    </Card>
+  );
+}
+
+const MODES = [
+  ['batch', 'Once for the whole batch', 'One set of answers and documents for every farm: a group with the same documents and practices.'],
+  ['file', 'Once per file', 'One set of answers for each file: for example, each farmer group in its own CSV.'],
+  ['farm', 'Farm by farm, later', 'Each farm answered on its own, from the batch\'s Farms list.'],
+];
+
+function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
+  const q = b.summary?.quote;
+  const short = choice.deforestation && q && q.balance_minor < q.cost_minor;
+  return (
+    <Card className="p-5 sm:p-6 space-y-5">
+      <label className="flex items-start gap-3 text-sm text-gray-700">
+        <input type="checkbox" className="mt-1 accent-green-700" checked={choice.deforestation} onChange={(e) => setChoice({ ...choice, deforestation: e.target.checked })} />
+        <span><span className="font-semibold text-gray-900">Deforestation check</span> <InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." /> for {num(b.summary?.valid)} farms.
+          {q ? <> About <span className="font-semibold">{naira(q.cost_minor)}</span> ({q.area_ha} ha at {naira(q.price_per_ha_minor)} a hectare), paid part by part as the farms are checked, only for the area really checked. Balance {naira(q.balance_minor)}.</> : null}</span>
+      </label>
+      {short && <p className="text-sm text-amber-900">The balance does not cover the whole batch: the parts it covers start now, the rest wait for a top-up (by bank transfer, quoting the payment reference under Account).</p>}
+      <div className="space-y-2">
+        <label className="flex items-start gap-3 text-sm text-gray-700">
+          <input type="checkbox" className="mt-1 accent-green-700" checked={choice.legality !== 'none'} onChange={(e) => setChoice({ ...choice, legality: e.target.checked ? 'batch' : 'none' })} />
+          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Our questions plus your own; your third-party auditor reviews and signs." /> Free: land rights, workers, consent, tax, and your own questions.</span>
+        </label>
+        {choice.legality !== 'none' && (
+          <div className="ml-7 grid gap-2 sm:grid-cols-3">
+            {MODES.map(([id, label, text]) => (
+              <button key={id} type="button" onClick={() => setChoice({ ...choice, legality: id })}
+                className={`rounded-xl border px-4 py-3 text-left ${choice.legality === id ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                <p className="text-sm font-semibold text-gray-900">{label}</p><p className="mt-1 text-xs text-gray-600">{text}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="flex justify-between gap-3">
+        <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>
+        <PrimaryButton onClick={onNext} disabled={!choice.deforestation && choice.legality === 'none'}>
+          {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the batch'}
+        </PrimaryButton>
+      </div>
+    </Card>
+  );
+}
+
+function FormStep({ b, choice, onBack, onRun, running }) {
+  const [fields, setFields] = useState(null);
+  const [err, setErr] = useState('');
+  const [answers, setAnswers] = useState({});         // per file id, or "" for the whole batch
+  const [fileId, setFileId] = useState(choice.legality === 'file' ? (b.files || []).find((f) => f.valid)?.id || '' : '');
+  useEffect(() => { legalFields().then(setFields).catch((e) => setErr(e.message)); }, []);
+  const files = (b.files || []).filter((f) => f.valid);
+  const filled = (id) => Object.keys(changedOnly(answers[id] || {})).length > 0;
+  return (
+    <Card className="p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="text-sm text-gray-700 max-w-2xl">{choice.legality === 'file' ? 'One form for each file: choose a file, answer, then the next.' : `One form for all ${num(b.summary?.valid)} farms.`} Yes opens the proof to attach; No moves on. Skip it to answer later from the batch.</p>
+        <SecondaryButton onClick={() => onRun({})} disabled={running}>Skip the form and run</SecondaryButton>
+      </div>
+      {choice.legality === 'file' && (
+        <div className="flex flex-wrap gap-2">
+          {files.map((f) => (
+            <button key={f.id} type="button" onClick={() => setFileId(f.id)}
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === f.id ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              {filled(f.id) && <Check size={13} className="inline mr-1" />}{f.name} <span className="font-normal text-gray-500">({num(f.valid)})</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {err && <ErrorNote message={err} />}
+      {!fields ? <p className="text-sm text-gray-500">Loading the form…</p> : (
+        <div className="max-w-3xl">
+          <LongForm key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
+            onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the batch" />
+        </div>
+      )}
+      <SecondaryButton onClick={onBack}><ArrowLeft size={15} />The checks</SecondaryButton>
+    </Card>
+  );
+}
+
+function Setup({ b, setB, onRan }) {
+  const reached = b.status === 'checked' ? 3 : b.status === 'checking' ? 1 : 0;
+  const [want, setAt] = useState(Math.min(reached, 2));
+  // A file changed after the check: back to the files (unless the check itself failed, which step 2 explains).
+  const at = b.status === 'draft' && want > 0 && !b.summary?.error ? 0 : want;
+  const [choice, setChoice] = useState({ deforestation: true, legality: 'batch' });
+  const [err, setErr] = useState('');
+  const [running, setRunning] = useState(false);
+  const run = async (answers, fields) => {
+    setRunning(true); setErr('');
+    try {
+      await serviceCall(`${B}/${b.id}/run`, { method: 'POST', body: choice, quiet: true });
+      const notes = [];
+      for (const [fid, a] of Object.entries(answers || {})) {
+        const given = changedOnly(a);
+        if (!Object.keys(given).length) continue;
+        const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(given, fields), file_id: fid } });
+        if (issuesText(r)) notes.push(issuesText(r));
+      }
+      onRan(notes.join(' '));
+    } catch (e) { setErr(e.message); }
+    setRunning(false);
+  };
+  const steps = [
+    <FilesStep key="f" b={b} setB={setB} setErr={setErr} onNext={() => setAt(1)} />,
+    <CheckStep key="c" b={b} setErr={setErr} onBack={() => setAt(0)} onNext={() => setAt(2)} />,
+    <ChooseStep key="h" b={b} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file'].includes(choice.legality) ? setAt(3) : run({}))} />,
+    <FormStep key="l" b={b} choice={choice} running={running} onBack={() => setAt(2)} onRun={run} />,
+  ];
+  return (
+    <div className="space-y-5">
+      <Stepper at={at} reached={Math.max(reached, at)} onStep={setAt} />
+      {err && <ErrorNote message={err} />}
+      {running && at !== 3 && <p className="text-sm text-gray-600">Starting the batch…</p>}
+      {steps[at]}
+    </div>
+  );
+}
+
+// ── A batch at work ───────────────────────────────────────────────────────────────────────────────────────────
+
+const CHIPS = [['', 'All'], ['needs_legality', 'Needs legality'], ['flagged', 'Flagged'], ['not_ready', 'Not ready'], ['ready', 'Ready']];
+
+function FarmPanel({ b, farm, onClose, onSaved }) {
+  const [form, setForm] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/farms/${farm.index}/legality`, { method: 'POST', quiet: true })
+      .then(({ id }) => serviceCall(`/eudr/legality/${id}/form`, { quiet: true }).then((f) => { setForm({ ...f, id }); setAnswers(f.known || {}); }))
+      .catch((e) => setErr(e.message));
+  }, [b.id, farm.index]);
+  const send = async (final) => {
+    setBusy(true); setErr('');
+    try {
+      const r = await serviceCall(`/eudr/legality/${form.id}/form`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final, form.known), form.fields) } });
+      setSaved(r); if (issuesText(r)) setErr(issuesText(r)); onSaved();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const v = saved?.verdict;
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-black/20" onClick={onClose}>
+      <aside className="h-full w-full max-w-2xl overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-gray-900">{farm.farmer || 'Farmer not named'} · {farm.ref}</p>
+            <p className="text-sm text-gray-600">{farm.file}{farm.area_ha ? ` · ${farm.area_ha} ha` : ''} · <span className={word(DEFO, farm.deforestation.status)[1]}>{word(DEFO, farm.deforestation.status)[0]}</span></p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={18} /></button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3">
+            <p className="text-sm"><span className={`font-semibold ${farm.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{farm.ready ? 'Ready' : `Stopped at ${farm.stopped_at}`}</span> <span className="text-gray-600">{farm.ready ? '' : farm.why}</span></p>
+            <ReportIcons base={`${B}/${b.id}/farms/${farm.index}/report`} name={`eudr_verdict_${slug(farm.ref)}`} onError={setErr} />
+          </div>
+          {v && <p className="text-sm font-semibold text-gray-900">Saved. {v.summary}</p>}
+          {err && <ErrorNote message={err} />}
+          {!form ? (!err && <p className="text-sm text-gray-500">Loading the form…</p>) : (
+            <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+              submitting={busy} submitLabel="Save the answers" readOnly={!form.can_answer} />
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function FarmsTab({ b, setErr }) {
+  const [q, setQ] = useState('');
+  const [fileId, setFileId] = useState('');
+  const [chip, setChip] = useState('');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [farm, setFarm] = useState(null);
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/farms?page=${page}&size=50&q=${encodeURIComponent(q)}&file_id=${fileId}&filter=${chip}`, { quiet: true })
+    .then(setData).catch((e) => setErr(e.message)), [b.id, page, q, fileId, chip, setErr]);
+  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
+  useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 8000); return () => clearInterval(t); }, [b.status, load]);
+  const reset = (fn) => (v) => { fn(v); setPage(1); };
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="relative flex-1 min-w-[16rem] max-w-md">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Farmer or plot" />
+        </label>
+        {(b.files || []).length > 1 && (
+          <select className={`${inputCls} w-auto`} value={fileId} onChange={(e) => reset(setFileId)(e.target.value)}>
+            <option value="">All files</option>{b.files.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {CHIPS.map(([id, label]) => (
+          <button key={id} type="button" onClick={() => reset(setChip)(id)}
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${chip === id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'}`}>
+            {label} <span className={chip === id ? 'text-green-100' : 'text-gray-400'}>{num(data?.counts?.[id || 'all'])}</span>
+          </button>
+        ))}
+      </div>
+      {!data ? <p className="text-sm text-gray-500">Loading…</p> : (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>Farmer</th><th>Plot</th><th>File</th><th>Deforestation</th><th>Legality</th><th>Verdict</th><th className="!text-right">Report</th></tr></thead>
+            <tbody>
+              {data.data.map((r) => (
+                <tr key={r.index} className="cursor-pointer align-top" onClick={() => setFarm(r)}>
+                  <td className="font-semibold text-gray-900">{r.farmer || '—'}</td>
+                  <td className="text-gray-700">{r.ref}</td>
+                  <td className="text-gray-600">{r.file}</td>
+                  <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>
+                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>
+                  <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
+                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} /></td>
+                </tr>
+              ))}
+              {!data.data.length && <tr><td colSpan={7} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
+            </tbody>
+          </table>
+          <Pager page={page} size={50} total={data.total} onPage={setPage} />
+        </div>
+      )}
+      {farm && <FarmPanel b={b} farm={farm} onClose={() => setFarm(null)} onSaved={load} />}
+    </div>
+  );
+}
+
+function FilesTab({ b, setErr, reload }) {
+  const [fields, setFields] = useState(null);
+  const [open, setOpen] = useState('');
+  const [answers, setAnswers] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const answer = async (f) => { setOpen(f.id); setAnswers({}); setNote(''); if (!fields) setFields(await legalFields().catch((e) => { setErr(e.message); return []; })); };
+  const send = async (final) => {
+    setBusy(true);
+    try {
+      const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final), fields), file_id: open } });
+      setNote(r.queued ? `Saving for ${num(r.queued)} farms in the background: the batch says when it is done.` : `Saved for ${num(r.written)} farms.${issuesText(r) ? ` ${issuesText(r)}` : ''}`); setOpen(''); reload();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  return (
+    <div className="space-y-4">
+      {note && <p className="text-sm text-green-800">{note}</p>}
+      <div className="fi-table-wrap">
+        <table className="fi-table">
+          <thead><tr><th>File</th><th>Kind</th><th className="!text-right">Accepted</th><th className="!text-right">Refused</th><th className="!text-right">Sent twice</th><th /></tr></thead>
+          <tbody>{(b.files || []).map((f) => (
+            <tr key={f.id}>
+              <td className="font-semibold text-gray-900">{f.name}</td><td className="text-xs uppercase text-gray-600">{f.kind}</td>
+              <td className="fi-num">{num(f.valid)}</td><td className="fi-num">{num(f.refused)}</td><td className="fi-num">{num(f.duplicates)}</td>
+              <td className="text-right">{b.options?.legality && b.options.legality !== 'none' && f.valid > 0 && <button type="button" onClick={() => answer(f)} className="text-sm font-semibold text-green-800 hover:underline whitespace-nowrap">Answer legality for this file</button>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      {open && fields && (
+        <Card className="p-5 sm:p-6 max-w-3xl space-y-3">
+          <div className="flex items-center justify-between"><p className="font-semibold text-gray-900">Legality for every farm of {b.files.find((f) => f.id === open)?.name}</p>
+            <button type="button" onClick={() => setOpen('')} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={16} /></button></div>
+          <LongForm fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for every farm of this file" />
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function GroundTab({ b, setErr }) {
+  const [data, setData] = useState(null);
+  const [page, setPage] = useState(1);
+  const [picked, setPicked] = useState(null);
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=50`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, setErr]);
+  useEffect(() => { load(); }, [load]);
+  if (!data) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data.total) return <EmptyState title="Nothing flagged" text="Farms the satellite marks 'needs review' or 'deforestation found' are checked on the ground here." />;
+  const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha });
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-gray-700">Satellite maps are evidence, not proof (shaded cocoa above all). Add what was found on the ground; an admin then clears the farm or excludes it from EU shipments. <span className="font-semibold">{num(data.open)} of {num(data.total)}</span> still to decide.</p>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>Farm</th><th>File</th><th>Satellite</th><th>Ground</th></tr></thead>
+            <tbody>{data.data.map((r) => (
+              <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => setPicked(r)}>
+                <td className="font-semibold text-gray-900">{r.farmer ? `${r.farmer} · ` : ''}{r.ref}</td><td className="text-gray-600">{r.file}</td>
+                <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}</td><td className="text-gray-700">{r.ground || 'To decide'}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <Pager page={page} size={50} total={data.total} onPage={setPage} />
+        </div>
+        {picked ? <GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} /> : <Card className="p-6 text-sm text-gray-500">Choose a farm to see why it was flagged, add evidence and decide.</Card>}
+      </div>
+    </div>
+  );
+}
+
+function Workspace({ b, reload, note }) {
+  const [tab, setTab] = useState('farms');
+  const [err, setErr] = useState('');
+  const dl = (path, name) => download(path, name).catch((e) => setErr(e.message));
+  return (
+    <div className="space-y-5">
+      <Card className="p-5 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Batch'}</p>
+            <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.progress?.farms)} farms · {b.status_word}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />Batch CSV</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/summary.pdf`, `eudr_batch_${slug(b.name)}.pdf`)}><FileText size={15} />Batch PDF</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />File for the EU system</SecondaryButton>
+          </div>
+        </div>
+        <Progress b={b} />
+        {b.status === 'waiting_funds' && <p className="text-sm text-amber-900">{b.note || 'The next parts wait for a top-up.'}</p>}
+        {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
+      </Card>
+      {(note || err) && <ErrorNote message={note || err} />}
+      <nav className="flex gap-8 border-b border-gray-200">
+        {[['farms', 'Farms'], ['files', 'Files'], ['ground', 'Ground check']].map(([id, label]) => (
+          <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
+        ))}
+      </nav>
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} />}
+      {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
+      {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
+    </div>
+  );
+}
+
+function Batch({ id, onBack }) {
+  const [b, setB] = useState(null);
+  const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
+  const load = useCallback(() => serviceCall(`${B}/${id}`, { quiet: true }).then(setB).catch((e) => setErr(e.message)), [id]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (!b || !live(b.status)) return undefined; const t = setInterval(load, 5000); return () => clearInterval(t); }, [b, load]);
+  const setup = b && ['draft', 'checking', 'checked'].includes(b.status);
+  return (
+    <div className="p-4 sm:p-10 space-y-6">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All batches</button>
+      {err && <ErrorNote message={err} />}
+      {!b ? (!err && <p className="text-sm text-gray-500">Loading…</p>) : setup ? (
+        <>
+          <PageHeader title={b.name || 'New batch'} text="Add your files, check them against the EU location rules, choose the checks, and answer the legality form if you want it once for many farms." />
+          <Setup b={b} setB={setB} onRan={(n) => { setNote(n); load(); }} />
+        </>
+      ) : <Workspace b={b} reload={load} note={note} />}
+    </div>
+  );
+}
+
+export default function EudrBatchesPage() {
+  const [open, setOpen] = useState(null);
+  if (open?.kind === 'upload') return <ScreeningReport id={open.id} onBack={() => setOpen(null)} />;
+  if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} />;
+  return <Home onOpen={setOpen} />;
+}

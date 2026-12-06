@@ -45,7 +45,7 @@ const EudrPassportPage = () => {
     setError(''); setNote('');
     try {
       const r = await serviceCall('/eudr/legality/start-all', { method: 'POST', body: { subject: 'parcel' }, quiet: true });
-      setNote(r.started ? `Legality started for ${r.started} parcel${r.started === 1 ? '' : 's'}: answer them in Plots and checks, Registered plots (one by one, or many by CSV).` : 'Every parcel already has its legality assessment.');
+      setNote(r.started ? `Legality started for ${r.started} parcel${r.started === 1 ? '' : 's'}: answer them in EUDR checks, Legality check, Registered plots and parcels (one by one, or many by CSV).` : 'Every parcel already has its legality assessment.');
       legal.reload();
     } catch (e) { setError(e.message); }
   };

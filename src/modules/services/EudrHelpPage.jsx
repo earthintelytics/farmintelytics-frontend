@@ -15,13 +15,13 @@ const COVERED = [
   ['Forest lost since 2021', 'Yearly tree-cover loss from Global Forest Change (Hansen/UMD, 30 m). A plot fails or needs review when the forest lost reaches the limits your administrator set.'],
   ['Protected areas', 'The World Database on Protected Areas and the areas our team uploaded. A plot that touches one needs review.'],
   ['Land since 2020, and a second forest record', 'What each plot was every year since 2020 (Esri 10 m yearly land cover), natural land such as savanna turned into cropland since, and, in the humid tropics, the EU JRC Tropical Moist Forest record of 2020 forest cleared or degraded since. Shown next to the result; it never changes it.'],
-  ['Legality of production', 'Questions (chosen when you upload, or for registered plots) on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your third-party auditor, and the due diligence report.'],
+  ['Legality of production', 'The legality form (our questions plus your own, set in Smallholder farmers, Registration forms) on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your third-party auditor, and the due diligence report.'],
   ['What you hand on', 'Reports (PDF), tables (CSV), the file the EU system accepts, and the due diligence report of each plot.'],
 ];
 const NOT_COVERED = [
   ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it: each plot’s result and its due diligence report.'],
   ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are a draft not yet reviewed by counsel.'],
-  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (Plots to review).'],
+  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (in the batch, Ground check).'],
 ];
 const PASSPORT = [
   ['It is built from your register.', 'Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
@@ -37,10 +37,10 @@ const NOTES = [
 ];
 
 const STEPS = [
-  ['1. Upload your plots', 'In Plots and checks, a CSV or GeoJSON of points or boundaries (up to 1,000 per file). The EU location rules are checked at once, free, with every refused plot and why.'],
-  ['2. Choose the checks', 'Deforestation check (paid by the hectare, ticked by default), legality questions (free), or both. Choose only what you need; legality can be added later.'],
-  ['3. Read and act per plot', "One results page per upload: each plot's location, deforestation, land since 2020 and legality, with its verdict and what to fix. Answer legality there, one plot at a time or many by CSV."],
-  ['4. Hand it on', "Download each plot's due diligence report, the results table and the file for the EU system, or let your traceability system read them through the API."],
+  ['1. Start a batch and add your files', 'In EUDR checks, New batch. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
+  ['2. Check the locations', 'Free: every farm against the EU location rules, with every refused farm and why, and a farm sent twice in two files kept once. Download the verification report.'],
+  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality, or both. Legality once for the whole batch, once per file, or farm by farm later; the form is our questions plus your own.'],
+  ['4. Work through the farms', "The batch's Farms list shows each farm's deforestation, legality and verdict, with filters (needs legality, flagged, not ready, ready). Open a farm to answer its form; its report is there as PDF, JSON or CSV. Flagged farms are confirmed in Ground check."],
 ];
 const LAYERS = [
   ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha).'],
