@@ -16,8 +16,19 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
   const done = asked.filter((f) => filled(answers[f.id])).length;
 
   const rows = [];
-  fields.forEach((f) => {
+  // A heading shows only when a question under it is shown (a subsection ends at the next heading, a section at the next section).
+  const visible = (f) => !typeInfo(f.type).noAnswer && !f.doc_for && isShown(f, answers);
+  const hasQuestions = (i) => {
+    for (let j = i + 1; j < fields.length; j += 1) {
+      const g = fields[j];
+      if (typeInfo(g.type).noAnswer && (fields[i].subsection || !g.subsection)) return false;
+      if (visible(g)) return true;
+    }
+    return false;
+  };
+  fields.forEach((f, i) => {
     if (typeInfo(f.type).noAnswer) {
+      if (!hasQuestions(i)) return;
       rows.push(f.subsection
         ? <h4 key={f.id} className="pt-2 text-sm font-semibold uppercase tracking-wide text-gray-500">{f.label}</h4>
         : (

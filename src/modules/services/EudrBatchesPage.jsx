@@ -146,10 +146,10 @@ function Home({ onOpen }) {
     <div className="p-4 sm:p-10 space-y-6">
       <PageHeader title="EUDR checks"
         text="Send your farms as a batch: one file or many (CSV of GPS points, GeoJSON of points, polygons or multipolygons), from one record to tens of thousands. Each batch is checked against the EU location rules, then for deforestation and legality, and gives every farm its verdict and report."
-        actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />New batch</PrimaryButton>} />
+        actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
       {err && <ErrorNote message={err} />}
       {!rows ? <p className="text-sm text-gray-500">Loading…</p> : rows.length === 0 ? (
-        <EmptyState title="No batch yet" text="Start a batch, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />New batch</PrimaryButton>} />
+        <EmptyState title="No batch yet" text="Start a batch, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
       ) : (
         <div className="fi-table-wrap">
           <table className="fi-table">
