@@ -3,8 +3,11 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
+import { installTokenRefresh } from './services/tokenRefresh'
 import ScrollToTop from './components/ScrollToTop'
 import { LoadingProvider } from './hooks/useLoading'
+
+installTokenRefresh();   // a session that ends is renewed, not shown as "Invalid or expired token"
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

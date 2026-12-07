@@ -47,6 +47,7 @@ export async function gwonSignIn(email, password) {
   if (!(r?.status === 'success' && r.token && r.tenant)) throw new Error(r?.message || 'Wrong email or password.');
   clearTenantAccount();
   localStorage.setItem('fi_token', r.token);
+  if (r.refresh) localStorage.setItem('fi_refresh', r.refresh);
   localStorage.setItem('fi_email', r.email);
   localStorage.setItem('fi_tenant', r.tenant);
   localStorage.setItem('fi_role', r.role || 'admin');

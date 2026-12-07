@@ -52,6 +52,7 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
         clearTenantAccount();
 
         localStorage.setItem('fi_token', response.token);
+        if (response.refresh) localStorage.setItem('fi_refresh', response.refresh);   // keeps the session alive (tokenRefresh.js)
         localStorage.setItem('fi_email', response.email);
         localStorage.setItem('fi_tenant', response.tenant);
         localStorage.setItem('fi_role', response.role || 'admin');

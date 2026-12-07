@@ -3,7 +3,7 @@
  * organisation's module, data or cache behind for the next user.
  */
 export const TENANT_KEYS = [
-  'fi_token', 'fi_email', 'fi_user', 'fi_tenant', 'fi_role', 'fi_full_name', 'fi_must_change_password',
+  'fi_token', 'fi_refresh', 'fi_email', 'fi_user', 'fi_tenant', 'fi_role', 'fi_full_name', 'fi_must_change_password',
   'fi_display_name', 'fi_allowed_modules', 'fi_allowed_crops', 'fi_map_center', 'fi_logo_url', 'fi_logo_version', 'fi_has_logo', 'fi_max_accounts',
 ];
 export const TEAM_KEYS = ['fi_admin_token', 'fi_admin_email'];
@@ -52,7 +52,7 @@ export function redirectToTenantSignIn() {
   const m = path.match(/^\/org\/[^/]+\/([^/]+)$/);
   const next = path.startsWith('/buddy') ? '?next=buddy' // FarmIntelytics Buddy comes back to itself
     : m && !['settings', 'login'].includes(m[1]) ? `?next=${m[1]}` : '';
-  ['fi_token', 'fi_user', 'fi_tenant'].forEach((k) => localStorage.removeItem(k));
+  ['fi_token', 'fi_refresh', 'fi_user', 'fi_tenant'].forEach((k) => localStorage.removeItem(k));
   if (path.startsWith('/login') || path.endsWith('/login')) return;
   window.location.href = tenant ? `/org/${encodeURIComponent(tenant)}/login${next}` : '/login';
 }
