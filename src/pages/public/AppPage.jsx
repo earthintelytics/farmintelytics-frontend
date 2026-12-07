@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
-import { ArrowRight, Bell, CloudOff, Download, LayoutGrid, Leaf, LogIn, Mic, ShieldCheck, Volume2 } from 'lucide-react';
+import { ArrowRight, CloudOff, Download, LayoutGrid, Leaf, LogIn, Mic, RefreshCw, ShieldCheck } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { appHref, useBuddyApp } from '../landing/components/useBuddyApp';
@@ -11,7 +11,7 @@ import { appHref, useBuddyApp } from '../landing/components/useBuddyApp';
  * before it is downloaded: what it does, how to install
  * it, and the file's facts (version, size, date, SHA-256). The file is the one published on this server
  * (/downloads/farm-buddy.json); without it the page says the app is not available here yet. The phone on the page
- * is a drawing with an example conversation, not a screenshot of anyone's farm.
+ * is a drawing of the app's home screen, not a screenshot of anyone's account.
  */
 const FEATURES = [
   { icon: LayoutGrid, title: 'One app, all your field apps', text: 'Open FarmIntelytics and choose the app you need. Only the apps your organisation has are shown.' },
@@ -38,26 +38,33 @@ const ORG_STEPS = [
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(0)} MB` : '');
 const day = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
 
+// The app's home screen as a drawing: the organisation at the top, then the apps it has turned on.
+const TILES = [
+  { icon: Mic, name: 'FarmBuddy', text: 'Ask about your farm by voice' },
+  { icon: ShieldCheck, name: 'EUDR field agent', text: 'Legality forms and ground visits' },
+  { icon: Leaf, name: 'Plantation360', text: 'Fresh fruit bunches at harvest' },
+];
+
 function Phone() {
   return (
     <div className="mx-auto w-[260px] sm:w-[290px] rounded-[2.2rem] border-[10px] border-[#E5E7EB] bg-white" role="img"
-      aria-label="A drawing of the Buddy app: a farmer asks by voice which block needs a visit, and the advisor answers">
+      aria-label="A drawing of the FarmIntelytics app home screen: the organisation at the top and tiles for FarmBuddy, the EUDR field agent and Plantation360">
       <div className="rounded-[1.5rem] overflow-hidden bg-[#F5FAF3]">
         <div className="flex items-center gap-2 bg-white px-4 py-3 border-b border-[#E3EFDF]">
           <img src="/farmintelytics-mark.png" alt="" className="h-7 w-7" />
-          <div><p className="text-sm font-semibold text-gray-900">FarmBuddy</p><p className="text-[11px] text-gray-500">Farm advisor, in FarmIntelytics</p></div>
+          <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics</p><p className="text-[11px] text-gray-500">Your organisation · signed in</p></div>
         </div>
-        <div className="space-y-3 px-3 py-4 min-h-[330px]">
-          <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[var(--brand-primary)] px-3 py-2 text-[13px] text-white">Which block should I visit first this week?</div>
-          <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-white border border-[#E3EFDF] px-3 py-2 text-[13px] text-gray-800 leading-snug">
-            Block 12. Its crop has been slower than the rest for two weeks, on the north side. I can show you the way.
-            <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--brand-primary-dark)]"><Volume2 size={13} />Read aloud</p>
+        <div className="px-3 py-4 min-h-[330px]">
+          <p className="px-1 text-[12px] font-semibold text-gray-500">Your apps</p>
+          <div className="mt-2 space-y-2.5">
+            {TILES.map(({ icon: Icon, name, text }) => (
+              <div key={name} className="flex items-center gap-3 rounded-2xl bg-white border border-[#E3EFDF] px-3 py-3">
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={18} /></span>
+                <div className="min-w-0"><p className="text-[13px] font-semibold text-gray-900">{name}</p><p className="text-[11px] text-gray-500 leading-snug">{text}</p></div>
+              </div>
+            ))}
           </div>
-          <div className="max-w-[88%] rounded-xl bg-white border border-amber-200 px-3 py-2 text-[12px] text-amber-900"><Bell size={12} className="inline mr-1" />Alert: Block 7 is short of water.</div>
-        </div>
-        <div className="flex items-center gap-2 bg-white px-3 py-3 border-t border-[#E3EFDF]">
-          <span className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-[12px] text-gray-400">Tap the microphone to speak</span>
-          <span className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] text-white flex items-center justify-center"><Mic size={18} /></span>
+          <p className="mt-4 flex items-center gap-1.5 px-1 text-[11px] text-gray-500"><CloudOff size={12} />Field work is kept until the signal is back</p>
         </div>
       </div>
       <p className="py-2 text-center text-[11px] text-gray-400">Example</p>
@@ -101,6 +108,12 @@ export default function AppPage() {
               <div className="mt-8 rounded-xl border border-[#E3EFDF] bg-white p-4 text-sm text-gray-700 max-w-xl">
                 The app is not available for download from this server yet. Ask your organisation, or <button type="button" onClick={() => navigate('/contact')} className="font-semibold text-[var(--brand-primary)] hover:underline">contact us</button>.
               </div>
+            )}
+            {app?.version && (
+              <p className="mt-5 flex items-start gap-2 text-sm text-gray-600 max-w-xl">
+                <RefreshCw size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />
+                <span>New in {app.version}: FarmBuddy, the EUDR field agent and Plantation360 in one app. Already have FarmIntelytics Buddy? Install this one; it replaces the old app.</span>
+              </p>
             )}
             {qr && (
               <div className="mt-8 hidden lg:flex items-center gap-4">
