@@ -807,6 +807,11 @@ function Workspace({ b, reload, note }) {
   const [tab, setTab] = useState('farmers');
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
+  const [flagged, setFlagged] = useState(0);       // farms the satellite flagged: the Ground check tab shows only then
+  useEffect(() => {
+    if (b.options?.deforestation === false || b.status === 'draft') return;
+    serviceCall(`${B}/${b.id}/flagged?size=1`, { quiet: true }).then((r) => setFlagged(r.total || 0)).catch(() => {});
+  }, [b.id, b.status, b.options?.deforestation, b.progress?.parts_done]);
   const onView = useCallback((path, name, title) => setViewing({ path, name, title: title || name }), []);
   const dl = (path, name) => download(path, name).catch((e) => setErr(e.message));
   return (
@@ -830,7 +835,10 @@ function Workspace({ b, reload, note }) {
       {(note || err) && <ErrorNote message={note || err} />}
       {b.status !== 'draft' && <TracesPanel b={b} setErr={setErr} />}
       <nav className="flex gap-8 border-b border-gray-200">
-        {[['farmers', 'Farmers and groups'], ['farms', 'Plots'], ['files', 'Files'], ...(b.options?.deforestation !== false ? [['ground', 'Ground check']] : [])].map(([id, label]) => (
+        {[['farmers', 'Farmers and groups'], ['farms', 'Plots'],
+          // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
+          ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
+          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
