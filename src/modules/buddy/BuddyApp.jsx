@@ -61,7 +61,8 @@ export default function BuddyApp() {
       {sheet === 'menu' && (
         <BuddyMenu orgName={profile.name} person={person} onSignOut={signOut} onClose={closeSheet}
           onForms={() => { setSheet(null); navigate('/buddy/forms'); }}
-          onEudr={() => { setSheet(null); navigate('/buddy/eudr'); }} />
+          onEudr={() => { setSheet(null); navigate('/buddy/eudr'); }}
+          onApps={() => { setSheet(null); navigate('/apps'); }} />
       )}
     </BuddyShell>
   );

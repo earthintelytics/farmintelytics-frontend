@@ -1,6 +1,6 @@
 // The menu: EUDR field work and the field agents' forms, installing FarmIntelytics Buddy on the phone, and signing out.
 import { useEffect, useState } from 'react';
-import { ClipboardList, Download, LogOut, ShieldCheck } from 'lucide-react';
+import { ClipboardList, Download, LayoutGrid, LogOut, ShieldCheck } from 'lucide-react';
 import Sheet from './Sheet';
 import { rowButton, muted, main } from './ui';
 
@@ -21,7 +21,7 @@ function useInstallOffer() {
   return { canInstall: !!offer, install };
 }
 
-export default function BuddyMenu({ orgName, person, onSignOut, onClose, onForms, onEudr }) {
+export default function BuddyMenu({ orgName, person, onSignOut, onClose, onForms, onEudr, onApps }) {
   const { canInstall, install } = useInstallOffer();
   return (
     <Sheet title="Menu" onClose={onClose}>
@@ -30,6 +30,14 @@ export default function BuddyMenu({ orgName, person, onSignOut, onClose, onForms
         {person && <p className={`text-sm ${muted} mt-0.5`}>Signed in as {person}</p>}
       </div>
       <ul className="space-y-2">
+        {onApps && (
+          <li>
+            <button type="button" className={rowButton} onClick={onApps}>
+              <LayoutGrid size={20} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+              <span className={`text-[15px] font-medium ${main}`}>All FarmIntelytics apps</span>
+            </button>
+          </li>
+        )}
         {onEudr && (
           <li>
             <button type="button" className={rowButton} onClick={onEudr}>

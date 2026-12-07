@@ -63,6 +63,7 @@ const SuitabilityPortal = lazyWithReload(() => import('./modules/suitability/Sui
 const SmallholderHub = lazyWithReload(() => import('./modules/smallholder/SmallholderHub'));
 // FarmIntelytics Buddy: the farmers' phone app (ask the advisor by voice or text; alerts and where to walk).
 const BuddyApp = lazyWithReload(() => import('./modules/buddy/BuddyApp'));
+const AppsHome = lazyWithReload(() => import('./pages/apps/AppsHome'));   // FarmIntelytics, the phone app that holds the others
 const PublicFormPage = lazyWithReload(() => import('./modules/forms/PublicFormPage'));
 const PublicSuitabilitySharePage = lazyWithReload(() => import('./modules/suitability/pages/PublicSuitabilitySharePage'));
 
@@ -203,7 +204,7 @@ const OrgPage = ({ view }) => {
 // /buddy: FarmIntelytics Buddy, the farmers' phone app. Signed in to an organisation, or to its sign-in and back.
 const BuddyPage = () => (sessionTenant()
   ? <ErrorBoundary><BuddyApp /></ErrorBoundary>
-  : <Navigate to="/login?next=buddy" replace />);
+  : <Navigate to={window.Capacitor?.isNativePlatform?.() ? '/apps' : '/login?next=buddy'} replace />);
 
 // Old addresses → the new ones (paths.js).
 const LegacyTenantHub = () => {
@@ -239,6 +240,7 @@ const LoginPage = () => {
     const tenant = sessionTenant();
     if (!tenant) return;
     if (moduleId === 'buddy') { navigate('/buddy', { replace: true }); return; } // FarmIntelytics Buddy phone app
+    if (moduleId === 'apps') { navigate('/apps', { replace: true }); return; }   // FarmIntelytics phone app: its apps
     if (moduleId === 'api-docs') {
       // Sent here by the API reference's sign-in link: open the reference itself (a 10-minute signed link), not the hub.
       import('./services/developerApi').then(({ fetchDocsLink }) => fetchDocsLink())
@@ -259,7 +261,7 @@ const LoginPage = () => {
       onLogin={handleLogin}
       moduleId={moduleId}
       tenant={urlTenant || null}
-      moduleName={moduleId === 'api-docs' ? 'the API reference' : (moduleDisplayName(moduleId) || moduleId)}
+      moduleName={moduleId === 'api-docs' ? 'the API reference' : moduleId === 'apps' ? 'FarmIntelytics' : (moduleDisplayName(moduleId) || moduleId)}
       onBack={handleBack}
     />
   );
@@ -390,7 +392,8 @@ const AppRoutes = () => {
     <React.Suspense fallback={<RouteLoading />}>
       <Routes>
         {/* The FarmIntelytics Buddy Android app opens on FarmIntelytics Buddy itself. */}
-        <Route path="/"                         element={window.Capacitor?.isNativePlatform?.() ? <Navigate to="/buddy" replace /> : <RootPage />} />
+        <Route path="/"                         element={window.Capacitor?.isNativePlatform?.() ? <Navigate to="/apps" replace /> : <RootPage />} />
+        <Route path="/apps"                     element={<ErrorBoundary><AppsHome /></ErrorBoundary>} />
         <Route path="/login"                    element={<LoginPage />} />
         <Route path="/policies"                 element={<PoliciesPage />} />
         <Route path="/developers"               element={<DevelopersPage />} />
