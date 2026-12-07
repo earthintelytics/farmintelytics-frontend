@@ -10,3 +10,8 @@ export const rotateApiKey = (id) => serviceCall(`/developer/keys/${encodeURIComp
 export const saveWebhook = (callbackUrl, newSecret = false) =>
   serviceCall('/developer/webhook', { method: 'PUT', body: { callback_url: callbackUrl, new_secret: newSecret } });
 export const fetchDeveloperStatement = (month) => serviceCall(`/developer/statement${query(month ? { month } : {})}`);
+
+// EU TRACES: the operator's own credentials and the statements filed through the API (owner, 7 Dec 2026).
+export const fetchTraces = () => serviceCall('/developer/traces');
+export const saveTraces = (body) => serviceCall('/developer/traces', { method: 'PUT', body });
+export const deleteTraces = (environment) => serviceCall(`/developer/traces/${encodeURIComponent(environment)}`, { method: 'DELETE' });

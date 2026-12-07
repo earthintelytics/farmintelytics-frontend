@@ -5,6 +5,16 @@ import MapDrawInput from './inputs/MapDrawInput';
 
 const inputCls = 'w-full px-3.5 py-3 rounded-xl border border-gray-300 bg-white text-base text-gray-900 focus:border-green-600 focus:outline-none';
 
+/** One choice as a standard radio row: the whole row can be tapped, the chosen one is marked (owner, 7 Dec 2026). */
+function RadioRow({ name, checked, onPick, children }) {
+  return (
+    <label className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-base transition-colors ${checked ? 'border-green-700 bg-green-50 text-green-950' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300'}`}>
+      <input type="radio" name={name} checked={checked} onChange={onPick} className="h-5 w-5 shrink-0 accent-green-700" />
+      <span className="min-w-0">{children}</span>
+    </label>
+  );
+}
+
 export function Input({ field, value, onChange, near }) {
   switch (field.type) {
     case 'number':
@@ -15,12 +25,8 @@ export function Input({ field, value, onChange, near }) {
       return <input type="tel" inputMode="tel" className={inputCls} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
     case 'choice':
       return (
-        <div className="space-y-2">
-          {field.choices.map((c) => (
-            <label key={c} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm">
-              <input type="radio" name={field.id} checked={value === c} onChange={() => onChange(c)} /> {c}
-            </label>
-          ))}
+        <div className="space-y-2" role="radiogroup">
+          {field.choices.map((c) => <RadioRow key={c} name={field.id} checked={value === c} onPick={() => onChange(c)}>{c}</RadioRow>)}
         </div>
       );
     case 'multi_choice': {
@@ -39,11 +45,8 @@ export function Input({ field, value, onChange, near }) {
     case 'document': return <DocumentInput value={value} onChange={onChange} max={field.max_photos || 5} />;
     case 'yes_no':
       return (
-        <div className="grid grid-cols-2 gap-3">
-          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => (
-            <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
-              className={`py-3.5 rounded-xl border text-base font-semibold ${value === v ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-300 bg-white text-gray-800'}`}>{word}</button>
-          ))}
+        <div className="grid grid-cols-2 gap-3" role="radiogroup">
+          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => <RadioRow key={v} name={field.id} checked={value === v} onPick={() => onChange(v)}><span className="font-semibold">{word}</span></RadioRow>)}
         </div>
       );
     case 'draw_point': return <MapDrawInput shape="point" value={value} onChange={onChange} near={near} />;

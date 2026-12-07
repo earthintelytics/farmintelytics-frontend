@@ -7,9 +7,8 @@
  * The same layout whatever the size: everything is paged and worked out on the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Download, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
-import { API_BASE } from '../../services/apiBase';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
@@ -19,6 +18,8 @@ import LongForm from '../forms/LongForm';
 import { typeInfo } from '../forms/fieldTypes';
 import { changedOnly, issuesText, withFiles } from './legalityFormSend';
 import { DEFO, LEGAL, word, naira, num } from './eudrWords';
+import { FarmersTab, Pager, PdfViewer, ReportIcons, TracesPanel } from './eudrUploadParts';
+import { B, download, live, slug } from './eudrUpload';
 import { Detail as GroundDetail } from './EudrReviewPage';
 import ScreeningReport from './ScreeningReport';
 import InfoTip from './InfoTip';
@@ -33,7 +34,6 @@ const COLUMNS = [
   { name: 'producer_name', label: 'Farmer name', aliases: ['farmer', 'name', 'producer'] },
   { name: 'producer_country', label: 'Country code', aliases: ['country'] },
 ];
-const B = '/eudr/batches';
 const CSV_TEMPLATE = 'ref,latitude,longitude,area_ha,commodity,producer_name,producer_country\nfarm-001,7.881234,8.331234,1.5,cocoa,Ada Obi,NG\n';
 const GEOJSON_POINT_TEMPLATE = JSON.stringify({
   type: 'FeatureCollection',
@@ -63,16 +63,7 @@ const saveBlob = (name, text, type) => {
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   URL.revokeObjectURL(url);
 };
-const live = (s) => ['checking', 'running', 'waiting_funds'].includes(s);
 
-async function download(path, name) {
-  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${localStorage.getItem('fi_token') || ''}` } });
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Error ${res.status}`);
-  const url = URL.createObjectURL(await res.blob());
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  URL.revokeObjectURL(url);
-}
-const slug = (s) => (s || 'batch').replace(/[^\w-]+/g, '_');
 
 // ── Shared pieces ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -90,29 +81,7 @@ function Progress({ b }) {
   );
 }
 
-function Pager({ page, size, total, onPage }) {
-  const last = Math.max(1, Math.ceil(total / size));
-  return (
-    <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-600 border-t border-gray-100">
-      <span>{total ? `${num((page - 1) * size + 1)}–${num(Math.min(total, page * size))} of ${num(total)}` : 'None'}</span>
-      <span className="flex gap-1">
-        <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} /></button>
-        <button type="button" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} /></button>
-      </span>
-    </div>
-  );
-}
 
-function ReportIcons({ base, name, onError }) {
-  const icon = (fmt, Icon, label) => (
-    <button key={fmt} type="button" title={`${label} report`} aria-label={`${label} report`}
-      onClick={(e) => { e.stopPropagation(); download(`${base}?format=${fmt}`, `${name}.${fmt}`).catch((x) => onError(x.message)); }}
-      className="inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800">
-      <Icon size={17} /><span className="text-[11px] font-semibold">{label}</span>
-    </button>
-  );
-  return <div className="flex justify-end gap-0.5">{icon('pdf', FileText, 'PDF')}{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
-}
 
 const legalFields = async () => {
   const f = await fetchLegalityForm();
@@ -352,51 +321,85 @@ const MODES = [
   ['farm', 'Farm by farm, later', 'Answer each farm on its own later, from the Farms list.'],
 ];
 
+/** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
+function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) {
+  return (
+    <div className={`rounded-2xl border p-4 sm:p-5 transition-colors ${on ? 'border-green-700 bg-green-50/40' : 'border-gray-200 bg-white'}`}>
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-green-700" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 font-semibold text-gray-900">{title} {tip}</span>
+          <span className="mt-0.5 block text-sm text-gray-600">{text}</span>
+        </span>
+        <span className="shrink-0 text-right">
+          <span className="block text-sm font-semibold text-gray-900 tabular-nums">{amount}</span>
+          <span className="block text-xs text-gray-500">{price}</span>
+        </span>
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const roundNaira = (minor) => naira(Math.round((minor || 0) / 100) * 100);
+
 function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
   const q = b.summary?.quote;
-  const short = choice.deforestation && q && q.balance_minor < q.cost_minor;
-  // Legality is paid per farm, for the whole batch when it runs (less with the deforestation check).
-  const lp = b.legality_price;
   const farms = b.summary?.valid || 0;
+  // Legality is paid per farm, for the whole upload when it runs (less with the deforestation check).
+  const lp = b.legality_price;
+  const legalOn = choice.legality !== 'none';
   const perFarm = lp ? (choice.deforestation ? lp.per_farm_with_deforestation_minor : lp.per_farm_minor) : 0;
-  const legalCost = choice.legality !== 'none' ? perFarm * farms : 0;
-  const legalShort = !!lp && legalCost > lp.balance_minor;
+  const defoCost = choice.deforestation && q ? q.cost_minor : 0;
+  const legalCost = legalOn ? perFarm * farms : 0;
+  const total = defoCost + legalCost;
+  const balance = (q || lp)?.balance_minor ?? null;
+  const legalShort = !!lp && legalOn && legalCost > (lp.balance_minor || 0);
+  const defoShort = choice.deforestation && q && q.balance_minor < q.cost_minor;
+  const nothing = !choice.deforestation && !legalOn;
+  const ha = q ? Number(q.area_ha).toLocaleString(undefined, { maximumFractionDigits: 1 }) : '';
   return (
-    <Card className="p-5 sm:p-6 space-y-5">
-      <label className="flex items-start gap-3 text-sm text-gray-700">
-        <input type="checkbox" className="mt-1 accent-green-700" checked={choice.deforestation} onChange={(e) => setChoice({ ...choice, deforestation: e.target.checked })} />
-        <span><span className="font-semibold text-gray-900">Deforestation check</span> <InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." /> for {num(b.summary?.valid)} farms.
-          {q ? <> About <span className="font-semibold">{naira(q.cost_minor)}</span> ({q.area_ha} ha at {naira(q.price_per_ha_minor)} a hectare), paid part by part as the farms are checked, only for the area really checked. Balance {naira(q.balance_minor)}.</> : null}</span>
-      </label>
-      {short && <p className="text-sm text-amber-900">Your balance does not cover every farm. We start the farms it covers now; the rest start after you top up (bank transfer with the payment reference shown under Account).</p>}
-      <div className="space-y-2">
-        <label className="flex items-start gap-3 text-sm text-gray-700">
-          <input type="checkbox" className="mt-1 accent-green-700" checked={choice.legality !== 'none'} onChange={(e) => setChoice({ ...choice, legality: e.target.checked ? 'batch' : 'none' })} />
-          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop grown within the country's laws (EUDR Article 2(40))? Our questions plus your own. Your auditor reviews and signs." /> Land rights, workers, consent, tax, and your own questions.
-            {lp ? <> <span className="font-semibold">{naira(perFarm)} a farm</span>{choice.deforestation ? ' with the deforestation check' : ` (${naira(lp.per_farm_with_deforestation_minor)} with the deforestation check)`}, paid once for the {num(farms)} farms when the upload runs{choice.legality !== 'none' ? <>: <span className="font-semibold">{naira(legalCost)}</span></> : ''}.</> : null}</span>
-        </label>
-        {choice.legality !== 'none' && (
-          <div className="ml-7 grid gap-2 sm:grid-cols-3">
+    <Card className="p-5 sm:p-6 space-y-4">
+      <CheckCard on={choice.deforestation} onToggle={(v) => setChoice({ ...choice, deforestation: v })} title="Deforestation check"
+        tip={<InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." />}
+        text={`Satellite check of ${num(farms)} farm${farms === 1 ? '' : 's'} against the 31 December 2020 cut-off. Paid as each part is checked, only for the area really checked.`}
+        amount={q ? `about ${roundNaira(q.cost_minor)}` : ''} price={q ? `${naira(q.price_per_ha_minor)} a hectare · ${ha} ha` : ''} />
+      <CheckCard on={legalOn} onToggle={(v) => setChoice({ ...choice, legality: v ? 'batch' : 'none' })} title="Legality"
+        tip={<InfoTip section="verdict" text="Was the crop grown within the country's laws (EUDR Article 2(40))? Six categories of questions plus your own. Your auditor reviews and signs." />}
+        text="Land rights, environment and workers, others' rights, tax and trade: six categories, with your own questions."
+        amount={lp ? roundNaira(perFarm * farms) : ''} price={lp ? `${naira(perFarm)} a farm${choice.deforestation ? ' with the deforestation check' : ''}` : ''}>
+        {legalOn && (
+          <div className="mt-4 grid gap-2 sm:grid-cols-3 sm:pl-7">
             {MODES.map(([id, label, text]) => (
-              <button key={id} type="button" onClick={() => setChoice({ ...choice, legality: id })}
-                className={`rounded-xl border px-4 py-3 text-left ${choice.legality === id ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+              <button key={id} type="button" onClick={() => setChoice({ ...choice, legality: id })} aria-pressed={choice.legality === id}
+                className={`rounded-xl border px-4 py-3 text-left ${choice.legality === id ? 'border-green-700 bg-white ring-1 ring-green-700' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                 <p className="text-sm font-semibold text-gray-900">{label}</p><p className="mt-1 text-xs text-gray-600">{text}</p>
               </button>
             ))}
           </div>
         )}
-      </div>
-      <div className="flex justify-between gap-3">
+      </CheckCard>
+      {!nothing && (lp || q) && (
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl bg-gray-50 px-4 py-3 text-sm">
+          <span><span className="text-gray-500">Total</span> <span className="font-semibold text-gray-900 tabular-nums">about {roundNaira(total)}</span></span>
+          {balance !== null && <span><span className="text-gray-500">Balance</span> <span className="font-semibold text-gray-900 tabular-nums">{naira(balance)}</span></span>}
+          {balance !== null && total > balance && <span><span className="text-gray-500">To top up</span> <span className="font-semibold text-amber-800 tabular-nums">{roundNaira(total - balance)}</span></span>}
+        </div>
+      )}
+      {(legalShort || defoShort) && (
+        <p className="text-sm text-amber-900">
+          {legalShort ? 'Top up before running: legality is paid when the upload runs.' : 'Your balance covers part of it: those farms start now, the rest after you top up.'} Pay by bank transfer quoting the payment reference under Account.
+        </p>
+      )}
+      <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
         <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>
-        {legalShort && <p className="text-sm text-amber-900">The balance ({naira(lp.balance_minor)}) does not cover legality for these farms ({naira(legalCost)}): top up first, by bank transfer quoting the payment reference under Account.</p>}
-        <PrimaryButton onClick={onNext} disabled={(!choice.deforestation && choice.legality === 'none') || legalShort}>
+        <PrimaryButton onClick={onNext} disabled={nothing || legalShort}>
           {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
       </div>
     </Card>
   );
 }
-
 function FormStep({ b, choice, onBack, onRun, running }) {
   const [fields, setFields] = useState(null);
   const [err, setErr] = useState('');
@@ -531,7 +534,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
   );
 }
 
-function FarmsTab({ b, setErr }) {
+function FarmsTab({ b, setErr, onView }) {
   const [q, setQ] = useState('');
   const [fileId, setFileId] = useState('');
   const [chip, setChip] = useState('');
@@ -584,7 +587,7 @@ function FarmsTab({ b, setErr }) {
                   {defo && <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
                   {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
-                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} /></td>
+                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
@@ -671,8 +674,10 @@ function GroundTab({ b, setErr }) {
 }
 
 function Workspace({ b, reload, note }) {
-  const [tab, setTab] = useState('farms');
+  const [tab, setTab] = useState('farmers');
   const [err, setErr] = useState('');
+  const [viewing, setViewing] = useState(null);   // a PDF read on the page
+  const onView = useCallback((path, name, title) => setViewing({ path, name, title: title || name }), []);
   const dl = (path, name) => download(path, name).catch((e) => setErr(e.message));
   return (
     <div className="space-y-5">
@@ -683,7 +688,7 @@ function Workspace({ b, reload, note }) {
             <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.progress?.farms)} farms · {b.status_word}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/summary.pdf`, `eudr_batch_${slug(b.name)}.pdf`)}><FileText size={15} />PDF</SecondaryButton>
+            <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />CSV</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
           </div>
@@ -693,14 +698,17 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
+      {b.status !== 'draft' && <TracesPanel b={b} setErr={setErr} />}
       <nav className="flex gap-8 border-b border-gray-200">
-        {[['farms', 'Farms'], ['files', 'Files'], ...(b.options?.deforestation !== false ? [['ground', 'Ground check']] : [])].map(([id, label]) => (
+        {[['farmers', 'Farmers and groups'], ['farms', 'Plots'], ['files', 'Files'], ...(b.options?.deforestation !== false ? [['ground', 'Ground check']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} />}
+      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
+      {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
   );
 }

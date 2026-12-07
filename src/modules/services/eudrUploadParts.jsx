@@ -1,0 +1,271 @@
+// Parts of an upload's page (EudrBatchesPage.jsx), owner 7 Dec 2026: reports read on the page (no need to leave
+// FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
+// PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, X } from 'lucide-react';
+import { serviceCall } from '../../services/serviceClient';
+import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
+import { inputCls } from '../../components/page/useLoader';
+import { DEFO, word, naira, num } from './eudrWords';
+import { authed, B, download, live, slug } from './eudrUpload';
+
+async function blobUrl(path) {
+  const res = await authed(path);
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Error ${res.status}`);
+  return URL.createObjectURL(await res.blob());
+}
+
+/** A PDF read on the page; it can still be downloaded from the viewer. */
+export function PdfViewer({ path, name, title, onClose }) {
+  const [url, setUrl] = useState('');
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let made = '';
+    blobUrl(path).then((u) => { made = u; setUrl(u); }).catch((e) => setErr(e.message));
+    return () => { if (made) URL.revokeObjectURL(made); };
+  }, [path]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white">
+        <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
+          <p className="min-w-0 truncate font-semibold text-gray-900">{title}</p>
+          <div className="flex shrink-0 gap-2">
+            {url && <a href={url} download={name} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"><Download size={15} />Download</a>}
+            <button type="button" onClick={onClose} aria-label="Close" className="rounded-xl p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+          </div>
+        </div>
+        {err ? <p className="p-6 text-sm text-red-700">{err}</p> : url ? <iframe title={title} src={url} className="w-full flex-1" /> : <PageLoader />}
+      </div>
+    </div>
+  );
+}
+
+export function Pager({ page, size, total, onPage }) {
+  const last = Math.max(1, Math.ceil(total / size));
+  return (
+    <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-600 border-t border-gray-100">
+      <span>{total ? `${num((page - 1) * size + 1)}–${num(Math.min(total, page * size))} of ${num(total)}` : 'None'}</span>
+      <span className="flex gap-1">
+        <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} /></button>
+        <button type="button" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} /></button>
+      </span>
+    </div>
+  );
+}
+
+const iconBtn = 'inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800';
+
+/** A farm's report as PDF (read on the page), JSON or CSV. */
+export function ReportIcons({ base, name, onError, onView }) {
+  const icon = (fmt, Icon, label) => (
+    <button key={fmt} type="button" title={fmt === 'pdf' ? 'Read the PDF report' : `${label} report`} aria-label={`${label} report`} className={iconBtn}
+      onClick={(e) => { e.stopPropagation(); if (fmt === 'pdf' && onView) onView(`${base}?format=pdf`, `${name}.pdf`, name); else download(`${base}?format=${fmt}`, `${name}.${fmt}`).catch((x) => onError(x.message)); }}>
+      <Icon size={17} /><span className="text-[11px] font-semibold">{label}</span>
+    </button>
+  );
+  return <div className="flex justify-end gap-0.5">{icon('pdf', FileText, 'PDF')}{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
+}
+
+// ── Farmers ────────────────────────────────────────────────────────────────────────────────────────────────────
+const FARMER_CARDS = [
+  ['', 'Groups', 'Every group of the upload', 'text-gray-900', 'all'],
+  ['ready', 'All plots ready', 'Every plot passes', 'text-[var(--brand-primary-dark)]', 'ready'],
+  ['flagged', 'Flagged on the satellite', 'At least one plot', 'text-red-700', 'flagged'],
+  ['issues', 'With issues', 'At least one plot stopped', 'text-amber-800', 'issues'],
+];
+
+function FarmerPlots({ b, farmer, by, onView, setErr }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/farms?size=200&group=${encodeURIComponent(farmer)}&by=${encodeURIComponent(by)}`, { quiet: true })
+      .then((r) => setRows(r.data || [])).catch((e) => setErr(e.message));
+  }, [b.id, farmer, by, setErr]);
+  if (!rows) return <p className="px-4 py-3 text-sm text-gray-500">Loading the plots…</p>;
+  return (
+    <ul className="divide-y divide-gray-100">
+      {rows.map((r) => (
+        <li key={r.index} className="flex items-center gap-3 px-4 py-2 text-sm">
+          <span className="w-28 shrink-0 truncate font-medium text-gray-900">{r.ref}</span>
+          <span className={`w-44 shrink-0 ${word(DEFO, r.deforestation.status)[1]}`}>{word(DEFO, r.deforestation.status)[0]}</span>
+          <span className="min-w-0 flex-1"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</span>
+          <ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView} />
+        </li>
+      ))}
+      {!rows.length && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
+    </ul>
+  );
+}
+
+/** The upload's farms grouped by farmer: one row each, opening to every plot; one PDF and one CSV per farmer. */
+export function FarmersTab({ b, setErr, onView }) {
+  const [by, setBy] = useState('farmer');
+  const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
+  useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => {}); }, [b.id]);
+  const byLabel = (options.find((o) => o.id === by) || options[0]).label;
+  const [q, setQ] = useState('');
+  const [chip, setChip] = useState('');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [open, setOpen] = useState('');
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/farmers?page=${page}&size=50&q=${encodeURIComponent(q)}&filter=${chip}&by=${encodeURIComponent(by)}`, { quiet: true })
+    .then(setData).catch((e) => setErr(e.message)), [b.id, page, q, chip, by, setErr]);
+  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
+  useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 10000); return () => clearInterval(t); }, [b.status, load]);
+  const reset = (fn) => (v) => { fn(v); setPage(1); };
+  const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
+  const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: every plot`);
+  const csv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}`, `${slug(g.farmer)}_eudr.csv`).catch((x) => setErr(x.message));
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="relative block min-w-[14rem] max-w-md flex-1">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder={byLabel} />
+        </label>
+        {options.length > 1 && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">Group by
+            <select className={`${inputCls} w-auto`} value={by} onChange={(e) => { setOpen(''); reset(setBy)(e.target.value); }}>
+              {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {FARMER_CARDS.map(([id, label, hint, tone, key]) => (
+          <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
+            className={`rounded-xl border bg-white px-4 py-3 text-left ${chip === id ? 'border-green-700 ring-1 ring-green-700' : 'border-gray-200 hover:border-gray-300'}`}>
+            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[key]) : '—'}</span>
+            <span className="block text-xs text-gray-500">{hint}</span>
+          </button>
+        ))}
+      </div>
+      {!data ? <PageLoader /> : (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right">Ready</th><th>Issues</th><th className="!text-right">Report</th></tr></thead>
+            <tbody>
+              {data.data.map((g) => (
+                <Fragment key={g.farmer}>
+                  <tr className="cursor-pointer align-top" onClick={() => setOpen(open === g.farmer ? '' : g.farmer)}>
+                    <td className="font-semibold text-gray-900">
+                      <span className="inline-flex items-center gap-1.5">{open === g.farmer ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{g.farmer}</span>
+                      {g.files.length > 1 && <span className="block text-xs font-normal text-gray-500">{g.files.length} files</span>}
+                    </td>
+                    <td className="fi-num">{num(g.plots)}</td>
+                    <td className="fi-num">{g.area_ha}</td>
+                    <td className={`fi-num font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{num(g.ready)} of {num(g.plots)}</td>
+                    <td className="text-sm">
+                      {g.flagged ? <span className="block font-semibold text-red-700">{num(g.flagged)} flagged on the satellite</span> : null}
+                      {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k}</span>)}
+                      {!g.issues && <span className="text-gray-500">None</span>}
+                    </td>
+                    <td className="!py-1">
+                      <div className="flex justify-end gap-0.5">
+                        <button type="button" className={iconBtn} title="Read this farmer's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
+                        <button type="button" className={iconBtn} title="This farmer's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
+                      </div>
+                    </td>
+                  </tr>
+                  {open === g.farmer && <tr><td colSpan={6} className="!p-0 bg-gray-50"><FarmerPlots b={b} farmer={g.farmer} by={by} onView={onView} setErr={setErr} /></td></tr>}
+                </Fragment>
+              ))}
+              {!data.data.length && <tr><td colSpan={6} className="py-8 text-center text-gray-500">Nothing here.</td></tr>}
+            </tbody>
+          </table>
+          <Pager page={page} size={50} total={data.total} onPage={setPage} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── EU TRACES ──────────────────────────────────────────────────────────────────────────────────────────────────
+const HS = { cocoa: ['1801', 'Cocoa beans, whole or broken, raw or roasted'], coffee: ['0901', 'Coffee, not roasted'], rubber: ['4001', 'Natural rubber'],
+  oil_palm: ['1207', 'Palm nuts and kernels'], soya: ['1201', 'Soya beans'], cattle: ['0102', 'Live cattle'], wood: ['4403', 'Wood in the rough'] };
+const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'text-amber-800', SENDING: 'text-amber-800', REJECTED: 'text-red-700', failed: 'text-red-700', WITHDRAWN: 'text-gray-500' };
+
+/** File the due diligence statement of the upload's ready farms to EU TRACES, check first, then follow the EU's answer. */
+export function TracesPanel({ b, setErr }) {
+  const crop = String(b.crop || b.files?.[0]?.crop || 'cocoa').toLowerCase().replace(' ', '_');
+  const [hs, desc] = HS[crop] || ['', ''];
+  const legal = (b.options?.legality || 'none') !== 'none';
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ environment: 'acceptance', activity: 'EXPORT', internal_reference: (b.name || '').slice(0, 50), description: desc, hs_heading: hs,
+    commodity: crop, net_weight_kg: '', country_of_activity: '', comment: '', legality_checked_elsewhere: false });
+  const [check, setCheck] = useState(null);
+  const [busy, setBusy] = useState('');
+  const [list, setList] = useState(null);
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/dds`, { quiet: true }).then((r) => setList(r.data || [])).catch(() => setList([])), [b.id]);
+  useEffect(() => { load(); }, [load]);
+  // While the EU processes a statement, ask again every 30 seconds.
+  useEffect(() => {
+    if (!(list || []).some((d) => ['SUBMITTED', 'SENDING'].includes(d.status))) return undefined;
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [list, load]);
+  const set = (k) => (e) => { setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); setCheck(null); };
+  const run = async (dry) => {
+    setBusy(dry ? 'check' : 'file'); setErr('');
+    try {
+      const r = await serviceCall(`${B}/${b.id}/dds${dry ? '?dry_run=true' : ''}`, { method: 'POST', body: { ...form, net_weight_kg: form.net_weight_kg ? Number(form.net_weight_kg) : null } });
+      if (dry) setCheck(r); else { setOpen(false); setCheck(null); load(); }
+    } catch (e) { setErr(e.message); } finally { setBusy(''); }
+  };
+  return (
+    <Card className="p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-gray-900">EU TRACES</p>
+          <p className="text-sm text-gray-600">File the due diligence statement of the ready farms with your operator's own TRACES account (Account, EU TRACES). The operator stays responsible.</p>
+        </div>
+        {!open && <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
+      </div>
+      {open && (
+        <div className="space-y-3 rounded-xl bg-gray-50 p-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Where"><select className={inputCls} value={form.environment} onChange={set('environment')}><option value="acceptance">EU test system (no legal value)</option><option value="production">EU production</option></select></Field>
+            <Field label="Activity"><select className={inputCls} value={form.activity} onChange={set('activity')}><option>EXPORT</option><option>IMPORT</option><option>DOMESTIC</option></select></Field>
+            <Field label="Your reference"><input className={inputCls} maxLength={50} value={form.internal_reference} onChange={set('internal_reference')} /></Field>
+            <Field label="Goods (trade name and type)"><input className={inputCls} maxLength={150} value={form.description} onChange={set('description')} /></Field>
+            <Field label="HS heading"><input className={inputCls} value={form.hs_heading} onChange={set('hs_heading')} placeholder="e.g. 1801" /></Field>
+            <Field label="Net mass (kg)"><input className={inputCls} inputMode="decimal" value={form.net_weight_kg} onChange={set('net_weight_kg')} /></Field>
+            <Field label="EU country of activity (optional)"><input className={inputCls} maxLength={2} value={form.country_of_activity} onChange={set('country_of_activity')} placeholder="e.g. NL" /></Field>
+          </div>
+          {!legal && (
+            <label className="flex items-start gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="mt-1" checked={form.legality_checked_elsewhere} onChange={set('legality_checked_elsewhere')} />
+              Legality was not part of this upload: our organisation holds the legality evidence for these farms.
+            </label>
+          )}
+          {check && (check.ready
+            ? <p className="text-sm text-green-800">Ready to file: {num(check.farms)} ready farm{check.farms === 1 ? '' : 's'}{check.price_minor ? ` · ${naira(check.price_minor)} for the statement` : ''}.</p>
+            : <ul className="list-disc pl-5 text-sm text-red-700">{check.issues.slice(0, 8).map((i, n) => <li key={n}>{i.message}</li>)}</ul>)}
+          <div className="flex flex-wrap gap-2">
+            <SecondaryButton onClick={() => run(true)} disabled={!!busy}>{busy === 'check' ? 'Checking…' : 'Check first'}</SecondaryButton>
+            <PrimaryButton onClick={() => run(false)} disabled={!!busy || !check?.ready}>{busy === 'file' ? 'Filing…' : 'File to TRACES'}</PrimaryButton>
+            <SecondaryButton onClick={() => { setOpen(false); setCheck(null); }} disabled={!!busy}>Cancel</SecondaryButton>
+          </div>
+        </div>
+      )}
+      {(list || []).length > 0 && (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th>Filed</th><th>Where</th><th>Status</th><th>Reference number</th><th>Verification number</th><th className="!text-right">Farms</th></tr></thead>
+            <tbody>{list.map((d) => (
+              <tr key={d.id}>
+                <td className="whitespace-nowrap">{d.created_at.slice(0, 16).replace('T', ' ')}</td>
+                <td>{d.environment === 'production' ? 'EU production' : 'EU test system'}</td>
+                <td className={`font-semibold ${DDS_TONE[d.status] || 'text-gray-700'}`}>{d.status === 'SUBMITTED' ? 'Sent: waiting for the EU' : d.status}
+                  {d.rejection_reason && <span className="block text-xs font-normal text-red-700">{d.rejection_reason}</span>}
+                  {d.errors?.[0] && <span className="block text-xs font-normal text-red-700">{d.errors[0].message}</span>}</td>
+                <td className="font-mono">{d.reference_number || '–'}</td>
+                <td className="font-mono">{d.verification_number || '–'}</td>
+                <td className="fi-num">{num(d.plots?.length)}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}

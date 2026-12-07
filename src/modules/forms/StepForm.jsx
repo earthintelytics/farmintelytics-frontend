@@ -67,12 +67,12 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
     </div>
   );
 
-  if (!pages.length) return <div className="space-y-4">{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
+  if (!pages.length) return <div className="mx-auto w-full max-w-2xl space-y-4">{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
 
   if (summary) {
     const done = fields.filter((f) => !typeInfo(f.type).noAnswer && isShown(f, answers) && filled(answers[f.id]));
     return (
-      <div ref={top} className="space-y-5">
+      <div ref={top} className="mx-auto w-full max-w-2xl space-y-5">
         {head}
         <div>
           <h2 className="font-display text-xl font-semibold text-gray-900">Check and send</h2>
@@ -103,7 +103,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
 
   const answeredHere = page.items.filter((s) => filled(answers[s.field.id])).length;
   return (
-    <div ref={top} className="space-y-5">
+    <div ref={top} className="mx-auto w-full max-w-2xl space-y-5">
       {at === 0 && head}
       <div className="space-y-2">
         <div className="flex gap-1" aria-hidden="true">

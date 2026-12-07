@@ -16,7 +16,7 @@ import OrgDeveloperPage, { ACCOUNT_SUBPAGES } from './OrgDeveloperPage';
  * server refuses them too (/team). The old /settings and /developer addresses open here.
  */
 const WALLET = ['overview', 'transactions'];
-const API = ['keys', 'callback', 'start'];
+const API = ['keys', 'callback', 'traces', 'start'];
 const sub = (id, label) => ({ ...ACCOUNT_SUBPAGES.find((s) => s.id === id), ...(label ? { label } : {}) });
 
 const OrgAccountPage = ({ profile, onProfile }) => {

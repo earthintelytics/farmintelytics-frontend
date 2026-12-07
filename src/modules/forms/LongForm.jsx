@@ -65,7 +65,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
   });
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-2xl space-y-5">
       {rows}
       {footer}
       {error && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}

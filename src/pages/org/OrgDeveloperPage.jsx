@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowUpRight, BookOpen, Check, Coins, Copy, KeyRound, LayoutDashboard, ReceiptText, RefreshCw, Rocket, Terminal, Trash2, Webhook,
+  ArrowUpRight, BookOpen, Check, Coins, Copy, FileCheck2, KeyRound, LayoutDashboard, ReceiptText, RefreshCw, Rocket, Terminal, Trash2, Webhook,
 } from 'lucide-react';
 import { useLoader } from '../../components/page/useLoader';
 import InfoTip from '../../components/page/InfoTip';
 import { Button, Field, Note } from '../../farmintelytics-admin/components/ui';
 import { API_FIELD_HELP as H } from '../../components/page/apiHelpText';
-import { createApiKey, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStatement, revokeApiKey, rotateApiKey, saveWebhook } from '../../services/developerApi';
+import { createApiKey, deleteTraces, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStatement, fetchTraces, revokeApiKey, rotateApiKey, saveTraces, saveWebhook } from '../../services/developerApi';
 import { naira } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
@@ -25,6 +25,7 @@ const SUBPAGES = [
   { id: 'transactions', label: 'Transactions', icon: ReceiptText },
   { id: 'keys', label: 'API keys', icon: KeyRound },
   { id: 'callback', label: 'Callback', icon: Webhook },
+  { id: 'traces', label: 'EU TRACES', icon: FileCheck2 },
   { id: 'start', label: 'Get started', icon: Rocket },
 ];
 const KIND = { topup: 'Top-up', hold: 'Held for a check', release: 'Released', charge: 'Charged', refund: 'Refund', adjustment: 'Adjustment' };
@@ -85,6 +86,84 @@ function Statement({ entries }) {
 
 // The wallet and API sections, for the Account page's side menu (OrgAccountPage).
 export const ACCOUNT_SUBPAGES = SUBPAGES;
+
+const STATUS_TONE = { AVAILABLE: 'text-green-800', SUBMITTED: 'text-amber-800', REJECTED: 'text-red-700', failed: 'text-red-700', WITHDRAWN: 'text-gray-500' };
+
+/** EU TRACES: the operator's own credentials (the key is never shown back) and the statements filed through the API. */
+function TracesSection({ isAdmin }) {
+  const loader = useLoader(fetchTraces);
+  const confirm = useConfirm();
+  const [form, setForm] = useState({ environment: 'acceptance', username: '', auth_key: '', client_id: '', operator_access_identifier: '' });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const data = loader.data;
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const saved = (env) => (data?.accounts || []).find((a) => a.environment === env);
+  const save = async () => {
+    setBusy(true); setErr('');
+    try { await saveTraces(form); setForm({ ...form, auth_key: '' }); loader.reload(); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+  const remove = async (env) => {
+    if (!(await confirm(`Remove the ${env} TRACES credentials? Statements already filed stay, with their numbers.`, { typed: true, action: 'Remove' }))) return;
+    try { await deleteTraces(env); loader.reload(); } catch (e) { setErr(e.message); }
+  };
+  if (!data) return loader.error ? <Note tone="info">{loader.error}</Note> : <PageLoader />;
+  const current = saved(form.environment);
+  return (
+    <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-5">
+      <div>
+        <h2 className="font-display text-lg font-semibold flex items-center gap-2">EU TRACES <InfoTip text="File due diligence statements to the EU system through the API (POST /eudr/dds) with the operator's own TRACES web-service credentials. The operator stays responsible for the statement; FarmIntelytics delivers it." /></h2>
+        <p className="mt-1 text-sm text-gray-600">Use the credentials of a named person of the operator. Test on the EU acceptance system first: statements there have no legal value.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {['acceptance', 'production'].map((env) => {
+          const a = saved(env);
+          return (
+            <div key={env} className="rounded-xl border border-gray-200 p-4 text-sm">
+              <p className="font-semibold text-gray-900 capitalize">{env}</p>
+              {a ? (
+                <>
+                  <p className="mt-1 text-gray-700">{a.username} · client id {a.client_id}</p>
+                  <p className={`mt-1 ${a.last_test_ok ? 'text-green-800' : 'text-red-700'}`}>{a.last_test_ok ? 'Connection tested: works' : `Not working: ${a.last_error || 'not tested'}`}</p>
+                  {isAdmin && <button type="button" onClick={() => remove(env)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red-700"><Trash2 size={13} />Remove</button>}
+                </>
+              ) : <p className="mt-1 text-gray-500">No credentials yet.</p>}
+            </div>
+          );
+        })}
+      </div>
+      {isAdmin && (
+        <div className="space-y-3 rounded-xl bg-gray-50 p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Environment"><select className={inputCls} value={form.environment} onChange={set('environment')}><option value="acceptance">Acceptance (EU test system)</option><option value="production">Production</option></select></Field>
+            <Field label="Username"><input className={inputCls} value={form.username} onChange={set('username')} autoComplete="off" /></Field>
+            <Field label="Authentication key" help={current ? 'Leave empty to keep the saved key.' : 'Stored encrypted; never shown again.'}><input className={inputCls} type="password" value={form.auth_key} onChange={set('auth_key')} autoComplete="new-password" /></Field>
+            <Field label="Client id (WebServiceClientId)"><input className={inputCls} value={form.client_id} onChange={set('client_id')} autoComplete="off" /></Field>
+            <Field label="Operator access identifier" help="Only when one technical user files for several operators."><input className={inputCls} value={form.operator_access_identifier} onChange={set('operator_access_identifier')} maxLength={16} /></Field>
+          </div>
+          {err && <Note tone="error">{err}</Note>}
+          <Button disabled={busy || !form.username || !form.client_id || (!form.auth_key && !current)} onClick={save}>{busy ? 'Saving and testing…' : 'Save and test'}</Button>
+        </div>
+      )}
+      <div>
+        <p className="font-semibold text-gray-900">Statements filed</p>
+        {(data.statements || []).length ? (
+          <div className="mt-2 overflow-x-auto">
+            <table className="fi-table w-full text-sm">
+              <thead><tr><th>Filed</th><th>Your reference</th><th>Activity</th><th>Status</th><th>Reference number</th><th>Verification</th><th>Where</th></tr></thead>
+              <tbody>{data.statements.map((d) => (
+                <tr key={d.id}>
+                  <td className="whitespace-nowrap">{d.created_at.slice(0, 16).replace('T', ' ')}</td><td>{d.internal_reference || '–'}</td><td>{d.activity}</td>
+                  <td className={`font-semibold ${STATUS_TONE[d.status] || 'text-gray-700'}`}>{d.status}{d.rejection_reason ? `: ${d.rejection_reason}` : ''}</td>
+                  <td className="font-mono">{d.reference_number || '–'}</td><td className="font-mono">{d.verification_number || '–'}</td><td className="capitalize">{d.environment}</td>
+                </tr>))}</tbody>
+            </table>
+          </div>
+        ) : <p className="mt-1 text-sm text-gray-500">None yet. File with POST /eudr/dds; try ?dry_run=true first.</p>}
+      </div>
+    </section>
+  );
+}
 
 export default function OrgDeveloperPage({ profile, section, onSection }) {
   // Inside the Account page, the Account page's side menu picks the sub-page (`section`); there is no own title or menu.
@@ -281,6 +360,8 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
               </div>
             </section>
           )}
+
+          {page === 'traces' && <TracesSection isAdmin={isAdmin} />}
 
           {page === 'start' && (
             <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4 text-sm text-gray-700">
