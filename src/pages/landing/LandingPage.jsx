@@ -3,6 +3,7 @@ import HeroSection from './components/HeroSection';
 import PhotoStrip from './components/PhotoStrip';
 import LandingStory from './components/LandingStory';
 import LandingFooter from './components/LandingFooter';
+import LandingApp from './components/LandingApp';
 
 /** Public front page: the satellite hero, farm photos, the people it is for, how it flows, what it does, who uses it, the API.
  * The free EUDR check and the EUDR matrix are on /eudr (Read more on the EUDR card), not here.
@@ -13,6 +14,7 @@ const LandingPage = () => (
     <HeroSection />
     <PhotoStrip />
     <LandingStory />
+    <LandingApp />
     <LandingFooter />
   </div>
 );

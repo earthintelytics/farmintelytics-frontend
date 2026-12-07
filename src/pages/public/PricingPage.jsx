@@ -63,7 +63,7 @@ function CostCalculator({ plans }) {
         <Calculator size={22} className="shrink-0 text-[var(--brand-primary)]" />
         <div>
           <h3 className="font-display text-xl font-semibold text-gray-900">Work out your cost</h3>
-          <p className="text-sm text-gray-600">Tick the services you need and enter the hectares for each.</p>
+          <p className="text-sm text-gray-600">Tick the services you need and enter the hectares (or farms, for legality) for each.</p>
         </div>
       </div>
       <div className="mt-6 divide-y divide-gray-100 border-y border-gray-100">
@@ -74,7 +74,7 @@ function CostCalculator({ plans }) {
               <p className="font-semibold text-gray-900">{pl.title}</p>
               <p className="text-xs text-gray-500">{pl.price ? `${naira(pl.price)} ${pl.unit}` : 'Price on request'}</p>
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-600"><input className={inputCls} inputMode="decimal" value={ha[pl.key] ?? '50'} disabled={!pick[pl.key]} onChange={(e) => setHa({ ...ha, [pl.key]: e.target.value })} aria-label={`Hectares for ${pl.title}`} /> ha</label>
+            <label className="flex items-center gap-2 text-sm text-gray-600"><input className={inputCls} inputMode="decimal" value={ha[pl.key] ?? '50'} disabled={!pick[pl.key]} onChange={(e) => setHa({ ...ha, [pl.key]: e.target.value })} aria-label={`${pl.perFarm ? 'Farms' : 'Hectares'} for ${pl.title}`} /> {pl.perFarm ? 'farms' : 'ha'}</label>
             <p className={`col-span-3 sm:col-span-1 text-right font-display text-lg font-semibold tabular-nums ${pick[pl.key] ? 'text-gray-900' : 'text-gray-300'}`}>
               {pl.price ? `${naira(line(pl))}${pl.key === 'mon' ? ' a month' : ''}` : 'On request'}
             </p>
@@ -90,7 +90,7 @@ function CostCalculator({ plans }) {
         <div className="rounded-2xl bg-[#FBF8F1] border border-[#F0E9DA] p-5">
           <p className="text-sm text-gray-600">Once, from your wallet</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(once)}</p>
-          <p className="text-xs text-gray-500 mt-1">API checks, on the area really checked</p>
+          <p className="text-xs text-gray-500 mt-1">Checks on the area really checked; legality per farm</p>
         </div>
       </div>
       {onRequest.length > 0 && <p className="mt-3 text-xs text-gray-500">{onRequest.join(' and ')}: price on request, not in the totals.</p>}
@@ -108,6 +108,10 @@ export default function PricingPage() {
   const PRICE_PER_HA = eudr ? eudr.price_per_ha_minor / 100 : null;
   const SUIT_PER_HA = suit ? suit.price_per_ha_minor / 100 : null;
   const carbon = (prices.data?.data || []).find((p) => p.code === 'carbon-check');
+  // EUDR legality: per farm, less with the deforestation check (owner, 7 Dec 2026).
+  const legal = (prices.data?.data || []).find((p) => p.code === 'eudr-legality');
+  const LEGAL_PER_FARM = legal ? legal.price_per_farm_minor / 100 : null;
+  const LEGAL_BUNDLE = legal ? (legal.price_per_farm_with_deforestation_minor || legal.price_per_farm_minor) / 100 : null;
   const CARBON_PER_HA = carbon ? carbon.price_per_ha_minor / 100 : null;
   const RULES = rulesFor(PRICE_PER_HA, eudr?.test);
   // Crop monitoring: the monthly price per hectare, from the admin.
@@ -122,12 +126,15 @@ export default function PricingPage() {
       points: ['Every field watched from space, every few days', 'Crop health, water and weather advice', 'Alerts, reports and the field team app'] },
     { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'per hectare checked', who: 'In the app and by API',
       points: ['Boundaries, or GPS points for plots up to 4 ha', 'Forest in 2020, loss since, protected areas', 'Pass, review or fail, plus the EU GeoJSON file'] },
+    { key: 'legal', img: '/crops/cocoa.webp', title: 'EUDR legality', price: LEGAL_PER_FARM, perFarm: true,
+      unit: LEGAL_BUNDLE && LEGAL_BUNDLE !== LEGAL_PER_FARM ? `per farm (${naira(LEGAL_BUNDLE)} with the deforestation check)` : 'per farm', who: 'In the app, the field app and by API',
+      points: ['Land rights, workers, consent, tax and your own questions', 'Documents kept 5 years; your auditor reviews and signs', 'The final verdict and the due diligence report (PDF)'] },
     { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'per hectare checked', who: 'In the app and by API, before you plant',
       points: ['How well each plot suits the crop', 'What limits it: rain, soil, slope, heat', 'A PDF report with every check'] },
     { key: 'carbon', img: '/crops/hero/estimator.webp', title: 'Carbon estimate', price: CARBON_PER_HA, unit: 'per hectare checked', who: 'By API, for planning and ESG',
       points: ['Biomass, root and soil carbon (top 30 cm)', 'Sources and limits in every answer', 'A planning estimate, not a carbon credit'] },
     // Any other API plan the admin publishes (for example a crop monitoring API) shows here with its own name.
-    ...(prices.data?.data || []).filter((p) => !['eudr-check', 'suitability-check', 'carbon-check'].includes(p.code)).map((p) => ({
+    ...(prices.data?.data || []).filter((p) => !['eudr-check', 'eudr-legality', 'suitability-check', 'carbon-check'].includes(p.code)).map((p) => ({
       key: p.code, img: '/crops/field_logs.webp', title: p.name, price: p.price_per_ha_minor / 100, unit: `per ${p.unit || 'hectare'}`, who: 'By API',
       points: ['Through the FarmIntelytics API', 'From your prepaid wallet', 'Test keys included'] })),
   ];

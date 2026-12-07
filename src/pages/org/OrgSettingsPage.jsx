@@ -1,10 +1,11 @@
 import { useSearchParams } from 'react-router-dom';
-import { Building2, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { Building2, ShieldCheck, Smartphone, UserRound, Users } from 'lucide-react';
 import { licensedServices } from './orgProfile';
 import OrganisationCard from './settings/OrganisationCard';
 import TeamCard from './settings/TeamCard';
 import PasswordCard from './settings/PasswordCard';
 import RolesCard from './settings/RolesCard';
+import AppCard from './settings/AppCard';
 import OrgDeveloperPage, { ACCOUNT_SUBPAGES } from './OrgDeveloperPage';
 
 /**
@@ -34,6 +35,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
       { id: 'organisation', label: 'Organisation', icon: Building2 },
       isAdmin && { id: 'team', label: 'Team', icon: Users },
       { id: 'roles', label: 'Roles and access', icon: ShieldCheck },
+      { id: 'app', label: 'FarmIntelytics app', icon: Smartphone },
     ].filter(Boolean) },
   ].filter(Boolean);
   const all = groups.flatMap((g) => g.items);
@@ -73,6 +75,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
           {current.id === 'organisation' && <OrganisationCard profile={profile} services={services} canEdit={isAdmin} onLogo={(logoVersion) => onProfile({ ...profile, logoVersion })} />}
           {current.id === 'team' && isAdmin && <TeamCard profile={profile} services={services} canEdit />}
           {current.id === 'roles' && <RolesCard profile={profile} isAdmin={isAdmin} />}
+          {current.id === 'app' && <AppCard profile={profile} canEdit={isAdmin} />}
         </div>
       </div>
     </>

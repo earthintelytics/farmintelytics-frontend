@@ -19,7 +19,7 @@ const SERVICES = [
   { img: '/crops/finance.webp', title: 'Carbon accounting', text: 'How much carbon your land holds and how it has changed, with clear reports for buyers, banks and ESG reporting.', where: 'Platform and API', more: '/carbon' },
   { img: '/crops/field_logs.webp', title: 'Farmer groups', text: 'Keep every member, their plots and field visits in one place for the whole co-operative.', where: 'Platform and app', more: '/farmer-groups' },
   { img: '/crops/oil_palm.webp', title: 'Oil palm harvest (FFB)', text: 'Every bunch counted on the phone, checked nine ways, approved and paid, block by block.', where: 'Platform and FFB Counter app', more: '/ffb' },
-  { img: '/crops/advisor.webp', title: 'FarmIntelytics Buddy app', text: 'The phone app for the people in the field: ask the farm advisor, see alerts and where to walk.', where: 'Android app', more: '/app' },
+  { img: '/crops/advisor.webp', title: 'FarmIntelytics app', text: 'One phone app for the field: FarmBuddy (the farm advisor), the EUDR field agent and Plantation360, with one sign-in.', where: 'Android app', more: '/app' },
 ];
 
 export default function ServicesPage() {

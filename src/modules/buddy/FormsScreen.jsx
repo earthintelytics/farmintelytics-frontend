@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CloudOff, MapPin, RefreshCw, Search } from 'lucide-react';
 import StepForm from '../forms/StepForm';
-import { fetchLegalityForm, fetchLegalityKnown } from '../../services/formsApi';
+import { fetchForms, fetchLegalityForm, fetchLegalityKnown } from '../../services/formsApi';
 import { fetchParcels } from '../../services/smallholderApi';
 import { flush, keep, readCache, waiting, writeCache } from '../forms/offlineQueue';
 import { btnLine, inputBox, main, muted, rowButton } from './ui';
@@ -12,8 +12,30 @@ import { btnLine, inputBox, main, muted, rowButton } from './ui';
 const slim = (geo) => (geo?.features || []).map((f) => f.properties).filter(Boolean)
   .map((p) => ({ id: p.id, member_name: p.member_name, group_name: p.group_name, crop: p.crop, area_ha: p.area_ha }));
 
+// The forms the organisation turned on for the app (Settings, FarmIntelytics app); all of them until it chooses.
+const inApp = () => { try { return JSON.parse(localStorage.getItem('fi_app') || 'null')?.forms || null; } catch { return null; } };
+
+/** Any other form (for example member registration): filled one question per screen, kept on the phone, sent later. */
+function OtherForm({ form, onBack, onSaved }) {
+  const [answers, setAnswers] = useState({});
+  const save = async (final) => {
+    await keep({ formId: form.id, parcelId: null, label: form.title, answers: final });
+    onSaved(`Saved: ${form.title}.`);
+  };
+  return (
+    <div className="px-4 py-4 space-y-4">
+      <button type="button" className={`${btnLine} !px-3`} onClick={onBack}><ArrowLeft size={16} />Forms</button>
+      <p className={`text-[15px] font-semibold ${main}`}>{form.title}</p>
+      <StepForm fields={form.fields || []} answers={answers} onChange={setAnswers} onSubmit={save} submitLabel="Save" />
+    </div>
+  );
+}
+
 export default function FormsScreen() {
   const [cached] = useState(readCache);
+  const [others, setOthers] = useState(cached.others || []);
+  const [other, setOther] = useState(null);
+  const [legal, setLegal] = useState(false);
   const [form, setForm] = useState(cached.form || null);
   const [parcels, setParcels] = useState(cached.parcels || []);
   const [find, setFind] = useState('');
@@ -38,6 +60,11 @@ export default function FormsScreen() {
     Promise.all([fetchLegalityForm(), fetchParcels()])
       .then(([f, geo]) => { const list = slim(geo); setForm(f); setParcels(list); writeCache({ form: f, parcels: list }); })
       .catch(() => {});
+    fetchForms().then((list) => {
+      const on = inApp();
+      const rest = (Array.isArray(list) ? list : []).filter((f) => f.purpose !== 'legality' && (!on || on.includes(f.id)));
+      setOthers(rest); writeCache({ others: rest });
+    }).catch(() => {});
     countWaiting().then(send);
     window.addEventListener('online', send);
     return () => window.removeEventListener('online', send);
@@ -64,6 +91,29 @@ export default function FormsScreen() {
     </div>
   );
 
+  if (other) return <OtherForm form={other} onBack={() => setOther(null)} onSaved={(n) => { setOther(null); setNote(n); countWaiting().then(send); }} />;
+  const legalOn = !form || !inApp() || inApp().includes(form.id);
+  if (!legal && others.length > 0) {
+    return (
+      <div className="px-4 py-4 space-y-4">
+        <div>
+          <h1 className={`text-xl font-semibold ${main}`}>Forms</h1>
+          <p className={`text-sm ${muted} mt-1`}>Works without signal: what you save is sent when the signal is back.</p>
+        </div>
+        {status}
+        {note && <p className={`text-sm ${main}`}>{note}</p>}
+        <ul className="space-y-2">
+          {legalOn && <li><button type="button" className={rowButton} onClick={() => setLegal(true)}><MapPin size={18} className="shrink-0 text-[var(--brand-primary)]" />
+            <span className={`text-[15px] font-medium ${main}`}>Legality form (a member's parcel)</span></button></li>}
+          {others.map((f) => (
+            <li key={f.id}><button type="button" className={rowButton} onClick={() => setOther(f)}><MapPin size={18} className="shrink-0 text-[var(--brand-primary)]" />
+              <span className={`text-[15px] font-medium ${main}`}>{f.title}</span></button></li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   if (parcel && form) {
     return (
       <div className="px-4 py-4 space-y-4">
@@ -78,6 +128,7 @@ export default function FormsScreen() {
   const rows = parcels.filter((p) => !find || `${p.member_name} ${p.group_name} ${p.id}`.toLowerCase().includes(find.toLowerCase()));
   return (
     <div className="px-4 py-4 space-y-4">
+      {others.length > 0 && <button type="button" className={`${btnLine} !px-3`} onClick={() => setLegal(false)}><ArrowLeft size={16} />Forms</button>}
       <div>
         <h1 className={`text-xl font-semibold ${main}`}>Legality form</h1>
         <p className={`text-sm ${muted} mt-1`}>Choose the farmer's parcel. Works without signal: the answers are sent when the signal is back.</p>

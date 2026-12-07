@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
-import { ArrowRight, Bell, Download, Languages, LogIn, MapPin, Mic, ShieldCheck, Volume2 } from 'lucide-react';
+import { ArrowRight, Bell, CloudOff, Download, LayoutGrid, Leaf, LogIn, Mic, ShieldCheck, Volume2 } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { appHref, useBuddyApp } from '../landing/components/useBuddyApp';
 
 /**
- * /app: FarmIntelytics Buddy, the farmers' phone app, explained before it is downloaded: what it does, how to install
+ * /app: FarmIntelytics, the phone app that holds the field apps (FarmBuddy, the EUDR field agent, Plantation360), explained
+ * before it is downloaded: what it does, how to install
  * it, and the file's facts (version, size, date, SHA-256). The file is the one published on this server
  * (/downloads/farm-buddy.json); without it the page says the app is not available here yet. The phone on the page
  * is a drawing with an example conversation, not a screenshot of anyone's farm.
  */
 const FEATURES = [
-  { icon: Mic, title: 'Ask by voice', text: 'Tap the microphone, ask your question, check the words and send. No typing needed.' },
-  { icon: Volume2, title: 'Hear the answer', text: 'Answers are read aloud, so you can listen as you walk the field.' },
-  { icon: Bell, title: 'Alerts you can hear', text: 'When a block needs a visit, an alert reaches your phone and can be read aloud.' },
-  { icon: MapPin, title: 'Go straight to the problem', text: 'Directions on your phone lead you to the weak patch the satellite found.' },
-  { icon: LogIn, title: 'Same sign-in', text: 'Use the same details as the FarmIntelytics portal. Your organisation sets who can use it.' },
-  { icon: Languages, title: 'Your language', text: 'English and Pidgin by voice. Where the phone has no Hausa, Yoruba or Igbo voice, the app says so and shows the text.' },
+  { icon: LayoutGrid, title: 'One app, all your field apps', text: 'Open FarmIntelytics and choose the app you need. Only the apps your organisation has are shown.' },
+  { icon: LogIn, title: 'Your organisation code', text: 'Enter your organisation code, then sign in with your FarmIntelytics details. Stay signed in for 30 days.' },
+  { icon: Mic, title: 'FarmBuddy: ask by voice', text: 'Ask about your farm by voice and hear the answer; alerts when a block needs a visit, and the way to the spot.' },
+  { icon: ShieldCheck, title: 'EUDR field agent', text: 'Fill the legality form farm by farm, and visit the farms the satellite flagged with a photo and the GPS position.' },
+  { icon: Leaf, title: 'Plantation360', text: 'Fresh fruit bunches counted block by block at harvest.' },
+  { icon: CloudOff, title: 'Works without signal', text: 'Field work is kept on the phone and sent when the signal is back. English and Pidgin by voice.' },
 ];
 
 const STEPS = [
   ['Download', 'Open this page on your Android phone and tap Download for Android.'],
   ['Allow the install', 'Open the downloaded file. If the phone asks, allow installs from your browser, for this file only.'],
-  ['Install and sign in', 'Tap Install, open FarmIntelytics Buddy, and sign in with your FarmIntelytics details.'],
+  ['Install and sign in', 'Tap Install, open FarmIntelytics, enter your organisation code and sign in with your FarmIntelytics details.'],
 ];
 
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(0)} MB` : '');
@@ -37,7 +38,7 @@ function Phone() {
       <div className="rounded-[1.5rem] overflow-hidden bg-[#F5FAF3]">
         <div className="flex items-center gap-2 bg-white px-4 py-3 border-b border-[#E3EFDF]">
           <img src="/farmintelytics-mark.png" alt="" className="h-7 w-7" />
-          <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics Buddy</p><p className="text-[11px] text-gray-500">Farm advisor</p></div>
+          <div><p className="text-sm font-semibold text-gray-900">FarmBuddy</p><p className="text-[11px] text-gray-500">Farm advisor, in FarmIntelytics</p></div>
         </div>
         <div className="space-y-3 px-3 py-4 min-h-[330px]">
           <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[var(--brand-primary)] px-3 py-2 text-[13px] text-white">Which block should I visit first this week?</div>
@@ -77,10 +78,10 @@ export default function AppPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-center">
           <div>
             <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">The phone app for the people in the field</p>
-            <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">FarmIntelytics Buddy</h1>
+            <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">FarmIntelytics</h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-xl">
-              Ask about your farm by voice, hear the answer, get alerts when a block needs you, and walk straight to the spot.
-              Everything FarmIntelytics sees from space, in your pocket.
+              One app with your field apps inside: FarmBuddy to ask about your farm by voice, the EUDR field agent for legality
+              forms and ground visits, and Plantation360 for the harvest. Sign in once with your organisation code.
             </p>
             {app ? (
               <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">

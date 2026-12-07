@@ -39,7 +39,7 @@ const NOTES = [
 const STEPS = [
   ['1. Start a batch and add your files', 'In EUDR checks, New batch. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
   ['2. Check the locations', 'Free: every farm against the EU location rules, with every refused farm and why, and a farm sent twice in two files kept once. Download the verification report.'],
-  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality, or both. Legality once for the whole batch, once per file, or farm by farm later; the form is our questions plus your own.'],
+  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality once for the whole batch, once per file, or farm by farm later; the form is our questions plus your own.'],
   ['4. Work through the farms', "The batch's Farms list shows each farm's deforestation, legality and verdict, with filters (needs legality, flagged, not ready, ready). Open a farm to answer its form; its report is there as PDF, JSON or CSV. Flagged farms are confirmed in Ground check."],
 ];
 const LAYERS = [

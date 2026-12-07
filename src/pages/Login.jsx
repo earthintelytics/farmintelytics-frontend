@@ -69,6 +69,9 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
           if (Array.isArray(config?.allowed_crops)) localStorage.setItem('fi_allowed_crops', JSON.stringify(config.allowed_crops));
           if (Array.isArray(config?.map_center)) localStorage.setItem('fi_map_center', JSON.stringify(config.map_center));
           localStorage.setItem('fi_has_logo', config?.has_logo ? '1' : '0');
+          // The FarmIntelytics phone app: the apps and forms the organisation turned on (Settings, FarmIntelytics app).
+          if (config?.app && Array.isArray(config.app.apps)) localStorage.setItem('fi_app', JSON.stringify(config.app));
+          else localStorage.removeItem('fi_app');
           if (config?.max_accounts != null) localStorage.setItem('fi_max_accounts', String(config.max_accounts));
           else localStorage.removeItem('fi_max_accounts');
         } catch {

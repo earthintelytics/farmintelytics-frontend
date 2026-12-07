@@ -56,13 +56,15 @@ export default function AppsHome() {
     return <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 px-5"><OrgCode /></div>;
   }
   const mods = profile.modules;
+  // What the organisation turned on in Settings, FarmIntelytics app (all of its apps until it chooses).
+  const turnedOn = (() => { try { return JSON.parse(localStorage.getItem('fi_app') || 'null')?.apps || null; } catch { return null; } })();
   const apps = [
     { id: 'buddy', show: true, icon: MessageCircle, name: 'FarmBuddy', text: 'Ask the farm advisor by voice or text; alerts and where to walk.', open: () => navigate('/buddy') },
     { id: 'eudr', show: has(mods, ['smallholder-eudr', 'eudr-check']), icon: ShieldCheck, name: 'EUDR field agent',
       text: 'Legality forms farm by farm and ground visits to flagged farms, without signal.', open: () => navigate('/buddy/eudr') },
     { id: 'ffb', show: has(mods, ['ffb-counter']), icon: Leaf, name: 'Plantation360', text: 'Fresh fruit bunches counted block by block at harvest.',
       open: () => openPlantation(navigate, profile.tenant) },
-  ].filter((a) => a.show);
+  ].filter((a) => a.show && (!turnedOn || turnedOn.includes(a.id)));
   const signOut = () => {
     clearTenantSession();
     navigate('/apps', { replace: true });

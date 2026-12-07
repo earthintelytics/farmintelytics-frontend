@@ -355,6 +355,12 @@ const MODES = [
 function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
   const q = b.summary?.quote;
   const short = choice.deforestation && q && q.balance_minor < q.cost_minor;
+  // Legality is paid per farm, for the whole batch when it runs (less with the deforestation check).
+  const lp = b.legality_price;
+  const farms = b.summary?.valid || 0;
+  const perFarm = lp ? (choice.deforestation ? lp.per_farm_with_deforestation_minor : lp.per_farm_minor) : 0;
+  const legalCost = choice.legality !== 'none' ? perFarm * farms : 0;
+  const legalShort = !!lp && legalCost > lp.balance_minor;
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <label className="flex items-start gap-3 text-sm text-gray-700">
@@ -366,7 +372,8 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
       <div className="space-y-2">
         <label className="flex items-start gap-3 text-sm text-gray-700">
           <input type="checkbox" className="mt-1 accent-green-700" checked={choice.legality !== 'none'} onChange={(e) => setChoice({ ...choice, legality: e.target.checked ? 'batch' : 'none' })} />
-          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Our questions plus your own; your third-party auditor reviews and signs." /> Free: land rights, workers, consent, tax, and your own questions.</span>
+          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Our questions plus your own; your third-party auditor reviews and signs." /> Land rights, workers, consent, tax, and your own questions.
+            {lp ? <> <span className="font-semibold">{naira(perFarm)} a farm</span>{choice.deforestation ? ' with the deforestation check' : ` (${naira(lp.per_farm_with_deforestation_minor)} with the deforestation check)`}, paid once for the {num(farms)} farms when the batch runs{choice.legality !== 'none' ? <>: <span className="font-semibold">{naira(legalCost)}</span></> : ''}.</> : null}</span>
         </label>
         {choice.legality !== 'none' && (
           <div className="ml-7 grid gap-2 sm:grid-cols-3">
@@ -381,7 +388,8 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
       </div>
       <div className="flex justify-between gap-3">
         <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>
-        <PrimaryButton onClick={onNext} disabled={!choice.deforestation && choice.legality === 'none'}>
+        {legalShort && <p className="text-sm text-amber-900">The balance ({naira(lp.balance_minor)}) does not cover legality for these farms ({naira(legalCost)}): top up first, by bank transfer quoting the payment reference under Account.</p>}
+        <PrimaryButton onClick={onNext} disabled={(!choice.deforestation && choice.legality === 'none') || legalShort}>
           {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the batch'}
         </PrimaryButton>
       </div>

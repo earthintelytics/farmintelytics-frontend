@@ -22,6 +22,8 @@ export const EUDR_QA = [
     'In the batch, Farms: each farm has its report as PDF (the verdict, then its due diligence report with the documents), JSON and CSV. The batch has its own CSV of every farm (your own questions as extra columns; they never change the verdict), a summary PDF and the file for the EU system.'],
   ['Legality once for the batch, per file or per farm?',
     'Once for the batch when every farm shares the same documents and practices; once per file when each file is a different group; farm by farm when they differ. You can still change any single farm later, from its row.'],
+  ['What does legality cost?',
+    'Legality is paid once per farm, from the same wallet as the deforestation check: one price for a farm on its own and a lower one when the farm has the deforestation check too (both on the Pricing page). It covers the questions, the documents kept 5 years, your auditor’s review and signature, and the report. The deforestation check is paid by the hectare. Checking a file against the EU location rules stays free.'],
   ['A reviewer rejected an answer. What now?',
     'The reason is shown in red on that question, in the summary and in the report. Change the answer or add the missing document; a changed answer goes back to the reviewer.'],
   ['Can I delete what I uploaded?',

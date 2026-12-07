@@ -36,7 +36,7 @@ const EUDR_FAQS = [
   ],
   [
     'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
-    'The 1,000-plot default is a per-batch plot count, not a hectare cap, so a single 10,000+ ha estate polygon works in one request. The EU TRACES system itself caps any single submission at 25 MB and 10,000 plots, so very large portfolios must always be split into compliant batches. We default to 1,000 plots per batch so runs stay fast and resumable; per-request limits can be raised up to 10,000 plots per plan, and 5,000–50,000+ plot portfolios run smoothly in parallel batches via the API with dedicated workers for enterprise accounts.',
+    'In the portal, send it all as one batch: up to 20 files and 50,000 farms (CSV or GeoJSON, points, polygons or multipolygons). FarmIntelytics checks it in parts of 1,000 behind the scenes, two at a time, so you see one batch with one name, its farms, its reports and the file for the EU system. A 10,000+ ha estate polygon is one farm, not a hectare cap. Through the API, a request takes up to 1,000 plots by default (up to 10,000 per plan); the EU information system itself caps one submission at 25 MB and 10,000 plots.',
   ],
   [
     'Do you link lots and shipments to their plots?',
