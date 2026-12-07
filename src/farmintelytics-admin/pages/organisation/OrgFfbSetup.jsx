@@ -11,6 +11,7 @@ import { ADMIN_API_BASE } from '../../../services/apiBase';
 import { Button, Field, Note } from '../../components/ui';
 import { useConfirm } from '../../../components/ConfirmProvider';
 import { inputCls } from '../../components/formHelpers';
+import { PageLoader } from '../../../components/page/PageKit';
 
 const ffbAdminBase = ADMIN_API_BASE.replace(/\/admin\/?$/, '/admin/ffb');
 
@@ -225,7 +226,7 @@ const OrgFfbSetup = ({ org }) => {
     [org.schema_name, boundaryData?.plot_count, boundaryData?.cell_count, showPlatforms],
   );
 
-  if (loading) return <p className="text-sm text-gray-500">Loading FFB configuration…</p>;
+  if (loading) return <PageLoader label="Loading FFB configuration…" />;
   if (!settings) return <p className="text-sm text-red-600">{err || 'Could not load FFB settings.'}</p>;
 
   return (

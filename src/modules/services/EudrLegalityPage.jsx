@@ -10,7 +10,7 @@ import { ArrowLeft, ArrowRight, Check, Download, FileText, PenLine, RotateCcw, S
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { redirectToTenantSignIn } from '../../services/session';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, StatusPill } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, StatusPill, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { useConfirm } from '../../components/ConfirmProvider';
 import LegalityBulkImport from './LegalityBulkImport';
@@ -241,7 +241,7 @@ export function Assessment({ id, uploadJob, onBack }) {
   // The organisation's own questions (uploads only); map fields are not asked, the plots come from the file.
   const own = useMemo(() => (a?.own_fields || []).filter((f) => !typeInfo(f.type).geo), [a]);
   const ownCount = own.filter((f) => f.type !== 'section').length;
-  if (!a) return err ? <ErrorNote message={err} /> : <p className="text-sm text-gray-500">Loading…</p>;
+  if (!a) return err ? <ErrorNote message={err} /> : <PageLoader />;
   const locked = a.status === 'signed';
   const readOnly = locked || a.can_answer === false;   // the auditor reviews; staff answer
   const saved = (out) => setA((prev) => ({ ...prev, ...out, can_review: prev?.can_review, can_answer: prev?.can_answer }));
@@ -414,7 +414,7 @@ export default function EudrLegalityPage({ embedded = false }) {
 
   return (
     <div className={embedded ? 'space-y-8' : 'p-4 sm:p-10 space-y-8'}>
-      {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload are answered in the list of uploaded plots.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are a draft, not yet reviewed by counsel." />}
+      {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload are answered in the list of uploaded plots.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are taken from the requirements of the EUDR itself (Article 2(40))." />}
       {err && <ErrorNote message={err} />}
       {data && data.can_answer === false && (
         <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>
@@ -436,7 +436,7 @@ export default function EudrLegalityPage({ embedded = false }) {
       {bulk && data?.can_answer !== false && <LegalityBulkImport onDone={load} />}
       <section className="space-y-3">
         <h3 className="text-lg font-bold text-gray-900">Assessments</h3>
-        {!data ? <p className="text-sm text-gray-500">Loading…</p> : data.assessments.length === 0 ? <EmptyState title="No assessment yet" text="Start one above for a plot or a member parcel." /> : (
+        {!data ? <PageLoader /> : data.assessments.length === 0 ? <EmptyState title="No assessment yet" text="Start one above for a plot or a member parcel." /> : (
           <Card className="overflow-x-auto">
             <table className="w-full text-sm"><tbody className="divide-y divide-gray-100">
               {data.assessments.map((r) => (

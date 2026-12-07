@@ -6,6 +6,7 @@ import StepForm from './StepForm';
 import { validateAnswers } from './fieldTypes';
 import { submissionBody, draftable as draftAnswers } from './submission';
 import { consentText, consentRecord } from './consent';
+import { PageLoader } from '../../components/page/PageKit';
 
 const draftKey = (token) => `fi_form_draft:${token}`;
 const readDraft = (token) => { try { return JSON.parse(localStorage.getItem(draftKey(token)) || '{}'); } catch { return {}; } };
@@ -62,7 +63,7 @@ const PublicFormPage = () => {
     </div>
   );
 
-  if (state === 'loading') return shell(<p className="text-sm text-gray-500">Loading the form…</p>);
+  if (state === 'loading') return shell(<PageLoader label="Loading the form…" />);
   if (state === 'closed') return shell(<Message title="This form is closed" text="The organisation that sent it is no longer collecting answers." />);
   if (state === 'missing') return shell(<Message title="Form not found" text="Check the link with the organisation that sent it." />);
   if (state === 'sent') return shell(<Message title="Thank you" text="Your answers were sent. The organisation will review them." />);

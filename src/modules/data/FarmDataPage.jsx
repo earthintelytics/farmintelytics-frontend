@@ -4,6 +4,7 @@ import { fetchDatasets, validateRows, commitRows, saveMapping, NotConnectedError
 import { useConfirm } from '../../components/ConfirmProvider';
 import { DATASET_DEFINITIONS, scopeKeys, datasetsForScope, scopedDatasets } from './datasetDefinitions';
 import { parseCsv, suggestMapping, applyMapping, checkRows, templateCsv, buildFieldIndex } from './tabular';
+import { PageLoader } from '../../components/page/PageKit';
 
 /**
  * Settings → Farm data. The client answers the open questions its pages need
@@ -386,7 +387,7 @@ function UploadsTab({ dataset }) {
     setBusy(null);
   };
   if (err) return <p className="text-sm text-red-700">{err}</p>;
-  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!rows) return <PageLoader />;
   if (!rows.length) return <p className="text-sm text-gray-600">Nothing uploaded for this dataset yet.</p>;
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-200">

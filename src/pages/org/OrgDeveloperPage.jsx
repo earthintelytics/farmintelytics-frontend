@@ -10,6 +10,7 @@ import { createApiKey, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStat
 import { naira } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
+import { PageLoader } from '../../components/page/PageKit';
 
 /**
  * The wallet and API part of the Account page (/org/<tenant>/account, OrgSettingsPage), which picks the sub-page;
@@ -128,7 +129,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
     try { await fn(); setHook(null); loader.reload(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
 
-  if (!data) return loader.error ? <Note tone="info">{loader.error}</Note> : <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data) return loader.error ? <Note tone="info">{loader.error}</Note> : <PageLoader />;
 
   const product = data.products?.[0];
   const used = product?.test_used || { requests: 0, hectares: 0 };
@@ -233,7 +234,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
                   ))}
                 </div>
               )}
-              {statement ? <Statement entries={statement.entries} /> : <p className="text-sm text-gray-500">Loading…</p>}
+              {statement ? <Statement entries={statement.entries} /> : <PageLoader />}
             </section>
           )}
 

@@ -5,6 +5,7 @@ import { Button, Note } from '../../components/ui';
 import { inputCls } from '../../components/formHelpers';
 import { fetchSubscriptionEstimate, updateSubscriptionPrice } from '../../../services/adminApi';
 import { naira } from '../../../utils/money';
+import { PageLoader } from '../../../components/page/PageKit';
 
 /**
  * The organisation's monthly crop-monitoring subscription, priced by size: each estate's mapped hectares (from its
@@ -18,7 +19,7 @@ export default function OrgSubscription({ org }) {
   const [draft, setDraft] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  if (!d) return loader.error ? <Note tone="error">{loader.error}</Note> : <p className="text-sm text-gray-500">Loading…</p>;
+  if (!d) return loader.error ? <Note tone="error">{loader.error}</Note> : <PageLoader />;
   const price = draft ?? String(d.price_per_ha_month_minor / 100);
   const save = async () => {
     const v = Math.round(Number(price) * 100);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { fetchCompanies, fetchSuitabilityRuns } from '../../services/suitabilityApi';
 import { HERO_PLACEHOLDERS } from '../../constants/heroPlaceholders';
-import { PrimaryButton, NotConnectedNote, ErrorNote, EmptyState } from '../../components/page/PageKit';
+import { PrimaryButton, NotConnectedNote, ErrorNote, EmptyState, PageLoader } from '../../components/page/PageKit';
 import { useLoader } from '../../components/page/useLoader';
 import { CROPS } from './suitabilityLabels';
 import RunWizard from './pages/RunWizard';
@@ -63,7 +63,7 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
     if (companies.state === 'error') return <ErrorNote message={companies.error} onRetry={companies.reload} />;
     const runsState = runsLoader.state === 'not_connected' ? <NotConnectedNote what="Suitability analyses" />
       : runsLoader.state === 'error' ? <ErrorNote message={runsLoader.error} onRetry={reload} />
-        : runsLoader.state === 'loading' ? <p className="text-sm text-gray-500">Loading analyses…</p> : null;
+        : runsLoader.state === 'loading' ? <PageLoader label="Loading analyses…" /> : null;
 
     if (crop) {
       return (

@@ -4,6 +4,7 @@ import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { tenantKey } from '../../services/session';
 import AdvisorChat from '../../components/ai/AdvisorChat';
+import { PageLoader } from '../../components/page/PageKit';
 
 /**
  * Farm advisor: a phone-first expert for this one farm. Ask questions (answers come only from this
@@ -123,7 +124,7 @@ function AdvisoriesTab({ onAsk }) {
           <button type="button" onClick={load} aria-label="Refresh" className="p-2 rounded-lg text-gray-500 hover:bg-gray-100"><RefreshCw size={18} /></button>
         </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
-        {feed === null ? <p className="text-sm text-gray-500">Loading…</p> : ordered.length === 0 ? (
+        {feed === null ? <PageLoader /> : ordered.length === 0 ? (
           <div className="rounded-xl border border-gray-200 p-5">
             <p className="text-sm font-medium">Nothing needs attention right now.</p>
             <p className="text-sm text-gray-500 mt-1">Advisories appear here when a satellite run finds a problem in a block.</p>
@@ -307,7 +308,7 @@ function ReportsTab({ onAsk }) {
 
         <div>
           <h3 className="text-sm font-semibold text-gray-900 mb-2">Earlier reports</h3>
-          {list === null ? <p className="text-sm text-gray-500">Loading…</p> : list.length === 0 ? (
+          {list === null ? <PageLoader /> : list.length === 0 ? (
             <p className="text-sm text-gray-500">No reports yet.</p>
           ) : (
             <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">

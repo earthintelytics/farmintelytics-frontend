@@ -43,6 +43,7 @@ import { SignInDialog, Locked } from './SignIn';
 import { gwonFetch, gwonMe, gwonSignOut } from './gwonApi';
 import { DroughtIndices, ClimateFutures, People, Compare, Scenarios } from './AnalyticsPages';
 import './gwon-theme.css';
+import { PageLoader } from '../../components/page/PageKit';
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Home },
@@ -623,7 +624,7 @@ export default function GwonPortal() {
           {tab === 'monitor' && page === 'drought' && (
             <>
               <Title title="Drought" tip="How this season's rain compares with a normal season (the 2015-2024 mean), and how long the dry spells were. ERA5 at one point inside each state, so read it as that point's rain, not the whole state's." text="This year against ten years, for each frontline state.">{stateSelect}</Title>
-              {!sa ? <p className="text-sm text-gray-500">Loading the series…</p> : (
+              {!sa ? <PageLoader label="Loading the series…" /> : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <Kpi tone="teal" label={`Rain so far in ${sa.year}`} value={`${fmt(sa.cumulative.now[sa.cumulative.now.length - 1])} mm`} sub={`to ${sa.until}`} tip="Rain from 1 January to the latest day of data." />
@@ -646,7 +647,7 @@ export default function GwonPortal() {
           {tab === 'monitor' && page === 'water' && (
             <>
               <Title title="Water stress" tip="Whether plants get the water the air takes from them: rain minus reference evaporation (FAO-56 ET0), the year's aridity (rain / ET0), hot days and topsoil moisture. ERA5 at one point inside each state." text="Where and when new plantings run short of water.">{stateSelect}</Title>
-              {!sa ? <p className="text-sm text-gray-500">Loading the series…</p> : (
+              {!sa ? <PageLoader label="Loading the series…" /> : (
                 <>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     {card(`Rain minus evaporation each month, ${aState}`, 'Below zero: the air takes more water than the rain gives; plants live on what is in the soil. The dry months of the frontline are deeply negative.', <MonthVsMean rows={sa.monthly} value="balance" unit="mm" year={sa.year} />)}
@@ -664,7 +665,7 @@ export default function GwonPortal() {
           {tab === 'monitor' && page === 'landuse' && (
             <>
               <Title title="Land use change" tip="Hectares of each land type every year, from ESA's Climate Change Initiative land cover (300 m, annual), the land-cover input of the Great Green Wall's first core indicator. Each pixel counts its true area." text="What covers the land in each frontline state, year by year since 2000.">{stateSelect}</Title>
-              {!landOf ? <p className="text-sm text-gray-500">Loading the land-use series…</p> : (() => {
+              {!landOf ? <PageLoader label="Loading the land-use series…" /> : (() => {
                 const ys = land.years.filter((y) => landOf[y] && inYears(y));
                 if (ys.length < 1) return <p className="text-sm text-gray-600">No land-cover year in the years chosen in the filter: ESA land cover runs {land.years[0]} to {land.years[land.years.length - 1]}.</p>;
                 const first = ys[0], last = ys[ys.length - 1];
@@ -705,7 +706,7 @@ export default function GwonPortal() {
                 text="This year against last year, month by month.">
               </Title>
               {climateErr && <p className="text-sm text-amber-800">{climateErr}</p>}
-              {!climate ? <p className="text-sm text-gray-500">Loading the climate figures…</p> : (
+              {!climate ? <PageLoader label="Loading the climate figures…" /> : (
                 <>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-2">

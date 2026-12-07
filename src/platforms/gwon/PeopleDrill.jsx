@@ -9,6 +9,7 @@ import { ChevronRight } from 'lucide-react';
 import InfoTip from '../../components/page/InfoTip';
 import Choropleth from './Choropleth';
 import { CsvButton } from './csv';
+import { PageLoader } from '../../components/page/PageKit';
 
 const fmt = (n, d = 0) => (n == null || !Number.isFinite(n) ? '—' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: d }));
 const RAMP = ['#E8F5EE', '#A9D9BF', '#5DB487', '#1F8A57', '#0E5A38'];
@@ -64,7 +65,7 @@ export default function PeopleDrill({ scope, adminFile, lga, ward, lgaList, ward
           <CsvButton name={`people-${scope}-${lga || 'lgas'}`} rows={rows.map((r) => ({ [level === 'ward' ? 'ward' : 'lga']: r.name, population_2020: r.population_2020, area_km2: Math.round(r.area_km2 * 10) / 10, people_per_km2: r.density == null ? null : Math.round(r.density), people_displaced: r.idps }))} />
         </div>
       </div>
-      {!d || !shapes ? <p className="text-sm text-gray-500">Loading the {level === 'ward' ? 'wards' : 'LGAs'}…</p> : (
+      {!d || !shapes ? <PageLoader label={`Loading the {level === 'ward' ? 'wards' : 'LGAs'}…`} /> : (
         <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4">
           <div>
             <Choropleth states={shapes} nameOf={nameOf} dark={dark} picked={level === 'ward' ? ward : lga} height={420}

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Copy, Check, Download, MapPin, TrendingDown, Waves } from 'lucide-react';
 import { fetchScoutingSpots, downloadScoutingGpx } from '../../../../../services/organizationMonitorApi';
+import { PageLoader } from '../../../../../components/page/PageKit';
 
 const STRENGTH = { strong: 'Likely', possible: 'Possible' };
 const nice = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -39,7 +40,7 @@ export default function WhereToWalk({ data, error, onSelect, tenant, unitLabel =
   const [downloading, setDownloading] = useState(false);
   const one = unitLabel === 'blocks' ? 'block' : unitLabel.replace(/s$/, '');
   if (error) return <p className="text-sm text-gray-500">Where to walk could not be loaded.</p>;
-  if (!data) return <p className="text-sm text-gray-500">Loading where to walk…</p>;
+  if (!data) return <PageLoader label="Loading where to walk…" />;
   const spots = data.spots || [];
   if (!data.images?.length) {
     return <p className="text-sm text-gray-500">Where to walk appears after the next monitoring run.</p>;

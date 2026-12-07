@@ -11,7 +11,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileJson, FileSp
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { useConfirm } from '../../components/ConfirmProvider';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping } from '../data/tabular';
 import { fetchLegalityForm } from '../../services/formsApi';
@@ -148,7 +148,7 @@ function Home({ onOpen }) {
         text="Send your farms as a batch: one file or many (CSV of GPS points, GeoJSON of points, polygons or multipolygons), from one record to tens of thousands. Each batch is checked against the EU location rules, then for deforestation and legality, and gives every farm its verdict and report."
         actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
       {err && <ErrorNote message={err} />}
-      {!rows ? <p className="text-sm text-gray-500">Loading…</p> : rows.length === 0 ? (
+      {!rows ? <PageLoader /> : rows.length === 0 ? (
         <EmptyState title="No batch yet" text="Start a batch, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
       ) : (
         <div className="fi-table-wrap">
@@ -412,7 +412,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         </div>
       )}
       {err && <ErrorNote message={err} />}
-      {!fields ? <p className="text-sm text-gray-500">Loading the form…</p> : (
+      {!fields ? <PageLoader label="Loading the form…" /> : (
         <div className="max-w-3xl">
           <LongForm key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
             onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the batch" />
@@ -464,7 +464,13 @@ function Setup({ b, setB, onRan }) {
 
 // ── A batch at work ───────────────────────────────────────────────────────────────────────────────────────────
 
-const CHIPS = [['', 'All'], ['needs_legality', 'Needs legality'], ['flagged', 'Flagged'], ['not_ready', 'Not ready'], ['ready', 'Ready']];
+// The cards are the filters: one place shows the numbers and narrows the list.
+const CARDS = [
+  ['', 'Farms', 'Every farm of the batch', 'text-gray-900'],
+  ['ready', 'Ready', 'Every layer passes', 'text-[var(--brand-primary-dark)]'],
+  ['flagged', 'Flagged', 'Check on the ground', 'text-red-700'],
+  ['needs_legality', 'Needs legality', 'Questions to answer or fix', 'text-amber-800'],
+];
 
 function FarmPanel({ b, farm, onClose, onSaved }) {
   const [form, setForm] = useState(null);
@@ -503,7 +509,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
           </div>
           {v && <p className="text-sm font-semibold text-gray-900">Saved. {v.summary}</p>}
           {err && <ErrorNote message={err} />}
-          {!form ? (!err && <p className="text-sm text-gray-500">Loading the form…</p>) : (
+          {!form ? (!err && <PageLoader label="Loading the form…" />) : (
             <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
               submitting={busy} submitLabel="Save the answers" readOnly={!form.can_answer} />
           )}
@@ -525,6 +531,11 @@ function FarmsTab({ b, setErr }) {
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 8000); return () => clearInterval(t); }, [b.status, load]);
   const reset = (fn) => (v) => { fn(v); setPage(1); };
+  // Only what the batch was sent for: the deforestation check, legality, or both.
+  const defo = b.options?.deforestation !== false;
+  const legal = (b.options?.legality || 'none') !== 'none';
+  const cards = CARDS.filter(([id]) => (id !== 'flagged' || defo) && (id !== 'needs_legality' || legal));
+  const heads = ['Farmer', 'Plot', 'File', ...(defo ? ['Deforestation'] : []), ...(legal ? ['Legality'] : []), 'Verdict'];
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -538,31 +549,33 @@ function FarmsTab({ b, setErr }) {
           </select>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {CHIPS.map(([id, label]) => (
-          <button key={id} type="button" onClick={() => reset(setChip)(id)}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${chip === id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'}`}>
-            {label} <span className={chip === id ? 'text-green-100' : 'text-gray-400'}>{num(data?.counts?.[id || 'all'])}</span>
+      <div className={`grid grid-cols-2 gap-3 ${cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        {cards.map(([id, label, hint, tone]) => (
+          <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
+            className={`rounded-xl border bg-white px-4 py-3 text-left ${chip === id ? 'border-green-700 ring-1 ring-green-700' : 'border-gray-200 hover:border-gray-300'}`}>
+            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[id || 'all']) : '—'}</span>
+            <span className="block text-xs text-gray-500">{hint}</span>
           </button>
         ))}
       </div>
-      {!data ? <p className="text-sm text-gray-500">Loading…</p> : (
+      {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>Farmer</th><th>Plot</th><th>File</th><th>Deforestation</th><th>Legality</th><th>Verdict</th><th className="!text-right">Report</th></tr></thead>
+            <thead><tr>{heads.map((x) => <th key={x}>{x}</th>)}<th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((r) => (
                 <tr key={r.index} className="cursor-pointer align-top" onClick={() => setFarm(r)}>
                   <td className="font-semibold text-gray-900">{r.farmer || '—'}</td>
                   <td className="text-gray-700">{r.ref}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>
-                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>
+                  {defo && <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
+                  {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
                   <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} /></td>
                 </tr>
               ))}
-              {!data.data.length && <tr><td colSpan={7} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
+              {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
             </tbody>
           </table>
           <Pager page={page} size={50} total={data.total} onPage={setPage} />
@@ -620,7 +633,7 @@ function GroundTab({ b, setErr }) {
   const [picked, setPicked] = useState(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=50`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, setErr]);
   useEffect(() => { load(); }, [load]);
-  if (!data) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data) return <PageLoader />;
   if (!data.total) return <EmptyState title="Nothing flagged" text="Farms the satellite marks 'needs review' or 'deforestation found' are checked on the ground here." />;
   const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha });
   return (
@@ -658,9 +671,9 @@ function Workspace({ b, reload, note }) {
             <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.progress?.farms)} farms · {b.status_word}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />Batch CSV</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/summary.pdf`, `eudr_batch_${slug(b.name)}.pdf`)}><FileText size={15} />Batch PDF</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />File for the EU system</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/summary.pdf`, `eudr_batch_${slug(b.name)}.pdf`)}><FileText size={15} />PDF</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />CSV</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
           </div>
         </div>
         <Progress b={b} />
@@ -669,7 +682,7 @@ function Workspace({ b, reload, note }) {
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
       <nav className="flex gap-8 border-b border-gray-200">
-        {[['farms', 'Farms'], ['files', 'Files'], ['ground', 'Ground check']].map(([id, label]) => (
+        {[['farms', 'Farms'], ['files', 'Files'], ...(b.options?.deforestation !== false ? [['ground', 'Ground check']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
@@ -692,7 +705,7 @@ function Batch({ id, onBack }) {
     <div className="p-4 sm:p-10 space-y-6">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All batches</button>
       {err && <ErrorNote message={err} />}
-      {!b ? (!err && <p className="text-sm text-gray-500">Loading…</p>) : setup ? (
+      {!b ? (!err && <PageLoader />) : setup ? (
         <>
           <PageHeader title={b.name || 'New batch'} text="Add your files, check them against the EU location rules, choose the checks, and answer the legality form if you want it once for many farms." />
           <Setup b={b} setB={setB} onRan={(n) => { setNote(n); load(); }} />

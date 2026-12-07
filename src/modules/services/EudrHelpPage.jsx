@@ -20,7 +20,7 @@ const COVERED = [
 ];
 const NOT_COVERED = [
   ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it: each plot’s result and its due diligence report.'],
-  ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are a draft not yet reviewed by counsel.'],
+  ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are taken from the requirements of the EUDR itself (Article 2(40)).'],
   ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (in the batch, Ground check).'],
 ];
 const PASSPORT = [

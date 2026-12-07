@@ -21,6 +21,7 @@ import {
 } from '../../services/adminApi';
 import { Tabs } from '../components/ui';
 import SecretInput from '../components/SecretInput';
+import { PageLoader } from '../../components/page/PageKit';
 
 const inputCls =
   'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-green-600 transition-colors';
@@ -206,7 +207,7 @@ export default function Integrations() {
     return (
       <div className="max-w-5xl mx-auto px-6 py-12 flex flex-col items-center justify-center space-y-3">
         <Loader2 className="w-8 h-8 animate-spin text-green-600" />
-        <p className="text-sm text-gray-500">Loading integration settings...</p>
+        <PageLoader label="Loading integration settings..." />
       </div>
     );
   }

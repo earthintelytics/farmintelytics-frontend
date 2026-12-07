@@ -4,7 +4,7 @@
  * started lands here, and its map opens only when it is ready (owner, 3 Dec 2026). Backend: GET /suitability/tasks.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Card, EmptyState, ErrorNote, StatusPill } from '../../../components/page/PageKit';
+import { Card, EmptyState, ErrorNote, StatusPill, PageLoader } from '../../../components/page/PageKit';
 import { fetchSuitabilityTasks } from '../../../services/suitabilityApi';
 import { cropName } from '../suitabilityLabels';
 
@@ -23,7 +23,7 @@ export default function SuitabilityTasks({ onOpen, highlight }) {
   }, [load]);
 
   if (err && !data) return <ErrorNote message={err} onRetry={load} />;
-  if (!data) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data) return <PageLoader />;
   if (!data.tasks.length) return <EmptyState title="No analysis running" text="Analyses you start appear here with their progress, then open when they finish." />;
   return (
     <div className="space-y-3">

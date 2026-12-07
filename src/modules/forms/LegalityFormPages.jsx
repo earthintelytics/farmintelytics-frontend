@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Copy, Download, Link2, MessageCircle, PenLine, Smartphone } from 'lucide-react';
 import { addEntry, createLink, createParcelLinks, fetchLegalityForm, fetchLegalityKnown } from '../../services/formsApi';
 import { fetchParcels } from '../../services/smallholderApi';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import StepForm from './StepForm';
 import { submissionBody } from './submission';
@@ -53,7 +53,7 @@ export function LegalityFill({ parcelId, onBack, onDone }) {
   return (
     <div className="space-y-4 max-w-lg">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:underline"><ArrowLeft size={15} />All parcels</button>
-      {!form ? (err ? <ErrorNote message={err} /> : <p className="text-sm text-gray-500">Loading…</p>) : (
+      {!form ? (err ? <ErrorNote message={err} /> : <PageLoader />) : (
         <Card className="p-5">
           <StepForm fields={form.fields} answers={answers} onChange={setAnswers} known={known} parcel={parcel}
             onSubmit={send} submitting={sending} submitLabel="Save answers" error={err} />
@@ -126,7 +126,7 @@ export function LegalityCollect({ embedded = false }) {
         <Field label="Find a parcel"><input className={inputCls} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Farmer, parcel, crop or group" /></Field>
         <SecondaryButton onClick={allLinks} disabled={busy || !form || !(parcels || []).length}><Download size={15} />{busy ? 'Making links…' : 'A link for every parcel (CSV)'}</SecondaryButton>
       </div>
-      {!parcels ? <p className="text-sm text-gray-500">Loading…</p> : rows.length === 0 ? <EmptyState title="No parcels" text="Register members and their parcels first (Members and parcels)." /> : (
+      {!parcels ? <PageLoader /> : rows.length === 0 ? <EmptyState title="No parcels" text="Register members and their parcels first (Members and parcels)." /> : (
         <Card className="overflow-x-auto">
           <table className="w-full text-sm"><tbody className="divide-y divide-gray-100">
             {rows.slice(0, 500).map((p) => (

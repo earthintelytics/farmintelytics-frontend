@@ -5,6 +5,7 @@ import { Button } from '../../components/ui';
 import { inputCls } from '../../components/formHelpers';
 import { fetchServicePeriods, updateServicePeriod } from '../../../services/adminApi';
 import { SERVICE_GROUPS } from '../../../constants/servicePhotos';
+import { PageLoader } from '../../../components/page/PageKit';
 
 /**
  * When each switched-on service runs for this organisation, and how it is paid: first and last day, and
@@ -34,7 +35,7 @@ export default function OrgServicePeriods({ org }) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <p className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">Service dates and billing <InfoTip text="When each switched-on service runs for this organisation and how it is paid. Outside its dates, or paused, a service does not open for the organisation. Leave the dates empty for no limit." /></p>
-      {rows.state === 'loading' ? <p className="text-sm text-gray-500">Loading…</p> : !data.length ? <p className="text-sm text-gray-500">Switch a service on below first.</p> : (
+      {rows.state === 'loading' ? <PageLoader /> : !data.length ? <p className="text-sm text-gray-500">Switch a service on below first.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-gray-500"><tr><th className="py-2 pr-3">Service</th><th className="py-2 pr-3">From</th><th className="py-2 pr-3">Until</th><th className="py-2 pr-3">Billing</th><th className="py-2 pr-3">Now</th><th /></tr></thead>

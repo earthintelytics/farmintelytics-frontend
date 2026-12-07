@@ -9,7 +9,7 @@ import { Camera, Check, FileText, MapPin, RefreshCw } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { useLoader, inputCls } from '../../components/page/useLoader';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 
 const TABS = [['open', 'To review'], ['cleared', 'Cleared on the ground'], ['excluded', 'Excluded']];
 const SAT = { review: 'Needs review', fail: 'Deforestation found' };
@@ -237,7 +237,7 @@ export default function EudrReviewPage({ embedded = false }) {
           </button>
         ))}
       </nav>
-      {state === 'loading' && <p className="text-sm text-gray-500">Loading…</p>}
+      {state === 'loading' && <PageLoader />}
       {state !== 'loading' && rows.length === 0 && (
         <EmptyState title={tab === 'open' ? 'Nothing to review' : 'None yet'}
           text={tab === 'open' ? 'Plots the deforestation check marks "needs review" or "deforestation found" appear here.' : ''} />

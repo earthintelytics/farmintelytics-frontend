@@ -10,7 +10,7 @@ import { serviceCall } from '../../services/serviceClient';
 import InfoTip from './InfoTip';
 import { API_BASE } from '../../services/apiBase';
 import { useLoader, inputCls } from '../../components/page/useLoader';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 
 const COMMODITIES = [['cocoa', 'Cocoa'], ['oil_palm', 'Oil palm'], ['coffee', 'Coffee'], ['rubber', 'Rubber'], ['soya', 'Soya'], ['wood', 'Wood'], ['cattle', 'Cattle']];
 const SAT = { pass: 'Passed', review: 'Needs review', fail: 'Deforestation found', not_checked: 'Not checked' };
@@ -144,7 +144,7 @@ function LotDetail({ id, onBack, onEdit }) {
   const load = useCallback(() => serviceCall(`/eudr/lots/${id}`), [id]);
   const { state, data, error, reload } = useLoader(load);
   const [err, setErr] = useState('');
-  if (state === 'loading') return <p className="text-sm text-gray-500">Loading…</p>;
+  if (state === 'loading') return <PageLoader />;
   if (state === 'error') return <ErrorNote message={error} onRetry={reload} />;
   const lot = data;
   return (
@@ -207,7 +207,7 @@ export default function EudrLotsPage() {
       {mode.view === 'list' && (
         <>
           {state === 'error' && <ErrorNote message={error} onRetry={reload} />}
-          {state === 'loading' && <p className="text-sm text-gray-500">Loading…</p>}
+          {state === 'loading' && <PageLoader />}
           {state === 'ready' && lots.length === 0 && <EmptyState title="No lots yet" text="Record a lot to link its produce to the plots it came from." />}
           {lots.length > 0 && (
             <div className="fi-table-wrap">

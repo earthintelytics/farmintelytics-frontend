@@ -6,6 +6,14 @@
 import { useModalHelp } from './ModalHelp';
 
 
+/** A page (or a panel) still loading: a spinner in the centre with what is loading under it (owner, 7 Dec 2026). */
+export const PageLoader = ({ label = 'Loading…' }) => (
+  <div role="status" aria-live="polite" className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 text-sm text-gray-500">
+    <span aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-[3px] border-gray-200 border-t-green-700" />
+    <span>{label}</span>
+  </div>
+);
+
 export const PageHeader = ({ title, text, actions }) => (
   <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
     <div>

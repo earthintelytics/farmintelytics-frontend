@@ -11,6 +11,7 @@ import { CsvButton } from './csv';
 import { gwonFetch } from './gwonApi';
 import { API_BASE } from '../../services/apiBase';
 import { useConfirm } from '../../components/ConfirmProvider';
+import { PageLoader } from '../../components/page/PageKit';
 
 const fmt = (n, d = 0) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: d }));
 
@@ -75,7 +76,7 @@ export function Slm({ scope, aState, series, land, inYears }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-2">
           <p className="text-sm font-semibold flex items-center gap-1.5">Kinds of cropland, {aState}, each year <InfoTip text={crop ? `${crop.source}: the cropland classes of the ESA land cover maps (rainfed herbaceous crops, tree and shrub crops, irrigated crops, and the two crop and natural vegetation mosaics). Crop species are not in these maps.` : 'ESA CCI land cover'} /></p>
-          {!byYear ? <p className="text-sm text-gray-500">Loading the cropland series…</p> : ys.length ? (
+          {!byYear ? <PageLoader label="Loading the cropland series…" /> : ys.length ? (
             <SeriesChart series={crop.types.map((t) => ({ name: t, color: crop.colors[t], points: ys.map((y) => [y, (byYear[y]?.[t] || 0) / 1000]) }))} unit="thousand ha" digits={0} csvName={`cropland-kinds-${scope}`} xLabel="year" height={260} />
           ) : <p className="text-sm text-gray-600">No land-cover year in the years chosen (2000 to 2020).</p>}
         </div>
@@ -143,7 +144,7 @@ export function Programmes({ signedIn, canEdit, onSignIn, stateNames }) {
           <div className="flex gap-2"><button type="button" onClick={save} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#007248] text-white text-sm font-semibold"><Check size={15} /> Save</button><button type="button" onClick={() => { setEdit(null); setErr(''); }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700"><X size={15} /> Cancel</button></div>
         </div>
       )}
-      {pub == null ? <p className="text-sm text-gray-500">Loading…</p> : !rows.length ? (
+      {pub == null ? <PageLoader /> : !rows.length ? (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600">No programme indicators are published yet. {canEdit ? 'Add the first one above.' : 'The Agency publishes them here, each with its source.'}</div>
       ) : groups.map((g) => (
         <section key={g} className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">

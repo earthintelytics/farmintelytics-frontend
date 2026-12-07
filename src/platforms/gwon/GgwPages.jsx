@@ -10,6 +10,7 @@ import Choropleth from './Choropleth';
 import { StateBars } from './Charts';
 import { CsvButton } from './csv';
 import { API_BASE } from '../../services/apiBase';
+import { PageLoader } from '../../components/page/PageKit';
 
 const fmt = (n, d = 0) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: d }));
 function useFile(url) {
@@ -29,7 +30,7 @@ export function Gender({ scope, aState }) {
   const socio = useFile('/gwon-data/socioeconomic.json');
   const [prog, setProg] = useState(null);
   useEffect(() => { fetch(`${API_BASE}/public/platforms/gwon/programmes`).then((r) => r.json()).then((j) => setProg(j.data || [])).catch(() => setProg([])); }, []);
-  if (!socio) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!socio) return <PageLoader />;
   const st = socio.states;
   const names = scope === 'all' ? Object.keys(st) : [scope];
   const sum = (f) => names.reduce((s, n) => s + (f(st[n]) || 0), 0);
@@ -67,7 +68,7 @@ export function Gender({ scope, aState }) {
         </Card>
       </div>
       <Card title="Gender and youth in the programmes" tip="The indicators the Agency publishes about women, girls, youth or gender (Reports, Programmes). The Great Green Wall Accelerator asks for results counted by sex where they can be.">
-        {prog == null ? <p className="text-sm text-gray-500">Loading…</p> : genderInd.length ? (
+        {prog == null ? <PageLoader /> : genderInd.length ? (
           <ul className="divide-y divide-gray-100">{genderInd.map((r) => <li key={r.id} className="py-2 text-sm"><span className="font-semibold">{r.programme}: {r.indicator}</span> · {fmt(r.achieved)} {r.unit}{r.target != null ? ` of ${fmt(r.target)}` : ''}{r.year ? ` (${r.year})` : ''} <span className="text-xs text-gray-500">· {r.source}</span></li>)}</ul>
         ) : <p className="text-sm text-gray-600">No gender figures are published yet. When the Agency publishes an indicator about women, girls, youth or gender in Programmes (for example "women in nursery groups"), it shows here.</p>}
       </Card>
@@ -109,7 +110,7 @@ export function Resilience({ scope, frontline, dark, series, land, onScope }) {
     const wt = PARTS.reduce((a, [k]) => a + Number(w[k]), 0) || 1;
     return rows.map((r) => { const risk = PARTS.reduce((a, [k]) => a + sc[k](r[k]) * Number(w[k]), 0) / wt; return { ...r, risk: Math.round(risk * 100), resilience: Math.round((1 - risk) * 100) }; }).sort((a, b) => a.resilience - b.resilience);
   }, [rows, w]);
-  if (!scored.length) return <p className="text-sm text-gray-500">Loading the figures…</p>;
+  if (!scored.length) return <PageLoader label="Loading the figures…" />;
   const RAMP = ['#B42318', '#EA580C', '#FBBF24', '#A9D9BF', '#1F8A57'];
   const col = (s) => { const r = scored.find((x) => x.state === s); return r ? RAMP[Math.min(4, Math.floor(r.resilience / 20))] : '#E5E7EB'; };
   const pick = scope !== 'all' ? scored.find((r) => r.state === scope) : null;
