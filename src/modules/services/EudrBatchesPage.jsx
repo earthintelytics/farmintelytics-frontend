@@ -7,7 +7,7 @@
  * The same layout whatever the size: everything is paged and worked out on the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Download, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
@@ -179,26 +179,62 @@ function Home({ onOpen }) {
 // ── New batch, step by step ───────────────────────────────────────────────────────────────────────────────────
 
 const STEPS = ['Add files', 'Check locations', 'Choose checks', 'Legality form'];
+const STEP_TEXT = ['CSV or GeoJSON, one file or many', 'The EU rules, free', 'Deforestation and legality', 'Once for many farms'];
 
+/** The four steps: numbers joined by a line, what each is for, ticks when done; on a phone, "Step 2 of 4" and a bar. */
 function Stepper({ at, onStep, reached }) {
   return (
-    <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      {STEPS.map((s, i) => (
-        <li key={s}>
-          <button type="button" disabled={i > reached} onClick={() => onStep(i)}
-            className={`w-full flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold disabled:opacity-50 ${i === at ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 bg-white text-gray-700'}`}>
-            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${i < at ? 'bg-green-700 text-white' : i === at ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-600'}`}>{i < at ? <Check size={13} /> : i + 1}</span>{s}
-          </button>
-        </li>
-      ))}
-    </ol>
+    <nav aria-label="Steps of the upload">
+      <div className="sm:hidden">
+        <p className="text-xs font-semibold text-gray-500">Step {at + 1} of {STEPS.length}</p>
+        <p className="text-base font-semibold text-gray-900">{STEPS[at]}</p>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-green-700 transition-all" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} /></div>
+      </div>
+      <ol className="hidden sm:flex sm:items-start">
+        {STEPS.map((s, i) => {
+          const done = i < at;
+          const here = i === at;
+          return (
+            <li key={s} className="flex flex-1 items-start last:flex-none">
+              <button type="button" disabled={i > reached} onClick={() => onStep(i)} aria-current={here ? 'step' : undefined}
+                className="group flex min-w-0 items-start gap-3 text-left disabled:cursor-not-allowed">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors ${done ? 'bg-green-700 text-white' : here ? 'bg-green-700 text-white ring-4 ring-green-100' : 'border border-gray-300 bg-white text-gray-500'}`}>
+                  {done ? <Check size={15} /> : i + 1}
+                </span>
+                <span className="min-w-0 pt-0.5">
+                  <span className={`block text-sm font-semibold ${here ? 'text-gray-900' : done ? 'text-gray-800 group-hover:text-green-800' : 'text-gray-500'}`}>{s}</span>
+                  <span className="block text-xs text-gray-500">{STEP_TEXT[i]}</span>
+                </span>
+              </button>
+              {i < STEPS.length - 1 && <span className={`mx-3 mt-4 h-0.5 flex-1 rounded-full ${i < at ? 'bg-green-700' : 'bg-gray-200'}`} aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
+
+/** The bar at the bottom of every step: back on the left, what is needed and the next step on the right. */
+function StepBar({ back, hint, children }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+      <div className="flex flex-wrap items-center gap-2">{back}</div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {hint && <p className="text-sm text-amber-800">{hint}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const KIND_ICON = { csv: FileSpreadsheet, geojson: FileJson };
 
 function FilesStep({ b, setB, onNext, setErr }) {
   const [sending, setSending] = useState([]);
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [open, setOpen] = useState('');
   const input = useRef(null);
   const add = async (list) => {
     const files = [...list];
@@ -234,7 +270,13 @@ function FilesStep({ b, setB, onNext, setErr }) {
     try { setB(await serviceCall(`${B}/${b.id}/check`, { method: 'POST', quiet: true })); onNext(); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
-  const unmatched = (b.files || []).filter((f) => f.kind === 'csv' && !(f.mapping?.latitude && f.mapping?.longitude));
+  const files = b.files || [];
+  const matched = (f) => f.kind !== 'csv' || (f.mapping?.latitude && f.mapping?.longitude);
+  const unmatched = files.filter((f) => !matched(f));
+  const rows = files.reduce((n, f) => n + (f.rows || 0), 0);
+  const pending = sending.filter((s) => s.state !== 'done');
+  const hint = !files.length ? 'Add at least one file.'
+    : unmatched.length ? `Match the latitude and longitude columns of ${unmatched.length === 1 ? unmatched[0].name : `${unmatched.length} files`}.` : '';
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -245,104 +287,164 @@ function FilesStep({ b, setB, onNext, setErr }) {
       </div>
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={`rounded-xl border-2 border-dashed px-6 py-8 text-center ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50'}`}>
-        <FileUp size={24} className="mx-auto text-gray-500" />
-        <p className="mt-2 text-sm font-semibold text-gray-900">Drop your files here, or <button type="button" onClick={() => input.current?.click()} className="text-green-800 underline">choose them</button></p>
-        <p className="mt-1 text-xs text-gray-500">CSV of GPS points, or GeoJSON of points, polygons or multipolygons. Up to {b.limits?.files} files and {num(b.limits?.farms)} farms an upload, 25 MB a file.</p>
+        className={`rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
+        <p className="mt-3 text-base font-semibold text-gray-900">Drop your files here</p>
+        <p className="text-sm text-gray-600">or <button type="button" onClick={() => input.current?.click()} className="font-semibold text-green-800 underline underline-offset-2">choose them from your computer</button></p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
+          <span className="rounded-full bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">CSV · GPS points</span>
+          <span className="rounded-full bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">GeoJSON · points, polygons, multipolygons</span>
+        </div>
+        <p className="mt-2 text-xs text-gray-500">Up to {b.limits?.files} files and {num(b.limits?.farms)} farms an upload, 25 MB a file.</p>
         <input ref={input} type="file" multiple accept=".csv,.geojson,.json" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-        <p className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+        <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
           <span className="font-semibold uppercase tracking-wide text-gray-500">Templates</span>
           <button type="button" onClick={() => saveBlob('eudr_points_template.csv', CSV_TEMPLATE, 'text/csv')} className="font-semibold text-green-800 hover:underline">CSV (GPS points)</button>
           <button type="button" onClick={() => saveBlob('eudr_points_template.geojson', GEOJSON_POINT_TEMPLATE, 'application/geo+json')} className="font-semibold text-green-800 hover:underline">GeoJSON (points)</button>
           <button type="button" onClick={() => saveBlob('eudr_polygons_template.geojson', GEOJSON_POLYGON_TEMPLATE, 'application/geo+json')} className="font-semibold text-green-800 hover:underline">GeoJSON (polygons)</button>
         </p>
       </div>
-      {sending.some((s) => s.state !== 'done') && (
-        <ul className="space-y-1 text-sm">
-          {sending.filter((s) => s.state !== 'done').map((s) => <li key={s.name} className={s.state === 'error' ? 'text-red-700' : 'text-gray-600'}>{s.name}: {s.state === 'error' ? s.why : s.state === 'sending' ? 'sending…' : 'waiting'}</li>)}
+      {pending.length > 0 && (
+        <ul className="space-y-1.5">
+          {pending.map((s) => (
+            <li key={s.name} className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm ${s.state === 'error' ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'}`}>
+              <span className="min-w-0 truncate font-medium text-gray-900">{s.name}</span>
+              <span className={`shrink-0 ${s.state === 'error' ? 'text-red-700' : 'text-gray-500'}`}>{s.state === 'error' ? `Not added: ${s.why}` : s.state === 'sending' ? 'Uploading…' : 'Waiting'}</span>
+            </li>
+          ))}
         </ul>
       )}
-      {(b.files || []).length > 0 && (
-        <div className="fi-table-wrap">
-          <table className="fi-table">
-            <thead><tr><th>File</th><th>Kind</th><th className="!text-right">Rows</th><th>Columns</th><th /></tr></thead>
-            <tbody>
-              {b.files.map((f) => (
-                <tr key={f.id}>
-                  <td className="font-semibold text-gray-900">{f.name}</td>
-                  <td className="text-gray-600 uppercase text-xs">{f.kind}</td>
-                  <td className="fi-num">{num(f.rows)}</td>
-                  <td>{f.kind !== 'csv' ? <span className="text-gray-500">GeoJSON: nothing to match</span> : (
-                    <details>
-                      <summary className={`cursor-pointer text-sm font-semibold ${f.mapping?.latitude && f.mapping?.longitude ? 'text-green-800' : 'text-amber-800'}`}>
-                        {f.mapping?.latitude && f.mapping?.longitude ? `Matched (${Object.values(f.mapping).filter(Boolean).length} columns)` : 'Choose the latitude and longitude columns'}
-                      </summary>
-                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {COLUMNS.map((c) => (
-                          <label key={c.name} className="text-xs text-gray-600">{c.label}{c.required ? ' *' : ''}
-                            <select className={`${inputCls} mt-1`} value={f.mapping?.[c.name] || ''} onChange={(e) => map(f, c.name, e.target.value)}>
-                              <option value="">Not in this file</option>{(f.headers || []).map((h) => <option key={h} value={h}>{h}</option>)}
-                            </select>
-                          </label>
-                        ))}
-                      </div>
-                    </details>
-                  )}</td>
-                  <td className="text-right"><button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="text-gray-400 hover:text-red-700"><X size={16} /></button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {files.length > 0 && (
+        <ul className="space-y-2">
+          {files.map((f) => {
+            const Icon = KIND_ICON[f.kind] || FileText;
+            const ok = matched(f);
+            return (
+              <li key={f.id} className={`rounded-xl border bg-white ${ok ? 'border-gray-200' : 'border-amber-300'}`}>
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 ring-1 ring-gray-200"><Icon size={18} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-gray-900">{f.name}</span>
+                    <span className="block text-xs text-gray-500">{f.kind === 'csv' ? 'CSV' : 'GeoJSON'} · {num(f.rows)} {f.rows === 1 ? 'row' : 'rows'}</span>
+                  </span>
+                  {f.kind === 'csv' ? (
+                    <button type="button" onClick={() => setOpen(open === f.id ? '' : f.id)}
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'}`}>
+                      {ok ? <><Check size={13} />{Object.values(f.mapping || {}).filter(Boolean).length} columns matched</> : 'Match the columns'}
+                    </button>
+                  ) : <span className="shrink-0 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"><Check size={13} className="mr-1 inline" />Ready</span>}
+                  <button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-700"><X size={16} /></button>
+                </div>
+                {f.kind === 'csv' && (open === f.id || !ok) && (
+                  <div className="border-t border-gray-100 px-4 py-3">
+                    {!ok && <p className="mb-2 text-sm text-amber-900">Choose which columns hold the latitude and the longitude; the others are optional.</p>}
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      {COLUMNS.map((c) => (
+                        <label key={c.name} className="text-xs font-medium text-gray-600">{c.label}{c.required ? ' *' : ''}
+                          <select className={`${inputCls} mt-1`} value={f.mapping?.[c.name] || ''} onChange={(e) => map(f, c.name, e.target.value)}>
+                            <option value="">Not in this file</option>{(f.headers || []).map((h) => <option key={h} value={h}>{h}</option>)}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-gray-500">Other columns (an estate, a village…) are kept with each farm, to group by later.</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
-      <div className="flex justify-end">
-        <PrimaryButton onClick={check} disabled={busy || !(b.files || []).length || unmatched.length > 0}>{busy ? 'Checking…' : 'Next: check the locations (free)'}</PrimaryButton>
-      </div>
+      <StepBar back={files.length ? <span className="text-sm text-gray-600">{num(files.length)} file{files.length === 1 ? '' : 's'} · {num(rows)} rows</span> : null} hint={hint}>
+        <PrimaryButton onClick={check} disabled={busy || !!hint || pending.some((s) => s.state === 'sending')}>{busy ? 'Checking…' : 'Check the locations (free)'}</PrimaryButton>
+      </StepBar>
     </Card>
   );
 }
 
 function CheckStep({ b, onBack, onNext, setErr }) {
   const [refused, setRefused] = useState(null);
-  const [page, setPage] = useState(1);
+  const [open, setOpen] = useState('');
   const s = b.summary || {};
   useEffect(() => {
     if (b.status !== 'checked') return;
-    serviceCall(`${B}/${b.id}/refused?page=${page}&size=20`, { quiet: true }).then(setRefused).catch((e) => setErr(e.message));
-  }, [b.id, b.status, page, setErr]);
-  if (b.status === 'checking') return <Card className="p-6 text-sm text-gray-700">Checking {num((b.files || []).reduce((n, f) => n + (f.rows || 0), 0))} rows against the EU location rules… This page updates by itself.</Card>;
-  if (s.error) return <Card className="p-6 space-y-3"><ErrorNote message={s.error} /><SecondaryButton onClick={onBack}>Back to the files</SecondaryButton></Card>;
+    serviceCall(`${B}/${b.id}/refused?page=1&size=200`, { quiet: true }).then(setRefused).catch((e) => setErr(e.message));
+  }, [b.id, b.status, setErr]);
+  if (b.status === 'checking') {
+    return (
+      <Card className="p-8 text-center">
+        <span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-2 border-green-700 border-t-transparent" aria-hidden="true" />
+        <p className="font-semibold text-gray-900">Checking {num(rowsOf(b))} rows against the EU location rules</p>
+        <p className="mt-1 text-sm text-gray-600">This page updates by itself.</p>
+      </Card>
+    );
+  }
+  if (s.error) return <Card className="p-6 space-y-3"><ErrorNote message={s.error} /><SecondaryButton onClick={onBack}><ArrowLeft size={15} />Back to the files</SecondaryButton></Card>;
+  // The refused farms grouped by reason, so a hundred of the same mistake is one line to fix.
+  const groups = {};
+  (refused?.data || []).forEach((r) => {
+    const k = r.code || r.message;
+    (groups[k] = groups[k] || { message: r.message, rows: [] }).rows.push(r);
+  });
+  const stats = [['Accepted', s.valid, 'text-[var(--brand-primary-dark)]', 'Ready for the checks'], ['Refused', s.refused, 'text-red-700', 'Break an EU rule'],
+    ['Sent twice', s.duplicates, 'text-amber-800', 'The first is kept']];
+  const clean = !s.refused && !s.duplicates;
   return (
     <Card className="p-5 sm:p-6 space-y-5">
-      <p className="text-base text-gray-900"><span className="font-semibold">{num(s.valid)} of {num(s.plots)} farms</span> can be checked{s.refused ? `; ${num(s.refused)} refused by the EU rules` : ''}{s.duplicates ? `; ${num(s.duplicates)} sent twice (the first is kept)` : ''}.</p>
-      <div className="fi-table-wrap">
-        <table className="fi-table">
-          <thead><tr><th>File</th><th className="!text-right">Accepted</th><th className="!text-right">Refused</th><th className="!text-right">Sent twice</th><th /></tr></thead>
-          <tbody>{(b.files || []).map((f) => (
-            <tr key={f.id}><td className="font-semibold text-gray-900">{f.name}</td><td className="fi-num">{num(f.valid)}</td><td className="fi-num">{num(f.refused)}</td><td className="fi-num">{num(f.duplicates)}</td>
-              <td className="text-red-700 text-sm">{f.error}</td></tr>
-          ))}</tbody>
-        </table>
+      <div className="grid grid-cols-3 gap-3">
+        {stats.map(([label, n, tone, sub]) => (
+          <div key={label} className="rounded-xl border border-gray-200 bg-white px-4 py-3">
+            <p className="text-sm font-semibold text-gray-700">{label}</p>
+            <p className={`font-display text-2xl font-semibold tabular-nums ${n ? tone : 'text-gray-400'}`}>{num(n || 0)}</p>
+            <p className="text-xs text-gray-500">{sub}</p>
+          </div>
+        ))}
       </div>
-      {refused?.total > 0 && (
+      {clean
+        ? <p className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
+        : <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
+      {(b.files || []).length > 1 && (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>Farm</th><th>File</th><th>Why it was refused</th></tr></thead>
-            <tbody>{refused.data.map((r, i) => <tr key={i}><td className="font-semibold text-gray-900 whitespace-nowrap">{r.ref ?? `Plot ${(r.index ?? 0) + 1}`}</td><td className="text-gray-600">{r.file}</td><td className="text-red-700">{r.message}</td></tr>)}</tbody>
+            <thead><tr><th>File</th><th className="!text-right">Accepted</th><th className="!text-right">Refused</th><th className="!text-right">Sent twice</th></tr></thead>
+            <tbody>{b.files.map((f) => (
+              <tr key={f.id}><td className="font-semibold text-gray-900">{f.name}{f.error && <span className="block text-xs font-normal text-red-700">{f.error}</span>}</td>
+                <td className="fi-num">{num(f.valid)}</td><td className="fi-num">{num(f.refused)}</td><td className="fi-num">{num(f.duplicates)}</td></tr>
+            ))}</tbody>
           </table>
-          <Pager page={page} size={20} total={refused.total} onPage={setPage} />
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="flex gap-2">
-          <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Files</SecondaryButton>
-          <SecondaryButton onClick={() => download(`${B}/${b.id}/verification.csv`, `${slug(b.name)}_geolocation_verification.csv`).catch((e) => setErr(e.message))}><Download size={15} />Verification report (CSV, free)</SecondaryButton>
-        </span>
-        <PrimaryButton onClick={onNext} disabled={!s.valid}>Next: choose the checks</PrimaryButton>
-      </div>
+      {Object.keys(groups).length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-gray-900">Why farms were refused</p>
+          {Object.entries(groups).map(([k, g]) => (
+            <div key={k} className="rounded-xl border border-red-200 bg-white">
+              <button type="button" onClick={() => setOpen(open === k ? '' : k)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left">
+                <span className="min-w-0 text-sm text-gray-900">{g.message}</span>
+                <span className="shrink-0 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">{num(g.rows.length)} farm{g.rows.length === 1 ? '' : 's'}</span>
+              </button>
+              {open === k && (
+                <ul className="border-t border-gray-100 px-4 py-2 text-sm text-gray-700">
+                  {g.rows.slice(0, 50).map((r, i) => <li key={i} className="py-0.5"><span className="font-medium text-gray-900">{r.ref ?? `Plot ${(r.index ?? 0) + 1}`}</span> <span className="text-gray-500">· {r.file}</span></li>)}
+                  {g.rows.length > 50 && <li className="py-0.5 text-gray-500">and {num(g.rows.length - 50)} more: see the verification report.</li>}
+                </ul>
+              )}
+            </div>
+          ))}
+          {refused?.total > 200 && <p className="text-xs text-gray-500">The first 200 refused farms are shown; the verification report lists all {num(refused.total)}.</p>}
+        </div>
+      )}
+      <StepBar back={<>
+        <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Files</SecondaryButton>
+        <SecondaryButton onClick={() => download(`${B}/${b.id}/verification.csv`, `${slug(b.name)}_geolocation_verification.csv`).catch((e) => setErr(e.message))}><Download size={15} />Verification report (CSV)</SecondaryButton>
+      </>} hint={s.valid ? '' : 'No farm passed: fix the file and add it again.'}>
+        <PrimaryButton onClick={onNext} disabled={!s.valid}>Choose the checks</PrimaryButton>
+      </StepBar>
     </Card>
   );
 }
+
+const rowsOf = (b) => (b.files || []).reduce((n, f) => n + (f.rows || 0), 0);
 
 const MODES = [
   ['batch', 'Once for the whole upload', 'Answer once for all the farms. Use this when they share the same documents and practices.'],
@@ -420,12 +522,11 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
           {legalShort ? 'Top up before running: legality is paid when the upload runs.' : 'Your balance covers part of it: those farms start now, the rest after you top up.'} Pay by bank transfer quoting the payment reference under Account.
         </p>
       )}
-      <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
-        <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>
+      <StepBar back={<SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>} hint={nothing ? 'Choose at least one check.' : ''}>
         <PrimaryButton onClick={onNext} disabled={nothing || legalShort}>
           {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
-      </div>
+      </StepBar>
     </Card>
   );
 }
