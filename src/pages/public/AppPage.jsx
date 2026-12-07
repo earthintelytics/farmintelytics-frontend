@@ -5,6 +5,7 @@ import { ArrowRight, CloudOff, Download, LayoutGrid, Leaf, LogIn, Mic, RefreshCw
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { appHref, useBuddyApp } from '../landing/components/useBuddyApp';
+import { APPS } from '../apps/appList';
 
 /**
  * /app: FarmIntelytics, the phone app that holds the field apps (FarmBuddy, the EUDR field agent, Plantation360), explained
@@ -14,10 +15,10 @@ import { appHref, useBuddyApp } from '../landing/components/useBuddyApp';
  * is a drawing of the app's home screen, not a screenshot of anyone's account.
  */
 const FEATURES = [
-  { icon: LayoutGrid, title: 'One app, all your field apps', text: 'Open FarmIntelytics and choose the app you need. Only the apps your organisation has are shown.' },
-  { icon: LogIn, title: 'Your organisation code', text: 'Enter your organisation code, then sign in with your FarmIntelytics details. Stay signed in for 30 days.' },
+  { icon: LayoutGrid, title: 'Your apps as icons', text: 'Open FarmIntelytics and you see the apps as icons: Plantation360, FarmBuddy and the EUDR agent. Tap the one you need.' },
+  { icon: LogIn, title: 'Sign in to your organisation', text: 'The first app you tap asks for your organisation code and your sign-in. After that every app opens straight away, and only the apps your organisation has are shown.' },
   { icon: Mic, title: 'FarmBuddy: ask by voice', text: 'Ask about your farm by voice and hear the answer; alerts when a block needs a visit, and the way to the spot.' },
-  { icon: ShieldCheck, title: 'EUDR field agent', text: 'Fill the legality form farm by farm, and visit the farms the satellite flagged with a photo and the GPS position.' },
+  { icon: ShieldCheck, title: 'EUDR agent', text: 'Farms, Visits and Forms: the legality form farm by farm, and visits to the farms the satellite flagged, with a photo and the GPS position.' },
   { icon: Leaf, title: 'Plantation360', text: 'Fresh fruit bunches counted block by block at harvest.' },
   { icon: CloudOff, title: 'Works without signal', text: 'Field work is kept on the phone and sent when the signal is back. English and Pidgin by voice.' },
 ];
@@ -25,7 +26,7 @@ const FEATURES = [
 const STEPS = [
   ['Download', 'Open this page on your Android phone and tap Download for Android.'],
   ['Allow the install', 'Open the downloaded file. If the phone asks, allow installs from your browser, for this file only.'],
-  ['Install and sign in', 'Tap Install, open FarmIntelytics, enter your organisation code and sign in with your FarmIntelytics details.'],
+  ['Tap an app and sign in', 'Open FarmIntelytics, tap the app you need, enter your organisation code and sign in. The app opens and you start working.'],
 ];
 
 // How an organisation runs its app (owner, 7 Dec 2026): Settings, FarmIntelytics app.
@@ -38,34 +39,33 @@ const ORG_STEPS = [
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(0)} MB` : '');
 const day = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
 
-// The app's home screen as a drawing: the organisation at the top, then the apps it has turned on.
-const TILES = [
-  { icon: Mic, name: 'FarmBuddy', text: 'Ask about your farm by voice' },
-  { icon: ShieldCheck, name: 'EUDR field agent', text: 'Legality forms and ground visits' },
-  { icon: Leaf, name: 'Plantation360', text: 'Fresh fruit bunches at harvest' },
-];
-
+// The app's home screen as a drawing, as it opens on the phone: app icons four to a row (appList.js, the same list
+// the app uses), then the sign-in for the app that was tapped.
 function Phone() {
   return (
     <div className="mx-auto w-[260px] sm:w-[290px] rounded-[2.2rem] border-[10px] border-[#E5E7EB] bg-white" role="img"
-      aria-label="A drawing of the FarmIntelytics app home screen: the organisation at the top and tiles for FarmBuddy, the EUDR field agent and Plantation360">
-      <div className="rounded-[1.5rem] overflow-hidden bg-[#F5FAF3]">
-        <div className="flex items-center gap-2 bg-white px-4 py-3 border-b border-[#E3EFDF]">
-          <img src="/farmintelytics-mark.png" alt="" className="h-7 w-7" />
-          <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics</p><p className="text-[11px] text-gray-500">Your organisation · signed in</p></div>
+      aria-label="A drawing of the FarmIntelytics app home screen: three app icons, Plantation360, FarmBuddy and EUDR agent">
+      <div className="rounded-[1.5rem] overflow-hidden bg-[#F5FAF3] min-h-[440px] flex flex-col">
+        <div className="flex items-center gap-2.5 px-4 pt-5 pb-3">
+          <img src="/farmintelytics-mark.png" alt="" className="h-8 w-8" />
+          <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics</p><p className="text-[11px] text-gray-500">Tap an app to sign in</p></div>
         </div>
-        <div className="px-3 py-4 min-h-[330px]">
-          <p className="px-1 text-[12px] font-semibold text-gray-500">Your apps</p>
-          <div className="mt-2 space-y-2.5">
-            {TILES.map(({ icon: Icon, name, text }) => (
-              <div key={name} className="flex items-center gap-3 rounded-2xl bg-white border border-[#E3EFDF] px-3 py-3">
-                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={18} /></span>
-                <div className="min-w-0"><p className="text-[13px] font-semibold text-gray-900">{name}</p><p className="text-[11px] text-gray-500 leading-snug">{text}</p></div>
+        <div className="mx-3 rounded-2xl border border-[#E3EFDF] bg-white px-2 py-5">
+          <div className="grid grid-cols-4 gap-x-1.5 gap-y-4">
+            {APPS.map(({ id, short, Logo }) => (
+              <div key={id} className="flex min-w-0 flex-col items-center gap-1">
+                <Logo size={46} />
+                <span className="w-full truncate text-center text-[9.5px] font-medium leading-tight text-gray-900">{short}</span>
               </div>
             ))}
           </div>
-          <p className="mt-4 flex items-center gap-1.5 px-1 text-[11px] text-gray-500"><CloudOff size={12} />Field work is kept until the signal is back</p>
         </div>
+        <div className="mx-3 mt-4 rounded-2xl border border-[#E3EFDF] bg-white px-4 py-4">
+          <p className="text-[12px] font-semibold text-gray-900">Organisation code</p>
+          <div className="mt-2 rounded-lg border border-gray-200 px-3 py-2 text-[12px] text-gray-400">e.g. your organisation</div>
+          <div className="mt-3 rounded-lg bg-[var(--brand-primary)] py-2 text-center text-[12px] font-semibold text-white">Continue to sign in</div>
+        </div>
+        <p className="mt-auto px-4 py-4 flex items-center gap-1.5 text-[11px] text-gray-500"><CloudOff size={12} />Field work is kept until the signal is back</p>
       </div>
       <p className="py-2 text-center text-[11px] text-gray-400">Example</p>
     </div>
@@ -94,8 +94,8 @@ export default function AppPage() {
             <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">The phone app for the people in the field</p>
             <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">FarmIntelytics</h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-xl">
-              One app with your field apps inside: FarmBuddy to ask about your farm by voice, the EUDR field agent for legality
-              forms and ground visits, and Plantation360 for the harvest. Sign in once with your organisation code.
+              One app, your field apps inside as icons: Plantation360 for the harvest, FarmBuddy to ask about your farm by voice,
+              and the EUDR agent for legality forms and ground visits. Tap one, sign in to your organisation and start.
             </p>
             {app ? (
               <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -112,7 +112,7 @@ export default function AppPage() {
             {app?.version && (
               <p className="mt-5 flex items-start gap-2 text-sm text-gray-600 max-w-xl">
                 <RefreshCw size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />
-                <span>New in {app.version}: FarmBuddy, the EUDR field agent and Plantation360 in one app. Already have FarmIntelytics Buddy? Install this one; it replaces the old app.</span>
+                <span>New in {app.version}: Plantation360, FarmBuddy and the EUDR agent in one app, each opened from its icon. Already have FarmIntelytics Buddy? Install this one; it replaces the old app.</span>
               </p>
             )}
             {qr && (

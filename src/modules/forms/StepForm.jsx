@@ -91,7 +91,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
         </ul>
         {footer}
         {error && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
-        <div className="flex gap-3">
+        <div className="sticky bottom-0 z-10 flex gap-3 border-t border-gray-100 bg-white py-3">
           <button type="button" onClick={back} className="px-5 py-3.5 rounded-xl border border-gray-300 text-base font-semibold text-gray-800">Back</button>
           <button type="button" onClick={() => onSubmit(answers)} disabled={submitting} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">
             {submitting ? 'Sending…' : submitLabel}
@@ -111,7 +111,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
         {step.section?.help && at === steps.findIndex((s) => s.section === step.section) && <p className="text-xs text-gray-500">{step.section.help}</p>}
       </div>
       <div className="space-y-3">
-        <h2 className="font-display text-xl font-semibold text-gray-900 leading-snug">{f.label}</h2>
+        <h2 className="font-display text-xl font-semibold text-gray-900 leading-snug break-words">{f.label}</h2>
         {f.help && <p className="text-sm text-gray-600">{f.help}</p>}
         {f.type === 'yes_no'
           ? <Input field={f} value={answers[f.id]} onChange={pick} />
@@ -124,7 +124,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           </div>
         )}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="sticky bottom-0 z-10 flex items-center gap-3 border-t border-gray-100 bg-white py-3">
         <button type="button" onClick={back} disabled={at === 0} aria-label="Back" className="p-3.5 rounded-xl border border-gray-300 text-gray-800 disabled:opacity-30"><ArrowLeft size={18} /></button>
         <button type="button" onClick={next} className="px-4 py-3.5 text-sm font-semibold text-gray-600">Skip</button>
         <button type="button" onClick={next} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 inline-flex items-center justify-center gap-2">

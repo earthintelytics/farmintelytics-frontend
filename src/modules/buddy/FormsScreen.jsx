@@ -1,4 +1,4 @@
-// Field agents in FarmIntelytics Buddy (/buddy/forms): choose a farmer's parcel, fill the legality form one question
+// Forms in the EUDR field agent app (/eudr-agent/forms): choose a farmer's parcel, fill the legality form one question
 // per screen, photograph the documents, save and go to the next farmer. Without signal the answers wait on the phone
 // (forms/offlineQueue.js) and are sent when the signal is back; the organisation approves them in Smallholder farmers › Answers to review.
 import { useCallback, useEffect, useState } from 'react';

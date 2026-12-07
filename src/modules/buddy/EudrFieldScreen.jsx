@@ -1,12 +1,18 @@
-// EUDR field work in FarmIntelytics Buddy (/buddy/eudr), for field agents (owner, 7 Dec 2026):
+// The EUDR field agent, its own app inside FarmIntelytics (/eudr-agent), for field agents (owner, 7 Dec 2026):
 // - Batch farms: choose a batch and a farm, fill its legality form one question per screen;
 // - Ground visits: the farms the satellite flagged (batches and registered parcels), with a photo taken at the farm, the
 //   GPS position, what was found, the planting year and a note, into the farm's Ground check;
-// - Registered parcels: the legality form of a member's parcel (FormsScreen).
+// - Forms: the legality form of a member's parcel and the organisation's other forms (FormsScreen).
 // Everything works without signal: the lists and the form are kept from the last time there was signal, and the work
 // waits on the phone (eudrOutbox.js) until it can be sent.
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Camera, CloudOff, Leaf, MapPin, RefreshCw, Search, ShieldAlert, Trash2, Users } from 'lucide-react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { ArrowLeft, ArrowUpDown, Camera, ChevronRight, ClipboardList, CloudOff, Home, Leaf, MapPin, RefreshCw, Search, ShieldAlert, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import AppFrame from '../../pages/apps/AppFrame';
+import { EudrAgentIcon } from '../../pages/apps/AppIcons';
+import { readOrgProfile } from '../../pages/org/orgProfile';
+import FormsScreen from './FormsScreen';
 import { serviceCall } from '../../services/serviceClient';
 import { fetchLegalityForm } from '../../services/formsApi';
 import StepForm from '../forms/StepForm';
@@ -62,6 +68,7 @@ function BatchFarms({ onSaved }) {
   const [batch, setBatch] = useState(null);
   const [farms, setFarms] = useState([]);
   const [find, setFind] = useState('');
+  const [sort, setSort] = useState('todo');
   const [farm, setFarm] = useState(null);
   const [fields, setFields] = useState(cache.fields || null);
   const [known, setKnown] = useState({});
@@ -115,7 +122,9 @@ function BatchFarms({ onSaved }) {
     );
   }
   if (batch) {
-    const rows = farms.filter((f) => !find || `${f.farmer} ${f.ref}`.toLowerCase().includes(find.toLowerCase()));
+    const name = (f) => `${f.farmer || ''} ${f.ref || ''}`.toLowerCase();
+    const rows = farms.filter((f) => !find || name(f).includes(find.toLowerCase()))
+      .sort(sort === 'name' ? (a, b) => name(a).localeCompare(name(b)) : (a, b) => (a.legality ? 1 : 0) - (b.legality ? 1 : 0) || name(a).localeCompare(name(b)));
     return (
       <div className="space-y-3">
         <button type="button" className={`${btnLine} !px-3`} onClick={() => setBatch(null)}><ArrowLeft size={16} />Batches</button>
@@ -126,6 +135,14 @@ function BatchFarms({ onSaved }) {
           <Search size={16} className={`absolute left-3 top-1/2 -translate-y-1/2 ${muted}`} />
           <input className={`${inputBox} pl-9`} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Farmer or plot" />
         </label>
+        <div className="flex items-center gap-2 overflow-x-auto" role="group" aria-label="Sort the farms">
+          <ArrowUpDown size={15} className={`shrink-0 ${muted}`} />
+          {[['todo', 'Not answered first'], ['name', 'Name A–Z']].map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setSort(id)} aria-pressed={sort === id}
+              className={`shrink-0 min-h-[36px] rounded-full border px-3 text-sm font-semibold ${sort === id ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : `border-[var(--border-light)] bg-white ${main}`}`}>{label}</button>
+          ))}
+          <span className={`ml-auto shrink-0 text-xs ${muted}`}>{rows.length} farms</span>
+        </div>
         <ul className="space-y-2">
           {rows.slice(0, 200).map((f) => (
             <li key={f.index}>
@@ -208,21 +225,28 @@ function Visit({ item, onDone, onBack }) {
         <Camera size={18} />{photo ? 'Take another photo' : 'Take a photo at the farm'}
         <input type="file" accept="image/*" capture="environment" className="hidden" onChange={pick} />
       </label>
-      {preview && <img src={preview} alt="The photo taken at the farm" className="w-full rounded-xl border border-[var(--border-light)]" />}
-      <p className={`text-sm ${gps ? main : muted}`}>
-        {gps ? `Position: ${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)} (± ${gps.accuracy_m} m)` : gpsNote}
-        {!gps && <button type="button" className="ml-2 font-semibold text-[var(--brand-primary)]" onClick={() => { setGpsNote('Finding your position…'); locate(); }}>Try again</button>}
-      </p>
-      <select className={inputBox} value={finding} onChange={(e) => setFinding(e.target.value)}>
-        {FINDINGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-      <div className="grid grid-cols-2 gap-3">
-        <input className={inputBox} inputMode="numeric" placeholder="Year planted" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} />
-        <label className={`flex items-center gap-2 text-sm ${main}`}><input type="checkbox" className="h-5 w-5 accent-[var(--brand-primary)]" checked={shade} onChange={(e) => setShade(e.target.checked)} />Under shade trees</label>
+      {preview && <img src={preview} alt="The photo taken at the farm" className="w-full max-h-72 object-cover rounded-xl border border-[var(--border-light)]" />}
+      <div className={`flex items-center justify-between gap-3 rounded-xl border border-[var(--border-light)] bg-white px-4 py-3 text-sm ${gps ? main : muted}`}>
+        <span className="flex min-w-0 items-start gap-2"><MapPin size={16} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words">{gps ? `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)} (± ${gps.accuracy_m} m)` : gpsNote}</span></span>
+        {!gps && <button type="button" className={`${btnLine} shrink-0`} onClick={() => { setGpsNote('Finding your position…'); locate(); }}>Try again</button>}
       </div>
-      <textarea className={inputBox} rows={3} placeholder="What you saw (optional)" value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" className={`${btnPrimary} w-full`} onClick={save} disabled={busy || !photo}>Save the visit</button>
-      {!photo && <p className={`text-xs ${muted}`}>A visit needs a photo taken at the farm.</p>}
+      <label className={`block text-sm font-semibold ${main}`}>What you found
+        <select className={`${inputBox} mt-1`} value={finding} onChange={(e) => setFinding(e.target.value)}>
+          {FINDINGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </label>
+      <label className={`block text-sm font-semibold ${main}`}>Year planted (if known)
+        <input className={`${inputBox} mt-1`} inputMode="numeric" placeholder="e.g. 2012" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+      </label>
+      <label className={`flex min-h-[44px] items-center gap-3 rounded-xl border border-[var(--border-light)] bg-white px-4 text-sm ${main}`}>
+        <input type="checkbox" className="h-5 w-5 accent-[var(--brand-primary)]" checked={shade} onChange={(e) => setShade(e.target.checked)} />The crop grows under shade trees
+      </label>
+      <textarea className={inputBox} rows={3} placeholder="Note: what you saw (optional)" value={text} onChange={(e) => setText(e.target.value)} />
+      <div className="sticky bottom-0 -mx-4 border-t border-[var(--border-light)] bg-white px-4 py-3">
+        <button type="button" className={`${btnPrimary} w-full`} onClick={save} disabled={busy || !photo}>Save the visit</button>
+        {!photo && <p className={`mt-1.5 text-center text-xs ${muted}`}>A visit needs a photo taken at the farm.</p>}
+      </div>
     </div>
   );
 }
@@ -269,26 +293,88 @@ function GroundVisits({ onSaved }) {
   );
 }
 
-export default function EudrFieldScreen({ onRegistered }) {
-  const [tab, setTab] = useState('farms');
-  const [tick, setTick] = useState(0);
-  const saved = () => setTick((t) => t + 1);
+function Page({ title, help, refresh, children }) {
   return (
-    <div className="px-4 py-4 space-y-4">
+    <div className="px-4 py-4 space-y-4 max-w-xl mx-auto">
       <div>
-        <h1 className={`text-xl font-semibold ${main}`}>EUDR field work</h1>
-        <p className={`text-sm ${muted} mt-1`}>Works without signal: what you save is sent when the signal is back.</p>
+        <h2 className={`text-lg font-semibold ${main}`}>{title}</h2>
+        {help && <p className={`text-sm ${muted} mt-0.5`}>{help}</p>}
       </div>
-      <Outbox refresh={tick} />
-      <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-light)] bg-white p-1">
-        {[['farms', 'Batch farms'], ['visits', 'Ground visits'], ['parcels', 'Parcels']].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => (id === 'parcels' ? onRegistered() : setTab(id))}
-            className={`min-h-[40px] rounded-lg text-sm font-semibold ${tab === id ? 'bg-[var(--brand-primary)] text-white' : main}`}>
-            {id === 'parcels' ? <span className="inline-flex items-center gap-1"><Users size={14} />{label}</span> : label}
-          </button>
+      <Outbox refresh={refresh} />
+      {children}
+    </div>
+  );
+}
+
+/** Home: what waits on the phone, the batches and farms to visit, and the way into each part. */
+function AgentHome({ refresh }) {
+  const navigate = useNavigate();
+  const cache = readCache();
+  const [batches, setBatches] = useState(cache.batches || []);
+  useEffect(() => {
+    serviceCall('/eudr/batches', { quiet: true }).then((r) => {
+      const list = (r.data || []).filter((b) => b.kind === 'batch' && b.status !== 'draft');
+      setBatches(list); writeCache({ batches: list });
+    }).catch(() => {});
+  }, []);
+  const farms = batches.reduce((n, b) => n + (b.progress?.farms || 0), 0);
+  const visits = (cache.flagged || []).length;
+  const cards = [['Batches', batches.length], ['Farms', farms], ['To visit', visits]];
+  const go = [
+    { to: '/eudr-agent/farms', icon: Leaf, title: 'Fill a legality form', text: 'Choose a batch, then a farm.' },
+    { to: '/eudr-agent/visits', icon: Camera, title: 'Visit a flagged farm', text: 'Photo and position at the farm.' },
+    { to: '/eudr-agent/forms', icon: ClipboardList, title: 'Registered parcels and forms', text: 'Members’ parcels and your organisation’s forms.' },
+  ];
+  return (
+    <div className="px-4 py-4 space-y-4 max-w-xl mx-auto">
+      <Outbox refresh={refresh} />
+      <div className="grid grid-cols-3 gap-2">
+        {cards.map(([label, n]) => (
+          <div key={label} className="rounded-xl border border-[var(--border-light)] bg-white px-3 py-3">
+            <p className={`text-xl font-semibold tabular-nums ${main}`}>{n.toLocaleString()}</p>
+            <p className={`text-xs ${muted}`}>{label}</p>
+          </div>
         ))}
       </div>
-      {tab === 'farms' ? <BatchFarms onSaved={saved} /> : <GroundVisits onSaved={saved} />}
+      <ul className="space-y-2">
+        {go.map(({ to, icon: Icon, title, text }) => (
+          <li key={to}>
+            <button type="button" className={rowButton} onClick={() => navigate(to)}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF1F9] text-[#1D4E89]"><Icon size={19} /></span>
+              <span className="min-w-0 flex-1">
+                <span className={`block text-[15px] font-semibold ${main}`}>{title}</span>
+                <span className={`block text-xs ${muted}`}>{text}</span>
+              </span>
+              <ChevronRight size={18} className={`shrink-0 ${muted}`} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className={`text-xs ${muted} leading-relaxed`}>Works without signal: open each part once with signal, then the batches, farms and form stay on this phone.</p>
     </div>
+  );
+}
+
+/** The EUDR field agent, its own app inside FarmIntelytics (/eudr-agent): Home, Farms, Visits and Forms, its own menu. */
+export default function EudrAgentApp() {
+  const [profile] = useState(readOrgProfile);
+  const [tick, setTick] = useState(0);
+  const saved = () => setTick((t) => t + 1);
+  const tabs = [
+    { to: '/eudr-agent', end: true, label: 'Home', icon: Home },
+    { to: '/eudr-agent/farms', label: 'Farms', icon: Leaf },
+    { to: '/eudr-agent/visits', label: 'Visits', icon: Camera },
+    { to: '/eudr-agent/forms', label: 'Forms', icon: ClipboardList },
+  ];
+  return (
+    <AppFrame title="EUDR agent" subtitle={profile.name || profile.tenant} logo={EudrAgentIcon} tabs={tabs}>
+      <Routes>
+        <Route index element={<AgentHome refresh={tick} />} />
+        <Route path="farms" element={<Page title="Batch farms" help="Choose a batch, then a farm, and fill its legality form." refresh={tick}><BatchFarms onSaved={saved} /></Page>} />
+        <Route path="visits" element={<Page title="Ground visits" help="Farms the satellite flagged: visit, take a photo there, save." refresh={tick}><GroundVisits onSaved={saved} /></Page>} />
+        <Route path="forms" element={<FormsScreen />} />
+        <Route path="*" element={<Navigate to="/eudr-agent" replace />} />
+      </Routes>
+    </AppFrame>
   );
 }

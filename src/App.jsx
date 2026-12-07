@@ -63,7 +63,8 @@ const SuitabilityPortal = lazyWithReload(() => import('./modules/suitability/Sui
 const SmallholderHub = lazyWithReload(() => import('./modules/smallholder/SmallholderHub'));
 // FarmIntelytics Buddy: the farmers' phone app (ask the advisor by voice or text; alerts and where to walk).
 const BuddyApp = lazyWithReload(() => import('./modules/buddy/BuddyApp'));
-const AppsHome = lazyWithReload(() => import('./pages/apps/AppsHome'));   // FarmIntelytics, the phone app that holds the others
+const AppsHome = lazyWithReload(() => import('./pages/apps/AppsHome'));
+const EudrAgentApp = lazyWithReload(() => import('./modules/buddy/EudrFieldScreen'));   // the EUDR field agent app   // FarmIntelytics, the phone app that holds the others
 const PublicFormPage = lazyWithReload(() => import('./modules/forms/PublicFormPage'));
 const PublicSuitabilitySharePage = lazyWithReload(() => import('./modules/suitability/pages/PublicSuitabilitySharePage'));
 
@@ -205,6 +206,11 @@ const OrgPage = ({ view }) => {
 const BuddyPage = () => (sessionTenant()
   ? <ErrorBoundary><BuddyApp /></ErrorBoundary>
   : <Navigate to={window.Capacitor?.isNativePlatform?.() ? '/apps' : '/login?next=buddy'} replace />);
+
+// /eudr-agent: the EUDR field agent, an app inside FarmIntelytics. Signed in, or back to the apps to sign in.
+const EudrAgentPage = () => (sessionTenant()
+  ? <ErrorBoundary><EudrAgentApp /></ErrorBoundary>
+  : <Navigate to="/apps" replace />);
 
 // Old addresses → the new ones (paths.js).
 const LegacyTenantHub = () => {
@@ -435,6 +441,7 @@ const AppRoutes = () => {
         <Route path="/field"                    element={<Navigate to={sessionTenant() ? paths.orgHub(sessionTenant()) : '/login'} replace />} />
         {/* FarmIntelytics Buddy, the farmers' phone app: /buddy (Ask) and /buddy/alerts. */}
         <Route path="/buddy/*"                  element={<FirstPasswordGate><BuddyPage /></FirstPasswordGate>} />
+        <Route path="/eudr-agent/*"             element={<FirstPasswordGate><EudrAgentPage /></FirstPasswordGate>} />
         <Route path="/org/:tenant/login"        element={<LoginPage />} />
         <Route path="/org/:tenant/:moduleId"    element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />
         {/* Old addresses */}

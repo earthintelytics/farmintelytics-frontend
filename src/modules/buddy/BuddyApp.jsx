@@ -9,8 +9,6 @@ import BuddyMenu from './BuddyMenu';
 import LanguageSheet from './LanguageSheet';
 import AskScreen from './AskScreen';
 import AlertsScreen from './AlertsScreen';
-import FormsScreen from './FormsScreen';
-import EudrFieldScreen from './EudrFieldScreen';
 import { languageById, readLanguage, saveLanguage } from './languages';
 import { useBuddyChat } from './useBuddyChat';
 import { useReadAloud } from './useReadAloud';
@@ -39,7 +37,7 @@ export default function BuddyApp() {
 
   const closeSheet = useCallback(() => setSheet(null), []);
   const pickLanguage = (id) => { saveLanguage(id); setLangId(id); setSheet(null); };
-  const signOut = () => { voice.stop(); clearTenantSession(); navigate('/login?next=buddy', { replace: true }); };
+  const signOut = () => { voice.stop(); clearTenantSession(); navigate(window.Capacitor?.isNativePlatform?.() ? '/apps' : '/login?next=buddy', { replace: true }); };
 
   const screen = { language, voice };
   const person = personName(profile);
@@ -47,12 +45,13 @@ export default function BuddyApp() {
   const photo = CROP_PHOTOS[(profile.crops || [])[0]] || SERVICE_PHOTOS.advisor;
   return (
     <BuddyShell subtitle={profile.name} language={language}
-      onLanguage={() => setSheet('language')} onMenu={() => setSheet('menu')}>
+      onLanguage={() => setSheet('language')} onMenu={() => setSheet('menu')} onApps={() => navigate('/apps')}>
       <Routes>
         <Route index element={<AskScreen chat={chat} person={person} photo={photo} {...screen} />} />
         <Route path="alerts" element={<AlertsScreen tenant={profile.tenant} {...screen} />} />
-        <Route path="forms" element={<FormsScreen />} />
-        <Route path="eudr" element={<EudrFieldScreen onRegistered={() => navigate('/buddy/forms')} />} />
+        {/* Field work moved to its own app, the EUDR field agent. */}
+        <Route path="forms" element={<Navigate to="/eudr-agent/forms" replace />} />
+        <Route path="eudr" element={<Navigate to="/eudr-agent" replace />} />
         <Route path="*" element={<Navigate to="/buddy" replace />} />
       </Routes>
       {sheet === 'language' && (
@@ -60,8 +59,6 @@ export default function BuddyApp() {
       )}
       {sheet === 'menu' && (
         <BuddyMenu orgName={profile.name} person={person} onSignOut={signOut} onClose={closeSheet}
-          onForms={() => { setSheet(null); navigate('/buddy/forms'); }}
-          onEudr={() => { setSheet(null); navigate('/buddy/eudr'); }}
           onApps={() => { setSheet(null); navigate('/apps'); }} />
       )}
     </BuddyShell>
