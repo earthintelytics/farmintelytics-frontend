@@ -28,6 +28,13 @@ const STEPS = [
   ['Install and sign in', 'Tap Install, open FarmIntelytics, enter your organisation code and sign in with your FarmIntelytics details.'],
 ];
 
+// How an organisation runs its app (owner, 7 Dec 2026): Settings, FarmIntelytics app.
+const ORG_STEPS = [
+  ['Share your code', 'In the portal, Settings, FarmIntelytics app shows your organisation code and a QR code. Your people scan it, or type the code, to sign in to your organisation.'],
+  ['Choose the apps', 'Turn FarmBuddy, the EUDR field agent and Plantation360 on or off for your people. Only the services your organisation has can be turned on.'],
+  ['Choose the forms', 'Pick the forms field agents fill in the app, such as the legality form and member registration. They work without signal and are sent when it is back.'],
+];
+
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(0)} MB` : '');
 const day = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
 
@@ -115,6 +122,21 @@ export default function AppPage() {
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border border-gray-200 p-6">
                 <span className="w-11 h-11 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={20} /></span>
+                <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* For organisations: the app is set up in Settings */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+          <p className="text-sm font-semibold text-[var(--brand-primary)]">For organisations</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Set up your organisation's app in Settings</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {ORG_STEPS.map(([title, text], i) => (
+              <div key={title} className="rounded-2xl border border-gray-200 p-6">
+                <span className="w-8 h-8 rounded-full bg-[var(--brand-primary)] text-white text-sm font-semibold flex items-center justify-center">{i + 1}</span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
               </div>
