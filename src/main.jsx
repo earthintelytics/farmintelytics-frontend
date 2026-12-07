@@ -4,9 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { installTokenRefresh } from './services/tokenRefresh'
+import { watchForNewVersion } from './services/updateWatch'
 import ScrollToTop from './components/ScrollToTop'
 import { LoadingProvider } from './hooks/useLoading'
 
+watchForNewVersion();   // an open tab is told when a newer version is live
 installTokenRefresh();   // a session that ends is renewed, not shown as "Invalid or expired token"
 
 createRoot(document.getElementById('root')).render(
