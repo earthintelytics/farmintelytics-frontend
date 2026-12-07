@@ -1,7 +1,7 @@
 // FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, four to a row (Plantation360,
 // FarmBuddy and the EUDR field agent today). Tap the one you need; if you are not signed in, enter your organisation's
-// code and sign in, and that app opens. Signed in, only the apps the organisation has (and turned on in Settings,
-// FarmIntelytics app) are shown. The phone app (Capacitor) opens here.
+// code and sign in, and that app opens. Signed in, the apps the organisation does not have (or turned off in Settings,
+// FarmIntelytics app) still show, greyed out as inactive. The phone app (Capacitor) opens here.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogOut } from 'lucide-react';
@@ -31,12 +31,13 @@ function openApp(id, navigate, tenant) {
 }
 
 /** One app icon: a rounded square with the app's mark and its name below, like a phone's home screen. */
-function AppIcon({ app, onOpen }) {
+function AppIcon({ app, inactive = false, onOpen }) {
   const { Logo } = app;
   return (
-    <button type="button" onClick={onOpen} className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-1 active:scale-95 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-      <Logo size={60} />
-      <span className="w-full truncate text-center text-[12px] font-medium leading-tight text-gray-900">{app.short}</span>
+    <button type="button" onClick={onOpen} aria-label={inactive ? `${app.name}, not active for your organisation` : app.name}
+      className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-1 active:scale-95 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
+      <span className={inactive ? 'grayscale opacity-40' : ''}><Logo size={60} /></span>
+      <span className={`w-full truncate text-center text-[12px] font-medium leading-tight ${inactive ? 'text-gray-400' : 'text-gray-900'}`}>{app.short}</span>
     </button>
   );
 }
@@ -78,6 +79,7 @@ export default function AppsHome() {
   const profile = readOrgProfile();
   const signedIn = !!(localStorage.getItem('fi_token') && profile.tenant);
   const [asking, setAsking] = useState(null);   // the app tapped before signing in
+  const [notOn, setNotOn] = useState(null);     // an inactive app that was tapped
 
   // Just signed in for an app: open it.
   useEffect(() => {
@@ -93,7 +95,8 @@ export default function AppsHome() {
   const turnedOn = (() => { try { return JSON.parse(localStorage.getItem('fi_app') || 'null')?.apps || null; } catch { return null; } })();
   // A sign-in from before the services were kept on the phone knows none: every app shown, the server still decides.
   const knowsServices = (profile.modules || []).length || (profile.crops || []).length;
-  const apps = signedIn ? APPS.filter((a) => (!knowsServices || offered(a, profile)) && (!turnedOn || turnedOn.includes(a.id))) : APPS;
+  // Every app is shown; one the organisation does not have (or turned off) looks inactive and says why when tapped.
+  const active = (a) => !signedIn || ((!knowsServices || offered(a, profile)) && (!turnedOn || turnedOn.includes(a.id)));
   const signOut = () => { clearTenantSession(); navigate('/apps', { replace: true }); };
 
   return (
@@ -113,11 +116,17 @@ export default function AppsHome() {
       <main className="mx-auto max-w-md px-5 pb-10">
         <div className="rounded-3xl border border-[#E3EFDF] bg-white px-3 py-5">
           <div className="grid grid-cols-4 gap-x-2 gap-y-5">
-            {apps.map((a) => (
-              <AppIcon key={a.id} app={a} onOpen={() => (signedIn ? openApp(a.id, navigate, profile.tenant) : setAsking(a))} />
+            {APPS.map((a) => (
+              <AppIcon key={a.id} app={a} inactive={!active(a)}
+                onOpen={() => { setNotOn(null); if (!signedIn) setAsking(a); else if (active(a)) openApp(a.id, navigate, profile.tenant); else setNotOn(a); }} />
             ))}
           </div>
-          {!apps.length && <p className="text-sm text-gray-600">Your organisation has not turned on an app for you yet. Ask your organisation.</p>}
+          {notOn && (
+            <p role="status" className="mt-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 leading-relaxed">
+              <span className="font-semibold text-gray-900">{notOn.name} is not active for your organisation.</span>{' '}
+              {offered(notOn, profile) ? 'Your organisation turned it off in Settings, FarmIntelytics app.' : 'Ask your organisation to add the service it needs.'}
+            </p>
+          )}
         </div>
         <p className="mt-4 px-1 text-xs text-gray-500 leading-relaxed">
           {signedIn ? 'Field work is kept on this phone without signal and sent when the signal is back.' : 'One sign-in opens every app your organisation has.'}
