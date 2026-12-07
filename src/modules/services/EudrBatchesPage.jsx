@@ -480,6 +480,8 @@ const CARDS = [
   ['ready', 'Ready', 'Every layer passes', 'text-[var(--brand-primary-dark)]'],
   ['flagged', 'Flagged', 'Check on the ground', 'text-red-700'],
   ['needs_legality', 'Needs legality', 'Questions to answer or fix', 'text-amber-800'],
+  // The reviewer (lawyer or auditor) reviews only accepted farms, with their documents, and signs (owner, 7 Dec 2026).
+  ['for_review', 'For the reviewer', 'Accepted: documents to check and sign', 'text-sky-800'],
 ];
 
 function FarmPanel({ b, farm, onClose, onSaved }) {
@@ -544,7 +546,7 @@ function FarmsTab({ b, setErr }) {
   // Only what the batch was sent for: the deforestation check, legality, or both.
   const defo = b.options?.deforestation !== false;
   const legal = (b.options?.legality || 'none') !== 'none';
-  const cards = CARDS.filter(([id]) => (id !== 'flagged' || defo) && (id !== 'needs_legality' || legal));
+  const cards = CARDS.filter(([id]) => (id !== 'flagged' || defo) && (!['needs_legality', 'for_review'].includes(id) || legal));
   const heads = ['Farmer', 'Plot', 'File', ...(defo ? ['Deforestation'] : []), ...(legal ? ['Legality'] : []), 'Verdict'];
   return (
     <div className="space-y-4">
@@ -559,7 +561,7 @@ function FarmsTab({ b, setErr }) {
           </select>
         )}
       </div>
-      <div className={`grid grid-cols-2 gap-3 ${cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+      <div className={`grid grid-cols-2 gap-3 ${{ 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
             className={`rounded-xl border bg-white px-4 py-3 text-left ${chip === id ? 'border-green-700 ring-1 ring-green-700' : 'border-gray-200 hover:border-gray-300'}`}>
