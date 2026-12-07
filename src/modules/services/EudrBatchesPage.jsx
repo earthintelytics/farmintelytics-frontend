@@ -161,7 +161,9 @@ function Home({ onOpen }) {
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
                   <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
                   <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
-                    {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500"> · deforestation {r.progress.parts_done}/{r.progress.parts} · legality {num(r.progress.legality_answered)}/{num(r.progress.legality)}</span> : null}</td>
+                    {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500">
+                      {r.options?.deforestation !== false ? ` · deforestation ${r.progress.parts_done}/${r.progress.parts}` : ''}
+                      {(r.options?.legality || 'none') !== 'none' ? ` · legality ${num(r.progress.legality_answered)}/${num(r.progress.legality)}` : ''}</span> : null}</td>
                   <td className="text-gray-600 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString()}</td>
                   <td className="text-right whitespace-nowrap">
                     <button type="button" onClick={(e) => { e.stopPropagation(); remove(r); }} aria-label="Delete" className="text-gray-400 hover:text-red-700"><Trash2 size={15} /></button>
