@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, MapPin, Satellite } from 'lucide-react';
 import { isShown, typeInfo } from './fieldTypes';
 import { Input } from './FormRenderer';
@@ -7,48 +7,48 @@ const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length =
 const shown = (v) => (Array.isArray(v) ? (v[0] instanceof File ? v.map((f) => f.name).join(', ') : v.join(', ')) : v === 'yes' ? 'Yes' : v === 'no' ? 'No' : String(v));
 
 /**
- * A form one question per screen, phone-first (the legality form in the portal, from a farmer's link and in the field
- * app). Nothing is asked twice: the register's facts are shown, not asked; answers already given come filled in and
- * are skipped unless the person wants to see them; "Yes" opens the proof on the same screen, "No" moves on.
+ * A form one group per screen, phone-first (the legality form from a farmer's link and in the field app; owner, 7 Dec
+ * 2026): every question of the group on one page that scrolls, so Next is tapped once per group (six for the legality
+ * form). A follow-up question opens right under the answer that needs it ("Yes" opens the proof, "No" opens what to
+ * give instead) and closes again if the answer changes. Nothing is asked twice: the register's facts are shown, not
+ * asked; answers already given come filled in and are left out unless the person wants to see them.
  */
 export default function StepForm({ fields, answers, onChange, known = {}, parcel = null, onSubmit, submitting = false,
   submitLabel = 'Send answers', footer = null, error = '' }) {
   const [at, setAt] = useState(0);
   const [showKnown, setShowKnown] = useState(false);
+  const top = useRef(null);
 
-  // Each step: a question, the heading it sits under, and its proof (a document field for the same question).
-  const steps = useMemo(() => {
+  // Pages: one per group (a top-level heading); each item a question, the subsection it sits under, and its proof.
+  const pages = useMemo(() => {
     const out = [];
-    let section = null;
+    let page = null;
     let sub = null;
+    const open = (section) => { page = { section, items: [] }; out.push(page); sub = null; };
     fields.forEach((f) => {
       if (typeInfo(f.type).noAnswer) {
-        if (f.subsection) sub = f; else { section = f; sub = null; }
+        if (f.subsection) sub = f; else open(f);
         return;
       }
       if (f.doc_for) return;
       if (!isShown(f, answers)) return;
       if (!showKnown && filled(known[f.id]) && answers[f.id] === known[f.id]) return;
+      if (!page) open(null);
       const doc = fields.find((d) => d.doc_for && d.doc_for === f.qid && isShown(d, answers));
-      out.push({ field: f, doc, section, sub });
+      page.items.push({ field: f, doc, sub });
     });
-    return out;
+    return out.filter((p) => p.items.length);
   }, [fields, answers, known, showKnown]);
 
-  const knownCount = Object.keys(known).filter((k) => filled(known[k])).length;
-  const summary = at >= steps.length;
-  const step = steps[Math.min(at, steps.length - 1)];
-  const set = (id, v) => onChange({ ...answers, [id]: v });
-  const next = () => setAt((i) => Math.min(i + 1, steps.length));
-  const back = () => setAt((i) => Math.max(i - 1, 0));
+  const summary = at >= pages.length;
+  const page = pages[Math.min(at, pages.length - 1)];
+  // Each new page starts at its top.
+  useEffect(() => { top.current?.scrollIntoView?.({ block: 'start' }); }, [at]);
 
-  const pick = (v) => {
-    const after = { ...answers, [step.field.id]: v };
-    onChange(after);
-    // "No" (or any answer without proof to add) moves on by itself.
-    const doc = fields.find((d) => d.doc_for && d.doc_for === step.field.qid && isShown(d, after));
-    if (step.field.type === 'yes_no' && !doc) setTimeout(next, 150);
-  };
+  const knownCount = Object.keys(known).filter((k) => filled(known[k])).length;
+  const set = (id, v) => onChange({ ...answers, [id]: v });
+  const next = () => setAt((i) => Math.min(i + 1, pages.length));
+  const back = () => setAt((i) => Math.max(i - 1, 0));
 
   const head = (
     <div className="space-y-3">
@@ -60,19 +60,19 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
         </div>
       )}
       {knownCount > 0 && (
-        <button type="button" onClick={() => { setShowKnown(!showKnown); setAt(0); }} className="text-sm font-semibold text-green-800 hover:underline">
-          {showKnown ? 'Hide the questions already answered' : `${knownCount} already answered: skipped. Show them to change one`}
+        <button type="button" onClick={() => { setShowKnown(!showKnown); setAt(0); }} className="text-sm font-semibold text-green-800 hover:underline text-left">
+          {showKnown ? 'Hide the questions already answered' : `${knownCount} already answered: left out. Show them to change one`}
         </button>
       )}
     </div>
   );
 
-  if (!steps.length && !summary) return <div className="space-y-4">{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
+  if (!pages.length) return <div className="space-y-4">{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
 
   if (summary) {
     const done = fields.filter((f) => !typeInfo(f.type).noAnswer && isShown(f, answers) && filled(answers[f.id]));
     return (
-      <div className="space-y-5">
+      <div ref={top} className="space-y-5">
         {head}
         <div>
           <h2 className="font-display text-xl font-semibold text-gray-900">Check and send</h2>
@@ -82,9 +82,9 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           {done.map((f) => (
             <li key={f.id}>
               <button type="button" className="w-full text-left px-4 py-3 hover:bg-gray-50"
-                onClick={() => { const i = steps.findIndex((s) => s.field.id === f.id || s.doc?.id === f.id); if (i >= 0) setAt(i); else { setShowKnown(true); setAt(0); } }}>
+                onClick={() => { const i = pages.findIndex((p) => p.items.some((s) => s.field.id === f.id || s.doc?.id === f.id)); if (i >= 0) setAt(i); else { setShowKnown(true); setAt(0); } }}>
                 <p className="text-xs text-gray-500">{f.label}</p>
-                <p className="text-sm font-medium text-gray-900">{shown(answers[f.id])}</p>
+                <p className="text-sm font-medium text-gray-900 break-words">{shown(answers[f.id])}</p>
               </button>
             </li>
           ))}
@@ -101,34 +101,41 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
     );
   }
 
-  const f = step.field;
+  const answeredHere = page.items.filter((s) => filled(answers[s.field.id])).length;
   return (
-    <div className="space-y-5">
+    <div ref={top} className="space-y-5">
       {at === 0 && head}
       <div className="space-y-2">
-        <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-green-700" style={{ width: `${Math.round((at / steps.length) * 100)}%` }} /></div>
-        <p className="text-xs text-gray-500">{[step.section?.label, step.sub?.label].filter(Boolean).join(' › ')}{step.section ? ' · ' : ''}{at + 1} of {steps.length}</p>
-        {step.section?.help && at === steps.findIndex((s) => s.section === step.section) && <p className="text-xs text-gray-500">{step.section.help}</p>}
+        <div className="flex gap-1" aria-hidden="true">
+          {pages.map((p, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < at ? 'bg-green-700' : i === at ? 'bg-green-500' : 'bg-gray-200'}`} />)}
+        </div>
+        <p className="text-xs text-gray-500">Part {at + 1} of {pages.length} · {answeredHere} of {page.items.length} answered</p>
+        {page.section && <h2 className="font-display text-xl font-semibold text-gray-900 leading-snug break-words">{page.section.label}</h2>}
+        {page.section?.help && <p className="text-xs text-gray-500">{page.section.help}</p>}
       </div>
-      <div className="space-y-3">
-        <h2 className="font-display text-xl font-semibold text-gray-900 leading-snug break-words">{f.label}</h2>
-        {f.help && <p className="text-sm text-gray-600">{f.help}</p>}
-        {f.type === 'yes_no'
-          ? <Input field={f} value={answers[f.id]} onChange={pick} />
-          : <Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} />}
-        {step.doc && (
-          <div className="space-y-2 pt-2">
-            <p className="text-sm font-semibold text-gray-900">{step.doc.label}</p>
-            {step.doc.help && <p className="text-xs text-gray-500">{step.doc.help}</p>}
-            <Input field={step.doc} value={answers[step.doc.id]} onChange={(v) => set(step.doc.id, v)} />
+      <div className="space-y-6">
+        {page.items.map(({ field: f, doc, sub }, i) => (
+          <div key={f.id} className="space-y-2.5">
+            {sub && sub !== page.items[i - 1]?.sub && <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-green-800">{sub.label}</p>}
+            <div className="space-y-2.5 rounded-xl border border-gray-200 bg-white p-4">
+              <p className="text-[15px] font-semibold text-gray-900 leading-snug break-words">{f.label}</p>
+              {f.help && <p className="text-sm text-gray-600">{f.help}</p>}
+              <Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} />
+              {doc && (
+                <div className="space-y-2 border-t border-gray-100 pt-3">
+                  <p className="text-sm font-semibold text-gray-900">{doc.label}</p>
+                  {doc.help && <p className="text-xs text-gray-500">{doc.help}</p>}
+                  <Input field={doc} value={answers[doc.id]} onChange={(v) => set(doc.id, v)} />
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        ))}
       </div>
       <div className="sticky bottom-0 z-10 flex items-center gap-3 border-t border-gray-100 bg-white py-3">
         <button type="button" onClick={back} disabled={at === 0} aria-label="Back" className="p-3.5 rounded-xl border border-gray-300 text-gray-800 disabled:opacity-30"><ArrowLeft size={18} /></button>
-        <button type="button" onClick={next} className="px-4 py-3.5 text-sm font-semibold text-gray-600">Skip</button>
         <button type="button" onClick={next} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 inline-flex items-center justify-center gap-2">
-          {at === steps.length - 1 ? <><Check size={17} />Review</> : 'Next'}
+          {at === pages.length - 1 ? <><Check size={17} />Check and send</> : `Next: part ${at + 2} of ${pages.length}`}
         </button>
       </div>
     </div>

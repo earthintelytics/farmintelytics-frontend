@@ -135,29 +135,29 @@ function Home({ onOpen }) {
   }, [rows, load]);
   const create = async () => {
     setBusy(true);
-    try { const b = await serviceCall(B, { method: 'POST', body: { name: `Batch of ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
+    try { const b = await serviceCall(B, { method: 'POST', body: { name: `Upload of ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
   const remove = async (r) => {
-    if (!(await confirm(`Delete "${r.name || 'this batch'}" with its files and results? Signed legality is kept for 5 years.`, { typed: true, action: 'Delete' }))) return;
+    if (!(await confirm(`Delete "${r.name || 'this upload'}" with its files and results? Signed legality is kept for 5 years.`, { typed: true, action: 'Delete' }))) return;
     try { await serviceCall(r.kind === 'batch' ? `${B}/${r.id}` : `/eudr/screen/${r.id}`, { method: 'DELETE', quiet: true }); load(); } catch (e) { setErr(e.message); }
   };
   return (
     <div className="p-4 sm:p-10 space-y-6">
       <PageHeader title="EUDR checks"
-        text="Send your farms as a batch: one file or many (CSV of GPS points, GeoJSON of points, polygons or multipolygons), from one record to tens of thousands. Each batch is checked against the EU location rules, then for deforestation and legality, and gives every farm its verdict and report."
-        actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
+        text="Upload your farms: one file or many, CSV or GeoJSON, from one farm to tens of thousands. We check the locations, then deforestation and legality, and each farm gets a verdict and a report."
+        actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       {err && <ErrorNote message={err} />}
       {!rows ? <PageLoader /> : rows.length === 0 ? (
-        <EmptyState title="No batch yet" text="Start a batch, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New batch'}</PrimaryButton>} />
+        <EmptyState title="No upload yet" text="Start an upload, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       ) : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>Batch</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
+            <thead><tr><th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={`${r.kind}:${r.id}`} className="cursor-pointer" onClick={() => onOpen({ kind: r.kind, id: r.id })}>
-                  <td className="font-semibold text-gray-900">{r.name || 'Batch'}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
+                  <td className="font-semibold text-gray-900">{r.name || 'Upload'}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
                   <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
                   <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
@@ -180,7 +180,7 @@ function Home({ onOpen }) {
 
 // ── New batch, step by step ───────────────────────────────────────────────────────────────────────────────────
 
-const STEPS = ['Add files', 'Check locations', 'Choose the checks', 'Legality form'];
+const STEPS = ['Add files', 'Check locations', 'Choose checks', 'Legality form'];
 
 function Stepper({ at, onStep, reached }) {
   return (
@@ -240,8 +240,8 @@ function FilesStep({ b, setB, onNext, setErr }) {
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name of the batch"><input className={inputCls} defaultValue={b.name} onBlur={(e) => e.target.value !== b.name && patch({ name: e.target.value, commodity: b.commodity })} /></Field>
-        <Field label="Crop" hint="Leave it to your files when they carry the crop on each farm (they can hold several).">
+        <Field label="Name of the upload"><input className={inputCls} defaultValue={b.name} onBlur={(e) => e.target.value !== b.name && patch({ name: e.target.value, commodity: b.commodity })} /></Field>
+        <Field label="Crop" hint="Leave this empty if your files already give the crop of each farm.">
           <select className={inputCls} value={b.commodity} onChange={(e) => patch({ name: b.name, commodity: e.target.value })}>{CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </Field>
       </div>
@@ -250,7 +250,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
         className={`rounded-xl border-2 border-dashed px-6 py-8 text-center ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50'}`}>
         <FileUp size={24} className="mx-auto text-gray-500" />
         <p className="mt-2 text-sm font-semibold text-gray-900">Drop your files here, or <button type="button" onClick={() => input.current?.click()} className="text-green-800 underline">choose them</button></p>
-        <p className="mt-1 text-xs text-gray-500">CSV of GPS points, or GeoJSON of points, polygons or multipolygons. Up to {b.limits?.files} files and {num(b.limits?.farms)} farms a batch, 25 MB a file.</p>
+        <p className="mt-1 text-xs text-gray-500">CSV of GPS points, or GeoJSON of points, polygons or multipolygons. Up to {b.limits?.files} files and {num(b.limits?.farms)} farms an upload, 25 MB a file.</p>
         <input ref={input} type="file" multiple accept=".csv,.geojson,.json" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
         <p className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
           <span className="font-semibold uppercase tracking-wide text-gray-500">Templates</span>
@@ -347,9 +347,9 @@ function CheckStep({ b, onBack, onNext, setErr }) {
 }
 
 const MODES = [
-  ['batch', 'Once for the whole batch', 'One set of answers and documents for every farm: a group with the same documents and practices.'],
-  ['file', 'Once per file', 'One set of answers for each file: for example, each farmer group in its own CSV.'],
-  ['farm', 'Farm by farm, later', 'Each farm answered on its own, from the batch\'s Farms list.'],
+  ['batch', 'Once for the whole upload', 'Answer once for all the farms. Use this when they share the same documents and practices.'],
+  ['file', 'Once per file', 'Answer once for each file, for example one farmer group per file.'],
+  ['farm', 'Farm by farm, later', 'Answer each farm on its own later, from the Farms list.'],
 ];
 
 function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
@@ -368,12 +368,12 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
         <span><span className="font-semibold text-gray-900">Deforestation check</span> <InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." /> for {num(b.summary?.valid)} farms.
           {q ? <> About <span className="font-semibold">{naira(q.cost_minor)}</span> ({q.area_ha} ha at {naira(q.price_per_ha_minor)} a hectare), paid part by part as the farms are checked, only for the area really checked. Balance {naira(q.balance_minor)}.</> : null}</span>
       </label>
-      {short && <p className="text-sm text-amber-900">The balance does not cover the whole batch: the parts it covers start now, the rest wait for a top-up (by bank transfer, quoting the payment reference under Account).</p>}
+      {short && <p className="text-sm text-amber-900">Your balance does not cover every farm. We start the farms it covers now; the rest start after you top up (bank transfer with the payment reference shown under Account).</p>}
       <div className="space-y-2">
         <label className="flex items-start gap-3 text-sm text-gray-700">
           <input type="checkbox" className="mt-1 accent-green-700" checked={choice.legality !== 'none'} onChange={(e) => setChoice({ ...choice, legality: e.target.checked ? 'batch' : 'none' })} />
-          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop produced under the country's laws (EUDR Article 2(40))? Our questions plus your own; your third-party auditor reviews and signs." /> Land rights, workers, consent, tax, and your own questions.
-            {lp ? <> <span className="font-semibold">{naira(perFarm)} a farm</span>{choice.deforestation ? ' with the deforestation check' : ` (${naira(lp.per_farm_with_deforestation_minor)} with the deforestation check)`}, paid once for the {num(farms)} farms when the batch runs{choice.legality !== 'none' ? <>: <span className="font-semibold">{naira(legalCost)}</span></> : ''}.</> : null}</span>
+          <span><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="verdict" text="Was the crop grown within the country's laws (EUDR Article 2(40))? Our questions plus your own. Your auditor reviews and signs." /> Land rights, workers, consent, tax, and your own questions.
+            {lp ? <> <span className="font-semibold">{naira(perFarm)} a farm</span>{choice.deforestation ? ' with the deforestation check' : ` (${naira(lp.per_farm_with_deforestation_minor)} with the deforestation check)`}, paid once for the {num(farms)} farms when the upload runs{choice.legality !== 'none' ? <>: <span className="font-semibold">{naira(legalCost)}</span></> : ''}.</> : null}</span>
         </label>
         {choice.legality !== 'none' && (
           <div className="ml-7 grid gap-2 sm:grid-cols-3">
@@ -390,7 +390,7 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
         <SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>
         {legalShort && <p className="text-sm text-amber-900">The balance ({naira(lp.balance_minor)}) does not cover legality for these farms ({naira(legalCost)}): top up first, by bank transfer quoting the payment reference under Account.</p>}
         <PrimaryButton onClick={onNext} disabled={(!choice.deforestation && choice.legality === 'none') || legalShort}>
-          {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the batch'}
+          {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
       </div>
     </Card>
@@ -400,7 +400,7 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
 function FormStep({ b, choice, onBack, onRun, running }) {
   const [fields, setFields] = useState(null);
   const [err, setErr] = useState('');
-  const [answers, setAnswers] = useState({});         // per file id, or "" for the whole batch
+  const [answers, setAnswers] = useState({});         // per file id, or "" for the whole upload
   const [fileId, setFileId] = useState(choice.legality === 'file' ? (b.files || []).find((f) => f.valid)?.id || '' : '');
   useEffect(() => { legalFields().then(setFields).catch((e) => setErr(e.message)); }, []);
   const files = (b.files || []).filter((f) => f.valid);
@@ -408,7 +408,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-sm text-gray-700 max-w-2xl">{choice.legality === 'file' ? 'One form for each file: choose a file, answer, then the next.' : `One form for all ${num(b.summary?.valid)} farms.`} Yes opens the proof to attach; No moves on. Skip it to answer later from the batch.</p>
+        <p className="text-sm text-gray-700 max-w-2xl">{choice.legality === 'file' ? 'One form for each file: choose a file, answer, then the next.' : `One form for all ${num(b.summary?.valid)} farms.`} Yes opens the proof to attach; No moves on. Skip it to answer later from the upload.</p>
         <SecondaryButton onClick={() => onRun({})} disabled={running}>Skip the form and run</SecondaryButton>
       </div>
       {choice.legality === 'file' && (
@@ -425,7 +425,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
       {!fields ? <PageLoader label="Loading the form…" /> : (
         <div className="max-w-3xl">
           <LongForm key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
-            onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the batch" />
+            onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
         </div>
       )}
       <SecondaryButton onClick={onBack}><ArrowLeft size={15} />The checks</SecondaryButton>
@@ -466,7 +466,7 @@ function Setup({ b, setB, onRan }) {
     <div className="space-y-5">
       <Stepper at={at} reached={Math.max(reached, at)} onStep={setAt} />
       {err && <ErrorNote message={err} />}
-      {running && at !== 3 && <p className="text-sm text-gray-600">Starting the batch…</p>}
+      {running && at !== 3 && <p className="text-sm text-gray-600">Starting the checks…</p>}
       {steps[at]}
     </div>
   );
@@ -476,7 +476,7 @@ function Setup({ b, setB, onRan }) {
 
 // The cards are the filters: one place shows the numbers and narrows the list.
 const CARDS = [
-  ['', 'Farms', 'Every farm of the batch', 'text-gray-900'],
+  ['', 'Farms', 'Every farm of the upload', 'text-gray-900'],
   ['ready', 'Ready', 'Every layer passes', 'text-[var(--brand-primary-dark)]'],
   ['flagged', 'Flagged', 'Check on the ground', 'text-red-700'],
   ['needs_legality', 'Needs legality', 'Questions to answer or fix', 'text-amber-800'],
@@ -607,7 +607,7 @@ function FilesTab({ b, setErr, reload }) {
     setBusy(true);
     try {
       const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final), fields), file_id: open } });
-      setNote(r.queued ? `Saving for ${num(r.queued)} farms in the background: the batch says when it is done.` : `Saved for ${num(r.written)} farms.${issuesText(r) ? ` ${issuesText(r)}` : ''}`); setOpen(''); reload();
+      setNote(r.queued ? `Saving for ${num(r.queued)} farms in the background: the upload says when it is done.` : `Saved for ${num(r.written)} farms.${issuesText(r) ? ` ${issuesText(r)}` : ''}`); setOpen(''); reload();
     } catch (e) { setErr(e.message); }
     setBusy(false);
   };
@@ -644,11 +644,11 @@ function GroundTab({ b, setErr }) {
   const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=50`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, setErr]);
   useEffect(() => { load(); }, [load]);
   if (!data) return <PageLoader />;
-  if (!data.total) return <EmptyState title="Nothing flagged" text="Farms the satellite marks 'needs review' or 'deforestation found' are checked on the ground here." />;
+  if (!data.total) return <EmptyState title="Nothing flagged" text="When the satellite flags a farm, you check it on the ground here." />;
   const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha });
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-700">Satellite maps are evidence, not proof (shaded cocoa above all). Add what was found on the ground; an admin then clears the farm or excludes it from EU shipments. <span className="font-semibold">{num(data.open)} of {num(data.total)}</span> still to decide.</p>
+      <p className="text-sm text-gray-700">The satellite can be wrong, mostly under shade trees. Add what you found at the farm; an admin then clears the farm or keeps it out of EU shipments. <span className="font-semibold">{num(data.open)} of {num(data.total)}</span> still to decide.</p>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
         <div className="fi-table-wrap">
           <table className="fi-table">
@@ -677,7 +677,7 @@ function Workspace({ b, reload, note }) {
       <Card className="p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Batch'}</p>
+            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}</p>
             <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.progress?.farms)} farms · {b.status_word}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -687,7 +687,7 @@ function Workspace({ b, reload, note }) {
           </div>
         </div>
         <Progress b={b} />
-        {b.status === 'waiting_funds' && <p className="text-sm text-amber-900">{b.note || 'The next parts wait for a top-up.'}</p>}
+        {b.status === 'waiting_funds' && <p className="text-sm text-amber-900">{b.note || 'The other farms start after you top up.'}</p>}
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
@@ -713,11 +713,11 @@ function Batch({ id, onBack }) {
   const setup = b && ['draft', 'checking', 'checked'].includes(b.status);
   return (
     <div className="p-4 sm:p-10 space-y-6">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All batches</button>
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>
       {err && <ErrorNote message={err} />}
       {!b ? (!err && <PageLoader />) : setup ? (
         <>
-          <PageHeader title={b.name || 'New batch'} text="Add your files, check them against the EU location rules, choose the checks, and answer the legality form if you want it once for many farms." />
+          <PageHeader title={b.name || 'New upload'} text="Add your files, check the locations, choose the checks, and fill the legality form once if many farms share it." />
           <Setup b={b} setB={setB} onRan={(n) => { setNote(n); load(); }} />
         </>
       ) : <Workspace b={b} reload={load} note={note} />}

@@ -36,7 +36,7 @@ const EUDR_FAQS = [
   ],
   [
     'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
-    'In the portal, send it all as one batch: up to 20 files and 50,000 farms (CSV or GeoJSON, points, polygons or multipolygons). FarmIntelytics checks it in parts of 1,000 behind the scenes, two at a time, so you see one batch with one name, its farms, its reports and the file for the EU system. A 10,000+ ha estate polygon is one farm, not a hectare cap. Through the API, a request takes up to 1,000 plots by default (up to 10,000 per plan); the EU information system itself caps one submission at 25 MB and 10,000 plots.',
+    'In the portal, send it all as one upload: up to 20 files and 50,000 farms (CSV or GeoJSON, points, polygons or multipolygons). FarmIntelytics checks it in parts of 1,000 behind the scenes, two at a time, so you see one upload with one name, its farms, its reports and the file for the EU system. A 10,000+ ha estate polygon is one farm, not a hectare cap. Through the API, a request takes up to 1,000 plots by default (up to 10,000 per plan); the EU information system itself caps one submission at 25 MB and 10,000 plots.',
   ],
   [
     'Do you link lots and shipments to their plots?',

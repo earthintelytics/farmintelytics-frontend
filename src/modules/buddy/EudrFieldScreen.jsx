@@ -127,7 +127,7 @@ function BatchFarms({ onSaved }) {
       .sort(sort === 'name' ? (a, b) => name(a).localeCompare(name(b)) : (a, b) => (a.legality ? 1 : 0) - (b.legality ? 1 : 0) || name(a).localeCompare(name(b)));
     return (
       <div className="space-y-3">
-        <button type="button" className={`${btnLine} !px-3`} onClick={() => setBatch(null)}><ArrowLeft size={16} />Batches</button>
+        <button type="button" className={`${btnLine} !px-3`} onClick={() => setBatch(null)}><ArrowLeft size={16} />Uploads</button>
         <p className={`text-[15px] font-semibold ${main}`}>{batch.name}</p>
         {note && <p className={`text-sm ${main}`}>{note}</p>}
         {!fields && <p className={`text-sm ${muted}`}>Open this screen once with signal to load the legality form.</p>}
@@ -156,7 +156,7 @@ function BatchFarms({ onSaved }) {
             </li>
           ))}
         </ul>
-        {!farms.length && <p className={`text-sm ${muted}`}>No farms kept on this phone for this batch yet: open it once with signal.</p>}
+        {!farms.length && <p className={`text-sm ${muted}`}>No farms kept on this phone for this upload yet: open it once with signal.</p>}
       </div>
     );
   }
@@ -167,13 +167,13 @@ function BatchFarms({ onSaved }) {
           <button type="button" className={rowButton} onClick={() => openBatch(b)}>
             <Leaf size={18} className="shrink-0 text-[var(--brand-primary)]" />
             <span className="min-w-0">
-              <span className={`block text-[15px] font-medium ${main} truncate`}>{b.name || 'Batch'}</span>
+              <span className={`block text-[15px] font-medium ${main} truncate`}>{b.name || 'Upload'}</span>
               <span className={`block text-xs ${muted}`}>{b.progress?.farms ?? 0} farms</span>
             </span>
           </button>
         </li>
       ))}
-      {!batches.length && <p className={`text-sm ${muted}`}>No batches yet, or none kept on this phone: open this screen once with signal.</p>}
+      {!batches.length && <p className={`text-sm ${muted}`}>No uploads yet, or none kept on this phone: open this screen once with signal.</p>}
     </ul>
   );
 }
@@ -306,7 +306,7 @@ function Page({ title, help, refresh, children }) {
   );
 }
 
-/** Home: what waits on the phone, the batches and farms to visit, and the way into each part. */
+/** Home: what waits on the phone, the uploads and farms to visit, and the way into each part. */
 function AgentHome({ refresh }) {
   const navigate = useNavigate();
   const cache = readCache();
@@ -319,9 +319,9 @@ function AgentHome({ refresh }) {
   }, []);
   const farms = batches.reduce((n, b) => n + (b.progress?.farms || 0), 0);
   const visits = (cache.flagged || []).length;
-  const cards = [['Batches', batches.length], ['Farms', farms], ['To visit', visits]];
+  const cards = [['Uploads', batches.length], ['Farms', farms], ['To visit', visits]];
   const go = [
-    { to: '/eudr-agent/farms', icon: Leaf, title: 'Fill a legality form', text: 'Choose a batch, then a farm.' },
+    { to: '/eudr-agent/farms', icon: Leaf, title: 'Fill a legality form', text: 'Choose an upload, then a farm.' },
     { to: '/eudr-agent/visits', icon: Camera, title: 'Visit a flagged farm', text: 'Photo and position at the farm.' },
     { to: '/eudr-agent/forms', icon: ClipboardList, title: 'Registered parcels and forms', text: 'Members’ parcels and your organisation’s forms.' },
   ];
@@ -350,7 +350,7 @@ function AgentHome({ refresh }) {
           </li>
         ))}
       </ul>
-      <p className={`text-xs ${muted} leading-relaxed`}>Works without signal: open each part once with signal, then the batches, farms and form stay on this phone.</p>
+      <p className={`text-xs ${muted} leading-relaxed`}>Works without signal: open each part once with signal, then the uploads, farms and form stay on this phone.</p>
     </div>
   );
 }
@@ -370,7 +370,7 @@ export default function EudrAgentApp() {
     <AppFrame title="EUDR agent" subtitle={profile.name || profile.tenant} logo={EudrAgentIcon} tabs={tabs}>
       <Routes>
         <Route index element={<AgentHome refresh={tick} />} />
-        <Route path="farms" element={<Page title="Batch farms" help="Choose a batch, then a farm, and fill its legality form." refresh={tick}><BatchFarms onSaved={saved} /></Page>} />
+        <Route path="farms" element={<Page title="Farms" help="Choose an upload, then a farm, and fill its legality form." refresh={tick}><BatchFarms onSaved={saved} /></Page>} />
         <Route path="visits" element={<Page title="Ground visits" help="Farms the satellite flagged: visit, take a photo there, save." refresh={tick}><GroundVisits onSaved={saved} /></Page>} />
         <Route path="forms" element={<FormsScreen />} />
         <Route path="*" element={<Navigate to="/eudr-agent" replace />} />

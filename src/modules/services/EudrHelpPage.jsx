@@ -21,7 +21,7 @@ const COVERED = [
 const NOT_COVERED = [
   ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it: each plot’s result and its due diligence report.'],
   ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are taken from the requirements of the EUDR itself (Article 2(40)).'],
-  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (in the batch, Ground check).'],
+  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (in the upload, Ground check).'],
 ];
 const PASSPORT = [
   ['It is built from your register.', 'Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
@@ -37,10 +37,10 @@ const NOTES = [
 ];
 
 const STEPS = [
-  ['1. Start a batch and add your files', 'In EUDR checks, New batch. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
+  ['1. Start an upload and add your files', 'In EUDR checks, New upload. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
   ['2. Check the locations', 'Free: every farm against the EU location rules, with every refused farm and why, and a farm sent twice in two files kept once. Download the verification report.'],
-  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality once for the whole batch, once per file, or farm by farm later; the form is our questions plus your own.'],
-  ['4. Work through the farms', "The batch's Farms list shows each farm's deforestation, legality and verdict, with filters (needs legality, flagged, not ready, ready). Open a farm to answer its form; its report is there as PDF, JSON or CSV. Flagged farms are confirmed in Ground check."],
+  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality once for the whole upload, once per file, or farm by farm later; the form is our questions plus your own.'],
+  ['4. Work through the farms', "The upload's Farms list shows each farm's deforestation, legality and verdict, with filters (needs legality, flagged, not ready, ready). Open a farm to answer its form; its report is there as PDF, JSON or CSV. Flagged farms are confirmed in Ground check."],
 ];
 const LAYERS = [
   ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha).'],

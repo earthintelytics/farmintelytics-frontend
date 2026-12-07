@@ -39,7 +39,7 @@ const ORG_STEPS = [
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(0)} MB` : '');
 const day = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
 
-// The app's home screen as a drawing, as it opens on the phone: app icons four to a row (appList.js, the same list
+// The app's home screen as a drawing, as it opens on the phone: app icons three to a row (appList.js, the same list
 // the app uses), then the sign-in for the app that was tapped.
 function Phone() {
   return (
@@ -51,10 +51,10 @@ function Phone() {
           <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics</p><p className="text-[11px] text-gray-500">Tap an app to sign in</p></div>
         </div>
         <div className="mx-3 rounded-2xl border border-[#E3EFDF] bg-white px-2 py-5">
-          <div className="grid grid-cols-4 gap-x-1.5 gap-y-4">
+          <div className="grid grid-cols-3 gap-x-2 gap-y-4">
             {APPS.map(({ id, short, Logo }) => (
               <div key={id} className="flex min-w-0 flex-col items-center gap-1">
-                <Logo size={46} />
+                <Logo size={52} />
                 <span className="w-full truncate text-center text-[9.5px] font-medium leading-tight text-gray-900">{short}</span>
               </div>
             ))}

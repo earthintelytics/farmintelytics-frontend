@@ -1,4 +1,4 @@
-// FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, four to a row (Plantation360,
+// FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, three to a row (Plantation360,
 // FarmBuddy and the EUDR field agent today). Tap the one you need; if you are not signed in, enter your organisation's
 // code and sign in, and that app opens. Signed in, the apps the organisation does not have (or turned off in Settings,
 // FarmIntelytics app) still show, greyed out as inactive. The phone app (Capacitor) opens here.
@@ -10,6 +10,8 @@ import { clearTenantSession } from '../../services/session';
 import { APPS, OPEN_AFTER_SIGN_IN, offered } from './appList';
 
 const LAST_ORG = 'fi_last_org';
+// The home's background: faint rounded app shapes on pale green, so it reads as the home of several apps (flat, no glow).
+const TILES_BG = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="10" y="10" width="34" height="34" rx="9" fill="none" stroke="#2E7D32" stroke-opacity="0.07" stroke-width="2"/><circle cx="58" cy="58" r="4" fill="#2E7D32" fill-opacity="0.06"/></svg>')}")`;
 const nativeApp = () => !!window.Capacitor?.isNativePlatform?.();
 
 /** Plantation360's field app is its own app on the phone for now: open it when installed, else its pages here. */
@@ -36,8 +38,8 @@ function AppIcon({ app, inactive = false, onOpen }) {
   return (
     <button type="button" onClick={onOpen} aria-label={inactive ? `${app.name}, not active for your organisation` : app.name}
       className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-1 active:scale-95 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-      <span className={inactive ? 'grayscale opacity-40' : ''}><Logo size={60} /></span>
-      <span className={`w-full truncate text-center text-[12px] font-medium leading-tight ${inactive ? 'text-gray-400' : 'text-gray-900'}`}>{app.short}</span>
+      <span className={inactive ? 'grayscale opacity-40' : ''}><Logo size={68} /></span>
+      <span className={`w-full truncate text-center text-[13px] font-medium leading-tight ${inactive ? 'text-gray-400' : 'text-gray-900'}`}>{app.short}</span>
     </button>
   );
 }
@@ -100,7 +102,7 @@ export default function AppsHome() {
   const signOut = () => { clearTenantSession(); navigate('/apps', { replace: true }); };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5FAF3]">
+    <div className="min-h-[100dvh] bg-[#F5FAF3]" style={{ backgroundImage: TILES_BG }}>
       <header className="mx-auto flex max-w-md items-center justify-between gap-3 px-5 pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <img src="/farmintelytics-mark.png" alt="" className="h-9 w-9" />
@@ -115,7 +117,7 @@ export default function AppsHome() {
       </header>
       <main className="mx-auto max-w-md px-5 pb-10">
         <div className="rounded-3xl border border-[#E3EFDF] bg-white px-3 py-5">
-          <div className="grid grid-cols-4 gap-x-2 gap-y-5">
+          <div className="grid grid-cols-3 gap-x-3 gap-y-6">
             {APPS.map((a) => (
               <AppIcon key={a.id} app={a} inactive={!active(a)}
                 onOpen={() => { setNotOn(null); if (!signedIn) setAsking(a); else if (active(a)) openApp(a.id, navigate, profile.tenant); else setNotOn(a); }} />

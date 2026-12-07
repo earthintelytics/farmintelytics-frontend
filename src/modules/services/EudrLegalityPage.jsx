@@ -340,11 +340,12 @@ export function Assessment({ id, uploadJob, onBack }) {
             </Card>
           </section>
           <section className="space-y-4">
-            <h3 className="text-lg font-bold text-gray-900">Every answer, section by section</h3>
+            <h3 className="text-lg font-bold text-gray-900">Every answer, group by group</h3>
             {(a.sections || []).map((s) => (
               <Card key={s.code} className="overflow-x-auto">
                 <div className="flex flex-wrap items-center gap-3 px-5 pt-4">
                   <p className="text-base font-semibold text-gray-900">{s.name}</p><Outcome value={s.outcome} />
+                  {s.law && <span className="text-xs text-gray-500">{s.law}</span>}
                   {!s.counts && <span className="text-xs text-gray-500">information, not legality</span>}
                 </div>
                 {s.subsections.map((sub) => (
