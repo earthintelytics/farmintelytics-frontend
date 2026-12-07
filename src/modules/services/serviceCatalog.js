@@ -29,6 +29,8 @@ const CLAIM_TABS = [
 const CORE_TABS = CLAIM_TABS.filter(t => t.id !== 'verification');
 // Services that run checks in the background also have a Tasks tab: what is running, its percentage and time left.
 const TASK_TABS = [...CORE_TABS, { id: 'tasks', label: 'Tasks' }];
+// The EUDR services have no Reports tab (owner, 8 Dec 2026): each upload carries its reports (PDF, CSV, EU file, per farmer or group).
+const EUDR_TABS = TASK_TABS.filter((t) => t.id !== 'reports');
 
 export const SERVICE_CATALOG = {
   // ── ESG & Compliance ────────────────────────────────────────────────────────
@@ -139,7 +141,7 @@ export const SERVICE_CATALOG = {
     analytics: [
       { id: 'overview', label: 'Overview' },
     ],
-    topTabs: TASK_TABS,
+    topTabs: EUDR_TABS,
   },
 
   // ── Field advisory ────────────────────────────────────────────────────────
@@ -235,7 +237,7 @@ export const SERVICE_CATALOG = {
       { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [{ id: 'overview', label: 'Overview' }],
-    topTabs: TASK_TABS,
+    topTabs: EUDR_TABS,
   },
 
   // ── Engine ────────────────────────────────────────────────────────────────
