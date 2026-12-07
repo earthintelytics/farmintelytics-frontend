@@ -18,3 +18,12 @@ export const LEGAL = {
 export const word = (map, k, fallback = '—') => map[k] || [fallback, 'text-gray-500'];
 export const naira = (minor) => `₦${((minor || 0) / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
 export const num = (n) => (n ?? 0).toLocaleString('en-NG');
+// What a ground visit found (the review page and the field app).
+export const FINDINGS = [
+  ['', 'What was found'],
+  ['shaded_cocoa_before_2021', 'Crop under shade trees, planted before 2021'],
+  ['crop_before_2021', 'Crop planted before 2021, no forest cleared'],
+  ['cleared_after_2020', 'Forest cleared after 2020'],
+  ['not_the_plot', 'The mapped boundary is wrong'],
+  ['other', 'Something else (say in the note)'],
+];

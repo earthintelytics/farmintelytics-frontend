@@ -10,6 +10,7 @@ import LanguageSheet from './LanguageSheet';
 import AskScreen from './AskScreen';
 import AlertsScreen from './AlertsScreen';
 import FormsScreen from './FormsScreen';
+import EudrFieldScreen from './EudrFieldScreen';
 import { languageById, readLanguage, saveLanguage } from './languages';
 import { useBuddyChat } from './useBuddyChat';
 import { useReadAloud } from './useReadAloud';
@@ -51,6 +52,7 @@ export default function BuddyApp() {
         <Route index element={<AskScreen chat={chat} person={person} photo={photo} {...screen} />} />
         <Route path="alerts" element={<AlertsScreen tenant={profile.tenant} {...screen} />} />
         <Route path="forms" element={<FormsScreen />} />
+        <Route path="eudr" element={<EudrFieldScreen onRegistered={() => navigate('/buddy/forms')} />} />
         <Route path="*" element={<Navigate to="/buddy" replace />} />
       </Routes>
       {sheet === 'language' && (
@@ -58,7 +60,8 @@ export default function BuddyApp() {
       )}
       {sheet === 'menu' && (
         <BuddyMenu orgName={profile.name} person={person} onSignOut={signOut} onClose={closeSheet}
-          onForms={() => { setSheet(null); navigate('/buddy/forms'); }} />
+          onForms={() => { setSheet(null); navigate('/buddy/forms'); }}
+          onEudr={() => { setSheet(null); navigate('/buddy/eudr'); }} />
       )}
     </BuddyShell>
   );

@@ -10,6 +10,7 @@ import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { useLoader, inputCls } from '../../components/page/useLoader';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
+import { FINDINGS } from './eudrWords';
 
 const TABS = [['open', 'To review'], ['cleared', 'Cleared on the ground'], ['excluded', 'Excluded']];
 const SAT = { review: 'Needs review', fail: 'Deforestation found' };
@@ -18,14 +19,6 @@ const KINDS = [
   ['planting_year', 'Planting year'],
   ['document', 'Document (land, permit)'],
   ['declaration', 'Declaration'],
-];
-const FINDINGS = [
-  ['', 'What was found'],
-  ['shaded_cocoa_before_2021', 'Crop under shade trees, planted before 2021'],
-  ['crop_before_2021', 'Crop planted before 2021, no forest cleared'],
-  ['cleared_after_2020', 'Forest cleared after 2020'],
-  ['not_the_plot', 'The mapped boundary is wrong'],
-  ['other', 'Something else (say in the note)'],
 ];
 const DOC_TYPES = [['land_title', 'Land title or C of O'], ['customary_land_letter', 'Customary land letter'], ['permit', 'Permit'], ['lease', 'Lease'], ['other', 'Other']];
 const words = (v) => String(v || '').replace(/_/g, ' ');
