@@ -107,9 +107,26 @@ function Home({ onOpen }) {
     try { const b = await serviceCall(B, { method: 'POST', body: { name: `Upload of ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
+  const del = (r) => serviceCall(r.kind === 'batch' ? `${B}/${r.id}` : `/eudr/screen/${r.id}`, { method: 'DELETE', quiet: true });
   const remove = async (r) => {
     if (!(await confirm(`Delete "${r.name || 'this upload'}" with its files and results? Signed legality is kept for 5 years.`, { typed: true, action: 'Delete' }))) return;
-    try { await serviceCall(r.kind === 'batch' ? `${B}/${r.id}` : `/eudr/screen/${r.id}`, { method: 'DELETE', quiet: true }); load(); } catch (e) { setErr(e.message); }
+    try { await del(r); load(); } catch (e) { setErr(e.message); }
+  };
+  // Several at once (owner, 8 Dec 2026): one typed confirmation; those still being checked are kept and named.
+  const [picked, setPicked] = useState(() => new Set());
+  const keyOf = (r) => `${r.kind}:${r.id}`;
+  const toggle = (r) => setPicked((p) => { const n = new Set(p); if (n.has(keyOf(r))) n.delete(keyOf(r)); else n.add(keyOf(r)); return n; });
+  const removeMany = async () => {
+    const chosen = (rows || []).filter((r) => picked.has(keyOf(r)));
+    if (!chosen.length) return;
+    if (!(await confirm(`Delete ${chosen.length} upload${chosen.length === 1 ? '' : 's'} with their files and results? Signed legality is kept for 5 years. This cannot be undone.`, { typed: true, action: 'Delete' }))) return;
+    setBusy(true); setErr('');
+    const kept = [];
+    for (const r of chosen) {
+      try { await del(r); } catch (e) { kept.push(`${r.name || 'Upload'}: ${e.message}`); }
+    }
+    setPicked(new Set()); setBusy(false); load();
+    if (kept.length) setErr(`Not deleted: ${kept.join('; ')}`);
   };
   return (
     <div className="p-4 sm:p-10 space-y-6">
@@ -120,12 +137,23 @@ function Home({ onOpen }) {
       {!rows ? <PageLoader /> : rows.length === 0 ? (
         <EmptyState title="No upload yet" text="Start an upload, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       ) : (
+        <div className="space-y-2">
+          {picked.size > 0 && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm">
+              <span className="font-semibold text-red-900">{picked.size} selected</span>
+              <button type="button" onClick={removeMany} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"><Trash2 size={14} />Delete {picked.size}</button>
+              <button type="button" onClick={() => setPicked(new Set())} className="font-semibold text-gray-700">Clear</button>
+            </div>
+          )}
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
+            <thead><tr><th className="w-8"><input type="checkbox" aria-label="Select every upload" className="h-4 w-4 accent-green-700"
+              checked={rows.length > 0 && picked.size === rows.length} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map(keyOf)) : new Set())} /></th>
+              <th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={`${r.kind}:${r.id}`} className="cursor-pointer" onClick={() => onOpen({ kind: r.kind, id: r.id })}>
+                <tr key={`${r.kind}:${r.id}`} className={`cursor-pointer ${picked.has(keyOf(r)) ? 'bg-red-50/40' : ''}`} onClick={() => onOpen({ kind: r.kind, id: r.id })}>
+                  <td onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name || 'upload'}`} className="h-4 w-4 accent-green-700" checked={picked.has(keyOf(r))} onChange={() => toggle(r)} /></td>
                   <td className="font-semibold text-gray-900">{r.name || 'Upload'}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
                   <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
@@ -141,6 +169,7 @@ function Home({ onOpen }) {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </div>
