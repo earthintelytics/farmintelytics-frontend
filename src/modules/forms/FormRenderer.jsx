@@ -3,13 +3,13 @@ import { GpsPointInput, BoundaryWalkInput, BoundaryFileInput } from './inputs/Gp
 import { DocumentInput, PhotoInput, SignatureInput } from './inputs/MediaInputs';
 import MapDrawInput from './inputs/MapDrawInput';
 
-const inputCls = 'w-full px-3.5 py-3 rounded-xl border border-gray-300 bg-white text-base text-gray-900 focus:border-green-600 focus:outline-none';
+const inputCls = 'w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 focus:border-green-600 focus:outline-none';
 
-/** One choice as a standard radio row: the whole row can be tapped, the chosen one is marked (owner, 7 Dec 2026). */
-function RadioRow({ name, checked, onPick, children }) {
+/** One choice as a standard radio row: a radio circle and its words, the chosen one lightly marked (owner, 7-8 Dec 2026). */
+function RadioRow({ name, checked, onPick, compact = false, children }) {
   return (
-    <label className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-base transition-colors ${checked ? 'border-green-700 bg-green-50 text-green-950' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300'}`}>
-      <input type="radio" name={name} checked={checked} onChange={onPick} className="h-5 w-5 shrink-0 accent-green-700" />
+    <label className={`flex cursor-pointer items-center gap-2 rounded-lg border text-sm transition-colors ${compact ? 'min-h-[36px] px-3 py-1.5' : 'min-h-[40px] px-3 py-2'} ${checked ? 'border-green-700 bg-green-50 text-green-950' : 'border-transparent text-gray-800 hover:bg-gray-50'}`}>
+      <input type="radio" name={name} checked={checked} onChange={onPick} className="h-4 w-4 shrink-0 accent-green-700" />
       <span className="min-w-0">{children}</span>
     </label>
   );
@@ -25,7 +25,7 @@ export function Input({ field, value, onChange, near }) {
       return <input type="tel" inputMode="tel" className={inputCls} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
     case 'choice':
       return (
-        <div className="space-y-2" role="radiogroup">
+        <div className="space-y-0.5 rounded-xl border border-gray-200 bg-white p-1" role="radiogroup">
           {field.choices.map((c) => <RadioRow key={c} name={field.id} checked={value === c} onPick={() => onChange(c)}>{c}</RadioRow>)}
         </div>
       );
@@ -45,8 +45,8 @@ export function Input({ field, value, onChange, near }) {
     case 'document': return <DocumentInput value={value} onChange={onChange} max={field.max_photos || 5} />;
     case 'yes_no':
       return (
-        <div className="grid grid-cols-2 gap-3" role="radiogroup">
-          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => <RadioRow key={v} name={field.id} checked={value === v} onPick={() => onChange(v)}><span className="font-semibold">{word}</span></RadioRow>)}
+        <div className="inline-flex gap-1.5" role="radiogroup">
+          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => <RadioRow key={v} compact name={field.id} checked={value === v} onPick={() => onChange(v)}><span className="font-medium">{word}</span></RadioRow>)}
         </div>
       );
     case 'draw_point': return <MapDrawInput shape="point" value={value} onChange={onChange} near={near} />;

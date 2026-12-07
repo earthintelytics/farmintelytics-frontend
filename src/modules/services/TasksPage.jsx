@@ -21,7 +21,8 @@ const fmtEta = (secs) => {
   if (!secs || secs < 5) return 'almost done';
   if (secs < 60) return `about ${Math.round(secs)} s`;
   const m = Math.round(secs / 60);
-  return `about ${m} min${m !== 1 ? 's' : ''}`;
+  if (m >= 90) { const hr = Math.floor(m / 60); return `about ${hr} h ${m % 60} min`; }
+  return `about ${m} min`;
 };
 
 const STATUS_META = {
@@ -64,9 +65,9 @@ function TaskCard({ task, onOpen }) {
           </div>
           <div className="flex justify-between text-[11px] text-gray-500 font-medium">
             <span>{task.step || (task.status === 'waiting' ? `Position ${task.queue_position ?? '—'} in queue` : 'Processing…')}</span>
-            {task.eta_seconds != null && (
-              <span>{fmtEta(task.eta_seconds)} remaining</span>
-            )}
+            {task.overdue
+              ? <span className="text-amber-700">Taking longer than usual · running for {fmtEta(task.running_for_seconds).replace('about ', '')}</span>
+              : task.eta_seconds != null && <span>{fmtEta(task.eta_seconds)} remaining</span>}
           </div>
         </div>
       )}

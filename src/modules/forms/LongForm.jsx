@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react';
 import { isShown, typeInfo } from './fieldTypes';
 import { Input } from './FormRenderer';
+import CategoryBar, { sectionsOf } from './CategoryBar';
 
 const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length === 0));
 
@@ -30,11 +31,11 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
     if (typeInfo(f.type).noAnswer) {
       if (!hasQuestions(i)) return;
       rows.push(f.subsection
-        ? <h4 key={f.id} className="pt-2 text-sm font-semibold uppercase tracking-wide text-gray-500">{f.label}</h4>
+        ? <h4 key={f.id} className="pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{f.label}</h4>
         : (
-          <div key={f.id} className="pt-6 first:pt-0 border-t border-gray-100 first:border-0">
-            <h3 className="font-display text-lg font-semibold text-gray-900">{f.label}</h3>
-            {f.help && <p className="text-sm text-gray-600 mt-1">{f.help}</p>}
+          <div key={f.id} id={`form-${f.id}`} className="scroll-mt-28 pt-5 first:pt-0 border-t border-gray-100 first:border-0">
+            <h3 className="font-display text-base font-semibold text-gray-900">{f.label}</h3>
+            {f.help && <p className="text-xs text-gray-500 mt-1">{f.help}</p>}
           </div>
         ));
       return;
@@ -43,15 +44,19 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
     const doc = fields.find((d) => d.doc_for && d.doc_for === f.qid && isShown(d, answers));
     const onFile = doc && Array.isArray(known[doc.id]) ? known[doc.id] : [];
     rows.push(
-      <div key={f.id} className="space-y-2">
-        <p className="text-[15px] font-medium text-gray-900 flex items-start gap-2">
-          {f.source === 'eudr' ? null : <span className="mt-0.5 shrink-0 text-xs font-semibold text-gray-500 border border-gray-200 rounded-full px-2">Yours</span>}
-          <span>{f.label}{f.required ? <span className="text-red-700"> *</span> : null}</span>
-        </p>
-        {f.help && <p className="text-sm text-gray-600">{f.help}</p>}
-        {readOnly
-          ? <p className="text-sm text-gray-800">{filled(answers[f.id]) ? String(answers[f.id]) : '—'}</p>
-          : <Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} />}
+      <div key={f.id} className="space-y-1.5">
+        <div className={f.type === 'yes_no' ? 'flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5' : 'space-y-1.5'}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-gray-900 flex items-start gap-2">
+              {f.source === 'eudr' ? null : <span className="mt-0.5 shrink-0 text-xs font-semibold text-gray-500 border border-gray-200 rounded-full px-2">Yours</span>}
+              <span>{f.label}{f.required ? <span className="text-red-700"> *</span> : null}</span>
+            </p>
+            {f.help && <p className="mt-0.5 text-xs text-gray-500">{f.help}</p>}
+          </div>
+          {readOnly
+            ? <p className="text-sm text-gray-800">{filled(answers[f.id]) ? String(answers[f.id]) : '—'}</p>
+            : <div className={f.type === 'yes_no' ? 'shrink-0' : ''}><Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} /></div>}
+        </div>
         {doc && (
           <div className="ml-0 sm:ml-4 space-y-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
             <p className="text-sm font-semibold text-gray-900">{doc.label}</p>
@@ -64,8 +69,11 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
     );
   });
 
+  const sections = sectionsOf(fields, answers);
+  const go = (id) => document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
+      {sections.length > 1 && <div className="sticky top-0 z-10 -mx-1 bg-white px-1 py-2"><CategoryBar sections={sections} onPick={go} /></div>}
       {rows}
       {footer}
       {error && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
@@ -75,7 +83,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
           ? <p className="text-sm text-gray-600 flex items-center gap-1.5"><Lock size={14} />Signed: the auditor reopens it to change it.</p>
           : (
             <button type="button" onClick={() => onSubmit(answers)} disabled={submitting}
-              className="px-6 py-3 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">
               {submitting ? 'Saving…' : submitLabel}
             </button>
           )}
