@@ -3,6 +3,7 @@ import { ArrowLeft, Check, MapPin, Satellite } from 'lucide-react';
 import { isShown, typeInfo } from './fieldTypes';
 import { Input } from './FormRenderer';
 import CategoryBar, { sectionsOf } from './CategoryBar';
+import { SectionHeading, SubHeading } from './LongForm';
 
 const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length === 0));
 const shown = (v) => (Array.isArray(v) ? (v[0] instanceof File ? v.map((f) => f.name).join(', ') : v.join(', ')) : v === 'yes' ? 'Yes' : v === 'no' ? 'No' : String(v));
@@ -110,13 +111,12 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
         <CategoryBar sections={sectionsOf(fields, answers)} current={page.section?.id}
           onPick={(id) => { const i = pages.findIndex((p) => p.section?.id === id); if (i >= 0) setAt(i); }} />
         <p className="text-xs text-gray-500">Part {at + 1} of {pages.length} · {answeredHere} of {page.items.length} answered</p>
-        {page.section && <h2 className="font-display text-lg font-semibold text-gray-900 leading-snug break-words">{page.section.label}</h2>}
-        {page.section?.help && <p className="text-xs text-gray-500">{page.section.help}</p>}
+        {page.section && <SectionHeading label={page.section.label} help={page.section.help} />}
       </div>
       <div className="space-y-4">
         {page.items.map(({ field: f, doc, sub }, i) => (
           <div key={f.id} className="space-y-2.5">
-            {sub && sub !== page.items[i - 1]?.sub && <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-green-800">{sub.label}</p>}
+            {sub && sub !== page.items[i - 1]?.sub && <SubHeading label={sub.label} />}
             <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-3.5">
               <div className={'space-y-2'}>
                 <div className="min-w-0 flex-1">

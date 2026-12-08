@@ -10,6 +10,25 @@ const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length =
  * whole upload. Sections and subsections are headings; a question's proof sits right under it once it is answered
  * "Yes"; a document already on file is listed, and a new one is added to it. The save bar stays at the bottom.
  */
+/** A section of the form as a clear header band: its number, a bold title, and the law it answers to. */
+export function SectionHeading({ label, help }) {
+  const m = /^(\d+)\.\s*(.*)$/.exec(label || '');
+  return (
+    <div className="rounded-xl border border-green-100 bg-green-50 px-4 py-3">
+      <div className="flex items-center gap-3">
+        {m && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white">{m[1]}</span>}
+        <h3 className="font-display text-lg font-bold leading-snug text-gray-900">{m ? m[2] : label}</h3>
+      </div>
+      {help && <p className={`mt-1 text-xs text-gray-600 ${m ? 'pl-10' : ''}`}>{help}</p>}
+    </div>
+  );
+}
+
+/** A subsection: bold, with a rule under it. */
+export function SubHeading({ label }) {
+  return <h4 className="border-b border-gray-200 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-gray-800">{label}</h4>;
+}
+
 export default function LongForm({ fields, answers, onChange, known = {}, onSubmit, submitting = false, submitLabel = 'Save',
   readOnly = false, error = '', footer = null }) {
   const set = (id, v) => onChange({ ...answers, [id]: v });
@@ -31,11 +50,10 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
     if (typeInfo(f.type).noAnswer) {
       if (!hasQuestions(i)) return;
       rows.push(f.subsection
-        ? <h4 key={f.id} className="pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{f.label}</h4>
+        ? <SubHeading key={f.id} label={f.label} />
         : (
-          <div key={f.id} id={`form-${f.id}`} className="scroll-mt-28 pt-5 first:pt-0 border-t border-gray-100 first:border-0">
-            <h3 className="font-display text-base font-semibold text-gray-900">{f.label}</h3>
-            {f.help && <p className="text-xs text-gray-500 mt-1">{f.help}</p>}
+          <div key={f.id} id={`form-${f.id}`} className="scroll-mt-28 pt-6 first:pt-0">
+            <SectionHeading label={f.label} help={f.help} />
           </div>
         ));
       return;
