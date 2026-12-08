@@ -650,10 +650,16 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
         </div>
         <div className="p-5 space-y-4">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3">
-            <p className="text-sm"><span className={`font-semibold ${farm.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{farm.ready ? 'Ready' : `Stopped at ${farm.stopped_at}`}</span> <span className="text-gray-600">{farm.ready ? '' : farm.why}</span></p>
+            {/* After a save it shows the farm as it stands now, not as it was when the panel opened. */}
+            <p className="text-sm">
+              {v && <span className="font-semibold text-gray-900">Saved. </span>}
+              <span className={`font-semibold ${(v ? v.ready : farm.ready) ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>
+                {(v ? v.ready : farm.ready) ? 'Ready' : `Stopped at ${((v ? v.stopped_at : farm.stopped_at) || '').split(' › ')[0]}`.trim()}
+              </span>{' '}
+              <span className="text-gray-600">{v ? (v.ready ? '' : v.summary) : (farm.ready ? '' : farm.why)}</span>
+            </p>
             <ReportIcons base={`${B}/${b.id}/farms/${farm.index}/report`} name={`eudr_verdict_${slug(farm.ref)}`} onError={setErr} />
           </div>
-          {v && <p className="text-sm font-semibold text-gray-900">Saved. {v.summary}</p>}
           {err && <ErrorNote message={err} />}
           {!form ? (!err && <PageLoader label="Loading the form…" />) : (
             <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
