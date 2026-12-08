@@ -114,6 +114,8 @@ function TracesSection({ isAdmin }) {
       <div>
         <h2 className="font-display text-lg font-semibold flex items-center gap-2">EU TRACES <InfoTip text="File due diligence statements to the EU system through the API (POST /eudr/dds) with the operator's own TRACES web-service credentials. The operator stays responsible for the statement; FarmIntelytics delivers it." /></h2>
         <p className="mt-1 text-sm text-gray-600">Use the credentials of a named person of the operator. Test on the EU acceptance system first: statements there have no legal value.</p>
+        <p className="mt-1 text-sm text-gray-600">Where to get them: in TRACES, the user's profile, Web Services Access, which shows the username, the authentication key and the client id.{' '}
+          <a href="https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/acquiring-credentials.html" target="_blank" rel="noreferrer" className="font-semibold text-green-800 hover:underline">The EU's guide</a></p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {['acceptance', 'production'].map((env) => {

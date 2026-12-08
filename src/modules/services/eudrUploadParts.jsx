@@ -198,6 +198,11 @@ export function TracesPanel({ b, setErr }) {
   const [list, setList] = useState(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/dds`, { quiet: true }).then((r) => setList(r.data || [])).catch(() => setList([])), [b.id]);
   useEffect(() => { load(); }, [load]);
+  // How many farms are ready: with none, there is nothing to file yet, and the panel says so.
+  const [ready, setReady] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/farms?size=1`, { quiet: true }).then((r) => setReady(r.counts?.ready ?? 0)).catch(() => setReady(0));
+  }, [b.id, b.status, b.progress?.parts_done]);
   // While the EU processes a statement, ask again every 30 seconds.
   useEffect(() => {
     if (!(list || []).some((d) => ['SUBMITTED', 'SENDING'].includes(d.status))) return undefined;
@@ -219,7 +224,8 @@ export function TracesPanel({ b, setErr }) {
           <p className="font-semibold text-gray-900">EU TRACES</p>
           <p className="text-sm text-gray-600">File the due diligence statement of the ready farms with your operator's own TRACES account (Account, EU TRACES). The operator stays responsible.</p>
         </div>
-        {!open && <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
+        {!open && (ready ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />File {num(ready)} ready farm{ready === 1 ? '' : 's'} to EU TRACES</PrimaryButton>
+          : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">Available once a farm is ready</span>)}
       </div>
       {open && (
         <div className="space-y-3 rounded-xl bg-gray-50 p-4">
