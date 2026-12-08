@@ -6,6 +6,7 @@ export const fetchDeveloperOverview = () => serviceCall('/developer/overview');
 export const fetchDocsLink = () => serviceCall('/developer/docs-link');
 export const createApiKey = (name, mode) => serviceCall('/developer/keys', { method: 'POST', body: { name, mode } });
 export const revokeApiKey = (id) => serviceCall(`/developer/keys/${encodeURIComponent(id)}/revoke`, { method: 'POST', body: {} });
+export const setApiKeyIps = (id, ips) => serviceCall(`/developer/keys/${encodeURIComponent(id)}/ips`, { method: 'PUT', body: { allowed_ips: ips } });
 export const rotateApiKey = (id) => serviceCall(`/developer/keys/${encodeURIComponent(id)}/rotate`, { method: 'POST', body: {} });
 export const saveWebhook = (callbackUrl, newSecret = false) =>
   serviceCall('/developer/webhook', { method: 'PUT', body: { callback_url: callbackUrl, new_secret: newSecret } });

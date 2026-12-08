@@ -13,7 +13,7 @@ import { highlight } from './highlight';
 const STEPS = (api) => [
   {
     title: 'Set up',
-    text: 'Install the HTTP library, keep your key in an environment variable (never in your code or in git), and point at the API. A fi_test_ key runs the real check for free within the test allowance; a fi_live_ key draws on your wallet.',
+    text: 'Install the HTTP library, keep your key in an environment variable (never in your code or in git), and point at the API. A fi_test_ key runs the real check for free within the test allowance; a fi_live_ key draws on your wallet. For a live key, set the addresses of your servers on it (Account, API keys): calls from anywhere else are refused (403 ip_not_allowed), so a copied key is useless. Many wrong keys from one address make that address wait (429 too_many_failed_keys).',
     python: `# pip install requests
 # export FI_API_KEY="fi_test_..."      (Windows: set FI_API_KEY=fi_test_...)
 import csv, json, os, time

@@ -6,7 +6,7 @@ import { useLoader } from '../../components/page/useLoader';
 import InfoTip from '../../components/page/InfoTip';
 import { Button, Field, Note } from '../../farmintelytics-admin/components/ui';
 import { API_FIELD_HELP as H } from '../../components/page/apiHelpText';
-import { createApiKey, deleteTraces, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStatement, fetchTraces, revokeApiKey, rotateApiKey, saveTraces, saveWebhook } from '../../services/developerApi';
+import { createApiKey, deleteTraces, fetchDeveloperOverview, fetchDocsLink, fetchDeveloperStatement, fetchTraces, revokeApiKey, rotateApiKey, saveTraces, setApiKeyIps, saveWebhook } from '../../services/developerApi';
 import { naira } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
@@ -90,6 +90,33 @@ export const ACCOUNT_SUBPAGES = SUBPAGES;
 const STATUS_TONE = { AVAILABLE: 'text-green-800', SUBMITTED: 'text-amber-800', REJECTED: 'text-red-700', failed: 'text-red-700', WITHDRAWN: 'text-gray-500' };
 
 /** EU TRACES: the operator's own credentials (the key is never shown back) and the statements filed through the API. */
+/** Where a key may be used from (owner, 8 Dec 2026: the API secure): a stolen key then works nowhere else. */
+function KeyIps({ k, isAdmin, busy, onSave }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState((k.allowed_ips || []).join(', '));
+  const list = k.allowed_ips || [];
+  return (
+    <div className="w-full pl-7 text-xs text-gray-600">
+      {!open ? (
+        <span>
+          {list.length ? <>Works only from <b className="text-gray-800">{list.join(', ')}</b></> : 'Works from any address'}
+          {isAdmin && <button type="button" onClick={() => setOpen(true)} className="ml-2 font-semibold text-green-800 hover:underline">{list.length ? 'Change addresses' : 'Limit to my servers'}</button>}
+        </span>
+      ) : (
+        <div className="flex flex-wrap items-end gap-2 pt-1">
+          <label className="flex-1 min-w-[240px]">
+            <span className="block text-xs font-semibold text-gray-700">Your servers' addresses</span>
+            <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 102.89.1.7, 102.89.0.0/16" />
+            <span className="block mt-1 text-gray-500">Separate with commas. Calls from any other address are refused, so a copied key is useless. Leave empty to allow any address.</span>
+          </label>
+          <Button disabled={busy} onClick={async () => { await onSave(text.split(/[\s,]+/).filter(Boolean)); setOpen(false); }}>Save</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => { setText(list.join(', ')); setOpen(false); }}>Cancel</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TracesSection({ isAdmin }) {
   const loader = useLoader(fetchTraces);
   const confirm = useConfirm();
@@ -338,6 +365,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
                         <Button variant="secondary" disabled={!!busy} onClick={async () => { if (await confirm(`Revoke the key "${k.name}"? Calls with it stop at once.`, { typed: true, action: 'Revoke' })) act('rev', () => revokeApiKey(k.id)); }}><Trash2 size={14} />Revoke</Button>
                       </>
                     )}
+                    {k.active && <KeyIps k={k} isAdmin={isAdmin} busy={!!busy} onSave={(ips) => act('ips', () => setApiKeyIps(k.id, ips))} />}
                   </div>
                 ))}
               </div>
