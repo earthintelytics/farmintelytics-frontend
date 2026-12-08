@@ -114,18 +114,19 @@ function Home({ onOpen }) {
   };
   // Several at once (owner, 8 Dec 2026): one typed confirmation; those still being checked are kept and named.
   const [picked, setPicked] = useState(() => new Set());
+  const [deleting, setDeleting] = useState(false);
   const keyOf = (r) => `${r.kind}:${r.id}`;
   const toggle = (r) => setPicked((p) => { const n = new Set(p); if (n.has(keyOf(r))) n.delete(keyOf(r)); else n.add(keyOf(r)); return n; });
   const removeMany = async () => {
     const chosen = (rows || []).filter((r) => picked.has(keyOf(r)));
     if (!chosen.length) return;
     if (!(await confirm(`Delete ${chosen.length} upload${chosen.length === 1 ? '' : 's'} with their files and results? Signed legality is kept for 5 years. This cannot be undone.`, { typed: true, action: 'Delete' }))) return;
-    setBusy(true); setErr('');
+    setDeleting(true); setErr('');
     const kept = [];
     for (const r of chosen) {
       try { await del(r); } catch (e) { kept.push(`${r.name || 'Upload'}: ${e.message}`); }
     }
-    setPicked(new Set()); setBusy(false); load();
+    setPicked(new Set()); setDeleting(false); load();
     if (kept.length) setErr(`Not deleted: ${kept.join('; ')}`);
   };
   return (
@@ -141,7 +142,7 @@ function Home({ onOpen }) {
           {picked.size > 0 && (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm">
               <span className="font-semibold text-red-900">{picked.size} selected</span>
-              <button type="button" onClick={removeMany} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"><Trash2 size={14} />Delete {picked.size}</button>
+              <button type="button" onClick={removeMany} disabled={deleting} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"><Trash2 size={14} />{deleting ? 'Deleting…' : `Delete ${picked.size}`}</button>
               <button type="button" onClick={() => setPicked(new Set())} className="font-semibold text-gray-700">Clear</button>
             </div>
           )}

@@ -55,7 +55,7 @@ export function Pager({ page, size, total, onPage }) {
 
 const iconBtn = 'inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800';
 
-/** A farm's report as PDF (read on the page), JSON or CSV. */
+/** A plot's result as JSON or CSV (its PDF is its farmer's or group's). */
 export function ReportIcons({ base, name, onError, onView }) {
   const icon = (fmt, Icon, label) => (
     <button key={fmt} type="button" title={fmt === 'pdf' ? 'Read the PDF report' : `${label} report`} aria-label={`${label} report`} className={iconBtn}
@@ -63,7 +63,8 @@ export function ReportIcons({ base, name, onError, onView }) {
       <Icon size={17} /><span className="text-[11px] font-semibold">{label}</span>
     </button>
   );
-  return <div className="flex justify-end gap-0.5">{icon('pdf', FileText, 'PDF')}{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
+  // No PDF per plot (owner, 8 Dec 2026): one PDF per farmer or group covers every plot; a plot keeps its JSON and CSV.
+  return <div className="flex justify-end gap-0.5">{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
 }
 
 // ── Farmers ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -158,7 +159,8 @@ export function FarmersTab({ b, setErr, onView }) {
                     <td className="text-sm">
                       {g.flagged ? <span className="block font-semibold text-red-700">{num(g.flagged)} flagged on the satellite</span> : null}
                       {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k}</span>)}
-                      {!g.issues && <span className="text-gray-500">None</span>}
+                      {(g.far || []).map((x) => <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from the others, check its coordinates</span>)}
+                      {!g.issues && !(g.far || []).length && <span className="text-gray-500">None</span>}
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
