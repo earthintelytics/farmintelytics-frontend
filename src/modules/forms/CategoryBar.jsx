@@ -35,12 +35,12 @@ export default function CategoryBar({ sections, current, onPick }) {
           return (
             <li key={s.id}>
               <button type="button" onClick={() => onPick?.(s.id, i)} title={s.label} aria-current={here ? 'step' : undefined}
-                className={`flex h-full w-full items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${here ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
-                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${complete ? 'bg-green-700 text-white' : here ? 'bg-green-100 text-green-900' : 'bg-gray-100 text-gray-600'}`}>
+                className={`flex h-full w-full flex-col items-start gap-1 rounded-lg border px-2.5 py-2 text-left transition-colors ${here ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${complete ? 'bg-green-700 text-white' : here ? 'bg-green-100 text-green-900' : 'bg-gray-100 text-gray-600'}`}>
                   {complete ? <Check size={12} /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-xs font-semibold text-gray-900">{name}</span>
+                  <span className="block text-xs font-semibold leading-tight text-gray-900 [overflow-wrap:anywhere]">{name}</span>
                   <span className="block text-[11px] text-gray-500">{s.done} of {s.total}</span>
                 </span>
               </button>
