@@ -118,12 +118,12 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           <div key={f.id} className="space-y-2.5">
             {sub && sub !== page.items[i - 1]?.sub && <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-green-800">{sub.label}</p>}
             <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-3.5">
-              <div className={f.type === 'yes_no' ? 'flex flex-wrap items-start justify-between gap-x-4 gap-y-2' : 'space-y-2'}>
+              <div className={'space-y-2'}>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-gray-900 leading-snug break-words">{f.label}</p>
                   {f.help && <p className="mt-0.5 text-xs text-gray-500">{f.help}</p>}
                 </div>
-                <div className={f.type === 'yes_no' ? 'shrink-0' : ''}><Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} /></div>
+                <div><Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} /></div>
               </div>
               {doc && (
                 <div className="space-y-2 border-t border-gray-100 pt-3">

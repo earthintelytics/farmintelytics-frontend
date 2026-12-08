@@ -10,7 +10,7 @@ export function sectionsOf(fields, answers) {
   let cur = null;
   fields.forEach((f) => {
     if (typeInfo(f.type).noAnswer) {
-      if (!f.subsection) { cur = { id: f.id, label: f.label, total: 0, done: 0 }; out.push(cur); }
+      if (!f.subsection) { cur = { id: f.id, label: f.label, short: f.short, total: 0, done: 0 }; out.push(cur); }
       return;
     }
     if (!cur || f.doc_for || !isShown(f, answers)) return;
@@ -31,16 +31,16 @@ export default function CategoryBar({ sections, current, onPick }) {
         {sections.map((s, i) => {
           const complete = s.total && s.done === s.total;
           const here = current === s.id;
-          const name = s.label.replace(/^\d+\.\s*/, '');
+          const name = s.short || s.label.replace(/^\d+\.\s*/, '');
           return (
             <li key={s.id}>
-              <button type="button" onClick={() => onPick?.(s.id, i)} title={name} aria-current={here ? 'step' : undefined}
+              <button type="button" onClick={() => onPick?.(s.id, i)} title={s.label} aria-current={here ? 'step' : undefined}
                 className={`flex h-full w-full items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${here ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                 <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${complete ? 'bg-green-700 text-white' : here ? 'bg-green-100 text-green-900' : 'bg-gray-100 text-gray-600'}`}>
                   {complete ? <Check size={12} /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="block max-w-[9rem] truncate text-xs font-semibold text-gray-900 sm:max-w-none sm:whitespace-normal sm:leading-tight">{name}</span>
+                  <span className="block truncate text-xs font-semibold text-gray-900">{name}</span>
                   <span className="block text-[11px] text-gray-500">{s.done} of {s.total}</span>
                 </span>
               </button>

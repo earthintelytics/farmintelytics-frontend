@@ -556,7 +556,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
       )}
       {err && <ErrorNote message={err} />}
       {!fields ? <PageLoader label="Loading the form…" /> : (
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl">
           <LongForm key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
             onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
         </div>

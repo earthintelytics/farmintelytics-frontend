@@ -45,7 +45,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
     const onFile = doc && Array.isArray(known[doc.id]) ? known[doc.id] : [];
     rows.push(
       <div key={f.id} className="space-y-1.5">
-        <div className={f.type === 'yes_no' ? 'flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5' : 'space-y-1.5'}>
+        <div className={'space-y-1.5'}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-gray-900 flex items-start gap-2">
               {f.source === 'eudr' ? null : <span className="mt-0.5 shrink-0 text-xs font-semibold text-gray-500 border border-gray-200 rounded-full px-2">Yours</span>}
@@ -55,7 +55,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
           </div>
           {readOnly
             ? <p className="text-sm text-gray-800">{filled(answers[f.id]) ? String(answers[f.id]) : '—'}</p>
-            : <div className={f.type === 'yes_no' ? 'shrink-0' : ''}><Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} /></div>}
+            : <div><Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} /></div>}
         </div>
         {doc && (
           <div className="ml-0 sm:ml-4 space-y-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
