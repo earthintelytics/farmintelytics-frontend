@@ -804,6 +804,80 @@ function GroundTab({ b, setErr }) {
   );
 }
 
+/**
+ * Legality after the forest check (owner, 8 Dec 2026): an upload sent for deforestation alone can add legality to the
+ * farms that passed, paid once for all of them, then answer one form for every one.
+ */
+function AddLegality({ b, reload, setErr }) {
+  const [offer, setOffer] = useState(null);
+  const [step, setStep] = useState('offer');          // offer · form · done
+  const [fields, setFields] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const done = b.status === 'done' || b.status === 'running';
+  useEffect(() => {
+    if (!done) return;
+    serviceCall(`${B}/${b.id}/legality/add`, { quiet: true }).then(setOffer).catch(() => setOffer(null));
+  }, [b.id, b.status, b.progress?.ready, done]);
+  if (step === 'offer' && !(offer?.farms > 0)) return null;
+  const q = offer?.quote;
+  const short = q && q.cost_minor > q.balance_minor;
+  const add = async () => {
+    setBusy(true);
+    try {
+      const r = await serviceCall(`${B}/${b.id}/legality/add`, { method: 'POST', quiet: true });
+      setNote(`Legality added for ${num(r.added)} farm${r.added === 1 ? '' : 's'}.`);
+      setFields(await legalFields());
+      setStep('form');
+      reload();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const send = async (final) => {
+    setBusy(true);
+    try {
+      const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final), fields), file_id: '' } });
+      setNote(r.queued ? `Saving for ${num(r.queued)} farms in the background: the upload says when it is done.` : `Saved for ${num(r.written)} farms.${issuesText(r) ? ` ${issuesText(r)}` : ''}`);
+      setStep('done');
+      reload();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  if (step === 'done') return <p className="text-sm text-green-800">{note}</p>;
+  if (step === 'form') {
+    return (
+      <Card className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-semibold text-gray-900">Legality: one form for these farms</p>
+            <p className="text-sm text-gray-600 max-w-2xl">{note} Answer once for all of them, or later farm by farm in Plots. Yes opens the proof to attach.</p>
+          </div>
+          <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
+        </div>
+        {!fields ? <PageLoader label="Loading the form…" /> : (
+          <div className="mx-auto max-w-3xl">
+            <LongForm fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
+          </div>
+        )}
+      </Card>
+    );
+  }
+  return (
+    <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="font-semibold text-gray-900">Add legality to the {num(offer.farms)} farm{offer.farms === 1 ? '' : 's'} that passed the forest check</p>
+        <p className="text-sm text-gray-600">
+          {q ? <>{naira(q.per_farm_with_deforestation_minor)} a farm, {naira(q.cost_minor)} in all · balance {naira(q.balance_minor)}. </> : null}
+          Then one form answers them all. Farms the satellite flagged are left out: add one in Plots once it is cleared on the ground.
+        </p>
+        {short && <p className="text-sm text-amber-900">Top up the wallet first: {naira(q.cost_minor - q.balance_minor)} more is needed.</p>}
+      </div>
+      <PrimaryButton onClick={add} disabled={busy || short}>{busy ? 'Adding…' : `Add legality for ${num(offer.farms)} farm${offer.farms === 1 ? '' : 's'}`}</PrimaryButton>
+    </Card>
+  );
+}
+
 function Workspace({ b, reload, note }) {
   const [tab, setTab] = useState('farmers');
   const [err, setErr] = useState('');
@@ -834,6 +908,7 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
+      {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
       {b.status !== 'draft' && <TracesPanel b={b} setErr={setErr} />}
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Farmers and groups'], ['farms', 'Plots'],
