@@ -114,7 +114,7 @@ export function FarmersTab({ b, setErr, onView }) {
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 10000); return () => clearInterval(t); }, [b.status, load]);
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
-  const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: every plot`);
+  const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
   const csv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}`, `${slug(g.farmer)}_eudr.csv`).catch((x) => setErr(x.message));
   return (
     <div className="space-y-4">
