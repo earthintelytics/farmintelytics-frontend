@@ -464,7 +464,7 @@ function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) 
           <span className="mt-0.5 block text-sm text-gray-600">{text}</span>
         </span>
         <span className="shrink-0 text-right">
-          <span className="block text-sm font-semibold text-gray-900 tabular-nums">{amount}</span>
+          <span className={`block text-sm font-semibold tabular-nums ${on ? 'text-gray-900' : 'text-gray-400 line-through'}`}>{amount}</span>
           <span className="block text-xs text-gray-500">{price}</span>
         </span>
       </label>

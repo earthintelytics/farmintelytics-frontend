@@ -159,8 +159,9 @@ export function FarmersTab({ b, setErr, onView }) {
                     <td className="text-sm">
                       {g.flagged ? <span className="block font-semibold text-red-700">{num(g.flagged)} flagged on the satellite</span> : null}
                       {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k}</span>)}
-                      {(g.far || []).map((x) => <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from the others, check its coordinates</span>)}
-                      {!g.issues && !(g.far || []).length && <span className="text-gray-500">None</span>}
+                      {(g.far || []).map((x) => <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the others'}, check its coordinates</span>)}
+                      {g.checking ? <span className="block text-gray-500">{num(g.checking)} being checked by satellite</span> : null}
+                      {!g.issues && !g.checking && !(g.far || []).length && <span className="text-gray-500">None</span>}
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">

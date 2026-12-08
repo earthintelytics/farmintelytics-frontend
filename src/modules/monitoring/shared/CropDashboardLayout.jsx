@@ -472,7 +472,8 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
 
   return (
     <div className="h-screen h-[100dvh] flex flex-col bg-white text-gray-900 font-sans antialiased overflow-hidden">
-      {hasSession && (
+      {/* EUDR services: the uploads are the farm data, so no reminder to upload farm data */}
+      {hasSession && !['eudr-check', 'smallholder-eudr'].includes(service?.id) && (
         <DataNeededDialog
           cropType={isOrg ? null : cropType}
           serviceId={service?.id}
