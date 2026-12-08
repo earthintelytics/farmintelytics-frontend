@@ -38,6 +38,10 @@ export const EUDR_QA = [
     'A finished upload can be deleted with its results; one still being checked cannot. An unsigned legality assessment can be deleted with its documents. A signed one is kept 5 years, as the EUDR asks (Article 4(3)); the auditor can reopen it to correct it.'],
   ['Many plots at once?',
     'An upload takes up to 20 files and 50,000 farms (25 MB a file); a CSV of 15,000 rows is fine. The farms are checked in parts of 1,000 behind the scenes, so the upload stays one piece of work (larger lists in batches, or through the API). Legality takes a CSV with one row per plot reference and a column per question, plus many documents at once, each matched to its plot by its file name (P-1_a2.pdf).'],
+  ['My estate has 200 parcels. Is it one plot?',
+    'It can be. The EUDR calls land within one property, assessed as a whole, one plot of land (Article 2(28)). Group the upload by the column that names the estate and tick "Each estate is one plot of land": its parcels are then ready only together, one parcel flagged holds the whole estate, and it is filed to EU TRACES whole or not at all. Every parcel is still checked by satellite, and the estate gets one PDF; its CSV lists each parcel. Left unticked, parcels are judged and filed one by one.'],
+  ['Can I add legality after the forest check?',
+    'Yes. An upload sent for deforestation alone offers "Add legality to the farms that passed the forest check": paid once for all of them, then one form answers them all. A farm the satellite flagged can be added from Plots once it is cleared on the ground.'],
   ['Which data do you use?',
     'Forest at the end of 2020: JRC Global Forest Cover 2020 (the EU\'s own reference map, 10 m). Tree cover lost each year since 2021: Global Forest Change (Hansen/UMD, 30 m). Protected areas: WDPA and the areas our team loads. Land since 2020: Esri / Impact Observatory 10 m yearly land cover. Second forest record: JRC Tropical Moist Forest. Each report names the sources and dates it used.'],
 ];

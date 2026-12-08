@@ -924,7 +924,7 @@ function Workspace({ b, reload, note }) {
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
-      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} />}
+      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}

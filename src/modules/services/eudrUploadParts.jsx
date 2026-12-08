@@ -98,8 +98,10 @@ function FarmerPlots({ b, farmer, by, onView, setErr }) {
 }
 
 /** The upload's farms grouped by farmer: one row each, opening to every plot; one PDF and one CSV per farmer. */
-export function FarmersTab({ b, setErr, onView }) {
+export function FarmersTab({ b, setErr, onView, reload }) {
   const [by, setBy] = useState('farmer');
+  const whole = b.options?.plot_of_land_by || '';
+  const [saving, setSaving] = useState(false);
   const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
   useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => {}); }, [b.id]);
   const byLabel = (options.find((o) => o.id === by) || options[0]).label;
@@ -130,7 +132,23 @@ export function FarmersTab({ b, setErr, onView }) {
             </select>
           </label>
         )}
+        {/* An estate as one plot of land (EUDR Art. 2(28)): its parcels are ready, and filed, only together. */}
+        {(by === 'place' || by.startsWith('attr:')) && (
+          <label className="flex items-center gap-2 text-sm text-gray-700" title="EUDR Article 2(28): land within one property, assessed as a whole. One parcel not ready holds every parcel of the same group, and the group is filed to EU TRACES whole or not at all.">
+            <input type="checkbox" className="h-4 w-4 accent-green-700" disabled={saving} checked={whole === by}
+              onChange={async (e) => {
+                setSaving(true);
+                try { await serviceCall(`${B}/${b.id}/plot-of-land`, { method: 'PUT', quiet: true, body: { by: e.target.checked ? by : '' } }); await load(); reload?.(); }
+                catch (x) { setErr(x.message); }
+                setSaving(false);
+              }} />
+            Each {byLabel.toLowerCase()} is one plot of land
+          </label>
+        )}
       </div>
+      {whole && whole !== by && (
+        <p className="text-xs text-gray-600">Set for this upload: each {(options.find((o) => o.id === whole)?.label || 'group').toLowerCase()} is one plot of land, ready only when all its parcels are.</p>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {FARMER_CARDS.map(([id, label, hint, tone, key]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
