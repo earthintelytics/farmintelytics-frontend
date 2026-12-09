@@ -492,25 +492,32 @@ const roundNaira = (minor) => naira(Math.round((minor || 0) / 100) * 100);
  */
 function GroupingCard({ b, setB }) {
   const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
+  const [preview, setPreview] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => {}); }, [b.id]);
-  const by = b.options?.group_by || 'farmer';
+  const by = b.options?.group_by || '';                  // nothing chosen yet: the person chooses (owner, 9 Dec 2026)
   const whole = !!b.options?.plot_of_land_by;
   const column = by === 'place' || by.startsWith('attr:');
-  const label = (options.find((o) => o.id === by)?.label || 'Farmer').toLowerCase();
+  const label = (options.find((o) => o.id === by)?.label || 'farmer').toLowerCase();
+  useEffect(() => {
+    if (!by) return;
+    serviceCall(`${B}/${b.id}/group-preview?by=${encodeURIComponent(by)}`, { quiet: true }).then(setPreview).catch(() => setPreview(null));
+  }, [b.id, by]);
   const save = async (next) => {
     setErr('');
     try { setB(await serviceCall(`${B}/${b.id}/grouping`, { method: 'PUT', quiet: true, body: { by: next.by ?? by, one_farm: next.one_farm ?? whole } })); }
     catch (e) { setErr(e.message); }
   };
+  const unit = column && whole ? 'farm' : 'group';
   return (
-    <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 space-y-3">
+    <div className={`rounded-xl border px-4 py-4 space-y-3 ${by ? 'border-gray-200 bg-white' : 'border-amber-300 bg-amber-50/40'}`}>
       <div>
-        <p className="text-sm font-semibold text-gray-900">How are your plots grouped?</p>
-        <p className="text-xs text-gray-600 mt-0.5">Pick the column of your file that names the estate or the farm. Its plots then share one report.</p>
+        <p className="text-sm font-semibold text-gray-900">How are your plots grouped? <span className="text-red-700">*</span></p>
+        <p className="text-xs text-gray-600 mt-0.5">Choose the column of your file that names the estate or the farm the plots belong to. One name in that column is one farm; two names are two farms.</p>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <select className={`${inputCls} w-auto min-w-[14rem]`} value={by} onChange={(e) => save({ by: e.target.value, one_farm: true })}>
+        <select className={`${inputCls} w-auto min-w-[14rem]`} value={by} onChange={(e) => save({ by: e.target.value, one_farm: true })} aria-required="true">
+          {!by && <option value="" disabled>Choose…</option>}
           {options.map((o) => <option key={o.id} value={o.id}>{o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}</option>)}
         </select>
         {column && (
@@ -520,12 +527,14 @@ function GroupingCard({ b, setB }) {
           </label>
         )}
       </div>
-      <p className="text-xs text-gray-600">
-        {column && whole
-          ? `Each ${label} gets one PDF, one CSV and one JSON, and is ready only when all its plots are (EUDR Article 2(28)). When something stops it, an issues CSV names the plots that cause it.`
-          : column ? `Each ${label} gets one PDF, CSV and JSON; its plots are judged one by one.`
-            : 'Each farmer gets one PDF, CSV and JSON for all their plots. Pick a column instead if your file names estates or farms.'}
-      </p>
+      {by && preview && preview.by === by && (
+        <div className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-800">
+          <p><span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots:{' '}
+            {preview.names.map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.more ? ` and ${num(preview.more)} more` : ''}.</p>
+          {preview.unnamed > 0 && <p className="mt-1 text-amber-900">{num(preview.unnamed)} plot{preview.unnamed === 1 ? ' has' : 's have'} no {label} in the file: {preview.unnamed === 1 ? 'it is' : 'they are'} grouped as "Not given". Add the {label} in the file and upload it again if {preview.unnamed === 1 ? 'it belongs' : 'they belong'} to a farm.</p>}
+          <p className="mt-1 text-xs text-gray-600">Each {unit} gets one PDF, one CSV and one JSON{column && whole ? ', and is ready only when all its plots are (EUDR Article 2(28))' : ''}. When something stops it, an Issues CSV names the plots that cause it, with what to do.</p>
+        </div>
+      )}
       {err && <p className="text-sm text-red-700">{err}</p>}
     </div>
   );
@@ -580,8 +589,9 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
           {legalShort ? 'Top up before running: legality is paid when the upload runs.' : 'Your balance covers part of it: those farms start now, the rest after you top up.'} Pay by bank transfer quoting the payment reference under Account.
         </p>
       )}
-      <StepBar back={<SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>} hint={nothing ? 'Choose at least one check.' : ''}>
-        <PrimaryButton onClick={onNext} disabled={nothing || legalShort}>
+      <StepBar back={<SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>}
+        hint={!b.options?.group_by ? 'Choose how your plots are grouped.' : nothing ? 'Choose at least one check.' : ''}>
+        <PrimaryButton onClick={onNext} disabled={!b.options?.group_by || nothing || legalShort}>
           {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
       </StepBar>
