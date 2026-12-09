@@ -100,7 +100,7 @@ export default function LandingEudrTry() {
             {mode === 'type' ? (
               <div className="space-y-2">
                 <div className="hidden sm:grid grid-cols-[1.2fr_1fr_1fr_0.8fr_auto] gap-2 text-xs font-semibold text-gray-600">
-                  <span>Farm</span><span>Latitude</span><span>Longitude</span><span>Hectares</span><span className="w-8" />
+                  <span>Farm</span><span>Latitude</span><span>Longitude</span><span>Hectares <span className="text-red-700">*</span></span><span className="w-8" />
                 </div>
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-2 sm:grid-cols-[1.2fr_1fr_1fr_0.8fr_auto] gap-2">
@@ -121,7 +121,7 @@ export default function LandingEudrTry() {
             ) : (
               <label className="flex items-center gap-3 p-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-[var(--brand-primary)] cursor-pointer">
                 <Upload size={18} className="text-gray-500 shrink-0" />
-                <span className="text-sm text-gray-700">{file ? file.name : 'A CSV or Excel sheet with latitude and longitude columns, or a GeoJSON, KML or zipped shapefile (up to 200 plots, 2 MB)'}</span>
+                <span className="text-sm text-gray-700">{file ? file.name : 'A CSV or Excel sheet with latitude, longitude and hectares columns (a point needs its size, up to 4 ha), or a GeoJSON, KML or zipped shapefile (up to 200 plots, 2 MB)'}</span>
                 <input type="file" accept=".csv,.tsv,.txt,.xlsx,.geojson,.json,.kml,.zip" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
               </label>
             )}

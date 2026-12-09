@@ -15,7 +15,7 @@ const EUDR_MATRIX = [
   ['Quantity and harvest dates (lots)', 'Plot results your traceability system links to each lot', 'Weigh and date each lot (your traceability system)', 'Art. 9(1)(b), 9(1)(d)'],
   ['Risk assessment', 'PDF and CSV evidence', 'Write and keep it', 'Art. 10'],
   ['Legality of production', 'Questions, documents and the due diligence report (DDR)', 'Answer; your third-party auditor reviews and signs', 'Art. 3(b), Art. 2(40)'],
-  ['Due diligence statement', 'The EU GeoJSON and the due diligence report per plot', 'File it in the EU system', 'Art. 4(2), Art. 33, Annex II'],
+  ['Due diligence statement', 'The EU GeoJSON, one report per farm or estate, and filing to EU TRACES with your own TRACES account (₦5,000 a statement)', 'Decide to file; you stay responsible for the statement', 'Art. 4(2), Art. 33, Annex II'],
   ['Forest degradation', 'Second forest record per plot (JRC Tropical Moist Forest, humid tropics)', 'Check flagged plots', 'Art. 2(7)'],
   ['Records for 5 years', 'Signed legality assessments kept 5 years; reports to download', 'Keep the reports and statements', 'Art. 4(3), Art. 9(1)'],
 ];
@@ -32,7 +32,7 @@ const EUDR_FAQS = [
   ],
   [
     'When can I send a GPS point instead of a polygon?',
-    'Following the EU Information System (TRACES) rules, a single GPS point is accepted for plots up to 4 hectares (and for cattle establishments of any size). Any plot over 4 hectares for cocoa, oil palm, coffee, rubber, soya or wood must be supplied as a closed polygon.',
+    'Following the EU Information System (TRACES) rules, a single GPS point is accepted for plots up to 4 hectares (and for cattle establishments of any size). Any plot over 4 hectares for cocoa, oil palm, coffee, rubber, soya or wood must be supplied as a closed polygon. A point must give its size in hectares: without it, the plot is refused, because its size cannot be told from a point.',
   ],
   [
     'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
@@ -44,7 +44,7 @@ const EUDR_FAQS = [
   ],
   [
     'Is the FarmIntelytics report a legal EU Due Diligence Statement?',
-    'No. FarmIntelytics delivers satellite-based deforestation evidence, an executive PDF summary, a plot-level CSV, and a TRACES-ready GeoJSON file. Legal production checks, written risk assessments, and submitting the official Due Diligence Statement stay with the operator.',
+    'No. FarmIntelytics delivers the evidence: the deforestation check, the legality answers and documents signed by your auditor, one PDF per farm or estate, a plot-level CSV and a TRACES-ready GeoJSON file. It can file the statement to EU TRACES for you, with your own TRACES credentials, once every farm in it is ready; the statement stays yours, and so do the written risk assessment and the responsibility for it.',
   ],
 ];
 

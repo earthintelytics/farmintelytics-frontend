@@ -79,7 +79,7 @@ console.log("price per ha:", eudr.price_per_ha_minor / 100, "NGN",
   },
   {
     title: 'Validate your plots (free)',
-    text: 'Load your GeoJSON FeatureCollection: each plot a Polygon or MultiPolygon in WGS 84 longitude/latitude (or, for a plot of up to 4 ha, a Point with its size in "Area", as the EU allows), with your own "ref" so you can match results back, and ideally ProducerName, ProducerCountry and ProductionPlace. POST /eudr/validate checks it by the EU information system’s rules and lists each problem. Codes starting E_ refuse the plot; W_ are warnings.',
+    text: 'Load your GeoJSON FeatureCollection: each plot a Polygon or MultiPolygon in WGS 84 longitude/latitude (or, for a plot of up to 4 ha, a Point with its size in "Area", as the EU allows; a point without "Area" is refused), with your own "ref" so you can match results back, and ideally ProducerName, ProducerCountry and ProductionPlace. POST /eudr/validate checks it by the EU information system’s rules and lists each problem. Codes starting E_ refuse the plot; W_ are warnings.',
     python: `with open("plots.geojson", encoding="utf-8") as f:
     plots = json.load(f)
 

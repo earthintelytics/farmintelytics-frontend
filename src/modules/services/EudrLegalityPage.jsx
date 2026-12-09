@@ -56,7 +56,8 @@ function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, inde
   const types = q.evidence?.types || [];
   const [wantDoc, setWantDoc] = useState(false);
   // Does this answer need a document? "Yes" to a right usually does; "No" usually does not, and moves on at once.
-  const needsDoc = (v) => !!q.evidence?.required || (q.evidence?.required_if || []).map((x) => String(x).toLowerCase()).includes(String(v).toLowerCase());
+  // The rule is kept on the server; it says only that a document is asked for this question, and why after saving.
+  const needsDoc = (v) => !!q.evidence?.asked && v != null && v !== '';
   const options = q.response_type === 'yes_no' ? [['yes', 'Yes'], ['no', 'No']] : (q.choices || []).map((c) => [c, c]);
 
   const save = async (next, picked = value) => {

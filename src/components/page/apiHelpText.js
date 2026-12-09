@@ -21,7 +21,7 @@ export const API_ADMIN_GUIDE = {
     ] },
     { title: 'Priced by area, so it cannot be bypassed', points: [
       ['Total area', 'A request costs the total area of its valid plots × the price per hectare. Fifty small plots cost the same as one plot covering the same land.'],
-      ['Polygons, or points up to 4 ha', 'A plot sent as a polygon counts as measured. As the EU allows, a plot of up to 4 ha may be a point: it counts its declared Area, 4 ha when none is given; a point over 4 ha is refused (E_POINT_TOO_LARGE), except cattle.'],
+      ['Polygons, or points up to 4 ha', 'A plot sent as a polygon counts as measured. As the EU allows, a plot of up to 4 ha may be a point: it counts its declared Area; a point without Area is refused (E_AREA_MISSING), and a point over 4 ha is refused (E_POINT_TOO_LARGE), except cattle.'],
     ] },
     { title: 'What happens to money on one request', points: [
       ['Validate', 'Free, always. It only checks the file against the EU information system\'s rules.'],

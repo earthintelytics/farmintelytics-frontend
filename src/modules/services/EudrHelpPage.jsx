@@ -39,11 +39,11 @@ const NOTES = [
 const STEPS = [
   ['1. Start an upload and add your files', 'In EUDR checks, New upload. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
   ['2. Check the locations', 'Free: every farm against the EU location rules, with every refused farm and why, and a farm sent twice in two files kept once. Download the verification report.'],
-  ['3. Choose the checks', 'The deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality once for the whole upload, once per file, or farm by farm later; the form is our questions plus your own.'],
-  ['4. Work through the farms', "The upload's Farms list shows each farm's deforestation, legality and verdict, with filters (needs legality, flagged, not ready, ready). Open a farm to answer its form; its report is there as PDF, JSON or CSV. Flagged farms are confirmed in Ground check."],
+  ['3. Choose the checks', 'First, how your plots are grouped: by farmer, or by the column of your file that names the estate or the farm (each estate one farm, one report, ready only when all its plots are). Then the deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality once for the whole upload, once per file, or farm by farm later; the form is our questions plus your own.'],
+  ['4. Work through the farms', "The upload opens on Farmers and groups, grouped as you chose: each farmer or estate is one row with how many of its plots are ready, flagged or stopped. Each has one PDF, one CSV and one JSON, and an Issues CSV naming the plots that hold it back, with what to do. Plots lists every plot with its deforestation, legality and verdict; open one to answer its form. Flagged farms are confirmed in Ground check, and ready ones are filed to EU TRACES from the upload."],
 ];
 const LAYERS = [
-  ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha).'],
+  ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha and with their size).'],
   ['Deforestation', 'No forest of 31 December 2020 cleared since, and no overlap with a protected area or forest reserve, or cleared on the ground by a review.'],
   ['Legality, by section', "Land documents, Environment, Forest rules, Others' rights to the land, Workers, Human rights, Community consent and Tax and trade: every question that applies passes, or is accepted as not applicable."],
   ['Sign-off', 'Your third-party auditor has checked the documents and signed.'],
