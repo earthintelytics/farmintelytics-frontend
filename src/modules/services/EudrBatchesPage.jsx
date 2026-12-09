@@ -105,7 +105,7 @@ function Home({ onOpen }) {
   }, [rows, load]);
   const create = async () => {
     setBusy(true);
-    try { const b = await serviceCall(B, { method: 'POST', body: { name: `Upload of ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
+    try { const b = await serviceCall(B, { method: 'POST', body: { name: '' }, quiet: true }); onOpen({ kind: 'batch', id: b.id }); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
   const del = (r) => serviceCall(r.kind === 'batch' ? `${B}/${r.id}` : `/eudr/screen/${r.id}`, { method: 'DELETE', quiet: true });
@@ -156,7 +156,7 @@ function Home({ onOpen }) {
               {rows.map((r) => (
                 <tr key={`${r.kind}:${r.id}`} className={`cursor-pointer ${picked.has(keyOf(r)) ? 'bg-red-50/40' : ''}`} onClick={() => onOpen({ kind: r.kind, id: r.id })}>
                   <td onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name || 'upload'}`} className="h-4 w-4 accent-green-700" checked={picked.has(keyOf(r))} onChange={() => toggle(r)} /></td>
-                  <td className="font-semibold text-gray-900">{r.name || 'Upload'}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
+                  <td className="font-semibold text-gray-900">{r.name || <span className="font-normal italic text-gray-500">No name</span>}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
                   <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
                   <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
@@ -277,12 +277,21 @@ function FilesStep({ b, setB, onNext, setErr }) {
   const unmatched = files.filter((f) => !matched(f));
   const rows = files.reduce((n, f) => n + (f.rows || 0), 0);
   const pending = sending.filter((s) => s.state !== 'done');
-  const hint = !files.length ? 'Add at least one file.'
+  // The name is the person's own (owner, 9 Dec 2026): required, never made up.
+  const [name, setName] = useState(b.name || '');
+  const [touched, setTouched] = useState(false);
+  const noName = !name.trim();
+  const hint = noName ? 'Give the upload a name.' : !files.length ? 'Add at least one file.'
     : unmatched.length ? `Match the latitude and longitude columns of ${unmatched.length === 1 ? unmatched[0].name : `${unmatched.length} files`}.` : '';
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name of the upload"><input className={inputCls} defaultValue={b.name} onBlur={(e) => e.target.value !== b.name && patch({ name: e.target.value, commodity: b.commodity })} /></Field>
+        <Field label={<>Name of the upload <span className="text-red-700" aria-hidden="true">*</span></>}>
+          <input className={`${inputCls} ${touched && noName ? '!border-red-500' : ''}`} value={name} required aria-required="true" aria-invalid={touched && noName}
+            placeholder="e.g. Owena co-op, December harvest" onChange={(e) => setName(e.target.value)}
+            onBlur={() => { setTouched(true); if (name.trim() && name.trim() !== b.name) patch({ name: name.trim(), commodity: b.commodity }); }} />
+          {touched && noName && <span className="mt-1 block text-xs text-red-700">Give the upload a name: it is how you find it later and it heads its reports.</span>}
+        </Field>
         <Field label="Crop" hint="Leave this empty if your files already give the crop of each farm.">
           <select className={inputCls} value={b.commodity} onChange={(e) => patch({ name: b.name, commodity: e.target.value })}>{CROPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </Field>
@@ -358,7 +367,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
         </ul>
       )}
       <StepBar back={files.length ? <span className="text-sm text-gray-600">{num(files.length)} file{files.length === 1 ? '' : 's'} · {num(rows)} rows</span> : null} hint={hint}>
-        <PrimaryButton onClick={check} disabled={busy || !!hint || pending.some((s) => s.state === 'sending')}>{busy ? 'Checking…' : 'Check the locations (free)'}</PrimaryButton>
+        <PrimaryButton onClick={async () => { setTouched(true); if (noName) return; if (name.trim() !== b.name) await patch({ name: name.trim(), commodity: b.commodity }); check(); }} disabled={busy || (!!hint && !noName) || pending.some((s) => s.state === 'sending')}>{busy ? 'Checking…' : 'Check the locations (free)'}</PrimaryButton>
       </StepBar>
     </Card>
   );
@@ -476,7 +485,53 @@ function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) 
 
 const roundNaira = (minor) => naira(Math.round((minor || 0) / 100) * 100);
 
-function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
+/**
+ * How the plots are grouped (owner, 9 Dec 2026): by farmer, or by a column of the file (Estate, Farm...). Each group can
+ * be one farm (one plot of land): one PDF, one CSV and one JSON for it, ready only when all its plots are, and an issues
+ * CSV naming the plots that hold it back.
+ */
+function GroupingCard({ b, setB }) {
+  const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
+  const [err, setErr] = useState('');
+  useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => {}); }, [b.id]);
+  const by = b.options?.group_by || 'farmer';
+  const whole = !!b.options?.plot_of_land_by;
+  const column = by === 'place' || by.startsWith('attr:');
+  const label = (options.find((o) => o.id === by)?.label || 'Farmer').toLowerCase();
+  const save = async (next) => {
+    setErr('');
+    try { setB(await serviceCall(`${B}/${b.id}/grouping`, { method: 'PUT', quiet: true, body: { by: next.by ?? by, one_farm: next.one_farm ?? whole } })); }
+    catch (e) { setErr(e.message); }
+  };
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 space-y-3">
+      <div>
+        <p className="text-sm font-semibold text-gray-900">How are your plots grouped?</p>
+        <p className="text-xs text-gray-600 mt-0.5">Pick the column of your file that names the estate or the farm. Its plots then share one report.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <select className={`${inputCls} w-auto min-w-[14rem]`} value={by} onChange={(e) => save({ by: e.target.value, one_farm: true })}>
+          {options.map((o) => <option key={o.id} value={o.id}>{o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}</option>)}
+        </select>
+        {column && (
+          <label className="flex items-center gap-2 text-sm text-gray-800">
+            <input type="checkbox" className="h-4 w-4 accent-green-700" checked={whole} onChange={(e) => save({ one_farm: e.target.checked })} />
+            Each {label} is one farm
+          </label>
+        )}
+      </div>
+      <p className="text-xs text-gray-600">
+        {column && whole
+          ? `Each ${label} gets one PDF, one CSV and one JSON, and is ready only when all its plots are (EUDR Article 2(28)). When something stops it, an issues CSV names the plots that cause it.`
+          : column ? `Each ${label} gets one PDF, CSV and JSON; its plots are judged one by one.`
+            : 'Each farmer gets one PDF, CSV and JSON for all their plots. Pick a column instead if your file names estates or farms.'}
+      </p>
+      {err && <p className="text-sm text-red-700">{err}</p>}
+    </div>
+  );
+}
+
+function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
   const q = b.summary?.quote;
   const farms = b.summary?.valid || 0;
   // Legality is paid per farm, for the whole upload when it runs (less with the deforestation check).
@@ -493,6 +548,7 @@ function ChooseStep({ b, choice, setChoice, onBack, onNext }) {
   const ha = q ? Number(q.area_ha).toLocaleString(undefined, { maximumFractionDigits: 1 }) : '';
   return (
     <Card className="p-5 sm:p-6 space-y-4">
+      <GroupingCard b={b} setB={setB} />
       <CheckCard on={choice.deforestation} onToggle={(v) => setChoice({ ...choice, deforestation: v })} title="Deforestation check"
         tip={<InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." />}
         text={`Satellite check of ${num(farms)} farm${farms === 1 ? '' : 's'} against the 31 December 2020 cut-off. Paid as each part is checked, only for the area really checked.`}
@@ -592,7 +648,7 @@ function Setup({ b, setB, onRan }) {
   const steps = [
     <FilesStep key="f" b={b} setB={setB} setErr={setErr} onNext={() => setAt(1)} />,
     <CheckStep key="c" b={b} setErr={setErr} onBack={() => setAt(0)} onNext={() => setAt(2)} />,
-    <ChooseStep key="h" b={b} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file'].includes(choice.legality) ? setAt(3) : run({}))} />,
+    <ChooseStep key="h" b={b} setB={setB} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file'].includes(choice.legality) ? setAt(3) : run({}))} />,
     <FormStep key="l" b={b} choice={choice} running={running} onBack={() => setAt(2)} onRun={run} />,
   ];
   return (

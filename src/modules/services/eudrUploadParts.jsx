@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
@@ -114,7 +114,7 @@ function FarmerPlots({ b, farmer, by, onView, setErr }) {
 
 /** The upload's farms grouped by farmer: one row each, opening to every plot; one PDF and one CSV per farmer. */
 export function FarmersTab({ b, setErr, onView, reload }) {
-  const [by, setBy] = useState('farmer');
+  const [by, setBy] = useState(b.options?.group_by || 'farmer');   // as chosen when the upload was set up
   const whole = b.options?.plot_of_land_by || '';
   const [saving, setSaving] = useState(false);
   const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
@@ -133,6 +133,8 @@ export function FarmersTab({ b, setErr, onView, reload }) {
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
   const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
   const csv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}`, `${slug(g.farmer)}_eudr.csv`).catch((x) => setErr(x.message));
+  const json = (g) => download(`${B}/${b.id}/export.json?${qs(g)}`, `${slug(g.farmer)}_eudr.json`).catch((x) => setErr(x.message));
+  const issuesCsv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}&issues=true`, `${slug(g.farmer)}_eudr_issues.csv`).catch((x) => setErr(x.message));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -198,8 +200,12 @@ export function FarmersTab({ b, setErr, onView, reload }) {
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
-                        <button type="button" className={iconBtn} title="Read this farmer's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
-                        <button type="button" className={iconBtn} title="This farmer's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
+                        <button type="button" className={iconBtn} title="Read this group's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
+                        <button type="button" className={iconBtn} title="This group's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
+                        <button type="button" className={iconBtn} title="This group's result as JSON" onClick={(e) => { e.stopPropagation(); json(g); }}><FileJson size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
+                        {g.issues > 0 && (
+                          <button type="button" className={`${iconBtn} !text-amber-800`} title="The plots that cause the issues, with why" onClick={(e) => { e.stopPropagation(); issuesCsv(g); }}><AlertTriangle size={17} /><span className="text-[11px] font-semibold">Issues</span></button>
+                        )}
                       </div>
                     </td>
                   </tr>
