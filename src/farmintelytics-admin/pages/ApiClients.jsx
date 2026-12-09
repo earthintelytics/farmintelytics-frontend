@@ -8,6 +8,7 @@ import { fetchOrganizations } from '../../services/adminApi';
 import {
   adjustApiWallet, createApiClient, createApiPlan, fetchApiClient, fetchApiClients, fetchApiPlans, fetchApiProducts,
   fetchApiStatement, issueApiKey, revokeApiKeyAdmin, setApiSubscription, topupApiWallet, updateApiClient, updateApiPlan,
+  saveClientTraces, deleteClientTraces,
 } from '../../services/apiPlatformAdminApi';
 import { naira, toMinor } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
@@ -124,6 +125,49 @@ function ContactRow({ c, busy, onSave }) {
   );
 }
 
+/** The organisation's EU TRACES credentials, entered by the team on its behalf (owner, 9 Dec 2026). */
+function TracesSection({ c, busy, act }) {
+  const blank = { environment: 'acceptance', username: '', auth_key: '', client_id: '', operator_access_identifier: '' };
+  const [f, setF] = useState(null);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const saved = c.traces || [];
+  return (
+    <section className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900">EU TRACES</h3>
+        {!f && <Button variant="secondary" disabled={busy} onClick={() => setF(blank)}><Plus size={14} />Add credentials</Button>}
+      </div>
+      <p className="text-xs text-gray-500">The operator&apos;s own TRACES web-service credentials, entered for them. The key is kept encrypted and never shown again; saving tests it against the EU system without filing anything.</p>
+      <div className="divide-y divide-gray-100 text-sm">
+        {saved.length === 0 && !f && <p className="text-gray-500">None yet: statements cannot be filed for this organisation.</p>}
+        {saved.map((a) => (
+          <div key={a.environment} className="py-2 flex flex-wrap items-center gap-3">
+            <span className="font-semibold">{a.environment === 'acceptance' ? 'EU test system' : 'EU live system'}</span>
+            <code className="text-xs text-gray-600">{a.username} · {a.client_id}</code>
+            <Pill tone={a.last_test_ok ? 'good' : 'critical'}>{a.last_test_ok ? 'Tested: works' : 'Test failed'}</Pill>
+            <span className="text-xs text-gray-500 mr-auto">{a.last_error || (a.last_test_at ? `Tested ${new Date(a.last_test_at).toLocaleString()}` : '')}</span>
+            <Button variant="secondary" disabled={busy} onClick={() => setF({ ...blank, environment: a.environment, username: a.username, client_id: a.client_id, operator_access_identifier: a.operator_access_identifier || '' })}>Change</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => act('traces-del', () => deleteClientTraces(c.id, a.environment))}>Remove</Button>
+          </div>
+        ))}
+      </div>
+      {f && (
+        <div className="rounded-xl border border-gray-200 p-3 grid gap-3 sm:grid-cols-2">
+          <Field label="EU system"><select className={inputCls} value={f.environment} onChange={set('environment')}><option value="acceptance">Test system (no legal value)</option><option value="production">Live system</option></select></Field>
+          <Field label="Web-service username"><input className={inputCls} value={f.username} onChange={set('username')} autoComplete="off" /></Field>
+          <Field label="Authentication key"><input className={inputCls} type="password" value={f.auth_key} onChange={set('auth_key')} autoComplete="new-password" placeholder={saved.some((a) => a.environment === f.environment) ? 'Leave empty to keep the saved key' : ''} /></Field>
+          <Field label="Client id (WebServiceClientId)"><input className={inputCls} value={f.client_id} onChange={set('client_id')} autoComplete="off" /></Field>
+          <Field label="Operator access identifier (optional, up to 16)"><input className={inputCls} maxLength={16} value={f.operator_access_identifier} onChange={set('operator_access_identifier')} /></Field>
+          <div className="flex items-end gap-2">
+            <Button disabled={busy || !f.username.trim() || !f.client_id.trim()} onClick={() => act('traces', async () => { await saveClientTraces(c.id, f); setF(null); })}>Save and test</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => setF(null)}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function ClientPanel({ id, plans, owner, onClose, onChanged }) {
   const load = useCallback(async () => {
     const [c, s] = await Promise.all([fetchApiClient(id), fetchApiStatement(id)]);
@@ -195,6 +239,8 @@ function ClientPanel({ id, plans, owner, onClose, onChanged }) {
               ))}
             </div>
           </section>
+
+          <TracesSection c={c} busy={!!busy} act={act} />
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">Money</h3>

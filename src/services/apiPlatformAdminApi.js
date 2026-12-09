@@ -20,3 +20,6 @@ export const topupApiWallet = (id, amountMinor, reference, note) =>
 export const adjustApiWallet = (id, amountMinor, reference, note) =>
   adminFetch(`/api-platform/money/clients/${id}/adjust`, { method: 'POST', body: j({ amount_minor: amountMinor, reference, note }) });
 export const fetchApiStatement = (id, month) => adminFetch(`/api-platform/clients/${id}/statement${month ? `?month=${month}` : ''}`);
+// EU TRACES: the organisation's own credentials, entered by the team for it (the key encrypted, never shown back).
+export const saveClientTraces = (id, body) => adminFetch(`/api-platform/clients/${id}/traces`, { method: 'PUT', body: j(body) });
+export const deleteClientTraces = (id, env) => adminFetch(`/api-platform/clients/${id}/traces/${encodeURIComponent(env)}`, { method: 'DELETE' });

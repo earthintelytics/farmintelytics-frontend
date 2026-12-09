@@ -18,7 +18,7 @@ const FitTo = ({ data }) => {
 };
 
 // The farm's location, typed or uploaded (owner, 28 Nov 2026), under the EU information system's rules: a point is
-// enough up to 4 ha (give its size; 4 ha is assumed without it), a larger farm needs its boundary. The server checks it.
+// enough up to 4 ha with its size (without a size it is not checked), a larger farm needs its boundary. The server checks it.
 const where = (g) => (g?.type === 'Point' ? `${g.coordinates[1]}, ${g.coordinates[0]}` : g?.type === 'MultiPoint' ? `${g.coordinates.length} points` : g ? 'Boundary' : '—');
 const inputSm = 'px-2 py-1.5 rounded-lg border border-gray-300 bg-white font-mono';
 
@@ -50,7 +50,7 @@ function LocationEditor({ parcel, geometry, onSaved }) {
   };
   return (
     <div className="mt-1.5 text-xs text-gray-600 space-y-1.5">
-      <p>{point ? 'GPS point' : 'Boundary'}: <span className="font-mono">{where(geometry)}</span>{point && !(parcel.area_ha > 0) ? ' · size not given: 4 ha is assumed' : ''}</p>
+      <p>{point ? 'GPS point' : 'Boundary'}: <span className="font-mono">{where(geometry)}</span>{point && !(parcel.area_ha > 0) ? ' · size not given: add it (up to 4 ha) or map the boundary, or it is not checked' : ''}</p>
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="font-semibold text-green-800 hover:underline">Edit the location</button>
       ) : (

@@ -70,7 +70,7 @@ export default function ImportMembers({ onClose, onDone }) {
       {error && <ErrorNote message={error} />}
       {!result && (
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">One row per farmer (or per farm). A location is a latitude and longitude in decimal degrees; a point is accepted for a farm of up to 4 ha, with its size in hectares (4 ha is assumed when it is empty). Farmers without a location are added too; add the location later in their details.</p>
+          <p className="text-sm text-gray-600">One row per farmer (or per farm). A location is a latitude and longitude in decimal degrees; a point is accepted for a farm of up to 4 ha, with its size in hectares (a point with no size is kept but not checked until its size or boundary is added). Farmers without a location are added too; add the location later in their details.</p>
           <button type="button" onClick={() => save('members_template.csv', new Blob([TEMPLATE], { type: 'text/csv' }))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><Download size={14} />CSV template</button>
           <Field label="CSV file"><input type="file" accept=".csv" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ''; }} className={inputCls} /></Field>
           {file && (

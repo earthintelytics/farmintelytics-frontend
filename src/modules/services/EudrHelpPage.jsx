@@ -25,7 +25,7 @@ const NOT_COVERED = [
 ];
 const PASSPORT = [
   ['It is built from your register.', 'Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
-  ['What a farm needs is its location.', 'A GPS point is enough for a farm of up to 4 hectares, with its size in hectares (without a size, 4 hectares is assumed, as the EU does). A farm over 4 hectares needs its boundary. A member without a location is on the register but is not checked, and the page says so.'],
+  ['What a farm needs is its location.', 'A GPS point is enough for a farm of up to 4 hectares, with its size in hectares (a point without a size is not checked: its size cannot be told from a point). A farm over 4 hectares needs its boundary. A member without a location is on the register but is not checked, and the page says so.'],
   ['The rules are the EU’s.', 'Every location is checked by the rules of the EU information system before it is saved. A point is checked over a circle of the farm’s size around it.'],
   ['It uses your wallet, like the API.', 'Before you press Check all parcels the page shows what it will cost (your EUDR price per hectare times the area) and your balance. The cost is held when the check starts; you are charged only for the area really checked, and a check that fails costs nothing.'],
   ['Then Check all parcels', 'measures, for each farm, the forest at the end of 2020, tree cover lost since, and overlap with protected areas. Each member takes the worst result of their farms. Download for the EU system gives the farms as the file the EU system accepts.'],
