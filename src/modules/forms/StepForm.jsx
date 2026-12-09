@@ -16,7 +16,9 @@ const shown = (v) => (Array.isArray(v) ? (v[0] instanceof File ? v.map((f) => f.
  * asked; answers already given come filled in and are left out unless the person wants to see them.
  */
 export default function StepForm({ fields, answers, onChange, known = {}, parcel = null, onSubmit, submitting = false,
-  submitLabel = 'Send answers', footer = null, error = '' }) {
+  submitLabel = 'Send answers', footer = null, error = '', wide = false }) {
+  // wide: the website (owner, 9 Dec 2026): a form view, one category a page, wider on a desktop, still centred.
+  const width = wide ? 'max-w-4xl' : 'max-w-2xl';
   const [at, setAt] = useState(0);
   const [showKnown, setShowKnown] = useState(false);
   const top = useRef(null);
@@ -69,12 +71,12 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
     </div>
   );
 
-  if (!pages.length) return <div className="mx-auto w-full max-w-2xl space-y-4">{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
+  if (!pages.length) return <div className={`mx-auto w-full ${width} space-y-4`}>{head}<p className="text-sm text-gray-600">Nothing left to answer.</p></div>;
 
   if (summary) {
     const done = fields.filter((f) => !typeInfo(f.type).noAnswer && isShown(f, answers) && filled(answers[f.id]));
     return (
-      <div ref={top} className="mx-auto w-full max-w-2xl space-y-5">
+      <div ref={top} className={`mx-auto w-full ${width} space-y-5 scroll-mt-4`}>
         {head}
         <div>
           <h2 className="font-display text-xl font-semibold text-gray-900">Check and send</h2>
@@ -105,14 +107,15 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
 
   const answeredHere = page.items.filter((s) => filled(answers[s.field.id])).length;
   return (
-    <div ref={top} className="mx-auto w-full max-w-2xl space-y-5">
+    <div ref={top} className={`mx-auto w-full ${width} space-y-5 scroll-mt-4`}>
       {at === 0 && head}
-      <div className="space-y-2">
+      {/* The six categories stay on top while the page scrolls: any of them is one tap back or forward. */}
+      <div className="sticky top-0 z-20 -mx-1 space-y-1 bg-white px-1 pb-2 pt-1">
         <CategoryBar sections={sectionsOf(fields, answers)} current={page.section?.id}
           onPick={(id) => { const i = pages.findIndex((p) => p.section?.id === id); if (i >= 0) setAt(i); }} />
         <p className="text-xs text-gray-500">Part {at + 1} of {pages.length} · {answeredHere} of {page.items.length} answered</p>
-        {page.section && <SectionHeading label={page.section.label} help={page.section.help} />}
       </div>
+      {page.section && <SectionHeading label={page.section.label} help={page.section.help} />}
       <div className="space-y-4">
         {page.items.map(({ field: f, doc, sub }, i) => (
           <div key={f.id} className="space-y-2.5">

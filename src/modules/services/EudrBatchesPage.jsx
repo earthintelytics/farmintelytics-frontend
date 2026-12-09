@@ -15,6 +15,7 @@ import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping } from '../data/tabular';
 import { fetchLegalityForm } from '../../services/formsApi';
 import LongForm from '../forms/LongForm';
+import StepForm from '../forms/StepForm';
 import { typeInfo } from '../forms/fieldTypes';
 import { changedOnly, issuesText, withFiles } from './legalityFormSend';
 import { DEFO, LEGAL, word, naira, num } from './eudrWords';
@@ -557,10 +558,8 @@ function FormStep({ b, choice, onBack, onRun, running }) {
       )}
       {err && <ErrorNote message={err} />}
       {!fields ? <PageLoader label="Loading the form…" /> : (
-        <div className="mx-auto max-w-3xl">
-          <LongForm key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
-            onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
-        </div>
+        <StepForm wide key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
+          onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
       )}
       <SecondaryButton onClick={onBack}><ArrowLeft size={15} />The checks</SecondaryButton>
     </Card>
@@ -640,7 +639,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
   const v = saved?.verdict;
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/20" onClick={onClose}>
-      <aside className="h-full w-full max-w-2xl overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <aside className="h-full w-full max-w-3xl overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
           <div>
             <p className="font-display text-lg font-semibold text-gray-900">{farm.farmer || 'Farmer not named'} · {farm.ref}</p>
@@ -662,8 +661,11 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
           </div>
           {err && <ErrorNote message={err} />}
           {!form ? (!err && <PageLoader label="Loading the form…" />) : (
-            <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
-              submitting={busy} submitLabel="Save the answers" readOnly={!form.can_answer} />
+            form.can_answer
+              ? <StepForm wide fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+                  submitting={busy} submitLabel="Save the answers" />
+              : <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+                  submitting={busy} submitLabel="Save the answers" readOnly />
           )}
         </div>
       </aside>
@@ -769,10 +771,10 @@ function FilesTab({ b, setErr, reload }) {
         </table>
       </div>
       {open && fields && (
-        <Card className="p-5 sm:p-6 max-w-3xl space-y-3">
+        <Card className="p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between"><p className="font-semibold text-gray-900">Legality for every farm of {b.files.find((f) => f.id === open)?.name}</p>
             <button type="button" onClick={() => setOpen('')} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={16} /></button></div>
-          <LongForm fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for every farm of this file" />
+          <StepForm wide fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for every farm of this file" />
         </Card>
       )}
     </div>
@@ -862,9 +864,7 @@ function AddLegality({ b, reload, setErr }) {
           <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
         </div>
         {!fields ? <PageLoader label="Loading the form…" /> : (
-          <div className="mx-auto max-w-3xl">
-            <LongForm fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
-          </div>
+          <StepForm wide fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
         )}
       </Card>
     );
