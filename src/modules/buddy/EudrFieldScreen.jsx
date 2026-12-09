@@ -229,7 +229,7 @@ function Visit({ item, onDone, onBack }) {
       <div className={`flex items-center justify-between gap-3 rounded-xl border border-[var(--border-light)] bg-white px-4 py-3 text-sm ${gps ? main : muted}`}>
         <span className="flex min-w-0 items-start gap-2"><MapPin size={16} className="mt-0.5 shrink-0" />
           <span className="min-w-0 break-words">{gps ? `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)} (± ${gps.accuracy_m} m)` : gpsNote}</span></span>
-        {!gps && <button type="button" className={`${btnLine} shrink-0`} onClick={() => { setGpsNote('Finding your position…'); locate(); }}>Try again</button>}
+        {(!gps || gps.accuracy_m > 100) && <button type="button" className={`${btnLine} shrink-0`} onClick={() => { setGpsNote('Finding your position…'); locate(); }}>Try again</button>}
       </div>
       <label className={`block text-sm font-semibold ${main}`}>What you found
         <select className={`${inputBox} mt-1`} value={finding} onChange={(e) => setFinding(e.target.value)}>
@@ -246,6 +246,8 @@ function Visit({ item, onDone, onBack }) {
       <div className="sticky bottom-0 -mx-4 border-t border-[var(--border-light)] bg-white px-4 py-3">
         <button type="button" className={`${btnPrimary} w-full`} onClick={save} disabled={busy || !photo}>Save the visit</button>
         {!photo && <p className={`mt-1.5 text-center text-xs ${muted}`}>A visit needs a photo taken at the farm.</p>}
+        {photo && !gps && <p className="mt-1.5 text-center text-xs text-amber-800">No position yet: saved like this, the visit supports the case but cannot clear the farm. Step outside and press Try again.</p>}
+        {gps && gps.accuracy_m > 100 && <p className="mt-1.5 text-center text-xs text-amber-800">The position is rough (± {gps.accuracy_m} m): wait a moment and press Try again for a closer one.</p>}
       </div>
     </div>
   );

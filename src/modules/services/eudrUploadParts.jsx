@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 // Parts of an upload's page (EudrBatchesPage.jsx), owner 7 Dec 2026: reports read on the page (no need to leave
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
@@ -19,24 +20,38 @@ async function blobUrl(path) {
 export function PdfViewer({ path, name, title, onClose }) {
   const [url, setUrl] = useState('');
   const [err, setErr] = useState('');
+  const [slow, setSlow] = useState(false);
   useEffect(() => {
     let made = '';
-    blobUrl(path).then((u) => { made = u; setUrl(u); }).catch((e) => setErr(e.message));
-    return () => { if (made) URL.revokeObjectURL(made); };
+    const t = setTimeout(() => setSlow(true), 3000);
+    blobUrl(path).then((u) => { made = u; setUrl(u); }).catch((e) => setErr(e.message)).finally(() => clearTimeout(t));
+    return () => { clearTimeout(t); if (made) URL.revokeObjectURL(made); };
   }, [path]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white">
-        <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  // Drawn on the page itself (owner, 9 Dec 2026): inside the scrolling area the top bar covered Download and the X.
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <p className="min-w-0 truncate font-semibold text-gray-900">{title}</p>
           <div className="flex shrink-0 gap-2">
             {url && <a href={url} download={name} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"><Download size={15} />Download</a>}
             <button type="button" onClick={onClose} aria-label="Close" className="rounded-xl p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
         </div>
-        {err ? <p className="p-6 text-sm text-red-700">{err}</p> : url ? <iframe title={title} src={url} className="w-full flex-1" /> : <PageLoader />}
+        {err ? <p className="p-6 text-sm text-red-700">{err}</p> : url ? <iframe title={title} src={url} className="w-full flex-1" /> : (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+            <PageLoader label="Preparing the report…" />
+            {slow && <p className="max-w-sm text-sm text-gray-600">The first time takes a few seconds: each legality report is drawn with its documents. After that it opens at once.</p>}
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

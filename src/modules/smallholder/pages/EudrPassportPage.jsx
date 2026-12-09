@@ -91,7 +91,7 @@ const EudrPassportPage = () => {
     <div className="p-10 space-y-8">
       <PageHeader
         title="EUDR passport"
-        text="For each member: where the land is and whether forest was cleared after 31 December 2020. Whoever sells your members’ crop into the EU will ask for this."
+        text="For each member: where each farm is and whether forest was cleared on it after 31 December 2020, with the legality of each parcel below. The EU importer of your members’ crop must have this before selling it (EUDR Articles 3 and 9). A satellite flag is checked on the ground before any decision."
         actions={(
           <div className="flex flex-wrap gap-2">
             <PrimaryButton onClick={checkAll} disabled={!rows.length || checking || short}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
