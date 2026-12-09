@@ -159,12 +159,12 @@ export function FarmersTab({ b, setErr, onView, reload }) {
                 catch (x) { setErr(x.message); }
                 setSaving(false);
               }} />
-            Each {byLabel.toLowerCase()} is one plot of land
+            Each {byLabel.toLowerCase()} is one farm
           </label>
         )}
       </div>
       {whole && whole !== by && (
-        <p className="text-xs text-gray-600">Set for this upload: each {(options.find((o) => o.id === whole)?.label || 'group').toLowerCase()} is one plot of land, ready only when all its parcels are.</p>
+        <p className="text-xs text-gray-600">Set for this upload: each {(options.find((o) => o.id === whole)?.label || 'group').toLowerCase()} is one farm, ready only when all its plots are.</p>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {FARMER_CARDS.map(([id, label, hint, tone, key]) => (
