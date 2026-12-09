@@ -188,7 +188,7 @@ export function Detail({ row, canDecide, onChanged }) {
         <h4 className="text-sm font-semibold text-gray-900">Evidence ({d.evidence?.length || 0})</h4>
         {state === 'error' && <ErrorNote message={error} onRetry={reload} />}
         {d.evidence?.length ? <ul className="divide-y divide-gray-100">{d.evidence.map((e) => <EvidenceItem key={e.id} e={e} />)}</ul>
-          : <p className="text-sm text-gray-500 mt-1">None yet. A field visit with a photo, the planting year or a land document is what clears a plot.</p>}
+          : <p className="text-sm text-gray-500 mt-1">None yet. A field visit with its position at the farm, or a document, is what clears a plot; a planting year or a declaration supports it.</p>}
       </section>
 
       {d.decision === 'open' && (
