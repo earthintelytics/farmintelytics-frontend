@@ -65,6 +65,8 @@ export const isShown = (field, answers) => {
   const v = answers[field.show_if.field];
   // "answered": shown once the question has any answer (a proof waits for the choice, owner 11 Dec 2026).
   if (field.show_if.answered) return !(v == null || v === '' || (Array.isArray(v) && v.length === 0));
+  // "in": shown for the answers that need it only (a proof after "Yes", not after "No").
+  if (Array.isArray(field.show_if.in)) return v != null && field.show_if.in.some((x) => String(x).toLowerCase() === String(v).toLowerCase());
   return Array.isArray(v) ? v.includes(field.show_if.equals) : v === field.show_if.equals;
 };
 
