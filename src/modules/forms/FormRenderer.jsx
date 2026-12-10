@@ -44,9 +44,10 @@ export function Input({ field, value, onChange, near }) {
     case 'photo': return <PhotoInput value={value} onChange={onChange} max={field.max_photos || 1} />;
     case 'document': return <DocumentInput value={value} onChange={onChange} max={field.max_photos || 5} />;
     case 'yes_no':
+      // Yes on top, No below (owner, 11 Dec 2026): a simple list, like the choices.
       return (
-        <div className="inline-flex gap-1.5" role="radiogroup">
-          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => <RadioRow key={v} compact name={field.id} checked={value === v} onPick={() => onChange(v)}><span className="font-medium">{word}</span></RadioRow>)}
+        <div className="max-w-sm space-y-0.5 rounded-xl border border-gray-200 bg-white p-1" role="radiogroup">
+          {[['yes', 'Yes'], ['no', 'No']].map(([v, word]) => <RadioRow key={v} name={field.id} checked={value === v} onPick={() => onChange(v)}><span className="font-medium">{word}</span></RadioRow>)}
         </div>
       );
     case 'draw_point': return <MapDrawInput shape="point" value={value} onChange={onChange} near={near} />;
@@ -56,8 +57,19 @@ export function Input({ field, value, onChange, near }) {
     case 'boundary_walk': return <BoundaryWalkInput value={value} onChange={onChange} />;
     case 'boundary_file': return <BoundaryFileInput value={value} onChange={onChange} />;
     case 'signature': return <SignatureInput value={value} onChange={onChange} />;
-    default:
-      return <input type="text" className={inputCls} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
+    default: {
+      // Written answers have a limit, with a counter (owner, 11 Dec 2026): short facts 200, explanations 1,000.
+      const max = field.max_length || 200;
+      const used = String(value ?? '').length;
+      return (
+        <div>
+          {field.multiline
+            ? <textarea className={inputCls} rows={3} maxLength={max} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+            : <input type="text" className={inputCls} maxLength={max} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />}
+          {used > max * 0.6 && <p className={`mt-1 text-right text-xs ${used >= max ? 'text-amber-800' : 'text-gray-500'}`}>{used.toLocaleString()} / {max.toLocaleString()}</p>}
+        </div>
+      );
+    }
   }
 }
 

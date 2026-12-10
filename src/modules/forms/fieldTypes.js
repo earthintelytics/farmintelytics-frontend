@@ -63,6 +63,8 @@ export const newField = (type) => ({
 export const isShown = (field, answers) => {
   if (!field.show_if?.field) return true;
   const v = answers[field.show_if.field];
+  // "answered": shown once the question has any answer (a proof waits for the choice, owner 11 Dec 2026).
+  if (field.show_if.answered) return !(v == null || v === '' || (Array.isArray(v) && v.length === 0));
   return Array.isArray(v) ? v.includes(field.show_if.equals) : v === field.show_if.equals;
 };
 

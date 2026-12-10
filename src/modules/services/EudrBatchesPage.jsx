@@ -84,6 +84,10 @@ function Progress({ b }) {
 
 
 
+// An explanation in a person's own words turned into suggested coded answers (legality_ai.py, owner 11 Dec 2026).
+const explainLegality = (section, text, answers) => serviceCall('/eudr/legality/explain', { method: 'POST', quiet: true,
+  body: { section, text, answers: Object.fromEntries(Object.entries(answers || {}).filter(([, v]) => typeof v === 'string')) } });
+
 const legalFields = async () => {
   const f = await fetchLegalityForm();
   return (f.fields || []).filter((x) => !typeInfo(x.type).geo);   // the farms are already mapped
@@ -624,7 +628,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
       )}
       {err && <ErrorNote message={err} />}
       {!fields ? <PageLoader label="Loading the form…" /> : (
-        <StepForm wide key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
+        <StepForm wide onExplain={explainLegality} key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
           onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
       )}
       <SecondaryButton onClick={onBack}><ArrowLeft size={15} />The checks</SecondaryButton>
@@ -728,7 +732,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
           {err && <ErrorNote message={err} />}
           {!form ? (!err && <PageLoader label="Loading the form…" />) : (
             form.can_answer
-              ? <StepForm wide fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+              ? <StepForm wide onExplain={explainLegality} fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
                   submitting={busy} submitLabel="Save the answers" />
               : <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
                   submitting={busy} submitLabel="Save the answers" readOnly />
@@ -840,7 +844,7 @@ function FilesTab({ b, setErr, reload }) {
         <Card className="p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between"><p className="font-semibold text-gray-900">Legality for every farm of {b.files.find((f) => f.id === open)?.name}</p>
             <button type="button" onClick={() => setOpen('')} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={16} /></button></div>
-          <StepForm wide fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for every farm of this file" />
+          <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for every farm of this file" />
         </Card>
       )}
     </div>
@@ -930,7 +934,7 @@ function AddLegality({ b, reload, setErr }) {
           <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
         </div>
         {!fields ? <PageLoader label="Loading the form…" /> : (
-          <StepForm wide fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
+          <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
         )}
       </Card>
     );

@@ -117,7 +117,10 @@ function BatchFarms({ onSaved }) {
         <button type="button" className={`${btnLine} !px-3`} onClick={() => setFarm(null)}><ArrowLeft size={16} />Farms</button>
         <StepForm fields={fields} answers={answers} onChange={setAnswers} known={known}
           parcel={{ label: `${farm.farmer || 'Farmer not named'} · ${farm.ref}`, crop: farm.crop, area_ha: farm.area_ha }}
-          onSubmit={save} submitLabel="Save and next farm" />
+          onSubmit={save} submitLabel="Save and next farm"
+          onExplain={(section, text, a) => serviceCall('/eudr/legality/explain', { method: 'POST', quiet: true,
+            body: { section, text, answers: Object.fromEntries(Object.entries(a || {}).filter(([, v]) => typeof v === 'string')) } })
+            .catch(() => ({ suggestions: [], message: 'Reading an explanation needs signal: answer the questions above, or try again with signal.' }))} />
       </div>
     );
   }
