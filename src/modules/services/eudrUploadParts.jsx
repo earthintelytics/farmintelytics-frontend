@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
@@ -113,7 +113,7 @@ function FarmerPlots({ b, farmer, by, onView, setErr }) {
 }
 
 /** The upload's farms grouped by farmer: one row each, opening to every plot; one PDF and one CSV per farmer. */
-export function FarmersTab({ b, setErr, onView, reload }) {
+export function FarmersTab({ b, setErr, onView, reload, onFile }) {
   const [by, setBy] = useState(b.options?.group_by || 'farmer');   // as chosen when the upload was set up
   const whole = b.options?.plot_of_land_by || '';
   const [saving, setSaving] = useState(false);
@@ -203,6 +203,9 @@ export function FarmersTab({ b, setErr, onView, reload }) {
                         <button type="button" className={iconBtn} title="Read this group's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
                         <button type="button" className={iconBtn} title="This group's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
                         <button type="button" className={iconBtn} title="This group's result as JSON" onClick={(e) => { e.stopPropagation(); json(g); }}><FileJson size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
+                        {onFile && (
+                          <button type="button" className={iconBtn} title="Can this be filed to EU TRACES? File it on its own" onClick={(e) => { e.stopPropagation(); onFile({ group: g.farmer, by }); }}><Send size={17} /><span className="text-[11px] font-semibold">TRACES</span></button>
+                        )}
                         {g.issues > 0 && (
                           <button type="button" className={`${iconBtn} !text-amber-800`} title="The plots that cause the issues, with why" onClick={(e) => { e.stopPropagation(); issuesCsv(g); }}><AlertTriangle size={17} /><span className="text-[11px] font-semibold">Issues</span></button>
                         )}
@@ -228,7 +231,31 @@ const HS = { cocoa: ['1801', 'Cocoa beans, whole or broken, raw or roasted'], co
 const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'text-amber-800', SENDING: 'text-amber-800', REJECTED: 'text-red-700', failed: 'text-red-700', WITHDRAWN: 'text-gray-500' };
 
 /** File the due diligence statement of the upload's ready farms to EU TRACES, check first, then follow the EU's answer. */
-export function TracesPanel({ b, setErr }) {
+/** "Can I submit this to EU TRACES?" (owner, 11 Dec 2026): each step the EU needs, ticked or with what is left. */
+function Readiness({ r }) {
+  if (!r) return null;
+  return (
+    <div className={`rounded-xl border px-4 py-3 ${r.ready ? 'border-green-200 bg-green-50/60' : 'border-gray-200 bg-white'}`}>
+      <p className={`text-sm font-semibold ${r.ready ? 'text-green-900' : 'text-gray-900'}`}>{r.summary}</p>
+      <ul className="mt-2 space-y-1.5">
+        {r.steps.map((st) => (
+          <li key={st.key} className="flex items-start gap-2.5 text-sm">
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${st.ok ? 'bg-green-700 text-white' : 'bg-amber-100 text-amber-900'}`} aria-hidden="true">
+              {st.ok ? <Check size={12} /> : <span className="text-[11px] font-bold">!</span>}
+            </span>
+            <span className="min-w-0">
+              <span className="text-gray-900">{st.label}</span>
+              {st.key !== 'credentials' && st.total > 0 && <span className="ml-2 tabular-nums text-gray-500">{num(st.done)} of {num(st.total)}</span>}
+              {st.todo && <span className="block text-gray-600">{st.todo}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
   const crop = String(b.crop || b.files?.[0]?.crop || 'cocoa').toLowerCase().replace(' ', '_');
   const [hs, desc] = HS[crop] || ['', ''];
   const legal = (b.options?.legality || 'none') !== 'none';
@@ -240,11 +267,13 @@ export function TracesPanel({ b, setErr }) {
   const [list, setList] = useState(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/dds`, { quiet: true }).then((r) => setList(r.data || [])).catch(() => setList([])), [b.id]);
   useEffect(() => { load(); }, [load]);
-  // How many farms are ready: with none, there is nothing to file yet, and the panel says so.
-  const [ready, setReady] = useState(null);
+  // Can it be filed? The whole upload, or one farm or estate chosen on its row.
+  const [readiness, setReadiness] = useState(null);
+  const q = target ? `?group=${encodeURIComponent(target.group)}&by=${encodeURIComponent(target.by)}` : '';
   useEffect(() => {
-    serviceCall(`${B}/${b.id}/farms?size=1`, { quiet: true }).then((r) => setReady(r.counts?.ready ?? 0)).catch(() => setReady(0));
-  }, [b.id, b.status, b.progress?.parts_done]);
+    serviceCall(`${B}/${b.id}/readiness${q}`, { quiet: true }).then(setReadiness).catch(() => setReadiness(null));
+  }, [b.id, b.status, b.progress?.parts_done, q]);
+  const ready = readiness?.ready_plots ?? 0;
   // While the EU processes a statement, ask again every 30 seconds.
   useEffect(() => {
     if (!(list || []).some((d) => ['SUBMITTED', 'SENDING'].includes(d.status))) return undefined;
@@ -255,7 +284,7 @@ export function TracesPanel({ b, setErr }) {
   const run = async (dry) => {
     setBusy(dry ? 'check' : 'file'); setErr('');
     try {
-      const r = await serviceCall(`${B}/${b.id}/dds${dry ? '?dry_run=true' : ''}`, { method: 'POST', body: { ...form, net_weight_kg: form.net_weight_kg ? Number(form.net_weight_kg) : null } });
+      const r = await serviceCall(`${B}/${b.id}/dds${dry ? '?dry_run=true' : ''}`, { method: 'POST', body: { ...form, net_weight_kg: form.net_weight_kg ? Number(form.net_weight_kg) : null, ...(target ? { group: target.group, by: target.by } : {}) } });
       if (dry) setCheck(r); else { setOpen(false); setCheck(null); load(); }
     } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
@@ -263,12 +292,18 @@ export function TracesPanel({ b, setErr }) {
     <Card className="p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900">EU TRACES</p>
-          <p className="text-sm text-gray-600">File the due diligence statement of the ready farms with your operator's own TRACES account (Account, EU TRACES). The operator stays responsible.</p>
+          <p className="font-semibold text-gray-900">EU TRACES{target && <span className="font-normal text-gray-600"> · {target.group}</span>}</p>
+          <p className="text-sm text-gray-600">
+            {target ? 'The statement for this farm or estate alone. ' : 'The statement for the ready farms of the upload. '}
+            Filed with your operator's own TRACES account; the operator stays responsible.
+            {target && <button type="button" onClick={() => onTarget(null)} className="ml-2 font-semibold text-green-800 hover:underline">Whole upload instead</button>}
+          </p>
         </div>
-        {!open && (ready ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />File {num(ready)} ready farm{ready === 1 ? '' : 's'} to EU TRACES</PrimaryButton>
-          : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">Available once a farm is ready</span>)}
+        {!open && (readiness?.ready
+          ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready farm${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
+          : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">{readiness ? readiness.summary : 'Checking…'}</span>)}
       </div>
+      {!open && <Readiness r={readiness} />}
       {open && (
         <div className="space-y-3 rounded-xl bg-gray-50 p-4">
           <div className="grid gap-3 sm:grid-cols-3">

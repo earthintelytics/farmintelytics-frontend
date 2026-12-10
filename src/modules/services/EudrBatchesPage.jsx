@@ -955,6 +955,8 @@ function AddLegality({ b, reload, setErr }) {
 }
 
 function Workspace({ b, reload, note }) {
+  const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
+  const tracesRef = useRef(null);
   const [tab, setTab] = useState('farmers');
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
@@ -985,7 +987,7 @@ function Workspace({ b, reload, note }) {
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
       {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
-      {b.status !== 'draft' && <TracesPanel b={b} setErr={setErr} />}
+      <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Farmers and groups'], ['farms', 'Plots'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
@@ -994,7 +996,7 @@ function Workspace({ b, reload, note }) {
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
-      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} />}
+      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
