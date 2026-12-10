@@ -59,6 +59,7 @@ const FEATURES = [
   { id: 'assistant', label: 'Assistant (questions and scenarios)' },
   { id: 'reports', label: 'Report summaries and advice' },
   { id: 'advisor', label: 'Farm AI Advisor wording' },
+  { id: 'legality_explain', label: 'Legality form: answers suggested from an explanation' },
 ];
 const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-green-600';
 const money = (v, cur = 'USD') => (v == null ? '—' : new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(v));

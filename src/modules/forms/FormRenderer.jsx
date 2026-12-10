@@ -59,7 +59,7 @@ export function Input({ field, value, onChange, near }) {
     case 'signature': return <SignatureInput value={value} onChange={onChange} />;
     default: {
       // Written answers have a limit, with a counter (owner, 11 Dec 2026): short facts 200, explanations 1,000.
-      const max = field.max_length || 200;
+      const max = field.max_length || 2000;     // a field's own limit, else a generous one
       const used = String(value ?? '').length;
       return (
         <div>
