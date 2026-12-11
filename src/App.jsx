@@ -75,6 +75,7 @@ const DevelopersPage = lazyWithReload(() => import('./pages/public/DevelopersPag
 const EudrPage = lazyWithReload(() => import('./pages/public/EudrPage'));
 const ProductPage = lazyWithReload(() => import('./pages/public/ProductPage'));
 const ServicesPage = lazyWithReload(() => import('./pages/public/ServicesPage'));
+const CreditRiskPage = lazyWithReload(() => import('./pages/public/CreditRiskPage'));
 const DevTutorialPage = lazyWithReload(() => import('./pages/public/DevTutorialPage'));
 const AppPage = lazyWithReload(() => import('./pages/public/AppPage'));
 const PricingPage = lazyWithReload(() => import('./pages/public/PricingPage'));
@@ -407,6 +408,8 @@ const AppRoutes = () => {
         <Route path="/services"                 element={<ServicesPage />} />
         <Route path="/crop-suitability"         element={<ProductPage product="suitability" />} />
         <Route path="/carbon"                   element={<ProductPage product="carbon" />} />
+        <Route path="/credit-risk"              element={<CreditRiskPage />} />
+        <Route path="/finance"                  element={<CreditRiskPage />} />
         <Route path="/crop-health"              element={<ProductPage product="cropHealth" />} />
         <Route path="/water-weather"            element={<ProductPage product="water" />} />
         <Route path="/farmer-groups"            element={<ProductPage product="groups" />} />

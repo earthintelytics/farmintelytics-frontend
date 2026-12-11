@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { creditFor } from './photoCredits';
-import { ArrowRight, Building2, Code2, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
+import { ArrowRight, Building2, Code2, Landmark, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
 
 /**
  * The warm middle of the front page: the people it is for, how a reading flows from the field to their phone,
@@ -25,6 +25,7 @@ const WHO = [
   { icon: Users, title: 'Co-operatives and groups', text: 'Thousands of small farms in one clear view, with every member connected by phone.' },
   { icon: Building2, title: 'Individual farmers', text: 'Your own farm checked and watched, with proof you can show whoever buys your crop.' },
   { icon: Trees, title: 'Carbon and restoration', text: 'Track how your plantings grow, with satellite evidence to prove it.' },
+  { icon: Landmark, title: 'Banks, insurers and agri-platforms', text: 'Verify farm existence, creditworthiness (DSCR), EUDR compliance and drought/flood triggers via API without touching your own farmer workflow.' },
 ];
 
 const LandingStory = () => {
@@ -115,7 +116,7 @@ const LandingStory = () => {
             <Code2 size={24} className="shrink-0 mt-1 text-[var(--brand-primary)]" />
             <div>
               <h2 className="font-display text-2xl font-semibold text-gray-900">Connect FarmIntelytics to your own systems</h2>
-              <p className="text-gray-600 mt-2 leading-relaxed">Our API runs the EUDR deforestation check, crop suitability and carbon estimates for every plot you send: typed in, by latitude and longitude, as GeoJSON, or as a CSV or Excel file. Charged per hectare in naira.</p>
+              <p className="text-gray-600 mt-2 leading-relaxed">Our API runs the EUDR deforestation check, crop suitability, carbon estimates and farm credit &amp; insurance risk scoring for every plot you send: typed in, by latitude and longitude, as GeoJSON, or as a CSV or Excel file. Charged per hectare in naira.</p>
             </div>
           </div>
           <button type="button" onClick={() => navigate('/developers')}

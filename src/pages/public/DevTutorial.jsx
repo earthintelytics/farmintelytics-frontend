@@ -378,11 +378,104 @@ const guides = (api) => {
     title: 'Receive a webhook instead of polling',
     text: all[7].text.replace('Send callback_url', 'Works for both products (events eudr.check.* and suitability.check.*). Send callback_url').replace(' (last step)', ''),
   };
+  const FINANCE_STEPS = [
+    {
+      title: 'Read the Nigeria crop credit benchmarks (free)',
+      text: 'GET /finance/benchmarks is free. It lists the 12 supported crops (oil palm, cocoa, cashew, rubber, maize, rice, cassava, sesame, soybean, ginger, sorghum, hibiscus), indicative yields and NGN farmgate prices, safe credit LTV ratios, and parametric drought/flood/NDVI triggers.',
+      python: `bm = call("GET", "/finance/benchmarks").json()
+for c in bm["crops"]:
+    print(c["crop"], "| price:", c["indicative_price_ngn_t"], "NGN/t | drought trigger:", c["parametric_triggers"]["drought_water_deficit_mm"], "mm")`,
+      javascript: `const bm = await (await call("GET", "/finance/benchmarks")).json();
+for (const c of bm.crops) {
+  console.log(c.crop, "| price:", c.indicative_price_ngn_t, "NGN/t | drought trigger:", c.parametric_triggers.drought_water_deficit_mm, "mm");
+}`,
+    },
+    {
+      title: 'Score farm bankability with satellite + farmer inputs',
+      text: 'POST /finance/checks combines live NASA POWER rainfall and IRHO water deficit with your farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, requested loan in NGN) and returns immediately with a 0-100 score, Risk Tier (A-D), DSCR, safe credit ceiling in NGN, NIRSAL CRG flags, and parametric insurance triggers.',
+      python: `with open("plots.geojson", encoding="utf-8") as f:
+    plots = json.load(f)
+
+res = call("POST", "/finance/checks",
+    headers={"Idempotency-Key": "loan-2026-001"},
+    json={
+        "crop": "oil_palm",
+        "requested_loan_ngn": 3500000,
+        "irrigated": False,
+        "cooperative_backed": True,
+        "offtaker_contract": True,
+        "eudr_verified": True,
+        "farmer_inputs": {
+            "bvn_verified": True,
+            "cooperative_name": "Edo Palm Growers Coop",
+            "warehouse_receipt_id": "WRS-2026-009",
+            "improved_seedlings": True,
+        },
+        "reference": "LOAN-EDO-001",
+        "geojson": plots,
+    }).json()
+
+s = res["summary"]
+print("Score:", s["portfolio_farm_score"], "| Tier:", s["portfolio_risk_tier"],
+      "| DSCR:", s["portfolio_dscr"], "| Max credit:", s["recommended_max_credit_ngn"], "NGN")`,
+      javascript: `const plots = JSON.parse(await readFile("plots.geojson", "utf8"));
+
+const res = await (await call("POST", "/finance/checks", {
+  headers: { "Idempotency-Key": "loan-2026-001" },
+  body: {
+    crop: "oil_palm",
+    requested_loan_ngn: 3500000,
+    irrigated: false,
+    cooperative_backed: true,
+    offtaker_contract: true,
+    eudr_verified: true,
+    farmer_inputs: {
+      bvn_verified: true,
+      cooperative_name: "Edo Palm Growers Coop",
+      warehouse_receipt_id: "WRS-2026-009",
+      improved_seedlings: true,
+    },
+    reference: "LOAN-EDO-001",
+    geojson: plots,
+  },
+})).json();
+
+const s = res.summary;
+console.log("Score:", s.portfolio_farm_score, "| Tier:", s.portfolio_risk_tier,
+            "| DSCR:", s.portfolio_dscr, "| Max credit:", s.recommended_max_credit_ngn, "NGN");`,
+    },
+    {
+      title: 'Or upload a CSV / Excel / GeoJSON batch directly',
+      text: 'No GeoJSON builder needed: POST /finance/checks/file accepts a CSV, Excel (.xlsx), GeoJSON, KML, or zipped shapefile of farmer plots directly as multipart form-data.',
+      python: `with open("farmers_batch.csv", "rb") as f:
+    batch = call("POST", "/finance/checks/file",
+        headers={"Idempotency-Key": "batch-coop-01"},
+        files={"file": ("farmers_batch.csv", f)},
+        data={"crop": "cocoa", "requested_loan_ngn": "12000000", "cooperative_backed": "true", "offtaker_contract": "true"},
+    ).json()
+print("Batch scored:", batch["plots_valid"], "plots | Tier:", batch["summary"]["portfolio_risk_tier"])`,
+      javascript: `const form = new FormData();
+form.append("file", new Blob([await readFile("farmers_batch.csv")]), "farmers_batch.csv");
+form.append("crop", "cocoa");
+form.append("requested_loan_ngn", "12000000");
+form.append("cooperative_backed", "true");
+form.append("offtaker_contract", "true");
+
+const r = await fetch(API + "/finance/checks/file", {
+  method: "POST",
+  headers: { ...AUTH, "Idempotency-Key": "batch-coop-01" },
+  body: form,
+});
+const batch = await r.json();
+console.log("Batch scored:", batch.plots_valid, "plots | Tier:", batch.summary.portfolio_risk_tier);`,
+    },
+  ];
   return [
     { id: 'start', label: 'Getting started', intro: 'Do these two steps first: every other guide uses the key and the helper they set up.', steps: setup, setup: [] },
     { id: 'eudr', label: 'EUDR check', intro: 'Was forest cleared on a plot after 31 December 2020? Do the two Getting started steps first.', steps: all.slice(2, 7), setup },
     { id: 'suitability', label: 'Crop suitability', intro: 'How suitable is a field for a crop? Do the two Getting started steps first.', steps: SUIT_STEPS, setup },
     { id: 'carbon', label: 'Carbon estimate', intro: 'How much carbon do your plots hold? Do the two Getting started steps first.', steps: CARBON_STEPS, setup },
+    { id: 'finance', label: 'Farm credit & risk', intro: 'Score farm bankability, DSCR, NIRSAL CRG readiness and parametric insurance triggers by combining satellite climate data with farmer ground inputs.', steps: FINANCE_STEPS, setup },
     { id: 'webhooks', label: 'Webhooks', intro: 'Let us call your server when a check finishes. This is a small server of its own.', steps: [hook], setup: [] },
     { id: 'account', label: 'Wallet and usage', intro: 'Your balance, charges and monthly use. Do the two Getting started steps first.', steps: ACCOUNT_STEPS, setup },
   ];
