@@ -1,4 +1,4 @@
-import { Rocket, Map, Search, CalendarDays, MessageSquare, FileText, Upload, Users, CloudRain } from 'lucide-react';
+import { Rocket, Map, Search, CalendarDays, MessageSquare, FileText, Upload, Users, CloudRain, Landmark } from 'lucide-react';
 
 /**
  * Step-by-step tutorials for the Guide. Each step names what the user really sees on the screen;
@@ -105,5 +105,16 @@ export const TUTORIALS = [
       ['Read dates carefully', 'A reading three weeks old says so. Compare like with like: radar with radar, optical with optical.'],
     ],
     tip: 'Landsat 8 and 9 add to Sentinel-2 and more than double the clear images in a year, so the platform uses all three.',
+  },
+  {
+    id: 'credit-risk-guide', label: 'Score farms for credit & insurance', icon: Landmark, time: '5 minutes',
+    intro: 'For lenders, insurers and agri-platforms: combine satellite verification with farmer inputs to underwrite safely.',
+    steps: [
+      ['Preview on /credit-risk', 'Open /credit-risk and use the interactive estimator to test how crop, area, loan amount (NGN), climate viability, and farmer inputs (BVN/NIN, cooperative, off-taker, warehouse receipt) affect the 0–100 score and DSCR.'],
+      ['Run overlap & double-financing check', 'Before disbursing credit, send the farmer polygons to POST /public-api/v1/verify/overlap against your existing funded registry to catch duplicate plots or ghost farms.'],
+      ['Score bankability & safe credit ceiling', 'Call POST /public-api/v1/finance/checks (JSON) or /finance/checks/file (CSV/Excel/GeoJSON) to get the Risk Tier (A–D), safe credit ceiling in NGN, NIRSAL CRG readiness, and parametric drought/flood triggers.'],
+      ['Prescribe in-kind inputs & monitor mid-season', 'Call /verify/soil-rx to compute exact lime and NPK voucher costs (NGN), /verify/cultivation 30–60 days after planting to verify active growth, and /verify/mass-balance at harvest to stop side-selling and commingling.'],
+    ],
+    tip: 'Every /finance and /verify endpoint works with free fi_test_ keys first so your technical team can test end to end before switching to live prepaid billing.',
   },
 ];

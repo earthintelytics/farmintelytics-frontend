@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Compass, Sprout, Droplets, MapPinned, ShieldCheck, FileText, CloudSun, Plug } from 'lucide-react';
+import { Compass, Sprout, Droplets, MapPinned, ShieldCheck, FileText, CloudSun, Plug, Landmark } from 'lucide-react';
 import PublicLayout, { CapsuleTabs } from './PublicLayout';
 import { TUTORIALS } from './guideTutorials';
 
@@ -34,16 +34,24 @@ const TOPICS = [
   {
     id: 'suitability', label: 'Land suitability', icon: MapPinned,
     body: [
-      ['Where each crop fits', 'Rainfall, temperature, terrain, soil and flooding are scored against each crop\'s needs. Land is classed from "well suited" to "not suited", with the factor that limits each field.'],
-      ['Excluded land', 'Forest present in 2020 and protected areas are excluded, so new planting there is never suggested.'],
-      ['Who uses it', 'Suitability analyses are run by the FarmIntelytics team for an organisation, which receives the result and the report.'],
+      ['Where each crop fits', 'Rainfall, IRHO annual water deficit (mm/yr), temperature, terrain slope, soil pH and flooding are scored at 30 m resolution against each crop\'s needs using AHP-weighted Fuzzy MCDA and FAO Liebig\'s Law.'],
+      ['Default or custom weights & thresholds', 'Before running, you can use FarmIntelytics\' calibrated FAO/IRHO defaults or customize which factors are included, adjust AHP weights (100%), and edit S1–N threshold bands with built-in validation.'],
+      ['Excluded land', 'Protected areas and forest reserves are masked out so unsuitable or restricted land is clearly separated.'],
     ],
   },
   {
     id: 'eudr', label: 'Deforestation checks (EUDR)', icon: ShieldCheck,
     body: [
-      ['What is checked', 'Each parcel is compared with the 2020 forest baseline and with tree-cover loss and protected-area data, to show whether forest was cleared after the EU cut-off date.'],
+      ['What is checked', 'Each parcel is compared with the 2020 forest baseline (JRC GFC2020 and JRC Tropical Moist Forest) and with tree-cover loss and protected-area data, to show whether forest was cleared after the EU cut-off date of 31 December 2020.'],
       ['What it is not', 'The check reports what the data shows for each parcel. It supports your due diligence; it is not a legal certificate of compliance.'],
+    ],
+  },
+  {
+    id: 'credit-risk', label: 'Credit, insurance & anti-fraud', icon: Landmark,
+    body: [
+      ['Bankable farm scoring (0–100)', 'Combines live satellite climate and IRHO water-deficit verification with farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, loan request in NGN) to produce a Risk Tier (A–D), conservative harvest revenue, Debt-Service Coverage Ratio (DSCR), and safe credit ceiling across 12 Nigerian & African crops.'],
+      ['Parametric insurance & NIRSAL readiness', 'Generates crop-specific drought (water deficit mm/yr), flood inundation (%), and NDVI canopy-drop triggers for insurers (such as Pula or NAIC) alongside a NIRSAL Credit Risk Guarantee (CRG) readiness checklist.'],
+      ['Anti-fraud & agronomic verification suite', 'Includes four dedicated API guardrails: /verify/overlap (detects duplicate polygons and double-financing across registries), /verify/mass-balance (catches side-selling and unmapped commingling), /verify/soil-rx (SoilGrids 2.0 + lab lime and NPK input voucher prescriptions), and /verify/cultivation (mid-season planting check with cloud-cover SAR radar guidance).'],
     ],
   },
   {
@@ -64,8 +72,9 @@ const TOPICS = [
   {
     id: 'api', label: 'Connecting your systems', icon: Plug,
     body: [
-      ['Data exports', 'Reports download as PDF, and block results and member records can be exported from the platform.'],
-      ['Direct access', 'Organisations that want results in their own farm or ERP software can ask us for direct data access. Contact us with what you need and we will set it up with you.'],
+      ['Public API (/public-api/v1/)', 'Integrate EUDR deforestation checks, EUDR legality & TRACES filing, 30 m crop suitability, IPCC/SoilGrids carbon accounting, Farm Credit & Insurance Risk (/finance/*), and Anti-Fraud Verification (/verify/*) directly into your own platform, bank core, or ERP.'],
+      ['White-label neutral infrastructure', 'Traceability platforms, cooperatives, commodity exchanges, and lenders keep 100% of their farmer, warehouse, and trading workflows while FarmIntelytics runs the geospatial and agronomic science behind the scenes.'],
+      ['Developer portal & tutorials', 'Visit /developers for quickstart code and /developers/tutorial for full step-by-step Python and JavaScript scripts.'],
     ],
   },
 ];
