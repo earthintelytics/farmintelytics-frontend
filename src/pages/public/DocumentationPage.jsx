@@ -13,7 +13,7 @@ const TOPICS = [
     body: [
       ['From your boundary to answers', 'Your estates or fields are set up once from their boundary files. For each service you use, FarmIntelytics looks for new satellite imagery of that area, measures each block, and turns the result into maps, numbers, alerts and advice.'],
       ['When results update', 'Runs happen on a schedule set for your organisation, or when the FarmIntelytics team starts one. Each page says when its results were last updated and the date of the image behind them.'],
-      ['What you see', 'Maps of each measure with a legend in plain words, the blocks that need attention, trends over the season, alerts with what to do, a farm advisor you can ask questions, and reports to share.'],
+      ['What you see', 'Maps of each measure with a clear, readable legend, the blocks that need attention, trends over the season, alerts with what to do, a farm advisor you can ask questions, and reports to share.'],
     ],
   },
   {

@@ -146,7 +146,7 @@ for (const id of checkIds) checks.push(await wait(id));`,
   },
   {
     title: 'Save the results',
-    text: 'Each plot comes back with your ref and a status: pass, review or fail, the reason in plain words, forest in 2020, tree cover lost since 2021 and the year, and protected-area overlap. Plots marked review or fail need checking on the ground. GET /eudr/checks/{id}/geojson gives the plots as a file the EU information system accepts.',
+    text: 'Each plot comes back with your ref and a status: pass, review or fail, a clear explanation, forest in 2020, tree cover lost since 2021 and the year, and protected-area overlap. Plots marked review or fail need checking on the ground. GET /eudr/checks/{id}/geojson gives the plots as a file the EU information system accepts.',
     python: `cols = ["ref", "status", "reason", "area_ha", "forest_2020_ha", "loss_after_cutoff_ha",
         "loss_year", "protected_overlap"]
 with open("eudr_results.csv", "w", newline="", encoding="utf-8") as f:

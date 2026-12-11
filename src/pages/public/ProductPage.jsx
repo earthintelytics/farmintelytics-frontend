@@ -26,7 +26,7 @@ const PAGES = {
     covers: [
       '8 crops: oil palm, cocoa, rubber, rice, cassava, sugarcane, cashew and maize',
       'Measures chosen per crop: crop health, leaf colour, canopy cover, early growth and more',
-      'Executive reports, and the Farm AI advisor to ask questions in plain words',
+      'Executive reports, and the Farm AI advisor to ask questions naturally',
       'In the portal, and in the FarmIntelytics phone app for the field',
     ],
     sources: [

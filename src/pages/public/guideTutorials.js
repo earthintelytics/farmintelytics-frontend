@@ -21,7 +21,7 @@ export const TUTORIALS = [
     id: 'read-map', label: 'Read the map', icon: Map, time: '3 minutes',
     intro: 'What the colours, measures and dates on every map mean.',
     steps: [
-      ['Choose what to show', 'On Block summary, the slim panel on the right of the map lists the measures in plain words: Growth, Greenness, Moisture, Leaf colour, Radar. Click one to colour the blocks by it.'],
+      ['Choose what to show', 'On Block summary, the slim panel on the right of the map lists each measure clearly: Growth, Greenness, Moisture, Leaf colour, Radar. Click one to colour the blocks by it.'],
       ['Read the legend', 'The key at the bottom left gives each colour its meaning. Blocks with no outline colour have no result yet.'],
       ['Click a block', 'Click any block to see its value. The summary on the right lists the average, the range, how many blocks fall in each class and the weakest blocks.'],
       ['Check the date', 'Every map says which image it comes from and how much of the farm was clear that day.'],
