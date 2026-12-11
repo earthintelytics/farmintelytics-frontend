@@ -317,6 +317,33 @@ export default function CreditRiskPage() {
           </div>
         </section>
 
+        {/* Built-in Anti-Fraud & Agronomic Verification Suite */}
+        <section className="space-y-6">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--brand-primary)]">Verification &amp; anti-fraud API suite</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-gray-900 mt-1">
+              Four extra guardrails included with every Credit &amp; Risk plan
+            </h2>
+            <p className="text-sm text-gray-600 mt-2 max-w-2xl">
+              Built directly from the hardest problems Nigerian agritechs, exporters, and lenders face in the field.
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[
+              ['POST /verify/overlap', 'Polygon overlap & double-financing detector', 'Detects duplicate farms inside a batch and cross-checks new applicants against your existing funded registry to stop ghost farms and double lending.'],
+              ['POST /verify/mass-balance', 'Yield-plausibility & commingling guard', 'Compares declared harvest or export tonnes against verified hectares and crop biological ceilings to flag side-selling or unmapped bean mixing before EU TRACES filing.'],
+              ['POST /verify/soil-rx', 'SoilGrids 2.0 lime & NPK prescription', 'Queries live 0–30 cm SoilGrids pH & SOC (or your lab samples) to calculate exact agricultural lime, NPK bags, and input voucher cost (NGN) per farm.'],
+              ['POST /verify/cultivation', 'Mid-season planting & cloud-SAR check', 'Checks live Sentinel-2 60-day availability and NDVI after disbursement to flag bare/abandoned plots and trigger all-weather SAR radar when cloud cover exceeds 70%.'],
+            ].map(([ep, title, text]) => (
+              <div key={ep} className="rounded-2xl bg-[#F9FBF8] p-6 space-y-2">
+                <p className="font-mono text-xs font-medium text-[var(--brand-primary)]">{ep}</p>
+                <h3 className="font-display text-lg font-medium text-gray-900">{title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Bottom CTA */}
         <section className="rounded-3xl bg-[#F5FAF3] p-8 sm:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-2xl">

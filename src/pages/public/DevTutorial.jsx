@@ -469,6 +469,30 @@ const r = await fetch(API + "/finance/checks/file", {
 const batch = await r.json();
 console.log("Batch scored:", batch.plots_valid, "plots | Tier:", batch.summary.portfolio_risk_tier);`,
     },
+    {
+      title: 'Run anti-fraud & agronomic checks (overlap, mass-balance, soil Rx, planting)',
+      text: 'Use the 4 verification endpoints included on your Credit & Risk plan: /verify/overlap stops double-financing, /verify/mass-balance catches unmapped commingling, /verify/soil-rx calculates site-specific lime and NPK input vouchers, and /verify/cultivation checks active mid-season planting and cloud cover.',
+      python: `# 1. Double-financing & polygon overlap check
+ov = call("POST", "/verify/overlap", json={"geojson": plots, "max_overlap_pct": 10.0}).json()
+print("Overlap conflicts:", ov["summary"]["conflicts_found"])
+
+# 2. Mass-balance / side-selling plausibility check
+mb = call("POST", "/verify/mass-balance", json={"crop": "cocoa", "declared_quantity_tonnes": 12.0, "geojson": plots}).json()
+print("Mass balance:", mb["verdict"], "| excess:", mb["excess_suspicious_tonnes"], "t")
+
+# 3. SoilGrids 2.0 lime & NPK input voucher prescription
+rx = call("POST", "/verify/soil-rx", json={"crop": "oil_palm", "geojson": plots}).json()
+print("Input voucher:", rx["summary"]["estimated_total_input_voucher_ngn"], "NGN")
+
+# 4. Mid-season active cultivation & cloud-SAR check
+cv = call("POST", "/verify/cultivation", json={"crop": "oil_palm", "planting_date": "2026-04-15", "geojson": plots}).json()
+print("SAR radar needed:", cv["sar_radar_recommended"], "| status:", cv["results"][0]["cultivation_status"])`,
+      javascript: `const ov = await (await call("POST", "/verify/overlap", { body: { geojson: plots, max_overlap_pct: 10.0 } })).json();
+const mb = await (await call("POST", "/verify/mass-balance", { body: { crop: "cocoa", declared_quantity_tonnes: 12.0, geojson: plots } })).json();
+const rx = await (await call("POST", "/verify/soil-rx", { body: { crop: "oil_palm", geojson: plots } })).json();
+const cv = await (await call("POST", "/verify/cultivation", { body: { crop: "oil_palm", planting_date: "2026-04-15", geojson: plots } })).json();
+console.log({ conflicts: ov.summary.conflicts_found, massBalance: mb.verdict, voucherNgn: rx.summary.estimated_total_input_voucher_ngn, sarNeeded: cv.sar_radar_recommended });`,
+    },
   ];
   return [
     { id: 'start', label: 'Getting started', intro: 'Do these two steps first: every other guide uses the key and the helper they set up.', steps: setup, setup: [] },
