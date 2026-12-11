@@ -404,7 +404,6 @@ res = call("POST", "/finance/checks",
         "irrigated": False,
         "cooperative_backed": True,
         "offtaker_contract": True,
-        "eudr_verified": True,
         "farmer_inputs": {
             "bvn_verified": True,
             "cooperative_name": "Edo Palm Growers Coop",
@@ -428,7 +427,6 @@ const res = await (await call("POST", "/finance/checks", {
     irrigated: false,
     cooperative_backed: true,
     offtaker_contract: true,
-    eudr_verified: true,
     farmer_inputs: {
       bvn_verified: true,
       cooperative_name: "Edo Palm Growers Coop",

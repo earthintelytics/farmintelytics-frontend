@@ -10,18 +10,18 @@ import LandingFooter from '../landing/components/LandingFooter';
 import { API_BASE } from '../../services/apiBase';
 
 const CROPS = [
-  { id: 'oil_palm', name: 'Oil palm (Fresh Fruit Bunches)', yield: 8.0, price: 220000, ltv: 0.40, drought: 350, flood: 15, ndvi: 20, blend: 'NPK 12-12-17 + 2MgO', fertBagsHa: 9 },
-  { id: 'cocoa', name: 'Cocoa (Dry beans)', yield: 0.45, price: 8500000, ltv: 0.40, drought: 300, flood: 10, ndvi: 18, blend: 'NPK 0-22-18 + CaMg', fertBagsHa: 6 },
-  { id: 'cashew', name: 'Cashew (Raw nuts)', yield: 0.60, price: 1800000, ltv: 0.40, drought: 650, flood: 8, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 4 },
-  { id: 'rubber', name: 'Natural rubber (Cuplump)', yield: 1.20, price: 1600000, ltv: 0.40, drought: 350, flood: 12, ndvi: 20, blend: 'NPK 15-15-15 + Rock Phosphate', fertBagsHa: 6 },
-  { id: 'maize', name: 'Maize (Dry grain)', yield: 2.20, price: 550000, ltv: 0.45, drought: 500, flood: 10, ndvi: 25, blend: 'NPK 20-10-10 + Urea', fertBagsHa: 7 },
-  { id: 'rice', name: 'Rice (Paddy)', yield: 2.80, price: 680000, ltv: 0.45, drought: 350, flood: 75, ndvi: 25, blend: 'NPK 15-15-15 + Urea', fertBagsHa: 7 },
-  { id: 'cassava', name: 'Cassava (Fresh roots)', yield: 12.0, price: 110000, ltv: 0.40, drought: 650, flood: 8, ndvi: 25, blend: 'NPK 15-15-15 (Potassium-rich)', fertBagsHa: 6 },
-  { id: 'sesame', name: 'Sesame seed', yield: 0.50, price: 2200000, ltv: 0.45, drought: 900, flood: 5, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 3 },
-  { id: 'soybean', name: 'Soybean', yield: 1.20, price: 850000, ltv: 0.45, drought: 650, flood: 10, ndvi: 22, blend: 'Single Super Phosphate (SSP)', fertBagsHa: 3 },
-  { id: 'ginger', name: 'Ginger (Fresh rhizomes)', yield: 8.0, price: 950000, ltv: 0.35, drought: 400, flood: 8, ndvi: 20, blend: 'NPK 15-15-15 + Organic Manure', fertBagsHa: 8 },
-  { id: 'sorghum', name: 'Sorghum', yield: 1.20, price: 520000, ltv: 0.45, drought: 950, flood: 10, ndvi: 25, blend: 'NPK 20-10-10', fertBagsHa: 4 },
-  { id: 'hibiscus', name: 'Hibiscus (Dried calyces)', yield: 0.60, price: 2400000, ltv: 0.40, drought: 1000, flood: 5, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 3 },
+  { id: 'oil_palm', name: 'Oil palm (Fresh Fruit Bunches)', yield: 8.0, typicalYield: 12.0, improvedYield: 18.0, cycleDays: 365, price: 220000, ltv: 0.40, drought: 350, flood: 15, ndvi: 20, blend: 'NPK 12-12-17 + 2MgO', fertBagsHa: 9 },
+  { id: 'cocoa', name: 'Cocoa (Dry beans)', yield: 0.45, typicalYield: 0.70, improvedYield: 1.20, cycleDays: 210, price: 8500000, ltv: 0.40, drought: 300, flood: 10, ndvi: 18, blend: 'NPK 0-22-18 + CaMg', fertBagsHa: 6 },
+  { id: 'cashew', name: 'Cashew (Raw nuts)', yield: 0.60, typicalYield: 0.90, improvedYield: 1.50, cycleDays: 180, price: 1800000, ltv: 0.40, drought: 650, flood: 8, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 4 },
+  { id: 'rubber', name: 'Natural rubber (Cuplump)', yield: 1.20, typicalYield: 1.80, improvedYield: 2.50, cycleDays: 365, price: 1600000, ltv: 0.40, drought: 350, flood: 12, ndvi: 20, blend: 'NPK 15-15-15 + Rock Phosphate', fertBagsHa: 6 },
+  { id: 'maize', name: 'Maize (Dry grain)', yield: 2.20, typicalYield: 3.50, improvedYield: 5.50, cycleDays: 110, price: 550000, ltv: 0.45, drought: 500, flood: 10, ndvi: 25, blend: 'NPK 20-10-10 + Urea', fertBagsHa: 7 },
+  { id: 'rice', name: 'Rice (Paddy)', yield: 2.80, typicalYield: 4.20, improvedYield: 6.50, cycleDays: 125, price: 680000, ltv: 0.45, drought: 350, flood: 75, ndvi: 25, blend: 'NPK 15-15-15 + Urea', fertBagsHa: 7 },
+  { id: 'cassava', name: 'Cassava (Fresh roots)', yield: 12.0, typicalYield: 18.0, improvedYield: 28.0, cycleDays: 300, price: 110000, ltv: 0.40, drought: 650, flood: 8, ndvi: 25, blend: 'NPK 15-15-15 (Potassium-rich)', fertBagsHa: 6 },
+  { id: 'sesame', name: 'Sesame seed', yield: 0.50, typicalYield: 0.80, improvedYield: 1.20, cycleDays: 105, price: 2200000, ltv: 0.45, drought: 900, flood: 5, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 3 },
+  { id: 'soybean', name: 'Soybean', yield: 1.20, typicalYield: 1.80, improvedYield: 2.80, cycleDays: 105, price: 850000, ltv: 0.45, drought: 650, flood: 10, ndvi: 22, blend: 'Single Super Phosphate (SSP)', fertBagsHa: 3 },
+  { id: 'ginger', name: 'Ginger (Fresh rhizomes)', yield: 8.0, typicalYield: 14.0, improvedYield: 22.0, cycleDays: 240, price: 950000, ltv: 0.35, drought: 400, flood: 8, ndvi: 20, blend: 'NPK 15-15-15 + Organic Manure', fertBagsHa: 8 },
+  { id: 'sorghum', name: 'Sorghum', yield: 1.20, typicalYield: 2.00, improvedYield: 3.50, cycleDays: 120, price: 520000, ltv: 0.45, drought: 950, flood: 10, ndvi: 25, blend: 'NPK 20-10-10', fertBagsHa: 4 },
+  { id: 'hibiscus', name: 'Hibiscus (Dried calyces)', yield: 0.60, typicalYield: 1.00, improvedYield: 1.60, cycleDays: 115, price: 2400000, ltv: 0.40, drought: 1000, flood: 5, ndvi: 22, blend: 'NPK 15-15-15', fertBagsHa: 3 },
 ];
 
 const CLIMATE_PROFILES = [
@@ -78,7 +78,7 @@ const SAFEGUARDS = [
   {
     icon: Flame,
     title: 'Bush-burning & active fire alerts',
-    text: 'Monitors Harmattan fire danger and nearby thermal hotspots around mapped plantations so estate crews can respond before crops are lost.',
+    text: 'Monitors Harmattan fire danger and nearby thermal hotspots around mapped plantations so estate response teams can act before crops are lost.',
   },
   {
     icon: CloudRain,
@@ -119,8 +119,96 @@ export default function CreditRiskPage() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState('');
 
+  // Outgrower & Yield Share Monitoring state (for input providers, off-takers & crop sponsors)
+  const [mgmtLevel, setMgmtLevel] = useState('typical');
+  const [plantingDate, setPlantingDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 45);
+    return d.toISOString().slice(0, 10);
+  });
+  const [splitMode, setSplitMode] = useState('percent'); // 'percent' | 'recovery'
+  const [sponsorSharePct, setSponsorSharePct] = useState(30);
+  const [inputCostNgn, setInputCostNgn] = useState(1400000);
+  const [declaredTonnes, setDeclaredTonnes] = useState(55);
+
   const crop = useMemo(() => CROPS.find((c) => c.id === cropId) || CROPS[0], [cropId]);
   const climate = useMemo(() => CLIMATE_PROFILES.find((c) => c.id === climateId) || CLIMATE_PROFILES[0], [climateId]);
+
+  const outgrower = useMemo(() => {
+    const ha = Math.max(0.1, Number(areaHa) || 1);
+    const mult = irrigated ? 1.05 : climate.mult;
+    const consT = Math.round(ha * crop.yield * mult * 100) / 100;
+    const typT = Math.round(ha * crop.typicalYield * mult * 100) / 100;
+    const impT = Math.round(ha * crop.improvedYield * mult * 100) / 100;
+    const maxBioT = Math.round(impT * 1.25 * 100) / 100;
+
+    const projT = mgmtLevel === 'conservative' ? consT : mgmtLevel === 'improved' ? impT : typT;
+    const projRev = projT * crop.price;
+
+    // Season progress from planting date
+    const plantedMs = plantingDate ? new Date(`${plantingDate}T00:00:00Z`).getTime() : Date.now();
+    const daysElapsed = Math.max(0, Math.floor((Date.now() - plantedMs) / 86400000));
+    const progressPct = Math.min(100, Math.round((daysElapsed / crop.cycleDays) * 100));
+    let stageIdx = 0;
+    let stageLabel = 'Pre-planting & input allocation';
+    let stageGuidance = 'Verify farm boundaries for overlaps, issue SoilGrids lime & NPK voucher, and confirm 14-day planting rain window.';
+    if (daysElapsed > 0 && progressPct < 25) {
+      stageIdx = 1;
+      stageLabel = 'Emergence & early establishment';
+      stageGuidance = 'Monitor early canopy emergence (Day 20–35) and watch for false-start dry spells or pest-weather alerts.';
+    } else if (progressPct >= 25 && progressPct < 80) {
+      stageIdx = 2;
+      stageLabel = 'Mid-season canopy & growth monitoring';
+      stageGuidance = 'Track Sentinel-2 optical and cloud-proof Sentinel-1 SAR radar vigor, weekly FAO-56 irrigation demand, and bush-fire alerts.';
+    } else if (progressPct >= 80) {
+      stageIdx = 3;
+      stageLabel = 'Pre-harvest projection & settlement';
+      stageGuidance = 'Lock off-taker harvest delivery schedule, reconcile sponsor/farmer yield split, and run mass-balance anti-side-selling check.';
+    }
+
+    // Sponsor vs Farmer harvest split
+    const cost = Math.max(0, Number(inputCostNgn) || 0);
+    let sponsorT = 0;
+    let sponsorPctEff = 0;
+    if (splitMode === 'percent') {
+      sponsorPctEff = Math.max(0, Math.min(90, Number(sponsorSharePct) || 0));
+      sponsorT = Math.round(projT * (sponsorPctEff / 100) * 100) / 100;
+    } else {
+      const neededT = crop.price > 0 ? cost / crop.price : 0;
+      sponsorT = Math.round(Math.min(projT, neededT) * 100) / 100;
+      sponsorPctEff = projT > 0 ? Math.round((sponsorT / projT) * 1000) / 10 : 0;
+    }
+    const farmerT = Math.round(Math.max(0, projT - sponsorT) * 100) / 100;
+    const farmerPctEff = Math.round(Math.max(0, 100 - sponsorPctEff) * 10) / 10;
+    const sponsorNgn = sponsorT * crop.price;
+    const farmerNgn = farmerT * crop.price;
+    const recoveryRatio = cost > 0 ? Math.round((sponsorNgn / cost) * 100) / 100 : null;
+
+    // Mass-balance / side-selling check on declared harvest delivery
+    const decl = Math.max(0, Number(declaredTonnes) || 0);
+    let mbStatus = 'on_track';
+    let mbLabel = 'Delivery matches verified farm capacity';
+    let mbTone = 'bg-[#EEF6EC] text-[#034321]';
+    let mbNote = `Declared delivery (${decl} t) sits cleanly within expected biological output (${consT}–${impT} t) for ${ha} ha.`;
+    if (decl > maxBioT) {
+      mbStatus = 'commingling';
+      mbLabel = 'Commingling / unmapped volume alert';
+      mbTone = 'bg-[#FDEEEE] text-[#9B1C1C]';
+      mbNote = `Declared delivery (${decl} t) exceeds maximum biological ceiling (${maxBioT} t) by ${Math.round((decl - maxBioT) * 100) / 100} t. Audit for unmapped produce mixing.`;
+    } else if (decl > 0 && decl < consT * 0.65) {
+      mbStatus = 'side_selling';
+      mbLabel = 'Potential side-selling or crop loss';
+      mbTone = 'bg-[#FEF7E6] text-[#9A5B00]';
+      mbNote = `Declared delivery (${decl} t) is more than 35% below conservative output (${consT} t). Check mid-season radar stress or field side-selling.`;
+    }
+
+    return {
+      consT, typT, impT, maxBioT, projT, projRev,
+      daysElapsed, progressPct, stageIdx, stageLabel, stageGuidance,
+      sponsorT, sponsorPctEff, sponsorNgn, farmerT, farmerPctEff, farmerNgn, recoveryRatio,
+      mbStatus, mbLabel, mbTone, mbNote,
+    };
+  }, [areaHa, irrigated, climate, crop, mgmtLevel, plantingDate, splitMode, sponsorSharePct, inputCostNgn, declaredTonnes]);
 
   const sim = useMemo(() => {
     const ha = Math.max(0.1, Number(areaHa) || 1);
@@ -324,9 +412,10 @@ export default function CreditRiskPage() {
             </div>
 
             {/* Calm Pill Switcher */}
-            <div className="inline-flex p-1 rounded-2xl bg-[#F3F8EF] self-start">
+            <div className="inline-flex flex-wrap p-1 rounded-2xl bg-[#F3F8EF] self-start">
               {[
                 ['estimator', 'Credit & Insurance Estimator'],
+                ['outgrower', 'Outgrower & Yield Share'],
                 ['safeguards', '8 Built-In Safeguards'],
               ].map(([id, label]) => (
                 <button
@@ -604,6 +693,255 @@ export default function CreditRiskPage() {
                     )}
                   </div>
                 )}
+              </div>
+            </div>
+          ) : activeTab === 'outgrower' ? (
+            <div className="grid gap-8 lg:grid-cols-12 items-start print:block">
+              {/* Left: Input-Provider & Outgrower Setup (hidden on print) */}
+              <div className="lg:col-span-5 rounded-3xl bg-[#F8FAFC] p-7 space-y-5 print:hidden">
+                <div>
+                  <h3 className="font-display text-base font-medium text-[#1E293B]">Outgrower &amp; crop-support setup</h3>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    For input providers, off-takers, and sponsors supplying seeds, fertilizer, or credit to farms and monitoring the full season through harvest share settlement.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs text-[#64748B]">Crop supported</span>
+                    <select
+                      value={cropId}
+                      onChange={(e) => setCropId(e.target.value)}
+                      className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#1E293B] focus:outline-none"
+                    >
+                      {CROPS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs text-[#64748B]">Monitored area (ha)</span>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={10000}
+                        step={0.5}
+                        value={areaHa}
+                        onChange={(e) => setAreaHa(e.target.value)}
+                        className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-mono text-[#1E293B] focus:outline-none"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs text-[#64748B]">Planting date</span>
+                      <input
+                        type="date"
+                        value={plantingDate}
+                        onChange={(e) => setPlantingDate(e.target.value)}
+                        className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-mono text-[#1E293B] focus:outline-none"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block space-y-1.5">
+                    <span className="text-xs text-[#64748B]">Agronomy &amp; input intensity</span>
+                    <select
+                      value={mgmtLevel}
+                      onChange={(e) => setMgmtLevel(e.target.value)}
+                      className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#1E293B] focus:outline-none"
+                    >
+                      <option value="conservative">Conservative smallholder baseline</option>
+                      <option value="typical">Typical managed outgrower package</option>
+                      <option value="improved">Improved seedlings + full SoilGrids NPK</option>
+                    </select>
+                  </label>
+
+                  <div className="space-y-2 pt-1">
+                    <span className="text-xs text-[#64748B]">Yield share / repayment arrangement</span>
+                    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white">
+                      {[
+                        ['percent', 'Percentage share (%)'],
+                        ['recovery', 'Input-cost recovery (NGN)'],
+                      ].map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setSplitMode(id)}
+                          className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                            splitMode === id ? 'bg-[#EEF6EC] text-[#034321]' : 'text-[#64748B]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs text-[#64748B]">Input package value (NGN)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={50000}
+                        value={inputCostNgn}
+                        onChange={(e) => setInputCostNgn(e.target.value)}
+                        className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-mono text-[#1E293B] focus:outline-none"
+                      />
+                    </label>
+                    {splitMode === 'percent' ? (
+                      <label className="block space-y-1.5">
+                        <span className="text-xs text-[#64748B]">Sponsor harvest share (%)</span>
+                        <input
+                          type="number"
+                          min={5}
+                          max={90}
+                          step={5}
+                          value={sponsorSharePct}
+                          onChange={(e) => setSponsorSharePct(e.target.value)}
+                          className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-mono text-[#1E293B] focus:outline-none"
+                        />
+                      </label>
+                    ) : (
+                      <div className="rounded-xl bg-white px-3.5 py-2.5 flex flex-col justify-center">
+                        <span className="text-[11px] text-[#64748B]">Implied share</span>
+                        <span className="font-mono text-sm font-medium text-[#034321]">{outgrower.sponsorPctEff}%</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <label className="block space-y-1.5 pt-1">
+                    <span className="text-xs text-[#64748B]">Declared harvest delivered at weighbridge (tonnes)</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={0.5}
+                      value={declaredTonnes}
+                      onChange={(e) => setDeclaredTonnes(e.target.value)}
+                      className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-mono text-[#1E293B] focus:outline-none"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Right: Executive Outgrower Monitoring & Yield Share Brief (Prints cleanly) */}
+              <div className="lg:col-span-7 rounded-3xl bg-[#F3F8EF] p-7 sm:p-8 space-y-6 print:bg-white print:p-6 print:rounded-none">
+                <div className="hidden print:flex items-center justify-between pb-4 mb-2">
+                  <img src="/farmintelytics-logo.png" alt="FarmIntelytics" className="h-9 object-contain" />
+                  <div className="text-right text-xs text-[#64748B]">
+                    <p className="font-medium text-[#034321]">Outgrower Season Monitoring &amp; Yield Share Brief</p>
+                    <p>{crop.name} · {areaHa} ha · {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.12em] text-[#3F8432]">Outgrower monitoring &amp; yield share</p>
+                    <div className="flex items-baseline gap-2.5 mt-2">
+                      <span className="font-display text-4xl font-medium text-[#034321]">{outgrower.projT} t</span>
+                      <span className="text-sm text-[#64748B]">projected harvest ({ngn(outgrower.projRev)})</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <span className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#EEF6EC] text-[#034321]">
+                      Day {outgrower.daysElapsed} · {outgrower.progressPct}% of cycle
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#034321] hover:underline print:hidden"
+                    >
+                      <Printer size={13} strokeWidth={1.6} /> Print / Save PDF
+                    </button>
+                  </div>
+                </div>
+
+                {/* 4-Stage Season Process Tracker */}
+                <div className="rounded-2xl bg-white p-5 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#034321]">{outgrower.stageLabel}</span>
+                    <span className="font-mono text-[#64748B]">{outgrower.progressPct}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
+                    <div className="h-full rounded-full bg-[#3F8432] transition-all duration-300" style={{ width: `${outgrower.progressPct}%` }} />
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 pt-1 text-[11px]">
+                    {['Pre-planting', 'Emergence', 'Mid-season SAR', 'Harvest & split'].map((step, i) => (
+                      <div
+                        key={step}
+                        className={`rounded-lg px-2 py-1.5 text-center ${
+                          i <= outgrower.stageIdx ? 'bg-[#EEF6EC] text-[#034321] font-medium' : 'bg-[#F8FAFC] text-[#94A3B8]'
+                        }`}
+                      >
+                        {step}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#64748B] leading-relaxed pt-1">{outgrower.stageGuidance}</p>
+                </div>
+
+                {/* Yield Projection Range */}
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="text-xs text-[#64748B]">Conservative floor</p>
+                    <p className="font-mono text-lg font-medium text-[#1E293B] mt-1">{outgrower.consT} t</p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">{ngn(outgrower.consT * crop.price)}</p>
+                  </div>
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="text-xs text-[#64748B]">Managed expectation</p>
+                    <p className="font-mono text-lg font-medium text-[#034321] mt-1">{outgrower.typT} t</p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">{ngn(outgrower.typT * crop.price)}</p>
+                  </div>
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="text-xs text-[#64748B]">Improved potential</p>
+                    <p className="font-mono text-lg font-medium text-[#1E293B] mt-1">{outgrower.impT} t</p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">{ngn(outgrower.impT * crop.price)}</p>
+                  </div>
+                </div>
+
+                {/* Sponsor vs Farmer Proportion Split */}
+                <div className="rounded-2xl bg-white p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-medium text-[#034321]">Projected harvest proportion split</p>
+                    {outgrower.recoveryRatio !== null && (
+                      <span className="font-mono text-xs text-[#3F8432]">
+                        {outgrower.recoveryRatio}x input recovery
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-3 rounded-full bg-[#E2F0DF] overflow-hidden flex">
+                    <div
+                      className="h-full bg-[#034321] transition-all duration-300"
+                      style={{ width: `${Math.min(100, outgrower.sponsorPctEff)}%` }}
+                    />
+                    <div
+                      className="h-full bg-[#8AC17E] transition-all duration-300"
+                      style={{ width: `${Math.min(100, outgrower.farmerPctEff)}%` }}
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                    <div className="rounded-xl bg-[#F8FAFC] p-3.5 space-y-1">
+                      <p className="text-[#64748B]">Sponsor / input provider ({outgrower.sponsorPctEff}%)</p>
+                      <p className="font-mono text-base font-medium text-[#034321]">{outgrower.sponsorT} tonnes</p>
+                      <p className="font-mono text-xs text-[#64748B]">{ngn(outgrower.sponsorNgn)}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#F8FAFC] p-3.5 space-y-1">
+                      <p className="text-[#64748B]">Farmer net take-home ({outgrower.farmerPctEff}%)</p>
+                      <p className="font-mono text-base font-medium text-[#1E293B]">{outgrower.farmerT} tonnes</p>
+                      <p className="font-mono text-xs text-[#64748B]">{ngn(outgrower.farmerNgn)}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Harvest Delivery & Anti-Side-Selling Guard */}
+                <div className="rounded-2xl bg-white p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[#034321]">Harvest mass-balance &amp; side-selling guard</p>
+                    <span className={`px-3 py-1 rounded-full text-[11px] font-medium ${outgrower.mbTone}`}>
+                      {outgrower.mbLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#64748B] leading-relaxed">{outgrower.mbNote}</p>
+                </div>
               </div>
             </div>
           ) : (
