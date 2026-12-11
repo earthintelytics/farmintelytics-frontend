@@ -1,7 +1,7 @@
 /**
  * /developers/tutorial: the API from your own code, step by step, in Python and JavaScript (Node 18+), one guide
  * per job chosen from the side menu (getting started, EUDR check, crop suitability, carbon estimate, webhooks, wallet and usage).
- * Each step: what it does in plain words, then the code. A product guide's steps join, after the two setup steps,
+ * Each step: what it does clearly, then the code. A product guide's steps join, after the two setup steps,
  * into one working script.
  * Field names, endpoints, errors and the webhook signature follow api_platform/public_api.py and webhooks.py.
  */

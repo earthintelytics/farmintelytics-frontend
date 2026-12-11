@@ -4,7 +4,7 @@ import PublicLayout, { CapsuleTabs } from './PublicLayout';
 import { TUTORIALS } from './guideTutorials';
 
 /**
- * How FarmIntelytics works, in plain words. Every statement here must match what the platform
+ * How FarmIntelytics works, clearly and accurately. Every statement here must match what the platform
  * really does (see docs/research/DATA_RESEARCH.md for the data and its limits).
  */
 const TOPICS = [
