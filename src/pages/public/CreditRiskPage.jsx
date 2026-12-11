@@ -118,6 +118,33 @@ export default function CreditRiskPage() {
   const [aiReport, setAiReport] = useState(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState('');
+  const [siteLat, setSiteLat] = useState(6.30);
+  const [siteLon, setSiteLon] = useState(5.60);
+  const [liveClimate, setLiveClimate] = useState(null);
+  const [climateBusy, setClimateBusy] = useState(false);
+
+  const checkLiveSiteClimate = async (latOverride, lonOverride) => {
+    const lat = Number(latOverride ?? siteLat);
+    const lon = Number(lonOverride ?? siteLon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    setClimateBusy(true);
+    try {
+      const res = await fetch(`${API_BASE}/public/credit-risk/climate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ crop: cropId, latitude: lat, longitude: lon, irrigated }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.climate_band) setClimateId(d.climate_band);
+        setLiveClimate(d);
+      }
+    } catch {
+      // keep manual fallback silently
+    } finally {
+      setClimateBusy(false);
+    }
+  };
 
   // Outgrower & Yield Share Monitoring state (for input providers, off-takers & crop sponsors)
   const [mgmtLevel, setMgmtLevel] = useState('typical');
@@ -452,6 +479,61 @@ export default function CreditRiskPage() {
                       {CROPS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   </label>
+
+                  {/* Live Satellite Farm Location Check */}
+                  <div className="rounded-2xl bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#034321]">Live farm location check</span>
+                      <div className="flex flex-wrap gap-1">
+                        {[
+                          ['Edo', 6.30, 5.60],
+                          ['Ondo', 7.12, 5.18],
+                          ['Kano', 11.98, 8.52],
+                          ['Cross River', 5.95, 8.70],
+                        ].map(([lbl, la, lo]) => (
+                          <button
+                            key={lbl}
+                            type="button"
+                            onClick={() => { setSiteLat(la); setSiteLon(lo); checkLiveSiteClimate(la, lo); }}
+                            className="px-2 py-0.5 rounded-md bg-[#F3F8EF] text-[11px] text-[#034321] hover:bg-[#E2F0DF]"
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={siteLat}
+                        onChange={(e) => setSiteLat(e.target.value)}
+                        placeholder="Lat"
+                        className="rounded-lg bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-mono text-[#1E293B] focus:outline-none"
+                      />
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={siteLon}
+                        onChange={(e) => setSiteLon(e.target.value)}
+                        placeholder="Lon"
+                        className="rounded-lg bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-mono text-[#1E293B] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => checkLiveSiteClimate()}
+                        disabled={climateBusy}
+                        className="rounded-lg bg-[#034321] text-white text-xs font-medium px-2.5 py-1.5 hover:bg-[#05572C] disabled:opacity-50"
+                      >
+                        {climateBusy ? 'Checking…' : 'Check live'}
+                      </button>
+                    </div>
+                    {liveClimate && liveClimate.annual_rainfall_mm != null && (
+                      <p className="text-[11px] text-[#3F8432] font-mono">
+                        Live satellite check ({liveClimate.latitude}, {liveClimate.longitude}): {Math.round(liveClimate.annual_rainfall_mm)} mm/yr rain · {Math.round(liveClimate.water_deficit_mm || 0)} mm/yr deficit · Class {liveClimate.climate_band}
+                      </p>
+                    )}
+                  </div>
 
                   <label className="block space-y-1.5">
                     <span className="text-xs text-[#64748B]">Climate &amp; water-deficit class</span>
