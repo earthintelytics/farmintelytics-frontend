@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, AlertTriangle, Landmark, ShieldCheck,
   Umbrella, Layers, Sprout, Flame, CloudRain, Droplets, Tractor,
-  MapPin, Scale, Printer, Code2,
+  MapPin, Scale, Printer, Code2, Sparkles, Loader2,
 } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
+import { API_BASE } from '../../services/apiBase';
 
 const CROPS = [
   { id: 'oil_palm', name: 'Oil palm (Fresh Fruit Bunches)', yield: 8.0, price: 220000, ltv: 0.40, drought: 350, flood: 15, ndvi: 20, blend: 'NPK 12-12-17 + 2MgO', fertBagsHa: 9 },
@@ -113,6 +114,10 @@ export default function CreditRiskPage() {
   const [offtaker, setOfftaker] = useState(true);
   const [bvnVerified, setBvnVerified] = useState(true);
   const [wrsBacked, setWrsBacked] = useState(false);
+  const [farmerNotes, setFarmerNotes] = useState('');
+  const [aiReport, setAiReport] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState('');
 
   const crop = useMemo(() => CROPS.find((c) => c.id === cropId) || CROPS[0], [cropId]);
   const climate = useMemo(() => CLIMATE_PROFILES.find((c) => c.id === climateId) || CLIMATE_PROFILES[0], [climateId]);
@@ -162,12 +167,57 @@ export default function CreditRiskPage() {
     return { land, climScore, revScore, vc, total, tier, tierText, tierTone, grossRev, maxCredit, dscr, band, estFertBags, estInputVoucher };
   }, [areaHa, loanNgn, isPolygon, eudrVerified, irrigated, climate, crop, coopBacked, offtaker, bvnVerified, wrsBacked]);
 
+  const generateReport = async () => {
+    setAiBusy(true);
+    setAiErr('');
+    try {
+      const res = await fetch(`${API_BASE}/public/credit-risk/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          crop: crop.id,
+          crop_name: crop.name,
+          area_ha: Number(areaHa) || 1,
+          loan_ngn: Number(loanNgn) || 0,
+          total_score: sim.total,
+          tier: sim.tier,
+          tier_text: sim.tierText,
+          gross_rev_ngn: sim.grossRev,
+          max_credit_ngn: sim.maxCredit,
+          dscr: sim.dscr,
+          climate_band: sim.band,
+          is_polygon: isPolygon,
+          irrigated,
+          eudr_verified: eudrVerified,
+          coop_backed: coopBacked,
+          offtaker,
+          bvn_verified: bvnVerified,
+          wrs_backed: wrsBacked,
+          fertilizer_blend: crop.blend,
+          est_fert_bags: sim.estFertBags,
+          est_input_voucher_ngn: sim.estInputVoucher,
+          drought_trigger_mm: crop.drought,
+          flood_trigger_pct: crop.flood,
+          ndvi_trigger_pct: crop.ndvi,
+          farmer_notes: farmerNotes,
+        }),
+      });
+      if (!res.ok) throw new Error('Could not generate the report right now.');
+      const data = await res.json();
+      setAiReport(data);
+    } catch (e) {
+      setAiErr(e.message || 'Could not generate the report right now.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1E293B] font-sans">
-      <LandingNav />
+      <div className="print:hidden"><LandingNav /></div>
 
       {/* Calm Pure-White Hero */}
-      <header className="bg-white pt-28 pb-16 sm:pt-36 sm:pb-20">
+      <header className="bg-white pt-28 pb-16 sm:pt-36 sm:pb-20 print:hidden">
         <div className="max-w-6xl mx-auto px-6 sm:px-8">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#3F8432]">
             Farm Credit, Insurance &amp; Climate Resilience
@@ -195,9 +245,9 @@ export default function CreditRiskPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 pb-24 space-y-24">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 pb-24 space-y-24 print:max-w-none print:px-0 print:pb-0 print:space-y-0">
         {/* Who It Serves — Zero Borders, Whisper Neutral Surfaces */}
-        <section className="grid gap-6 md:grid-cols-3">
+        <section className="grid gap-6 md:grid-cols-3 print:hidden">
           {[
             {
               icon: Landmark,
@@ -245,7 +295,7 @@ export default function CreditRiskPage() {
         </section>
 
         {/* 4-Step Non-Technical Process */}
-        <section className="space-y-10">
+        <section className="space-y-10 print:hidden">
           <div className="max-w-2xl">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#3F8432]">How the process works</p>
             <h2 className="font-display text-3xl font-medium text-[#034321] mt-2">
@@ -264,8 +314,8 @@ export default function CreditRiskPage() {
         </section>
 
         {/* Interactive No-Code Workspace */}
-        <section id="workspace" className="space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <section id="workspace" className="space-y-8 print:space-y-0">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 print:hidden">
             <div className="max-w-2xl">
               <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#3F8432]">Interactive workspace</p>
               <h2 className="font-display text-3xl font-medium text-[#034321] mt-2">
@@ -294,9 +344,9 @@ export default function CreditRiskPage() {
           </div>
 
           {activeTab === 'estimator' ? (
-            <div className="grid gap-8 lg:grid-cols-12 items-start">
-              {/* Left: Calm Input Panel */}
-              <div className="lg:col-span-5 rounded-3xl bg-[#F8FAFC] p-7 space-y-6">
+            <div className="grid gap-8 lg:grid-cols-12 items-start print:block">
+              {/* Left: Calm Input Panel (hidden when printing) */}
+              <div className="lg:col-span-5 rounded-3xl bg-[#F8FAFC] p-7 space-y-6 print:hidden">
                 <div>
                   <h3 className="font-display text-base font-medium text-[#1E293B]">Farm &amp; loan profile</h3>
                   <p className="text-xs text-[#64748B] mt-1">Adjust any field below to see how credit risk and insurance triggers respond in real time.</p>
@@ -377,10 +427,42 @@ export default function CreditRiskPage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Optional Farmer / Field-Agent Note for AI Interpretation */}
+                <label className="block space-y-1.5 pt-1">
+                  <span className="text-xs text-[#64748B]">Farmer or field-agent note (optional)</span>
+                  <textarea
+                    rows={3}
+                    value={farmerNotes}
+                    onChange={(e) => setFarmerNotes(e.target.value)}
+                    placeholder="e.g. Farmer belongs to Ovia Palm Co-op, uses improved Tenera seedlings, applied NPK last season, delivers to Presco mill..."
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs text-[#1E293B] placeholder:text-[#94A3B8] focus:outline-none resize-none"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={generateReport}
+                  disabled={aiBusy}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-medium text-white bg-[#034321] hover:bg-[#05572C] disabled:opacity-60 transition-colors"
+                >
+                  {aiBusy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} strokeWidth={1.6} />}
+                  {aiBusy ? 'Generating full underwriting report…' : 'Generate AI full report & explanations'}
+                </button>
+                {aiErr && <p className="text-xs text-[#9B1C1C]">{aiErr}</p>}
               </div>
 
-              {/* Right: Executive Credit Committee Brief */}
-              <div className="lg:col-span-7 rounded-3xl bg-[#F3F8EF] p-7 sm:p-8 space-y-7">
+              {/* Right: Executive Credit Committee Brief (ONLY THIS PRINTS!) */}
+              <div className="lg:col-span-7 rounded-3xl bg-[#F3F8EF] p-7 sm:p-8 space-y-7 print:bg-white print:p-6 print:rounded-none">
+                {/* Print-Only Official FarmIntelytics Header */}
+                <div className="hidden print:flex items-center justify-between pb-4 mb-2">
+                  <img src="/farmintelytics-logo.png" alt="FarmIntelytics" className="h-9 object-contain" />
+                  <div className="text-right text-xs text-[#64748B]">
+                    <p className="font-medium text-[#034321]">Farm Credit &amp; Climate Underwriting Brief</p>
+                    <p>{crop.name} · {areaHa} ha · {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  </div>
+                </div>
+
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-xs uppercase tracking-[0.12em] text-[#3F8432]">Executive credit brief</p>
@@ -393,13 +475,23 @@ export default function CreditRiskPage() {
                     <span className={`px-4 py-1.5 rounded-full text-xs font-medium ${sim.tierTone}`}>
                       Tier {sim.tier} · {sim.tierText}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#034321] hover:underline print:hidden"
-                    >
-                      <Printer size={13} strokeWidth={1.6} /> Print 1-page summary
-                    </button>
+                    <div className="flex items-center gap-4 print:hidden">
+                      <button
+                        type="button"
+                        onClick={generateReport}
+                        disabled={aiBusy}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3F8432] hover:underline disabled:opacity-50"
+                      >
+                        <Sparkles size={13} strokeWidth={1.6} /> {aiReport ? 'Refresh AI report' : 'Generate AI report'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#034321] hover:underline"
+                      >
+                        <Printer size={13} strokeWidth={1.6} /> Print / Save PDF
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -471,10 +563,51 @@ export default function CreditRiskPage() {
                     </p>
                   </div>
                 </div>
+
+                {/* Full AI Section-by-Section Underwriting Report */}
+                {aiReport?.sections && (
+                  <div className="rounded-2xl bg-white p-6 space-y-5 print:bg-[#F8FAFC] print:p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs uppercase tracking-[0.12em] text-[#3F8432]">Full underwriting analysis &amp; explanations</p>
+                      <span className="text-[11px] text-[#64748B]">{aiReport.ai_used ? 'AI-assisted interpretation' : 'Underwriting engine'}</span>
+                    </div>
+
+                    <p className="text-sm text-[#1E293B] leading-relaxed">{aiReport.sections.executive_summary}</p>
+
+                    <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
+                      {[
+                        ['Land & boundary integrity', aiReport.sections.land_and_boundary],
+                        ['Climate & IRHO water deficit', aiReport.sections.climate_and_water],
+                        ['Harvest revenue & DSCR', aiReport.sections.financial_and_dscr],
+                        ['Co-operative, off-taker & KYC', aiReport.sections.value_chain_and_kyc],
+                        ['Input voucher & parametric insurance', aiReport.sections.voucher_and_insurance],
+                      ].map(([heading, body]) => (
+                        <div key={heading} className="rounded-xl bg-[#F8FAFC] p-3.5 space-y-1 print:bg-white">
+                          <p className="font-medium text-[#034321]">{heading}</p>
+                          <p className="text-[#64748B]">{body}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {Array.isArray(aiReport.conditions_precedent) && aiReport.conditions_precedent.length > 0 && (
+                      <div className="pt-1 space-y-1.5">
+                        <p className="text-xs font-medium text-[#034321]">Recommended conditions before disbursement</p>
+                        <ul className="space-y-1 text-xs text-[#64748B]">
+                          {aiReport.conditions_precedent.map((c, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="text-[#3F8432]">•</span>
+                              <span>{c}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
               {SAFEGUARDS.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="rounded-3xl bg-[#F8FAFC] p-6 space-y-3">
                   <div className="w-9 h-9 rounded-xl bg-[#EEF6EC] flex items-center justify-center text-[#034321]">
@@ -489,7 +622,7 @@ export default function CreditRiskPage() {
         </section>
 
         {/* Quiet CTA — Primary for Business Teams, Subtle Secondary Link for Technical Teams */}
-        <section className="rounded-3xl bg-[#F3F8EF] p-8 sm:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+        <section className="rounded-3xl bg-[#F3F8EF] p-8 sm:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8 print:hidden">
           <div className="max-w-2xl space-y-3">
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#034321]">
               Start with a 50-farm shadow-scoring pilot
@@ -515,7 +648,7 @@ export default function CreditRiskPage() {
         </section>
       </main>
 
-      <LandingFooter />
+      <div className="print:hidden"><LandingFooter /></div>
     </div>
   );
 }
