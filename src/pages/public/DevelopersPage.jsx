@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, FileCheck2, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, FileCheck2, Landmark, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -41,6 +41,12 @@ const PRODUCTS = [
     text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range (IPCC 2019) and its soil carbon in the top 30 cm (ISRIC SoilGrids), in the same response. A planning estimate, not a carbon credit.',
     facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Soil carbon 0–30 cm, SoilGrids 2.0 (250 m map)', 'Sources and limits named in every response', 'For planning and disclosure support; not field-calibrated'],
   },
+  {
+    code: 'credit-risk', icon: Landmark, name: 'Farm credit & insurance risk', path: '/finance', more: '/developers',
+    short: 'Satellite climate/water-deficit verification + farmer ground inputs -> bankable 0–100 score, DSCR, credit ceiling & parametric insurance triggers.',
+    text: 'Built for banks, NIRSAL-backed lenders, microfinance institutions, parametric insurers, and traceability platforms. Send farm polygons (or points up to 4 ha), crop, requested loan in NGN, and optional farmer form inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt) to receive an instant risk tier (A–D), safe credit ceiling, and drought/flood/NDVI triggers.',
+    facts: ['12 Nigerian & African crops (oil palm, cocoa, cashew, sesame, hibiscus, maize, rice, cassava, soybean, ginger, sorghum, rubber)', 'Live NASA POWER rainfall & IRHO water deficit + farmer ground-truth inputs', 'Conservative harvest revenue (NGN), Debt-Service Coverage Ratio (DSCR) & safe credit ceiling', 'NIRSAL CRG readiness flags & parametric insurance triggers (drought, flood, NDVI drop)', 'White-label API: your platform keeps the farmer, cooperative & warehouse workflow'],
+  },
 ];
 
 const PLOT = `{"type": "FeatureCollection", "features": [{
@@ -56,6 +62,7 @@ const REQUESTS = [
   { id: 'eudr', label: 'EUDR', url: '/eudr/checks', idem: 'po-1001', field: 'commodity', ref: 'PO-1001', done: '202: {"id": "chk_…", "status": "queued", …}' },
   { id: 'suitability', label: 'Suitability', url: '/suitability/checks', idem: 'field-1001', field: 'crop', ref: 'North block', done: '202: {"id": "chk_…", "status": "queued", …}' },
   { id: 'carbon', label: 'Carbon', url: '/carbon/checks', idem: 'estate-1001', field: 'crop', ref: 'Estate 1', done: '200: {"status": "done", "summary": {…}, …}' },
+  { id: 'finance', label: 'Credit & Risk', url: '/finance/checks', idem: 'loan-1001', field: 'crop', ref: 'Coop-Batch-1', done: '200: {"status": "done", "summary": {"portfolio_farm_score": 84.5, "portfolio_risk_tier": "A", …}}' },
 ];
 
 const samplesFor = ({ url, idem, field, ref, done }) => ({
