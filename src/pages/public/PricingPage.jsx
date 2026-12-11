@@ -58,7 +58,7 @@ function CostCalculator({ plans }) {
   const onRequest = plans.filter((pl) => pick[pl.key] && !pl.price).map((pl) => pl.title);
   const inputCls = 'w-28 rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-mono focus:border-[var(--brand-primary)] outline-none disabled:opacity-40';
   return (
-    <div className="rounded-3xl border border-[#E3EFDF] bg-white p-6 sm:p-8">
+    <div className="rounded-3xl border border-[var(--band-green-line)] bg-white p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <Calculator size={22} className="shrink-0 text-[var(--brand-primary)]" />
         <div>
@@ -82,12 +82,12 @@ function CostCalculator({ plans }) {
         ))}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#F5FAF3] border border-[#E3EFDF] p-5">
+        <div className="rounded-2xl bg-[var(--band-green-soft)] border border-[var(--band-green-line)] p-5">
           <p className="text-sm text-gray-600">Every month</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(monthly)}</p>
           <p className="text-xs text-gray-500 mt-1">Crop monitoring, on the hectares you map</p>
         </div>
-        <div className="rounded-2xl bg-[#FBF8F1] border border-[#F0E9DA] p-5">
+        <div className="rounded-2xl bg-[var(--band-cream)] border border-[var(--band-cream-line)] p-5">
           <p className="text-sm text-gray-600">Once, from your wallet</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(once)}</p>
           <p className="text-xs text-gray-500 mt-1">Checks on the area really checked; legality per farm</p>
@@ -143,7 +143,7 @@ export default function PricingPage() {
       <LandingNav />
 
       {/* Hero: the price, plainly */}
-      <section className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
+      <section className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
           <div>
             <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Pricing</p>
@@ -179,7 +179,7 @@ export default function PricingPage() {
             {PLANS.map((pl) => {
               const talk = pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr';
               return (
-                <article key={pl.key} className="group rounded-2xl border border-[#D8EBD3] bg-white overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:border-[#A9CFA0] transition-colors">
+                <article key={pl.key} className="group rounded-2xl border border-[var(--band-green-edge)] bg-white overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:border-[var(--band-green-mid)] transition-colors">
                   <div className="relative h-32 sm:h-auto overflow-hidden">
                     <img src={pl.img} alt="" data-credit={creditFor(pl.img)} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   </div>
@@ -187,7 +187,7 @@ export default function PricingPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <h3 className="font-display text-lg font-semibold text-gray-900 leading-snug">{pl.title}</h3>
-                        <p className="mt-0.5 text-xs font-semibold text-[#9A6A00]">{pl.who}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-[var(--accent-sun-text)]">{pl.who}</p>
                       </div>
                       <div className="text-right shrink-0">
                         {pl.price
@@ -242,12 +242,12 @@ export default function PricingPage() {
         </section>
 
         {/* Examples of an EUDR check */}
-        <section className="bg-[#FBF8F1] border-y border-[#F0E9DA]">
+        <section className="bg-[var(--band-cream)] border-y border-[var(--band-cream-line)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
             <div>
-              <p className="text-sm font-semibold text-[#9A6A00]">Examples</p>
+              <p className="text-sm font-semibold text-[var(--accent-sun-text)]">Examples</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">What a check costs</h2>
-              <div className="mt-6 rounded-2xl border border-[#F0E9DA] bg-white divide-y divide-[#F0E9DA] overflow-hidden">
+              <div className="mt-6 rounded-2xl border border-[var(--band-cream-line)] bg-white divide-y divide-[var(--band-cream-line)] overflow-hidden">
                 {EXAMPLES.map((e) => (
                   <div key={e.who} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
                     <div>
@@ -259,7 +259,7 @@ export default function PricingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-6 rounded-2xl border border-[#F0E9DA] bg-white p-5">
+              <div className="mt-6 rounded-2xl border border-[var(--band-cream-line)] bg-white p-5">
                 <p className="font-semibold text-gray-900">Never charged</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm text-gray-700">
                   {NEVER.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}

@@ -206,8 +206,8 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
               <div className={`rounded-2xl border bg-white p-4 sm:p-5 transition-colors ${done ? 'border-green-200' : 'border-gray-200'}`}>
                 <div className={cols}>
                   <div className="flex min-w-0 gap-3">
-                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-600'}`} aria-hidden="true">
-                      {done ? <Check size={13} /> : i + 1}
+                    <span className={`mt-0.5 w-6 shrink-0 text-right text-sm font-semibold tabular-nums ${done ? 'text-green-700' : 'text-gray-400'}`} aria-hidden="true">
+                      {done ? <Check size={16} className="ml-auto" /> : `${i + 1}.`}
                     </span>
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold leading-snug text-gray-900 break-words">{f.label}</p>

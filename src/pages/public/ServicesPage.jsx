@@ -28,7 +28,7 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-900 font-sans">
       <LandingNav />
-      <header className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
+      <header className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12 sm:pt-32 sm:pb-14">
           <p className="text-sm font-medium text-[var(--brand-primary)]">Services · One platform</p>
           <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-3 max-w-3xl">Everything your land is telling you, in one place</h1>
@@ -42,7 +42,7 @@ export default function ServicesPage() {
         {/* The front page's service cards (owner, 1 Dec 2026): picture, name, what it does, where, and its page */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s) => (
-            <Link key={s.title} to={s.more} className="group flex flex-col rounded-3xl bg-white border border-[#E3EFDF] overflow-hidden">
+            <Link key={s.title} to={s.more} className="group flex flex-col rounded-3xl bg-white border border-[var(--band-green-line)] overflow-hidden">
               <div className="h-40 overflow-hidden"><img src={s.img} alt="" data-credit={creditFor(s.img)} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></div>
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="font-display text-lg font-semibold text-gray-900">{s.title}</h2>

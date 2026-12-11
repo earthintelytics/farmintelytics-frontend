@@ -204,7 +204,7 @@ function Stepper({ at, onStep, reached }) {
             <li key={s} className="flex flex-1 items-start last:flex-none">
               <button type="button" disabled={i > reached} onClick={() => onStep(i)} aria-current={here ? 'step' : undefined}
                 className="group flex min-w-0 items-start gap-3 text-left disabled:cursor-not-allowed">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors ${done ? 'bg-green-700 text-white' : here ? 'bg-green-700 text-white ring-4 ring-green-100' : 'border border-gray-300 bg-white text-gray-500'}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${done ? 'bg-green-700 text-white' : here ? 'bg-green-700 text-white ring-4 ring-green-100' : 'border border-gray-300 bg-white text-gray-500'}`}>
                   {done ? <Check size={15} /> : i + 1}
                 </span>
                 <span className="min-w-0 pt-0.5">
@@ -303,12 +303,12 @@ function FilesStep({ b, setB, onNext, setErr }) {
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
         className={`rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
         <p className="mt-3 text-base font-semibold text-gray-900">Drop your files here</p>
         <p className="text-sm text-gray-600">or <button type="button" onClick={() => input.current?.click()} className="font-semibold text-green-800 underline underline-offset-2">choose them from your computer</button></p>
         <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
-          <span className="rounded-full bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">CSV · GPS points</span>
-          <span className="rounded-full bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">GeoJSON · points, polygons, multipolygons</span>
+          <span className="rounded-md bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">CSV · GPS points</span>
+          <span className="rounded-md bg-white px-2.5 py-1 font-medium text-gray-700 ring-1 ring-gray-200">GeoJSON · points, polygons, multipolygons</span>
         </div>
         <p className="mt-2 text-xs text-gray-500">Up to {b.limits?.files} files and {num(b.limits?.farms)} farms an upload, 25 MB a file.</p>
         <input ref={input} type="file" multiple accept=".csv,.geojson,.json" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
@@ -344,10 +344,10 @@ function FilesStep({ b, setB, onNext, setErr }) {
                   </span>
                   {f.kind === 'csv' ? (
                     <button type="button" onClick={() => setOpen(open === f.id ? '' : f.id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'}`}>
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'}`}>
                       {ok ? <><Check size={13} />{Object.values(f.mapping || {}).filter(Boolean).length} columns matched</> : 'Match the columns'}
                     </button>
-                  ) : <span className="shrink-0 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"><Check size={13} className="mr-1 inline" />Ready</span>}
+                  ) : <span className="shrink-0 rounded-md bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"><Check size={13} className="mr-1 inline" />Ready</span>}
                   <button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-700"><X size={16} /></button>
                 </div>
                 {f.kind === 'csv' && (open === f.id || !ok) && (
@@ -436,7 +436,7 @@ function CheckStep({ b, onBack, onNext, setErr }) {
             <div key={k} className="rounded-xl border border-red-200 bg-white">
               <button type="button" onClick={() => setOpen(open === k ? '' : k)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left">
                 <span className="min-w-0 text-sm text-gray-900">{g.message}</span>
-                <span className="shrink-0 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">{num(g.rows.length)} farm{g.rows.length === 1 ? '' : 's'}</span>
+                <span className="shrink-0 rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">{num(g.rows.length)} farm{g.rows.length === 1 ? '' : 's'}</span>
               </button>
               {open === k && (
                 <ul className="border-t border-gray-100 px-4 py-2 text-sm text-gray-700">
@@ -530,7 +530,7 @@ function GroupingCard({ b, setB }) {
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="How are your plots grouped?">
         {options.map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={by === o.id} onClick={() => save({ by: o.id, one_farm: true })}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${by === o.id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'}`}>
+            className={`rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition-colors ${by === o.id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'}`}>
             {o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}
           </button>
         ))}

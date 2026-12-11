@@ -16,7 +16,7 @@ export default function EudrPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-900 font-sans">
       <LandingNav />
-      <header className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
+      <header className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-32 sm:pb-16 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-end">
           <div>
             <p className="text-sm font-medium text-[var(--brand-primary)]">EUDR deforestation check</p>

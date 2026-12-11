@@ -24,6 +24,18 @@
   --brand-primary-dark: #2D6A2C;
   --brand-leaf: #5AA041;
   --brand-forest: #034321;
+  /* Soft tinted bands for public pages (owner's colour rules): green and cream, never inside cards. */
+  --band-green: #EEF6EC;
+  --band-green-soft: #F5FAF3;
+  --band-cream: #FBF8F1;
+  --band-green-line: #E3EFDF;    /* the border of a green band or of a card on it */
+  --band-green-edge: #D8EBD3;    /* a light green button border on public pages */
+  --band-green-hover: #E2F0DE;
+  --band-cream-line: #F0E9DA;
+  --accent-sun-text: #9A6A00;    /* the sunny accent, as text */
+  --accent-sun: #F4B740;         /* the sunny accent, used sparingly */
+  --band-grey-soft: #F7F9F7;
+  --band-green-mid: #A9CFA0;
   /* Pages are white (product owner's rule). --bg-subtle is only for hover, pressed and inset areas. */
   --bg-main: #ffffff;
   --bg-subtle: #f8fafc;

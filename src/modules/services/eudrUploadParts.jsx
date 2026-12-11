@@ -240,7 +240,7 @@ function Readiness({ r }) {
       <ul className="mt-2 space-y-1.5">
         {r.steps.map((st) => (
           <li key={st.key} className="flex items-start gap-2.5 text-sm">
-            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${st.ok ? 'bg-green-700 text-white' : 'bg-amber-100 text-amber-900'}`} aria-hidden="true">
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${st.ok ? 'bg-green-700 text-white' : 'bg-amber-100 text-amber-900'}`} aria-hidden="true">
               {st.ok ? <Check size={12} /> : <span className="text-[11px] font-bold">!</span>}
             </span>
             <span className="min-w-0">

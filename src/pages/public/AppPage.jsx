@@ -43,14 +43,14 @@ const day = (iso) => { const d = new Date(`${iso}T00:00:00`); return Number.isNa
 // the app uses), then the sign-in for the app that was tapped.
 function Phone() {
   return (
-    <div className="mx-auto w-[260px] sm:w-[290px] rounded-[2.2rem] border-[10px] border-[#E5E7EB] bg-white" role="img"
+    <div className="mx-auto w-[260px] sm:w-[290px] rounded-[2.2rem] border-[10px] border-[var(--border-light)] bg-white" role="img"
       aria-label="A drawing of the FarmIntelytics app home screen: three app icons, Plantation360, FarmBuddy and EUDR agent">
-      <div className="rounded-[1.5rem] overflow-hidden bg-[#F5FAF3] min-h-[440px] flex flex-col">
+      <div className="rounded-[1.5rem] overflow-hidden bg-[var(--band-green-soft)] min-h-[440px] flex flex-col">
         <div className="flex items-center gap-2.5 px-4 pt-5 pb-3">
           <img src="/farmintelytics-mark.png" alt="" className="h-8 w-8" />
           <div><p className="text-sm font-semibold text-gray-900">FarmIntelytics</p><p className="text-[11px] text-gray-500">Tap an app to sign in</p></div>
         </div>
-        <div className="mx-3 rounded-2xl border border-[#E3EFDF] bg-white px-2 py-5">
+        <div className="mx-3 rounded-2xl border border-[var(--band-green-line)] bg-white px-2 py-5">
           <div className="grid grid-cols-3 gap-x-2 gap-y-4">
             {APPS.map(({ id, short, Logo }) => (
               <div key={id} className="flex min-w-0 flex-col items-center gap-1">
@@ -60,7 +60,7 @@ function Phone() {
             ))}
           </div>
         </div>
-        <div className="mx-3 mt-4 rounded-2xl border border-[#E3EFDF] bg-white px-4 py-4">
+        <div className="mx-3 mt-4 rounded-2xl border border-[var(--band-green-line)] bg-white px-4 py-4">
           <p className="text-[12px] font-semibold text-gray-900">Organisation code</p>
           <div className="mt-2 rounded-lg border border-gray-200 px-3 py-2 text-[12px] text-gray-400">e.g. your organisation</div>
           <div className="mt-3 rounded-lg bg-[var(--brand-primary)] py-2 text-center text-[12px] font-semibold text-white">Continue to sign in</div>
@@ -88,7 +88,7 @@ export default function AppPage() {
       <LandingNav />
 
       {/* Hero */}
-      <section className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
+      <section className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-center">
           <div>
             <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">The phone app for the people in the field</p>
@@ -105,7 +105,7 @@ export default function AppPage() {
                 <p className="text-sm text-gray-600">{facts.join(' · ')}</p>
               </div>
             ) : (
-              <div className="mt-8 rounded-xl border border-[#E3EFDF] bg-white p-4 text-sm text-gray-700 max-w-xl">
+              <div className="mt-8 rounded-xl border border-[var(--band-green-line)] bg-white p-4 text-sm text-gray-700 max-w-xl">
                 The app is not available for download from this server yet. Ask your organisation, or <button type="button" onClick={() => navigate('/contact')} className="font-semibold text-[var(--brand-primary)] hover:underline">contact us</button>.
               </div>
             )}
@@ -117,7 +117,7 @@ export default function AppPage() {
             )}
             {qr && (
               <div className="mt-8 hidden lg:flex items-center gap-4">
-                <img src={qr} alt="Code to scan with your phone to open this page" className="w-28 h-28 rounded-lg border border-[#E3EFDF] bg-white p-1" />
+                <img src={qr} alt="Code to scan with your phone to open this page" className="w-28 h-28 rounded-lg border border-[var(--band-green-line)] bg-white p-1" />
                 <p className="text-sm text-gray-600 max-w-[16rem]">On a computer? Scan this with your phone's camera to open this page there and download.</p>
               </div>
             )}
@@ -134,7 +134,7 @@ export default function AppPage() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border border-gray-200 p-6">
-                <span className="w-11 h-11 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={20} /></span>
+                <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
               </div>
@@ -149,7 +149,7 @@ export default function AppPage() {
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {ORG_STEPS.map(([title, text], i) => (
               <div key={title} className="rounded-2xl border border-gray-200 p-6">
-                <span className="w-8 h-8 rounded-full bg-[var(--brand-primary)] text-white text-sm font-semibold flex items-center justify-center">{i + 1}</span>
+                <p className="text-xs font-semibold text-[var(--accent-sun-text)]">Step {i + 1}</p>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
               </div>
@@ -158,21 +158,21 @@ export default function AppPage() {
         </section>
 
         {/* How to install */}
-        <section className="bg-[#FBF8F1] border-y border-[#F0E9DA]">
+        <section className="bg-[var(--band-cream)] border-y border-[var(--band-cream-line)]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
-              <p className="text-sm font-semibold text-[#9A6A00]">How to install</p>
+              <p className="text-sm font-semibold text-[var(--accent-sun-text)]">How to install</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Three steps, about a minute</h2>
               <ol className="mt-8 space-y-5">
                 {STEPS.map(([title, text], i) => (
                   <li key={title} className="flex gap-4">
-                    <span className="shrink-0 w-10 h-10 rounded-xl bg-white border border-[#F0E9DA] font-display font-semibold text-gray-900 flex items-center justify-center">{i + 1}</span>
+                    <span className="shrink-0 w-10 h-10 rounded-xl bg-white border border-[var(--band-cream-line)] font-display font-semibold text-gray-900 flex items-center justify-center">{i + 1}</span>
                     <div><p className="font-semibold text-gray-900">{title}</p><p className="mt-1 text-sm text-gray-600 leading-relaxed">{text}</p></div>
                   </li>
                 ))}
               </ol>
             </div>
-            <div className="rounded-2xl border border-[#F0E9DA] bg-white p-6 self-start">
+            <div className="rounded-2xl border border-[var(--band-cream-line)] bg-white p-6 self-start">
               <ShieldCheck size={22} className="text-[var(--brand-primary)]" />
               <h3 className="mt-3 font-display text-lg font-semibold">About this download</h3>
               <ul className="mt-3 space-y-2 text-sm text-gray-600 leading-relaxed">

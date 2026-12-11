@@ -5,14 +5,14 @@ import { ArrowRight, Leaf, LogIn, MessageCircle, ShieldCheck, Smartphone } from 
 // with the organisation's code; each organisation chooses its apps and forms in Settings.
 const APPS = [
   { icon: MessageCircle, name: 'FarmBuddy', text: 'Ask about your farm by voice and hear the answer; alerts when a block needs a visit, and the way to the spot.' },
-  { icon: ShieldCheck, name: 'EUDR field agent', text: 'Legality forms farm by farm and ground visits to the farms the satellite flagged, with a photo and the GPS position, even without signal.' },
+  { icon: ShieldCheck, name: 'EUDR field agent', text: 'The legality form with simple Yes or No and choices, once per estate or farm by farm, and visits to the farms the satellite flagged, with a photo and the GPS position, even without signal.' },
   { icon: Leaf, name: 'Plantation360', text: 'Fresh fruit bunches counted block by block at harvest.' },
 ];
 
 export default function LandingApp() {
   const navigate = useNavigate();
   return (
-    <section className="bg-[#F5FAF3] border-y border-[#E3EFDF]">
+    <section className="bg-[var(--band-green-soft)] border-y border-[var(--border-light)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <p className="text-sm font-semibold text-[var(--brand-primary)] inline-flex items-center gap-2"><Smartphone size={16} />The FarmIntelytics app</p>
         <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight max-w-2xl">One app for everyone in the field</h2>
@@ -22,8 +22,8 @@ export default function LandingApp() {
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {APPS.map(({ icon: Icon, name, text }) => (
-            <div key={name} className="rounded-2xl border border-[#E3EFDF] bg-white p-6">
-              <span className="w-11 h-11 rounded-xl bg-[#EEF6EC] text-[var(--brand-primary)] flex items-center justify-center"><Icon size={20} /></span>
+            <div key={name} className="rounded-2xl border border-[var(--border-light)] bg-white p-6">
+              <Icon size={22} className="text-[var(--brand-primary)]" />
               <h3 className="mt-4 font-display text-lg font-semibold">{name}</h3>
               <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
             </div>

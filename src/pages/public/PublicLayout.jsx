@@ -17,17 +17,17 @@ export default function PublicLayout({ eyebrow, title, intro, children, wide = f
       <LandingNav />
       {/* The page's title band, in the front page's style: soft green, the words on the left and, when the page has
           one, a real farm photo on the right (its credit kept as metadata) */}
-      <section className="bg-[#F5FAF3] border-b border-[#E3EFDF]">
+      <section className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
         <div className={`mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 ${image || wide || aside ? 'max-w-6xl' : 'max-w-3xl'} ${image ? 'grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center' : ''}`}>
           <div>
             {eyebrow && <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">{eyebrow}</p>}
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight mt-2 text-gray-900">{title}</h1>
-            <span aria-hidden="true" className="mt-4 flex gap-1.5"><span className="h-1 w-10 bg-[var(--brand-primary)]" /><span className="h-1 w-4 bg-[#F4B740]" /></span>
+            <span aria-hidden="true" className="mt-4 flex gap-1.5"><span className="h-1 w-10 bg-[var(--brand-primary)]" /><span className="h-1 w-4 bg-[var(--accent-sun)]" /></span>
             {intro && <p className="text-base sm:text-lg text-gray-600 mt-4 leading-relaxed max-w-2xl">{intro}</p>}
           </div>
           {image && (
             <img src={image} alt={imageAlt} data-credit={creditFor(image)} loading="eager"
-              className="w-full h-56 sm:h-64 lg:h-72 rounded-3xl object-cover border border-[#E3EFDF]" />
+              className="w-full h-56 sm:h-64 lg:h-72 rounded-3xl object-cover border border-[var(--band-green-line)]" />
           )}
         </div>
       </section>
@@ -57,10 +57,10 @@ export function Section({ title, children }) {
 /** Capsule buttons that switch between the sub-pages of a public page. */
 export function CapsuleTabs({ tabs, active, onChange, label }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex flex-wrap p-1 rounded-xl bg-[#EEF6EC] border border-[#D8EBD3]">
+    <div role="tablist" aria-label={label} className="inline-flex flex-wrap p-1 rounded-xl bg-[var(--band-green)] border border-[var(--band-green-edge)]">
       {tabs.map(({ id, label: text }) => (
         <button key={id} type="button" role="tab" aria-selected={active === id} onClick={() => onChange(id)}
-          className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${active === id ? 'bg-white text-[var(--brand-primary-dark)] border border-[#D8EBD3]' : 'text-gray-600 hover:text-gray-900 border border-transparent'}`}>
+          className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${active === id ? 'bg-white text-[var(--brand-primary-dark)] border border-[var(--band-green-edge)]' : 'text-gray-600 hover:text-gray-900 border border-transparent'}`}>
           {text}
         </button>
       ))}
@@ -109,7 +109,7 @@ export function PageAside({ sections = [], glossary = GLOSSARY }) {
               return (
                 <li key={t}>
                   <a href={'#' + ids[i]} onClick={(e) => go(e, ids[i])} aria-current={on ? 'location' : undefined}
-                    className={'-ml-px block border-l-2 pl-3 pr-2 py-1.5 text-sm transition-colors ' + (on ? 'border-[var(--brand-primary)] bg-[#F5FAF3] text-[var(--brand-primary-dark)] font-semibold' : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300')}>
+                    className={'-ml-px block border-l-2 pl-3 pr-2 py-1.5 text-sm transition-colors ' + (on ? 'border-[var(--brand-primary)] bg-[var(--band-green-soft)] text-[var(--brand-primary-dark)] font-semibold' : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300')}>
                     {t}
                   </a>
                 </li>
@@ -121,13 +121,13 @@ export function PageAside({ sections = [], glossary = GLOSSARY }) {
       {glossary.length > 0 && (
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-3">Glossary</p>
-          <ul className="mt-2 divide-y divide-[#E3EFDF] rounded-xl border border-[#E3EFDF] bg-white">
+          <ul className="mt-2 divide-y divide-[var(--band-green-line)] rounded-xl border border-[var(--band-green-line)] bg-white">
             {glossary.map(([term, meaning, topic]) => {
               const isOpen = open === term;
               return (
                 <li key={term}>
                   <button type="button" onClick={() => setOpen(isOpen ? null : term)} aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-medium text-gray-800 hover:bg-[#F5FAF3]">
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-medium text-gray-800 hover:bg-[var(--band-green-soft)]">
                     {term}<ChevronDown size={15} className={'shrink-0 text-gray-400 transition-transform ' + (isOpen ? 'rotate-180' : '')} />
                   </button>
                   {isOpen && (

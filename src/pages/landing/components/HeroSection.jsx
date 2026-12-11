@@ -43,7 +43,7 @@ const HeroSection = () => {
           </button>
           {(
             <a href="/app" onClick={(e) => { e.preventDefault(); navigate('/app'); }}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-[var(--brand-primary-dark)] border border-[#D8EBD3] bg-[#EEF6EC] hover:bg-[#E2F0DE] transition-colors">
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-[var(--brand-primary-dark)] border border-[var(--band-green-edge)] bg-[var(--band-green)] hover:bg-[var(--band-green-hover)] transition-colors">
               <Smartphone size={16} />Get the app
             </a>
           )}

@@ -33,7 +33,7 @@ const LandingStory = () => {
   return (
     <>
       {/* The people it is for */}
-      <section className="bg-[#FBF8F1] border-y border-[#F0E9DA]">
+      <section className="bg-[var(--band-cream)] border-y border-[var(--band-cream-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center">
           <div>
             <p className="text-sm font-medium text-[var(--brand-primary)]">For the people who grow our food</p>
@@ -80,7 +80,7 @@ const LandingStory = () => {
                 <span className="relative mx-auto w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-[var(--brand-primary)]">
                   <Icon size={28} />
                 </span>
-                <p className="mt-5 text-xs font-semibold text-[#9A6A00]">Step {i + 1}</p>
+                <p className="mt-5 text-xs font-semibold text-[var(--accent-sun-text)]">Step {i + 1}</p>
                 <h3 className="font-display text-lg font-semibold text-gray-900 mt-1">{title}</h3>
                 <p className="text-sm text-gray-600 mt-2 leading-relaxed max-w-[15rem] mx-auto">{text}</p>
               </li>
@@ -110,13 +110,13 @@ const LandingStory = () => {
       </section>
 
       {/* For developers */}
-      <section className="border-t border-gray-100 bg-[#FBF8F1]">
+      <section className="border-t border-gray-100 bg-[var(--band-cream)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-2xl flex gap-4">
             <Code2 size={24} className="shrink-0 mt-1 text-[var(--brand-primary)]" />
             <div>
               <h2 className="font-display text-2xl font-semibold text-gray-900">Connect FarmIntelytics to your own systems</h2>
-              <p className="text-gray-600 mt-2 leading-relaxed">Our API runs the EUDR deforestation check, crop suitability, carbon estimates and farm credit &amp; insurance risk scoring for every plot you send: typed in, by latitude and longitude, as GeoJSON, or as a CSV or Excel file. Charged per hectare in naira.</p>
+              <p className="text-gray-600 mt-2 leading-relaxed">One API for the whole EUDR chain: the deforestation check, legality answered once per estate, a ready-to-file answer, and the statement filed to EU TRACES with your own credentials. Crop suitability, carbon, and farm credit and insurance risk run the same way. Send plots typed in, as GeoJSON, or as a CSV or Excel file; pay from a prepaid wallet in naira, with free test keys.</p>
             </div>
           </div>
           <button type="button" onClick={() => navigate('/developers')}

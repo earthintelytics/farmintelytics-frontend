@@ -16,10 +16,9 @@ export function SectionHeading({ label, help }) {
   return (
     <div className="rounded-xl border border-green-100 bg-green-50 px-4 py-3">
       <div className="flex items-center gap-3">
-        {m && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white">{m[1]}</span>}
-        <h3 className="font-display text-lg font-bold leading-snug text-gray-900">{m ? m[2] : label}</h3>
+        <h3 className="font-display text-lg font-bold leading-snug text-gray-900">{m && <span className="mr-2 text-green-800">{m[1]}.</span>}{m ? m[2] : label}</h3>
       </div>
-      {help && <p className={`mt-1 text-xs text-gray-600 ${m ? 'pl-10' : ''}`}>{help}</p>}
+      {help && <p className="mt-1 text-xs text-gray-600">{help}</p>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ const LandingFooter = () => {
   const navigate = useNavigate();
   const go = (to, external) => (external ? window.open(to, '_blank', 'noopener') : navigate(to));
   return (
-    <footer className="shrink-0 bg-[#F5FAF3] border-t border-[#E3EFDF] text-gray-700">
+    <footer className="shrink-0 bg-[var(--band-green-soft)] border-t border-[var(--band-green-line)] text-gray-700">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <button type="button" onClick={() => navigate('/')} className="flex items-center gap-2.5">
@@ -27,12 +27,12 @@ const LandingFooter = () => {
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="button" onClick={() => navigate('/contact')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8EBD3] bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 hover:bg-[#EEF6EC]">
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-green-edge)] bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 hover:bg-[var(--band-green)]">
               <Mail size={14} />Talk to us
             </button>
             {(
               <a href="/app" onClick={(e) => { e.preventDefault(); navigate('/app'); }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8EBD3] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-[#EEF6EC]">
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-green-edge)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-[var(--band-green)]">
                 <Smartphone size={14} />Get the app
               </a>
             )}
@@ -53,7 +53,7 @@ const LandingFooter = () => {
           </nav>
         ))}
       </div>
-      <div className="border-t border-[#E3EFDF]">
+      <div className="border-t border-[var(--band-green-line)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-xs text-gray-500">
           <span>© {new Date().getFullYear()} FarmIntelytics, a product of Earthintelytics. All rights reserved.</span>
           <span>Contains modified Copernicus Sentinel data · Imagery © Esri, Maxar, Earthstar Geographics ·{' '}

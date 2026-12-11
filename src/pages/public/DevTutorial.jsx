@@ -516,7 +516,7 @@ function CopyButton({ code, label = 'Copy code' }) {
 
 function Code({ code, lang }) {
   return (
-    <div className="relative rounded-xl border border-gray-200 bg-[#F7F9F7] min-w-0 self-start">
+    <div className="relative rounded-xl border border-gray-200 bg-[var(--band-grey-soft)] min-w-0 self-start">
       <div className="absolute top-2 right-2"><CopyButton code={code} /></div>
       <pre className="overflow-x-auto px-4 py-4 pr-14 font-mono text-[12.5px] leading-relaxed text-gray-800"><code>{highlight(code, lang)}</code></pre>
     </div>
@@ -541,7 +541,7 @@ export default function DevTutorial({ api }) {
       <nav aria-label="Tutorials" className="lg:sticky lg:top-24 self-start flex flex-wrap lg:flex-col gap-1">
         {all.map((g) => (
           <button key={g.id} type="button" onClick={() => open(g.id)} aria-current={pick === g.id ? 'page' : undefined}
-            className={`text-left px-3 py-2.5 rounded-lg text-sm font-semibold border ${pick === g.id ? 'border-gray-300 bg-[#F7F9F7] text-[var(--brand-primary)]' : 'border-transparent text-gray-700 hover:bg-gray-50'}`}>
+            className={`text-left px-3 py-2.5 rounded-lg text-sm font-semibold border ${pick === g.id ? 'border-gray-300 bg-[var(--band-grey-soft)] text-[var(--brand-primary)]' : 'border-transparent text-gray-700 hover:bg-gray-50'}`}>
             {g.label}
           </button>
         ))}

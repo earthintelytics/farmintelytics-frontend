@@ -18,7 +18,7 @@ const LandingNav = () => {
   // The menu item of the page in view is green (desktop: with a green underline; phone: a green row).
   const on = (path) => pathname === path || pathname.startsWith(`${path}/`);
   const deskCls = (path) => `py-1 border-b-2 transition-colors ${on(path) ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold' : 'border-transparent hover:text-[var(--brand-primary)]'}`;
-  const mobCls = (path) => `text-left py-2.5 px-3 rounded transition-colors ${on(path) ? 'bg-[#EEF6EC] text-[var(--brand-primary-dark)] font-semibold' : 'hover:bg-slate-50 hover:text-[var(--brand-primary)]'}`;
+  const mobCls = (path) => `text-left py-2.5 px-3 rounded transition-colors ${on(path) ? 'bg-[var(--band-green)] text-[var(--brand-primary-dark)] font-semibold' : 'hover:bg-slate-50 hover:text-[var(--brand-primary)]'}`;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // "Sign in" takes someone already signed in on this browser straight to their dashboard.
   const tenant = sessionTenant();
@@ -91,7 +91,7 @@ const LandingNav = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           {(
             <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-[#D8EBD3] bg-[#EEF6EC] text-[var(--brand-primary-dark)] hover:bg-[#E2F0DE]'}`}>
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-[var(--band-green-edge)] bg-[var(--band-green)] text-[var(--brand-primary-dark)] hover:bg-[var(--band-green-hover)]'}`}>
               <Smartphone size={15} />Get the app
             </a>
           )}
@@ -143,7 +143,7 @@ const LandingNav = () => {
               Contact
             </button>
             {(
-              <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }} className="text-left py-2.5 px-3 rounded inline-flex items-center gap-2 font-semibold text-[var(--brand-primary-dark)] hover:bg-[#EEF6EC]">
+              <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }} className="text-left py-2.5 px-3 rounded inline-flex items-center gap-2 font-semibold text-[var(--brand-primary-dark)] hover:bg-[var(--band-green)]">
                 <Smartphone size={16} />Get the app
               </a>
             )}

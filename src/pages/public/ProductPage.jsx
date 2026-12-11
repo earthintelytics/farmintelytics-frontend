@@ -330,7 +330,7 @@ export default function ProductPage({ product }) {
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {p.steps.map(([t, d], i) => (
               <li key={t}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ background: x.accent }}>{i + 1}</span>
+                <p className="text-xs font-semibold" style={{ color: x.accent }}>Step {i + 1}</p>
                 <p className="mt-3 font-semibold text-gray-900">{t}</p>
                 <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{d}</p>
               </li>
@@ -339,7 +339,7 @@ export default function ProductPage({ product }) {
         </section>
 
         {/* Who it is for, and what it covers */}
-        <section className="bg-[#F5FAF3] border-y border-[#E3EFDF]">
+        <section className="bg-[var(--band-green-soft)] border-y border-[var(--band-green-line)]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
               <Kicker color={x.accent}>Who it is for</Kicker>

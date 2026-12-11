@@ -99,7 +99,7 @@ const check = await r.json();  // ${done}`,
 function Code({ code, label, lang }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="relative rounded-xl border border-gray-200 bg-[#F7F9F7] min-w-0">
+    <div className="relative rounded-xl border border-gray-200 bg-[var(--band-grey-soft)] min-w-0">
       {label && <div className="px-4 pt-3 text-xs font-semibold text-gray-500">{label}</div>}
       <button type="button" aria-label="Copy" onClick={() => copyText(code).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
         className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-600 hover:text-gray-900">
@@ -213,7 +213,7 @@ export default function DevelopersPage() {
             <div className="rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden bg-white">
               {PRODUCTS.map((p) => (
                 <details key={p.code} className="group">
-                  <summary className="list-none cursor-pointer grid gap-2 sm:gap-6 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto] items-center px-5 py-4 hover:bg-[#F7F9F7] [&::-webkit-details-marker]:hidden">
+                  <summary className="list-none cursor-pointer grid gap-2 sm:gap-6 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto] items-center px-5 py-4 hover:bg-[var(--band-grey-soft)] [&::-webkit-details-marker]:hidden">
                     <div className="flex items-center gap-3 min-w-0">
                       <p.icon size={20} className="shrink-0 text-[var(--brand-primary)]" />
                       <div className="min-w-0">
@@ -247,7 +247,7 @@ export default function DevelopersPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-gray-200 bg-[#F7F9F7] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <section className="rounded-2xl border border-gray-200 bg-[var(--band-grey-soft)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
               <h2 className="font-display text-xl font-semibold text-gray-900">Ready to build?</h2>
               <p className="mt-1 text-sm text-gray-600">Tell us your volumes and systems; we set up your account and send your test key.</p>
