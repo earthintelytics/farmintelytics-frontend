@@ -461,10 +461,12 @@ function CheckStep({ b, onBack, onNext, setErr }) {
 
 const rowsOf = (b) => (b.files || []).reduce((n, f) => n + (f.rows || 0), 0);
 
-const MODES = [
-  ['batch', 'Once for the whole upload', 'Answer once for all the farms. Use this when they share the same documents and practices.'],
-  ['file', 'Once per file', 'Answer once for each file, for example one farmer group per file.'],
-  ['farm', 'Farm by farm, later', 'Answer each farm on its own later, from the Farms list.'],
+// Legality follows the grouping (owner, 11 Dec 2026): once for each estate (or farm, or farmer), once for the whole
+// upload, or plot by plot later. "Once per file" stays for uploads made before.
+const unitOf = (by) => (!by || by === 'farmer' ? 'farmer' : by === 'place' ? 'production place' : by === 'file' ? 'file' : by.replace(/^attr:/, '').replace(/_/g, ' ').toLowerCase());
+const modesFor = (by) => [
+  ['group', `Answer now, once for each ${unitOf(by)}`, `Its plots share the answers. If they all share them, tick "Same answers for every ${unitOf(by)}" in the form.`],
+  ['farm', 'Later, plot by plot', 'Answer each plot on its own after the run, from Plots.'],
 ];
 
 /** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
@@ -514,16 +516,10 @@ function GroupingCard({ b, setB }) {
   };
   const unit = column && whole ? 'farm' : 'group';
   return (
-    <div className={`rounded-xl border px-4 py-4 space-y-3 ${by ? 'border-gray-200 bg-white' : 'border-amber-300 bg-amber-50/40'}`}>
-      <div>
-        <p className="text-sm font-semibold text-gray-900">How are your plots grouped? <span className="text-red-700">*</span></p>
-        <p className="text-xs text-gray-600 mt-0.5">Choose the column of your file that names the estate or the farm the plots belong to. One name in that column is one farm; two names are two farms.</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <select className={`${inputCls} w-auto min-w-[14rem]`} value={by} onChange={(e) => save({ by: e.target.value, one_farm: true })} aria-required="true">
-          {!by && <option value="" disabled>Choose…</option>}
-          {options.map((o) => <option key={o.id} value={o.id}>{o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}</option>)}
-        </select>
+    <div className={`rounded-xl border px-4 py-3 space-y-2 ${by ? 'border-gray-200 bg-white' : 'border-amber-300 bg-amber-50/40'}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-sm font-semibold text-gray-900">How are your plots grouped? <span className="text-red-700">*</span>
+          <span className="ml-2 font-normal text-gray-600">The column of your file that names the estate or farm.</span></p>
         {column && (
           <label className="flex items-center gap-2 text-sm text-gray-800">
             <input type="checkbox" className="h-4 w-4 accent-green-700" checked={whole} onChange={(e) => save({ one_farm: e.target.checked })} />
@@ -531,13 +527,20 @@ function GroupingCard({ b, setB }) {
           </label>
         )}
       </div>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="How are your plots grouped?">
+        {options.map((o) => (
+          <button key={o.id} type="button" role="radio" aria-checked={by === o.id} onClick={() => save({ by: o.id, one_farm: true })}
+            className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${by === o.id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'}`}>
+            {o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}
+          </button>
+        ))}
+      </div>
       {by && preview && preview.by === by && (
-        <div className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-800">
-          <p><span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots:{' '}
-            {preview.names.map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.more ? ` and ${num(preview.more)} more` : ''}.</p>
-          {preview.unnamed > 0 && <p className="mt-1 text-amber-900">{num(preview.unnamed)} plot{preview.unnamed === 1 ? ' has' : 's have'} no {label} in the file: {preview.unnamed === 1 ? 'it is' : 'they are'} grouped as "Not given". Add the {label} in the file and upload it again if {preview.unnamed === 1 ? 'it belongs' : 'they belong'} to a farm.</p>}
-          <p className="mt-1 text-xs text-gray-600">Each {unit} gets one PDF, one CSV and one JSON{column && whole ? ', and is ready only when all its plots are (EUDR Article 2(28))' : ''}. When something stops it, an Issues CSV names the plots that cause it, with what to do.</p>
-        </div>
+        <p className="text-sm text-gray-700">
+          <span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots: {preview.names.map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.more ? ` and ${num(preview.more)} more` : ''}.
+          {preview.unnamed > 0 && <span className="text-amber-900"> {num(preview.unnamed)} plot{preview.unnamed === 1 ? ' has' : 's have'} no {label}: grouped as "Not given".</span>}
+          <span className="block text-xs text-gray-500">Each {unit} gets one PDF, CSV and JSON{column && whole ? ', and is ready only when all its plots are' : ''}; an Issues CSV names the plots that stop it.</span>
+        </p>
       )}
       {err && <p className="text-sm text-red-700">{err}</p>}
     </div>
@@ -571,8 +574,8 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
         text="Land rights, environment and workers, others' rights, tax and trade: six categories, with your own questions."
         amount={lp ? roundNaira(perFarm * farms) : ''} price={lp ? `${naira(perFarm)} a farm${choice.deforestation ? ' with the deforestation check' : ''}` : ''}>
         {legalOn && (
-          <div className="mt-4 grid gap-2 sm:grid-cols-3 sm:pl-7">
-            {MODES.map(([id, label, text]) => (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:pl-7">
+            {modesFor(b.options?.group_by).map(([id, label, text]) => (
               <button key={id} type="button" onClick={() => setChoice({ ...choice, legality: id })} aria-pressed={choice.legality === id}
                 className={`rounded-xl border px-4 py-3 text-left ${choice.legality === id ? 'border-green-700 bg-white ring-1 ring-green-700' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                 <p className="text-sm font-semibold text-gray-900">{label}</p><p className="mt-1 text-xs text-gray-600">{text}</p>
@@ -596,7 +599,7 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
       <StepBar back={<SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>}
         hint={!b.options?.group_by ? 'Choose how your plots are grouped.' : nothing ? 'Choose at least one check.' : ''}>
         <PrimaryButton onClick={onNext} disabled={!b.options?.group_by || nothing || legalShort}>
-          {['batch', 'file'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
+          {['batch', 'file', 'group'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
       </StepBar>
     </Card>
@@ -608,12 +611,27 @@ function FormStep({ b, choice, onBack, onRun, running }) {
   const [answers, setAnswers] = useState({});         // per file id, or "" for the whole upload
   const [fileId, setFileId] = useState(choice.legality === 'file' ? (b.files || []).find((f) => f.valid)?.id || '' : '');
   useEffect(() => { legalFields().then(setFields).catch((e) => setErr(e.message)); }, []);
+  // Once for each estate (or farm, or farmer): the groups of the chosen grouping, one form each.
+  const perGroup = choice.legality === 'group';
+  const unit = unitOf(b.options?.group_by);
+  const [groups, setGroups] = useState(null);
+  useEffect(() => {
+    if (!perGroup) return;
+    serviceCall(`${B}/${b.id}/group-preview?by=${encodeURIComponent(b.options?.group_by || 'farmer')}`, { quiet: true })
+      .then((r) => { const all = r.all || r.names || []; setGroups(all); setFileId((cur) => cur || all[0]?.name || ''); })
+      .catch((e) => setErr(e.message));
+  }, [b.id, b.options?.group_by, perGroup]);
   const files = (b.files || []).filter((f) => f.valid);
   const filled = (id) => Object.keys(changedOnly(answers[id] || {})).length > 0;
+  const doneGroups = (groups || []).filter((g) => filled(g.name)).length;
+  // One form for every group at once: a co-operative whose farmers share the same documents and practices.
+  const [same, setSame] = useState(false);
+  const formKey = perGroup && same ? '' : fileId;
   return (
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-sm text-gray-700 max-w-2xl">{choice.legality === 'file' ? 'One form for each file: choose a file, answer, then the next.' : `One form for all ${num(b.summary?.valid)} farms.`} Yes opens the proof to attach; No moves on. Skip it to answer later from the upload.</p>
+        <p className="text-sm text-gray-700 max-w-2xl">{perGroup ? `One form for each ${unit}: its plots share the answers. Choose a ${unit}, answer, then the next.`
+          : choice.legality === 'file' ? 'One form for each file: choose a file, answer, then the next.' : `One form for all ${num(b.summary?.valid)} plots.`} Skip it to answer later from the upload.</p>
         <SecondaryButton onClick={() => onRun({})} disabled={running}>Skip the form and run</SecondaryButton>
       </div>
       {choice.legality === 'file' && (
@@ -626,10 +644,33 @@ function FormStep({ b, choice, onBack, onRun, running }) {
           ))}
         </div>
       )}
+      {perGroup && groups && groups.length > 1 && (
+        <label className="flex items-center gap-2 text-sm text-gray-800">
+          <input type="checkbox" className="h-4 w-4 accent-green-700" checked={same} onChange={(e) => setSame(e.target.checked)} />
+          Same answers for every {unit} ({num(groups.length)})
+        </label>
+      )}
+      {perGroup && groups && !same && (groups.length <= 12 ? (
+        <div className="flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <button key={g.name} type="button" onClick={() => setFileId(g.name)}
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === g.name ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              {filled(g.name) && <Check size={13} className="inline mr-1" />}{g.name} <span className="font-normal text-gray-500">({num(g.plots)} plots)</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <select className={`${inputCls} w-auto min-w-[16rem]`} value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label={`The ${unit} to answer`}>
+            {groups.map((g) => <option key={g.name} value={g.name}>{filled(g.name) ? '✓ ' : ''}{g.name} ({num(g.plots)} plots)</option>)}
+          </select>
+          <span className="text-sm text-gray-600">{num(doneGroups)} of {num(groups.length)} answered</span>
+        </div>
+      ))}
       {err && <ErrorNote message={err} />}
-      {!fields ? <PageLoader label="Loading the form…" /> : (
-        <StepForm wide onExplain={explainLegality} key={fileId} fields={fields} answers={answers[fileId] || {}} onChange={(a) => setAnswers({ ...answers, [fileId]: a })}
-          onSubmit={() => onRun(answers, fields)} submitting={running} submitLabel="Save and run the checks" />
+      {(!fields || (perGroup && !groups)) ? <PageLoader label="Loading the form…" /> : (
+        <StepForm wide onExplain={explainLegality} key={formKey || 'all'} fields={fields} answers={answers[formKey] || {}} onChange={(a) => setAnswers({ ...answers, [formKey]: a })}
+          onSubmit={() => onRun(perGroup && same ? { '': answers[''] || {} } : answers, fields)} submitting={running} submitLabel="Save and run the checks" />
       )}
       <SecondaryButton onClick={onBack}><ArrowLeft size={15} />The checks</SecondaryButton>
     </Card>
@@ -641,7 +682,7 @@ function Setup({ b, setB, onRan }) {
   const [want, setAt] = useState(Math.min(reached, 2));
   // A file changed after the check: back to the files (unless the check itself failed, which step 2 explains).
   const at = b.status === 'draft' && want > 0 && !b.summary?.error ? 0 : want;
-  const [choice, setChoice] = useState({ deforestation: true, legality: 'batch' });
+  const [choice, setChoice] = useState({ deforestation: true, legality: 'group' });
   const [err, setErr] = useState('');
   const [running, setRunning] = useState(false);
   const run = async (answers, fields) => {
@@ -652,7 +693,8 @@ function Setup({ b, setB, onRan }) {
       for (const [fid, a] of Object.entries(answers || {})) {
         const given = changedOnly(a);
         if (!Object.keys(given).length) continue;
-        const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(given, fields), file_id: fid } });
+        const where = choice.legality === 'group' ? { group: fid, by: b.options?.group_by || 'farmer' } : { file_id: fid };
+        const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(given, fields), ...where } });
         if (issuesText(r)) notes.push(issuesText(r));
       }
       onRan(notes.join(' '));
@@ -662,7 +704,7 @@ function Setup({ b, setB, onRan }) {
   const steps = [
     <FilesStep key="f" b={b} setB={setB} setErr={setErr} onNext={() => setAt(1)} />,
     <CheckStep key="c" b={b} setErr={setErr} onBack={() => setAt(0)} onNext={() => setAt(2)} />,
-    <ChooseStep key="h" b={b} setB={setB} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file'].includes(choice.legality) ? setAt(3) : run({}))} />,
+    <ChooseStep key="h" b={b} setB={setB} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file', 'group'].includes(choice.legality) ? setAt(3) : run({}))} />,
     <FormStep key="l" b={b} choice={choice} running={running} onBack={() => setAt(2)} onRun={run} />,
   ];
   return (
@@ -851,6 +893,60 @@ function FilesTab({ b, setErr, reload }) {
   );
 }
 
+/** Legality once for each estate (or farm, or farmer), answered or changed after the upload ran (owner, 11 Dec 2026). */
+function GroupLegalityTab({ b, setErr, reload }) {
+  const by = b.options?.group_by || 'farmer';
+  const unit = unitOf(by);
+  const [groups, setGroups] = useState(null);
+  const [fields, setFields] = useState(null);
+  const [open, setOpen] = useState('');
+  const [answers, setAnswers] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/group-preview?by=${encodeURIComponent(by)}`, { quiet: true }).then((r) => setGroups(r.all || r.names || [])).catch((e) => setErr(e.message));
+  }, [b.id, by, setErr]);
+  const answer = async (g) => { setOpen(g); setAnswers({}); setNote(''); if (!fields) setFields(await legalFields().catch((e) => { setErr(e.message); return []; })); };
+  const send = async (final) => {
+    setBusy(true);
+    try {
+      const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final), fields), group: open, by } });
+      setNote(r.queued ? `Saving for ${num(r.queued)} plots of ${open} in the background.` : `Saved for ${num(r.written)} plots of ${open}.${issuesText(r) ? ` ${issuesText(r)}` : ''}`);
+      setOpen(''); reload();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  if (open && fields) {
+    return (
+      <Card className="p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-semibold text-gray-900">Legality for {open}: every plot of this {unit}</p>
+          <SecondaryButton onClick={() => setOpen('')}><ArrowLeft size={15} />All {unit}s</SecondaryButton>
+        </div>
+        <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel={`Save for every plot of ${open}`} />
+      </Card>
+    );
+  }
+  return (
+    <div className="space-y-4">
+      {note && <p className="text-sm text-green-800">{note}</p>}
+      {!groups ? <PageLoader /> : (
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr><th className="capitalize">{unit}</th><th className="!text-right">Plots</th><th /></tr></thead>
+            <tbody>{groups.map((g) => (
+              <tr key={g.name}>
+                <td className="font-semibold text-gray-900">{g.name}</td><td className="fi-num">{num(g.plots)}</td>
+                <td className="text-right"><button type="button" onClick={() => answer(g.name)} className="text-sm font-semibold text-green-800 hover:underline whitespace-nowrap">Answer legality for this {unit}</button></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function GroundTab({ b, setErr }) {
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
@@ -992,6 +1088,7 @@ function Workspace({ b, reload, note }) {
         {[['farmers', 'Farmers and groups'], ['farms', 'Plots'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
+          ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
           ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
@@ -999,6 +1096,7 @@ function Workspace({ b, reload, note }) {
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
+      {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
