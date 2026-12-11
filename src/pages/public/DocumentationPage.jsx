@@ -51,7 +51,7 @@ const TOPICS = [
     body: [
       ['Bankable farm scoring (0–100)', 'Combines live satellite climate and IRHO water-deficit verification with farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, loan request in NGN) to produce a Risk Tier (A–D), conservative harvest revenue, Debt-Service Coverage Ratio (DSCR), and safe credit ceiling across 12 Nigerian & African crops.'],
       ['Parametric insurance & NIRSAL readiness', 'Generates crop-specific drought (water deficit mm/yr), flood inundation (%), and NDVI canopy-drop triggers for insurers (such as Pula or NAIC) alongside a NIRSAL Credit Risk Guarantee (CRG) readiness checklist.'],
-      ['Anti-fraud & agronomic verification suite', 'Includes four dedicated API guardrails: /verify/overlap (detects duplicate polygons and double-financing across registries), /verify/mass-balance (catches side-selling and unmapped commingling), /verify/soil-rx (SoilGrids 2.0 + lab lime and NPK input voucher prescriptions), and /verify/cultivation (mid-season planting check with cloud-cover SAR radar guidance).'],
+      ['Anti-fraud & agronomic verification suite', 'Includes four dedicated API guardrails: /verify/overlap (detects duplicate polygons and double-financing across registries), /verify/mass-balance (catches side-selling and unmapped commingling), /verify/soil-rx (site-specific lime and NPK input voucher prescriptions), and /verify/cultivation (mid-season active planting verification with all-weather radar fallback).'],
     ],
   },
   {
@@ -72,7 +72,7 @@ const TOPICS = [
   {
     id: 'api', label: 'Connecting your systems', icon: Plug,
     body: [
-      ['Public API (/public-api/v1/)', 'Integrate EUDR deforestation checks, EUDR legality & TRACES filing, 30 m crop suitability, IPCC/SoilGrids carbon accounting, Farm Credit & Insurance Risk (/finance/*), and Anti-Fraud Verification (/verify/*) directly into your own platform, bank core, or ERP.'],
+      ['Public API (/public-api/v1/)', 'Integrate EUDR deforestation checks, EUDR legality & TRACES filing, high-resolution crop suitability, carbon accounting, Farm Credit & Insurance Risk (/finance/*), Anti-Fraud Verification (/verify/*), and Operations/Weather/Logistics intelligence directly into your own platform, bank core, or ERP.'],
       ['White-label neutral infrastructure', 'Traceability platforms, cooperatives, commodity exchanges, and lenders keep 100% of their farmer, warehouse, and trading workflows while FarmIntelytics runs the geospatial and agronomic science behind the scenes.'],
       ['Developer portal & tutorials', 'Visit /developers for quickstart code and /developers/tutorial for full step-by-step Python and JavaScript scripts.'],
     ],

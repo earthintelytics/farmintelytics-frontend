@@ -381,7 +381,7 @@ const guides = (api) => {
   const FINANCE_STEPS = [
     {
       title: 'Read the Nigeria crop credit benchmarks (free)',
-      text: 'GET /finance/benchmarks is free. It lists the 12 supported crops (oil palm, cocoa, cashew, rubber, maize, rice, cassava, sesame, soybean, ginger, sorghum, hibiscus), indicative yields and NGN farmgate prices, safe credit LTV ratios, and parametric drought/flood/NDVI triggers.',
+      text: 'GET /finance/benchmarks is free. It lists the 12 supported crops (oil palm, cocoa, cashew, rubber, maize, rice, cassava, sesame, soybean, ginger, sorghum, hibiscus), indicative yields and NGN farmgate prices, safe credit LTV ratios, and parametric drought, flood, and vegetation-vigor triggers.',
       python: `bm = call("GET", "/finance/benchmarks").json()
 for c in bm["crops"]:
     print(c["crop"], "| price:", c["indicative_price_ngn_t"], "NGN/t | drought trigger:", c["parametric_triggers"]["drought_water_deficit_mm"], "mm")`,
@@ -392,7 +392,7 @@ for (const c of bm.crops) {
     },
     {
       title: 'Score farm bankability with satellite + farmer inputs',
-      text: 'POST /finance/checks combines live NASA POWER rainfall and IRHO water deficit with your farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, requested loan in NGN) and returns immediately with a 0-100 score, Risk Tier (A-D), DSCR, safe credit ceiling in NGN, NIRSAL CRG flags, and parametric insurance triggers.',
+      text: 'POST /finance/checks combines FarmIntelytics climate and moisture-balance intelligence with your farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, requested loan in NGN) and returns immediately with a 0-100 score, Risk Tier (A-D), DSCR, safe credit ceiling in NGN, NIRSAL CRG flags, and parametric insurance triggers.',
       python: `with open("plots.geojson", encoding="utf-8") as f:
     plots = json.load(f)
 
@@ -478,7 +478,7 @@ print("Overlap conflicts:", ov["summary"]["conflicts_found"])
 mb = call("POST", "/verify/mass-balance", json={"crop": "cocoa", "declared_quantity_tonnes": 12.0, "geojson": plots}).json()
 print("Mass balance:", mb["verdict"], "| excess:", mb["excess_suspicious_tonnes"], "t")
 
-# 3. SoilGrids 2.0 lime & NPK input voucher prescription
+# 3. Site-specific lime & NPK input voucher prescription
 rx = call("POST", "/verify/soil-rx", json={"crop": "oil_palm", "geojson": plots}).json()
 print("Input voucher:", rx["summary"]["estimated_total_input_voucher_ngn"], "NGN")
 

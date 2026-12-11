@@ -40,7 +40,7 @@ const PROCESS_STEPS = [
   {
     num: '02',
     title: 'Automatic satellite & climate verification',
-    text: 'All-weather radar, optical satellites, IRHO water-deficit models, and soil maps verify land size, overlaps, and crop viability.',
+    text: 'All-weather satellite monitoring, proprietary water-balance modeling, and soil intelligence verify land size, overlaps, and crop viability.',
   },
   {
     num: '03',
@@ -151,7 +151,7 @@ export default function CreditRiskPage() {
     const progressPct = Math.min(100, Math.round((daysElapsed / crop.cycleDays) * 100));
     let stageIdx = 0;
     let stageLabel = 'Pre-planting & input allocation';
-    let stageGuidance = 'Verify farm boundaries for overlaps, issue SoilGrids lime & NPK voucher, and confirm 14-day planting rain window.';
+    let stageGuidance = 'Verify farm boundaries for overlaps, issue site-specific lime & NPK voucher, and confirm the 14-day planting rain window.';
     if (daysElapsed > 0 && progressPct < 25) {
       stageIdx = 1;
       stageLabel = 'Emergence & early establishment';
@@ -159,7 +159,7 @@ export default function CreditRiskPage() {
     } else if (progressPct >= 25 && progressPct < 80) {
       stageIdx = 2;
       stageLabel = 'Mid-season canopy & growth monitoring';
-      stageGuidance = 'Track Sentinel-2 optical and cloud-proof Sentinel-1 SAR radar vigor, weekly FAO-56 irrigation demand, and bush-fire alerts.';
+      stageGuidance = 'Track all-weather satellite vegetation vigor, weekly crop water-demand schedules, and Harmattan bush-fire alerts.';
     } else if (progressPct >= 80) {
       stageIdx = 3;
       stageLabel = 'Pre-harvest projection & settlement';
@@ -634,7 +634,7 @@ export default function CreditRiskPage() {
                     <p className="font-medium text-[#034321]">Parametric insurance triggers</p>
                     <p className="text-[#64748B]">• Drought: &gt; {crop.drought} mm/yr deficit</p>
                     <p className="text-[#64748B]">• Flood: &gt; {crop.flood}% inundation</p>
-                    <p className="text-[#64748B]">• Canopy stress: &gt; {crop.ndvi}% drop</p>
+                    <p className="text-[#64748B]">• Vegetation vigor: &gt; {crop.ndvi}% drop</p>
                   </div>
                   <div className="rounded-2xl bg-white p-4 space-y-1.5">
                     <p className="font-medium text-[#034321]">NIRSAL guarantee checklist</p>
@@ -666,7 +666,7 @@ export default function CreditRiskPage() {
                     <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
                       {[
                         ['Land & boundary integrity', aiReport.sections.land_and_boundary],
-                        ['Climate & IRHO water deficit', aiReport.sections.climate_and_water],
+                        ['Climate & seasonal moisture balance', aiReport.sections.climate_and_water],
                         ['Harvest revenue & DSCR', aiReport.sections.financial_and_dscr],
                         ['Co-operative, off-taker & KYC', aiReport.sections.value_chain_and_kyc],
                         ['Input voucher & parametric insurance', aiReport.sections.voucher_and_insurance],
@@ -751,7 +751,7 @@ export default function CreditRiskPage() {
                     >
                       <option value="conservative">Conservative smallholder baseline</option>
                       <option value="typical">Typical managed outgrower package</option>
-                      <option value="improved">Improved seedlings + full SoilGrids NPK</option>
+                      <option value="improved">Improved seedlings + site-specific NPK</option>
                     </select>
                   </label>
 
@@ -865,7 +865,7 @@ export default function CreditRiskPage() {
                     <div className="h-full rounded-full bg-[#3F8432] transition-all duration-300" style={{ width: `${outgrower.progressPct}%` }} />
                   </div>
                   <div className="grid grid-cols-4 gap-2 pt-1 text-[11px]">
-                    {['Pre-planting', 'Emergence', 'Mid-season SAR', 'Harvest & split'].map((step, i) => (
+                    {['Pre-planting', 'Emergence', 'Mid-season vigor', 'Harvest & split'].map((step, i) => (
                       <div
                         key={step}
                         className={`rounded-lg px-2 py-1.5 text-center ${

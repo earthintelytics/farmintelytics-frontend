@@ -38,14 +38,14 @@ const PRODUCTS = [
   {
     code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon', more: '/carbon',
     short: 'Biomass, root and soil carbon for each plot, as ranges, for planning and ESG.',
-    text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range (IPCC 2019) and its soil carbon in the top 30 cm (ISRIC SoilGrids), in the same response. A planning estimate, not a carbon credit.',
-    facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Soil carbon 0–30 cm, SoilGrids 2.0 (250 m map)', 'Sources and limits named in every response', 'For planning and disclosure support; not field-calibrated'],
+    text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range and its top-30 cm soil organic carbon estimate in the same response. A planning estimate, not a carbon credit.',
+    facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Top-30 cm soil organic carbon estimate', 'Methodology notes and limits included in every response', 'For planning and disclosure support; not field-calibrated'],
   },
   {
     code: 'credit-risk', icon: Landmark, name: 'Farm credit & insurance risk', path: '/finance', more: '/credit-risk',
     short: 'Satellite climate/water-deficit verification + farmer ground inputs -> bankable 0–100 score, DSCR, credit ceiling & parametric insurance triggers.',
-    text: 'Built for banks, NIRSAL-backed lenders, microfinance institutions, parametric insurers, and traceability platforms. Send farm polygons (or points up to 4 ha), crop, requested loan in NGN, and optional farmer form inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt) to receive an instant risk tier (A–D), safe credit ceiling, and drought/flood/NDVI triggers.',
-    facts: ['12 Nigerian & African crops (oil palm, cocoa, cashew, sesame, hibiscus, maize, rice, cassava, soybean, ginger, sorghum, rubber)', 'Live NASA POWER rainfall & IRHO water deficit + farmer ground-truth inputs', 'Conservative harvest revenue (NGN), Debt-Service Coverage Ratio (DSCR) & safe credit ceiling', 'NIRSAL CRG readiness flags & parametric insurance triggers (drought, flood, NDVI drop)', 'Includes /verify/overlap (double-financing), /verify/mass-balance (commingling), /verify/soil-rx (lime & NPK) & /verify/cultivation'],
+    text: 'Built for banks, NIRSAL-backed lenders, microfinance institutions, parametric insurers, and traceability platforms. Send farm polygons (or points up to 4 ha), crop, requested loan in NGN, and optional farmer form inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt) to receive an instant risk tier (A–D), safe credit ceiling, and drought, flood, and vegetation-vigor triggers.',
+    facts: ['12 Nigerian & African crops (oil palm, cocoa, cashew, sesame, hibiscus, maize, rice, cassava, soybean, ginger, sorghum, rubber)', 'Proprietary climate & moisture-balance intelligence + farmer ground-truth inputs', 'Conservative harvest revenue (NGN), Debt-Service Coverage Ratio (DSCR) & safe credit ceiling', 'NIRSAL CRG readiness flags & parametric insurance triggers (drought, flood, vegetation-vigor drop)', 'Includes /verify/overlap (double-financing), /verify/mass-balance (commingling), /verify/soil-rx (lime & NPK) & /verify/cultivation'],
   },
 ];
 
