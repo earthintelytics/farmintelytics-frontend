@@ -70,7 +70,7 @@ const HeroSection = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {POINTS.map(({ icon: Icon, title, text }) => (
             <div key={title}>
-              <span className="w-10 h-10 rounded-xl bg-green-50 text-[var(--brand-primary)] flex items-center justify-center"><Icon size={20} /></span>
+              <Icon size={22} className="text-[var(--brand-primary)]" />
               <h2 className="font-display text-lg font-semibold text-gray-900 mt-4">{title}</h2>
               <p className="text-sm text-gray-600 mt-2 leading-relaxed">{text}</p>
             </div>
