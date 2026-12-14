@@ -45,7 +45,7 @@ const PAGES = {
     headline: 'Know when crops are short of water or flooded',
     intro: 'Each block shows how much water its crop holds, compared with normal, next to the daily rain and temperature on the farm. Flooding is mapped from radar for rice, and the weather that matters for each crop is shown with it.',
     steps: [
-      ['Water in the crop', "A water measure (NDMI) is read for every block on each clear picture, and compared with the block's normal."],
+      ['Water in the crop', "How much water the crop holds is read for every block on each clear picture, and compared with the block's normal."],
       ['Flooding', 'For rice, radar maps where fields are under water, even under cloud.'],
       ['Weather on the farm', 'Daily rain and temperature for the farm, next to the water in the crop.'],
       ['Alerts', 'A block short of water, or flooded, gets an alert, so the team knows where to go first.'],
@@ -57,7 +57,7 @@ const PAGES = {
       'Daily rain and temperature for every farm',
     ],
     sources: [
-      ['Sentinel-2 and Landsat 8 and 9', 'Water in the crop (NDMI)'],
+      ['Sentinel-2 and Landsat 8 and 9', 'Water in the crop'],
       ['Sentinel-1 radar', 'Flooding, through cloud'],
       ['Open-Meteo', 'Daily rain and temperature'],
     ],
@@ -218,9 +218,9 @@ const EXTRAS = {
     accent: '#3F8432', hero: '/crops/hero/estate_carbon.webp', gallery: ['/crops/maize.webp', '/crops/cocoa.webp', '/crops/rice.webp'],
     inside: [
       ['Farm overview', 'LayoutDashboard', 'Every block on the map, coloured by how it is doing, with the ones to visit first.'],
-      ['Crop health', 'Leaf', 'The main health measure for the crop (EVI or NDVI), block by block and over time.'],
-      ['Leaf colour and canopy', 'Sprout', 'Leaf colour (RECI) for nitrogen, canopy cover (LAI) for cocoa, early growth (MSAVI2) for young crops.'],
-      ['Compared with normal', 'TrendingUp', 'Each block against its own history (VCI), so an unusual season stands out.'],
+      ['Crop health', 'Leaf', 'How green and strong the crop is, measured the right way for each crop, block by block and over time.'],
+      ['Leaf colour and canopy', 'Sprout', 'Leaf colour, which shows nitrogen, how fully the trees cover the ground for cocoa, and early growth for young crops.'],
+      ['Compared with normal', 'TrendingUp', 'Each block against its own past seasons, so an unusual season stands out.'],
       ['Alerts and where to walk', 'MapPin', 'What changed, where, and a GPS point in the block for the field team.'],
       ['Executive reports', 'FileText', 'A designed PDF for the estate, with the evidence behind every finding.'],
     ],
@@ -231,10 +231,10 @@ const EXTRAS = {
   water: {
     accent: '#3F8432', hero: '/crops/rice.webp', gallery: ['/crops/sugarcane.webp', '/crops/sorghum.webp', '/crops/cashew.webp'],
     inside: [
-      ['Water (NDMI)', 'Droplets', 'The water in the crop, block by block, compared with normal.'],
+      ['Water in the crop', 'Droplets', 'The water in the crop, block by block, compared with normal.'],
       ['Flooding and water', 'Waves', 'For rice: where fields are under water, from radar, even under cloud.'],
       ['Cloudy-season view', 'CloudRain', 'Radar pictures for oil palm and rice when clouds hide the colour pictures.'],
-      ['Water demand', 'Gauge', 'For sugarcane: how much water the crop needs (ETc).'],
+      ['Water demand', 'Gauge', 'For sugarcane: how much water the crop needs each week.'],
       ['Flowering weather', 'Flower2', 'For cashew: the weather at flowering, when it matters most.'],
       ['Weather and climate', 'Thermometer', 'Daily rain and temperature on the farm.'],
     ],

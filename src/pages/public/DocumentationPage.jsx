@@ -19,7 +19,7 @@ const TOPICS = [
   {
     id: 'crop-health', label: 'Crop health and growth', icon: Sprout,
     body: [
-      ['Greenness and vigour', 'Satellite imagery measures how green and dense the canopy is (indices such as NDVI and EVI). Each crop has its own scale, set from research for that crop, from "act now" to "healthy".'],
+      ['Greenness and vigour', 'Satellite imagery measures how green and dense the crop is. Each crop has its own scale, set from research for that crop, from "act now" to "healthy".'],
       ['Blocks that need a visit', 'Blocks well below the rest of the estate, or that dropped sharply since the last images, are raised as alerts with a suggested action.'],
       ['Trends', 'The season chart shows the farm average on each clear image date, so you can see whether the crop is improving or falling behind.'],
     ],
@@ -27,7 +27,7 @@ const TOPICS = [
   {
     id: 'irrigation', label: 'Water and flooding', icon: Droplets,
     body: [
-      ['Water in the crop', 'Moisture indices (such as NDMI) show where plants are short of water or waterlogged. Rainfall and temperature records add the weather behind it.'],
+      ['Water in the crop', 'Satellite water measures show where plants are short of water or waterlogged. Rainfall and temperature records add the weather behind it.'],
       ['Flooding and paddies', 'Radar images show standing water even under cloud, which matters for rice and for flood-prone fields.'],
     ],
   },

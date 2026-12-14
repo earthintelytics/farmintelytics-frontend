@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { creditFor } from './photoCredits';
-import { ArrowRight, Building2, Code2, Landmark, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
+import { ArrowRight, Building2, Landmark, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
 
 /**
  * The warm middle of the front page: the people it is for, how a reading flows from the field to their phone,
@@ -108,24 +108,6 @@ const LandingStory = () => {
           </div>
         </div>
       </section>
-
-      {/* For developers */}
-      <section className="border-t border-gray-100 bg-[var(--band-cream)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="max-w-2xl flex gap-4">
-            <Code2 size={24} className="shrink-0 mt-1 text-[var(--brand-primary)]" />
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-gray-900">Connect FarmIntelytics to your own systems</h2>
-              <p className="text-gray-600 mt-2 leading-relaxed">One API for the whole EUDR chain: the deforestation check, legality answered once per estate, a ready-to-file answer, and the statement filed to EU TRACES with your own credentials. Crop suitability, carbon, and farm credit and insurance risk run the same way. Send plots typed in, as GeoJSON, or as a CSV or Excel file; pay from a prepaid wallet in naira, with free test keys.</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => navigate('/developers')}
-            className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-gray-900 border border-gray-300 bg-white hover:bg-gray-50 transition-colors">
-            For developers<ArrowRight size={16} />
-          </button>
-        </div>
-      </section>
-
     </>
   );
 };

@@ -3,9 +3,9 @@ import HeroSection from './components/HeroSection';
 import PhotoStrip from './components/PhotoStrip';
 import LandingStory from './components/LandingStory';
 import LandingFooter from './components/LandingFooter';
-import LandingApp from './components/LandingApp';
 
-/** Public front page: the satellite hero, farm photos, the people it is for, how it flows, what it does, who uses it, the API.
+/** Public front page: the satellite hero, farm photos, the people it is for, how it flows, what it does, who uses it.
+ * The API (/developers) and app (/app) sections were taken off the front page (owner, 14 Dec 2026).
  * The free EUDR check and the EUDR matrix are on /eudr (Read more on the EUDR card), not here.
  * The Buddy app is offered by "Get the app" in the menu and the hero (a direct download). */
 const LandingPage = () => (
@@ -14,7 +14,6 @@ const LandingPage = () => (
     <HeroSection />
     <PhotoStrip />
     <LandingStory />
-    <LandingApp />
     <LandingFooter />
   </div>
 );
