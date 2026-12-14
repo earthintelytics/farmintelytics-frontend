@@ -640,6 +640,21 @@ export async function uploadWdpaPart(uploadId, n, blob) {
 export async function completeWdpaUpload(uploadId) {
   return adminFetch(`/protected-areas/wdpa/uploads/${uploadId}/complete`, { method: 'POST' });
 }
+/** The Global Terrorism Database as CSV, uploaded in parts (backend monitoring/services/gtd_upload.py). */
+export async function startGtdUpload(payload) {
+  return adminFetch('/security/gtd/uploads', { method: 'POST', body: JSON.stringify(payload) });
+}
+export async function uploadGtdPart(uploadId, n, blob) {
+  const fd = new FormData();
+  fd.append('part', blob, `part-${n}`);
+  return adminUpload(`/security/gtd/uploads/${uploadId}/parts/${n}`, fd);
+}
+export async function completeGtdUpload(uploadId) {
+  return adminFetch(`/security/gtd/uploads/${uploadId}/complete`, { method: 'POST' });
+}
+export async function fetchGtdReleases() {
+  return rawAdminFetch('/security/gtd/releases');
+}
 export async function fetchWdpaReleases() {
   return rawAdminFetch('/protected-areas/wdpa/releases');
 }

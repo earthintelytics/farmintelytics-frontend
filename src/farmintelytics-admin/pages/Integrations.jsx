@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Send,
   Radio,
+  ShieldAlert,
+  Upload,
 } from 'lucide-react';
 import {
   fetchIntegrations,
@@ -22,6 +24,7 @@ import {
 import { Tabs } from '../components/ui';
 import SecretInput from '../components/SecretInput';
 import { PageLoader } from '../../components/page/PageKit';
+import UploadGtdModal from './integrations/UploadGtdModal';
 
 const inputCls =
   'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-green-600 transition-colors';
@@ -41,6 +44,7 @@ const GROUPS = [
   { id: 'maps', label: 'Maps', members: ['maps'] },
   { id: 'checks', label: 'EUDR and carbon', members: ['eudr', 'gfw', 'group_carbon'] },
   { id: 'landcover', label: 'Land cover', members: ['greenness', 'land_history'] },
+  { id: 'security', label: 'Security', members: ['acled', 'gtd'] },
 ];
 const groupOf = (id) => (GROUPS.find((g) => g.members.includes(id)) || { id: 'other' }).id;
 
@@ -51,6 +55,8 @@ const INTEGRATION_ICONS = {
   alerts: Bell,
   maps: MapPin,
   gee: Satellite,
+  acled: ShieldAlert,
+  gtd: ShieldAlert,
 };
 
 export default function Integrations() {
@@ -69,6 +75,7 @@ export default function Integrations() {
   // Busy spinner state: string ('save:smtp', 'test:smtp', etc.)
   const [busy, setBusy] = useState('');
   const [tab, setTab] = useState('email');
+  const [gtdOpen, setGtdOpen] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -476,6 +483,17 @@ export default function Integrations() {
                     </button>
                   )}
 
+                  {integ.integration === 'gtd' && (
+                    <button
+                      type="button"
+                      onClick={() => setGtdOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-gray-500" />
+                      Upload GTD file
+                    </button>
+                  )}
+
                   {integ.integration === 'gee' && (
                     <button
                       type="button"
@@ -507,6 +525,7 @@ export default function Integrations() {
           );
         })}
       </div>
+      <UploadGtdModal open={gtdOpen} onClose={() => setGtdOpen(false)} />
     </div>
   );
 }
