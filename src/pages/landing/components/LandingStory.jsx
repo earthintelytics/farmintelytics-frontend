@@ -25,7 +25,8 @@ const WHO = [
   { icon: Users, title: 'Co-operatives and groups', text: 'Thousands of small farms in one clear view, with every member connected by phone.' },
   { icon: Building2, title: 'Individual farmers', text: 'Your own farm checked and watched, with proof you can show whoever buys your crop.' },
   { icon: Trees, title: 'Carbon and restoration', text: 'Track how your plantings grow, with satellite evidence to prove it.' },
-  { icon: Landmark, title: 'Banks, insurers and agri-platforms', text: 'Verify farm existence, creditworthiness (DSCR), EUDR compliance and drought/flood triggers via API without touching your own farmer workflow.' },
+  { icon: Landmark, title: 'Banks, guarantors and insurers', text: 'Know each farm before you lend: real and farmed, what it grows, irrigated or not, and its flood, fire and security risk.' },
+  { icon: Sprout, title: 'Programmes and grant givers', text: 'Choose the farms that will gain most, and show what changed on the land before and after.' },
 ];
 
 const LandingStory = () => {
@@ -91,15 +92,16 @@ const LandingStory = () => {
 
       {/* Who uses it */}
       <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div>
+        {/* Heading across the top, three cards a row (owner, 14 Dec 2026): six cards, two full rows */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div className="max-w-3xl">
             <p className="text-sm font-medium text-[var(--brand-primary)]">Who it is for</p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mt-3">From smallholder to estate</h2>
             <p className="text-gray-600 mt-5 leading-relaxed">Tell us what you grow and where. We set up FarmIntelytics for your crops and land, with only the services you need.</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {WHO.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-gray-200 p-5">
+              <div key={title} className="rounded-2xl border border-gray-200 p-6">
                 <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="font-display text-base font-semibold text-gray-900 mt-4">{title}</h3>
                 <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{text}</p>
