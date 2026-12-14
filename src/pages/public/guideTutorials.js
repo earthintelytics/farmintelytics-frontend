@@ -54,7 +54,7 @@ export const TUTORIALS = [
   },
   {
     id: 'advisor', label: 'Ask the farm advisor', icon: MessageSquare, time: '3 minutes',
-    intro: 'Plain answers about your own farm, on your phone or computer.',
+    intro: 'Answers about your own farm, on your phone or computer.',
     steps: [
       ['Open the Farm advisor', 'It works best on a phone. The tabs at the bottom are Ask, Advisories and Reports.'],
       ['Start with a suggestion', 'The Ask tab offers questions built from your latest results, such as "Which blocks need attention this week?". Tap one or write your own.'],
