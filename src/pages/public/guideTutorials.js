@@ -107,14 +107,14 @@ export const TUTORIALS = [
     tip: 'Landsat 8 and 9 add to Sentinel-2 and more than double the clear images in a year, so the platform uses all three.',
   },
   {
-    id: 'credit-risk-guide', label: 'Score farms for credit & insurance', icon: Landmark, time: '5 minutes',
-    intro: 'For lenders, insurers and agri-platforms: combine satellite verification with farmer inputs to underwrite safely.',
+    id: 'credit-risk-guide', label: 'Check farms before a loan or grant', icon: Landmark, time: '5 minutes',
+    intro: 'For banks, guarantee schemes, grant givers and insurers: know each farm before the money goes out.',
     steps: [
       ['Read what we check', 'Open /credit-risk to see what is checked for each farm: that it is real and farmed, its crop, irrigation and water, and its safety and disaster risk.'],
-      ['Run overlap & double-financing check', 'Before disbursing credit, send the farmer polygons to POST /public-api/v1/verify/overlap against your existing funded registry to catch duplicate plots or ghost farms.'],
-      ['Score bankability & safe credit ceiling', 'Call POST /public-api/v1/finance/checks (JSON) or /finance/checks/file (CSV/Excel/GeoJSON) to get the Risk Tier (A–D), safe credit ceiling in NGN, NIRSAL CRG readiness, and parametric drought/flood triggers.'],
-      ['Prescribe in-kind inputs & monitor mid-season', 'Call /verify/soil-rx to compute exact lime and NPK voucher costs (NGN), /verify/cultivation 30–60 days after planting to verify active growth, and /verify/mass-balance at harvest to stop side-selling and commingling.'],
+      ['Send the farms', 'Call POST /public-api/v1/farm-risk/checks with the farm polygons, the crop the farmer declares and what the money is for (purpose "irrigation" for a pump, borehole or drip loan), or upload a file to /farm-risk/checks/file.'],
+      ['Read each farm', 'GET /public-api/v1/farm-risk/checks/{id} when it is done: each farm\'s risk level with every reason, and what a field visit must confirm.'],
+      ['Confirm on the ground', 'Send the field team to the farms the check flags: the exact crop, the water source and the security situation. Then decide.'],
     ],
-    tip: 'Every /finance and /verify endpoint works with free fi_test_ keys first so your technical team can test end to end before switching to live prepaid billing.',
+    tip: 'Test keys (fi_test_) run the same real check free, so your technical team can try it end to end before live billing.',
   },
 ];

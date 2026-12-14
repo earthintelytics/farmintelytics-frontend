@@ -42,10 +42,10 @@ const PRODUCTS = [
     facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Top-30 cm soil organic carbon estimate', 'Methodology notes and limits included in every response', 'For planning and disclosure support; not field-calibrated'],
   },
   {
-    code: 'credit-risk', icon: Landmark, name: 'Farm credit & insurance risk', path: '/finance', more: '/credit-risk',
-    short: 'Satellite climate/water-deficit verification + farmer ground inputs -> bankable 0–100 score, DSCR, credit ceiling & parametric insurance triggers.',
-    text: 'Built for banks, NIRSAL-backed lenders, microfinance institutions, parametric insurers, and traceability platforms. Send farm polygons (or points up to 4 ha), crop, requested loan in NGN, and optional farmer form inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt) to receive an instant risk tier (A–D), safe credit ceiling, and drought, flood, and vegetation-vigor triggers.',
-    facts: ['12 Nigerian & African crops (oil palm, cocoa, cashew, sesame, hibiscus, maize, rice, cassava, soybean, ginger, sorghum, rubber)', 'Proprietary climate & moisture-balance intelligence + farmer ground-truth inputs', 'Conservative harvest revenue (NGN), Debt-Service Coverage Ratio (DSCR) & safe credit ceiling', 'NIRSAL CRG readiness flags & parametric insurance triggers (drought, flood, vegetation-vigor drop)', 'Includes /verify/overlap (double-financing), /verify/mass-balance (commingling), /verify/soil-rx (lime & NPK) & /verify/cultivation'],
+    code: 'farm-risk', icon: Landmark, name: 'Farm credit & risk', path: '/farm-risk', more: '/credit-risk',
+    short: 'Before a loan or grant: is the farm real and farmed, its crop, irrigation, hazards and security, and what to confirm on the ground.',
+    text: 'For banks, guarantee schemes such as NIRSAL, grant givers and insurers. Send farm polygons with the declared crop and what the money is for. Each farm gets its risk level with every reason: farmed or not, crop group against the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, reported violence nearby, and the list of what a field visit must confirm.',
+    facts: ['Three years of satellite history per farm (Sentinel-2, Sentinel-1 radar)', 'Rice, vegetables, field crops and tree crops; okra and tomato confirmed on the ground', 'Irrigation from dry-season greenness; water, slope, flooding and soil for irrigation loans', 'Flood, fire, drought and reported violence (ACLED) near each farm', 'Farms the satellite could not see are not charged'],
   },
 ];
 
@@ -62,7 +62,7 @@ const REQUESTS = [
   { id: 'eudr', label: 'EUDR', url: '/eudr/checks', idem: 'po-1001', field: 'commodity', ref: 'PO-1001', done: '202: {"id": "chk_…", "status": "queued", …}' },
   { id: 'suitability', label: 'Suitability', url: '/suitability/checks', idem: 'field-1001', field: 'crop', ref: 'North block', done: '202: {"id": "chk_…", "status": "queued", …}' },
   { id: 'carbon', label: 'Carbon', url: '/carbon/checks', idem: 'estate-1001', field: 'crop', ref: 'Estate 1', done: '200: {"status": "done", "summary": {…}, …}' },
-  { id: 'finance', label: 'Credit & Risk', url: '/finance/checks', idem: 'loan-1001', field: 'crop', ref: 'Coop-Batch-1', done: '200: {"status": "done", "summary": {"portfolio_farm_score": 84.5, "portfolio_risk_tier": "A", …}}' },
+  { id: 'farm-risk', label: 'Farm credit & risk', url: '/farm-risk/checks', idem: 'loan-1001', field: 'crop', ref: 'Loan batch 1', done: '202: {"id": "chk_…", "status": "queued", …}' },
 ];
 
 const samplesFor = ({ url, idem, field, ref, done }) => ({

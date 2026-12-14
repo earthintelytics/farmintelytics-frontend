@@ -47,11 +47,11 @@ const TOPICS = [
     ],
   },
   {
-    id: 'credit-risk', label: 'Credit, insurance & anti-fraud', icon: Landmark,
+    id: 'credit-risk', label: 'Farm credit & risk', icon: Landmark,
     body: [
-      ['Bankable farm scoring (0–100)', 'Combines live satellite climate and IRHO water-deficit verification with farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, loan request in NGN) to produce a Risk Tier (A–D), conservative harvest revenue, Debt-Service Coverage Ratio (DSCR), and safe credit ceiling across 12 Nigerian & African crops.'],
-      ['Parametric insurance & NIRSAL readiness', 'Generates crop-specific drought (water deficit mm/yr), flood inundation (%), and NDVI canopy-drop triggers for insurers (such as Pula or NAIC) alongside a NIRSAL Credit Risk Guarantee (CRG) readiness checklist.'],
-      ['Anti-fraud & agronomic verification suite', 'Includes four dedicated API guardrails: /verify/overlap (detects duplicate polygons and double-financing across registries), /verify/mass-balance (catches side-selling and unmapped commingling), /verify/soil-rx (site-specific lime and NPK input voucher prescriptions), and /verify/cultivation (mid-season active planting verification with all-weather radar fallback).'],
+      ['What is checked', 'For each farm behind a loan or grant: is it real and farmed, its crop group (rice, vegetables, field crops, tree crops) against the crop declared, whether it is irrigated, whether it suits an irrigation loan (water nearby, slope, flooding, soil pH), flood, fire and drought risk, and reported violence nearby.'],
+      ['What you get', 'A risk level for each farm (low, medium or high) with every reason, the evidence behind it, and the list of what a field visit must confirm. The lender, guarantor or grant giver makes the decision.'],
+      ['What is always confirmed on the ground', 'The exact crop on a small plot (okra, tomato, pepper), groundwater for a borehole or well, and the security situation. An area without reported incidents is not proof of safety.'],
     ],
   },
   {
@@ -72,7 +72,7 @@ const TOPICS = [
   {
     id: 'api', label: 'Connecting your systems', icon: Plug,
     body: [
-      ['Public API (/public-api/v1/)', 'Integrate EUDR deforestation checks, EUDR legality & TRACES filing, high-resolution crop suitability, carbon accounting, Farm Credit & Insurance Risk (/finance/*), Anti-Fraud Verification (/verify/*), and Operations/Weather/Logistics intelligence directly into your own platform, bank core, or ERP.'],
+      ['Public API (/public-api/v1/)', 'Integrate EUDR deforestation checks, EUDR legality & TRACES filing, high-resolution crop suitability, carbon accounting and farm credit & risk (/farm-risk/*) directly into your own platform, bank core, or ERP.'],
       ['White-label neutral infrastructure', 'Traceability platforms, cooperatives, commodity exchanges, and lenders keep 100% of their farmer, warehouse, and trading workflows while FarmIntelytics runs the geospatial and agronomic science behind the scenes.'],
       ['Developer portal & tutorials', 'Visit /developers for quickstart code and /developers/tutorial for full step-by-step Python and JavaScript scripts.'],
     ],

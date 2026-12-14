@@ -268,6 +268,64 @@ console.log(chk.limits.join("\\n"));`,
 ];
 
 // Crop suitability (public_api.py "Crop suitability", products/suitability/service.py).
+const FARM_RISK_STEPS = [
+  {
+    title: 'Send your farms',
+    text: 'Farm credit & risk must be switched on for your account (otherwise the API answers 403 product_not_allowed: ask us). Farms are polygons, each at most 5,000 ha, with your own "ref". Give the crop the farmer declares and what the money is for: with purpose "irrigation", the farm\'s fit for an irrigation loan counts in its risk. A farm\'s own "crop" or "purpose" in its properties wins over the request\'s. Send an Idempotency-Key so a retry is never run or charged twice.',
+    python: `with open("farms.geojson", encoding="utf-8") as f:
+    farms = json.load(f)
+
+chk = call("POST", "/farm-risk/checks",
+           headers={"Idempotency-Key": "loan-batch-2027-01"},
+           json={"crop": "tomato", "purpose": "irrigation", "reference": "Loan batch 2027-01", "geojson": farms}).json()
+print("sent", chk["id"], chk["plots"], "| held", chk["billing"]["held_minor"] / 100, "NGN")
+for issue in chk.get("validation_issues", []):
+    print(issue["index"], issue.get("ref"), issue["code"], issue["message"])`,
+    javascript: `const farms = JSON.parse(await readFile("farms.geojson", "utf8"));
+
+let chk = await (await call("POST", "/farm-risk/checks", {
+  headers: { "Idempotency-Key": "loan-batch-2027-01" },
+  body: { crop: "tomato", purpose: "irrigation", reference: "Loan batch 2027-01", geojson: farms },
+})).json();
+console.log("sent", chk.id, chk.plots, "| held", chk.billing.held_minor / 100, "NGN");
+for (const i of chk.validation_issues || []) console.log(i.index, i.ref, i.code, i.message);`,
+  },
+  {
+    title: 'Wait for the check',
+    text: 'Read the check until its status is done or failed, waiting a little longer each time. Most checks take a few minutes. A failed check is not charged, and a farm without enough clear satellite pictures is free.',
+    python: `delay = 10
+while chk["status"] not in ("done", "failed"):
+    time.sleep(delay)
+    delay = min(delay * 2, 60)
+    chk = call("GET", f"/farm-risk/checks/{chk['id']}").json()
+print(chk["status"], chk.get("summary"))`,
+    javascript: `for (let delay = 10; chk.status !== "done" && chk.status !== "failed"; delay = Math.min(delay * 2, 60)) {
+  await sleep(delay);
+  chk = await (await call("GET", \`/farm-risk/checks/\${chk.id}\`)).json();
+}
+console.log(chk.status, chk.summary);`,
+  },
+  {
+    title: 'Read each farm\'s risk and what to confirm on the ground',
+    text: 'Each farm comes back with its risk level (low, medium, high) and every reason, whether it is farmed, its crop group and whether that matches the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, security, and the list of what a field visit must confirm. Okra and tomato, groundwater and security are always confirmed on the ground. You make the decision.',
+    python: `if chk["status"] == "done":
+    with open("farm_risk.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["ref", "risk", "reasons", "crop_group", "matches_declared", "irrigation", "irrigation_fit", "security", "confirm_on_ground"])
+        for farm in chk["results"]:
+            w.writerow([farm["ref"], farm["risk"]["level"], "; ".join(farm["risk"]["reasons"]), farm["crop"]["group"],
+                        farm["crop"]["matches_declared"], farm["irrigation"]["status"], farm["irrigation_suitability"]["class"],
+                        farm["security"]["level"], "; ".join(farm["risk"]["ground_check"]["what_to_confirm"])])`,
+    javascript: `if (chk.status === "done") {
+  for (const farm of chk.results) {
+    console.log(farm.ref, farm.risk.level, farm.risk.reasons.join("; "), "| crop:", farm.crop.group,
+      "| irrigation:", farm.irrigation.status, "| fit:", farm.irrigation_suitability.class, "| security:", farm.security.level);
+    for (const item of farm.risk.ground_check.what_to_confirm) console.log("  confirm:", item);
+  }
+}`,
+  },
+];
+
 const SUIT_STEPS = [
   {
     title: 'Check your key and pick the crop',
@@ -378,126 +436,12 @@ const guides = (api) => {
     title: 'Receive a webhook instead of polling',
     text: all[7].text.replace('Send callback_url', 'Works for both products (events eudr.check.* and suitability.check.*). Send callback_url').replace(' (last step)', ''),
   };
-  const FINANCE_STEPS = [
-    {
-      title: 'Read the Nigeria crop credit benchmarks (free)',
-      text: 'GET /finance/benchmarks is free. It lists the 12 supported crops (oil palm, cocoa, cashew, rubber, maize, rice, cassava, sesame, soybean, ginger, sorghum, hibiscus), indicative yields and NGN farmgate prices, safe credit LTV ratios, and parametric drought, flood, and vegetation-vigor triggers.',
-      python: `bm = call("GET", "/finance/benchmarks").json()
-for c in bm["crops"]:
-    print(c["crop"], "| price:", c["indicative_price_ngn_t"], "NGN/t | drought trigger:", c["parametric_triggers"]["drought_water_deficit_mm"], "mm")`,
-      javascript: `const bm = await (await call("GET", "/finance/benchmarks")).json();
-for (const c of bm.crops) {
-  console.log(c.crop, "| price:", c.indicative_price_ngn_t, "NGN/t | drought trigger:", c.parametric_triggers.drought_water_deficit_mm, "mm");
-}`,
-    },
-    {
-      title: 'Score farm bankability with satellite + farmer inputs',
-      text: 'POST /finance/checks combines FarmIntelytics climate and moisture-balance intelligence with your farmer ground-truth inputs (BVN/NIN KYC, cooperative, off-taker, warehouse receipt, requested loan in NGN) and returns immediately with a 0-100 score, Risk Tier (A-D), DSCR, safe credit ceiling in NGN, NIRSAL CRG flags, and parametric insurance triggers.',
-      python: `with open("plots.geojson", encoding="utf-8") as f:
-    plots = json.load(f)
-
-res = call("POST", "/finance/checks",
-    headers={"Idempotency-Key": "loan-2026-001"},
-    json={
-        "crop": "oil_palm",
-        "requested_loan_ngn": 3500000,
-        "irrigated": False,
-        "cooperative_backed": True,
-        "offtaker_contract": True,
-        "farmer_inputs": {
-            "bvn_verified": True,
-            "cooperative_name": "Edo Palm Growers Coop",
-            "warehouse_receipt_id": "WRS-2026-009",
-            "improved_seedlings": True,
-        },
-        "reference": "LOAN-EDO-001",
-        "geojson": plots,
-    }).json()
-
-s = res["summary"]
-print("Score:", s["portfolio_farm_score"], "| Tier:", s["portfolio_risk_tier"],
-      "| DSCR:", s["portfolio_dscr"], "| Max credit:", s["recommended_max_credit_ngn"], "NGN")`,
-      javascript: `const plots = JSON.parse(await readFile("plots.geojson", "utf8"));
-
-const res = await (await call("POST", "/finance/checks", {
-  headers: { "Idempotency-Key": "loan-2026-001" },
-  body: {
-    crop: "oil_palm",
-    requested_loan_ngn: 3500000,
-    irrigated: false,
-    cooperative_backed: true,
-    offtaker_contract: true,
-    farmer_inputs: {
-      bvn_verified: true,
-      cooperative_name: "Edo Palm Growers Coop",
-      warehouse_receipt_id: "WRS-2026-009",
-      improved_seedlings: true,
-    },
-    reference: "LOAN-EDO-001",
-    geojson: plots,
-  },
-})).json();
-
-const s = res.summary;
-console.log("Score:", s.portfolio_farm_score, "| Tier:", s.portfolio_risk_tier,
-            "| DSCR:", s.portfolio_dscr, "| Max credit:", s.recommended_max_credit_ngn, "NGN");`,
-    },
-    {
-      title: 'Or upload a CSV / Excel / GeoJSON batch directly',
-      text: 'No GeoJSON builder needed: POST /finance/checks/file accepts a CSV, Excel (.xlsx), GeoJSON, KML, or zipped shapefile of farmer plots directly as multipart form-data.',
-      python: `with open("farmers_batch.csv", "rb") as f:
-    batch = call("POST", "/finance/checks/file",
-        headers={"Idempotency-Key": "batch-coop-01"},
-        files={"file": ("farmers_batch.csv", f)},
-        data={"crop": "cocoa", "requested_loan_ngn": "12000000", "cooperative_backed": "true", "offtaker_contract": "true"},
-    ).json()
-print("Batch scored:", batch["plots_valid"], "plots | Tier:", batch["summary"]["portfolio_risk_tier"])`,
-      javascript: `const form = new FormData();
-form.append("file", new Blob([await readFile("farmers_batch.csv")]), "farmers_batch.csv");
-form.append("crop", "cocoa");
-form.append("requested_loan_ngn", "12000000");
-form.append("cooperative_backed", "true");
-form.append("offtaker_contract", "true");
-
-const r = await fetch(API + "/finance/checks/file", {
-  method: "POST",
-  headers: { ...AUTH, "Idempotency-Key": "batch-coop-01" },
-  body: form,
-});
-const batch = await r.json();
-console.log("Batch scored:", batch.plots_valid, "plots | Tier:", batch.summary.portfolio_risk_tier);`,
-    },
-    {
-      title: 'Run anti-fraud & agronomic checks (overlap, mass-balance, soil Rx, planting)',
-      text: 'Use the 4 verification endpoints included on your Credit & Risk plan: /verify/overlap stops double-financing, /verify/mass-balance catches unmapped commingling, /verify/soil-rx calculates site-specific lime and NPK input vouchers, and /verify/cultivation checks active mid-season planting and cloud cover.',
-      python: `# 1. Double-financing & polygon overlap check
-ov = call("POST", "/verify/overlap", json={"geojson": plots, "max_overlap_pct": 10.0}).json()
-print("Overlap conflicts:", ov["summary"]["conflicts_found"])
-
-# 2. Mass-balance / side-selling plausibility check
-mb = call("POST", "/verify/mass-balance", json={"crop": "cocoa", "declared_quantity_tonnes": 12.0, "geojson": plots}).json()
-print("Mass balance:", mb["verdict"], "| excess:", mb["excess_suspicious_tonnes"], "t")
-
-# 3. Site-specific lime & NPK input voucher prescription
-rx = call("POST", "/verify/soil-rx", json={"crop": "oil_palm", "geojson": plots}).json()
-print("Input voucher:", rx["summary"]["estimated_total_input_voucher_ngn"], "NGN")
-
-# 4. Mid-season active cultivation & cloud-SAR check
-cv = call("POST", "/verify/cultivation", json={"crop": "oil_palm", "planting_date": "2026-04-15", "geojson": plots}).json()
-print("SAR radar needed:", cv["sar_radar_recommended"], "| status:", cv["results"][0]["cultivation_status"])`,
-      javascript: `const ov = await (await call("POST", "/verify/overlap", { body: { geojson: plots, max_overlap_pct: 10.0 } })).json();
-const mb = await (await call("POST", "/verify/mass-balance", { body: { crop: "cocoa", declared_quantity_tonnes: 12.0, geojson: plots } })).json();
-const rx = await (await call("POST", "/verify/soil-rx", { body: { crop: "oil_palm", geojson: plots } })).json();
-const cv = await (await call("POST", "/verify/cultivation", { body: { crop: "oil_palm", planting_date: "2026-04-15", geojson: plots } })).json();
-console.log({ conflicts: ov.summary.conflicts_found, massBalance: mb.verdict, voucherNgn: rx.summary.estimated_total_input_voucher_ngn, sarNeeded: cv.sar_radar_recommended });`,
-    },
-  ];
   return [
     { id: 'start', label: 'Getting started', intro: 'Do these two steps first: every other guide uses the key and the helper they set up.', steps: setup, setup: [] },
     { id: 'eudr', label: 'EUDR check', intro: 'Was forest cleared on a plot after 31 December 2020? Do the two Getting started steps first.', steps: all.slice(2, 7), setup },
     { id: 'suitability', label: 'Crop suitability', intro: 'How suitable is a field for a crop? Do the two Getting started steps first.', steps: SUIT_STEPS, setup },
     { id: 'carbon', label: 'Carbon estimate', intro: 'How much carbon do your plots hold? Do the two Getting started steps first.', steps: CARBON_STEPS, setup },
-    { id: 'finance', label: 'Farm credit & risk', intro: 'Score farm bankability, DSCR, NIRSAL CRG readiness and parametric insurance triggers by combining satellite climate data with farmer ground inputs.', steps: FINANCE_STEPS, setup },
+    { id: 'farm-risk', label: 'Farm credit & risk', intro: 'Is each farm real, what does it grow, is it irrigated, and how risky is it to lend to? Do the two Getting started steps first.', steps: FARM_RISK_STEPS, setup },
     { id: 'webhooks', label: 'Webhooks', intro: 'Let us call your server when a check finishes. This is a small server of its own.', steps: [hook], setup: [] },
     { id: 'account', label: 'Wallet and usage', intro: 'Your balance, charges and monthly use. Do the two Getting started steps first.', steps: ACCOUNT_STEPS, setup },
   ];
