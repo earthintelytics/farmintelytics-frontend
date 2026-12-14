@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
@@ -35,6 +35,11 @@ export default function ServicesPage() {
           <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-2xl">
             Satellite imagery and maps help identify areas of interest, while field teams verify conditions on the ground. Each service can be enabled based on your organisation's needs, and some can also be integrated directly into your own software.
           </p>
+          {/* The brochure (docs/brochure, copied here by its build): one page per service (owner, 14 Dec 2026) */}
+          <a href="/FarmIntelytics-brochure.pdf" download="FarmIntelytics-brochure.pdf"
+            className="mt-7 inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
+            <Download size={16} />Download the brochure (PDF)
+          </a>
         </div>
       </header>
 
