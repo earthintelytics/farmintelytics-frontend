@@ -144,6 +144,18 @@ export const SERVICE_CATALOG = {
     topTabs: EUDR_TABS,
   },
 
+  // ── Finance ───────────────────────────────────────────────────────────────
+  // Farm credit & risk (owner, 14 Dec 2026): the farm-risk checks, with the PDF report and the data (FarmRiskPage).
+  'farm-risk': {
+    title: 'Farm credit & risk',
+    subtitle: 'Know each farm before you lend or grant',
+    overviewTitle: 'Farm credit & risk',
+    overviewText: 'For each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security risk, and the harvest follow-up.',
+    sidebar: [{ id: 'farm-risk', label: 'Farm checks' }],
+    analytics: [],
+    topTabs: [{ id: 'monitor', label: 'Checks' }],
+  },
+
   // ── Field advisory ────────────────────────────────────────────────────────
   'advisor': {
     title: 'Farm AI advisor',

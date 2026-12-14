@@ -28,6 +28,7 @@ import { chartsFor, healthChartsFor, waterChartsFor } from '../charts/chartCatal
 import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrBatchesPage from '../../../../services/EudrBatchesPage';
+import FarmRiskPage from '../../../../services/FarmRiskPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import EudrHelpPage from '../../../../services/EudrHelpPage';
@@ -484,6 +485,7 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
           {activeSidebarItem === 'screen' && <EudrBatchesPage />}
+          {activeSidebarItem === 'farm-risk' && <FarmRiskPage />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}
