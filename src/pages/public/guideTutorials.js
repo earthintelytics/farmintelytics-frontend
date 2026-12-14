@@ -110,7 +110,7 @@ export const TUTORIALS = [
     id: 'credit-risk-guide', label: 'Score farms for credit & insurance', icon: Landmark, time: '5 minutes',
     intro: 'For lenders, insurers and agri-platforms: combine satellite verification with farmer inputs to underwrite safely.',
     steps: [
-      ['Preview on /credit-risk', 'Open /credit-risk and use the interactive estimator to test how crop, area, loan amount (NGN), climate viability, and farmer inputs (BVN/NIN, cooperative, off-taker, warehouse receipt) affect the 0–100 score and DSCR.'],
+      ['Read what we check', 'Open /credit-risk to see what is checked for each farm: that it is real and farmed, its crop, irrigation and water, and its safety and disaster risk.'],
       ['Run overlap & double-financing check', 'Before disbursing credit, send the farmer polygons to POST /public-api/v1/verify/overlap against your existing funded registry to catch duplicate plots or ghost farms.'],
       ['Score bankability & safe credit ceiling', 'Call POST /public-api/v1/finance/checks (JSON) or /finance/checks/file (CSV/Excel/GeoJSON) to get the Risk Tier (A–D), safe credit ceiling in NGN, NIRSAL CRG readiness, and parametric drought/flood triggers.'],
       ['Prescribe in-kind inputs & monitor mid-season', 'Call /verify/soil-rx to compute exact lime and NPK voucher costs (NGN), /verify/cultivation 30–60 days after planting to verify active growth, and /verify/mass-balance at harvest to stop side-selling and commingling.'],

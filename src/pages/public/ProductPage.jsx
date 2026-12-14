@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves } from 'lucide-react';
-const ICONS = { ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves };
+import { ArrowRight, Check, ChevronDown, ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flame, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldAlert, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves } from 'lucide-react';
+const ICONS = { ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flame, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldAlert, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves };
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
@@ -141,6 +141,45 @@ const PAGES = {
       ['Why is a field marked not suitable when crops grow there?', 'A field takes the class of its weakest factor, so one strong limit, such as flooding, makes it N even when everything else fits. Land shown as forest, water or built-up is also N. If the map is wrong for your field, a ground visit settles it.'],
     ],
   },
+  // Farm credit & risk (owner, 14 Dec 2026): explain what we check for lenders, guarantee schemes and grant givers;
+  // the page runs nothing (the old interactive estimator is gone). Crop type, irrigation, suitability for an
+  // irrigation loan, and safety (violence, vandalism, theft, disasters), with ground checks wherever there is risk.
+  credit: {
+    title: 'Farm credit & risk',
+    headline: 'Know the farm before you lend, and while the loan runs',
+    intro: 'For banks, guarantee schemes such as NIRSAL, grant givers and insurers. We check each farm behind a loan or grant: that it is real and farmed, what it grows, whether it has water or can be irrigated, and whether the farm and the project are safe from violence, theft, vandalism and disasters. Satellite evidence first, then people on the ground wherever there is a risk.',
+    steps: [
+      ['Send the farms', 'Boundaries walked with the FarmIntelytics app or uploaded from your own list, with what the farmer says they grow and what the money is for: inputs, a pump, a borehole, drip lines.'],
+      ['The farm’s past, from satellite', 'Several past seasons are read for each farm: was it farmed, what kind of crop, how many crop cycles a year, and was it green in the dry season, which means it is irrigated.'],
+      ['Water, land and safety', 'Water sources and dry-season water, soil, slope and flooding, then the safety of the area: reported attacks, farmer and herder clashes, theft and vandalism nearby, fires and floods.'],
+      ['Ground check and report', 'Where something is uncertain or risky, a field agent visits or the farmer sends geotagged photos. Each farm gets a report with its risk, the reasons and the evidence. You make the decision.'],
+    ],
+    covers: [
+      'Rice, vegetables and other horticulture crops (tomato, okra, pepper, onion), cereals such as maize and sorghum, cassava and tree crops',
+      'Irrigation loans and grants: is the farm irrigated today, and is there enough water for the pump or borehole being financed',
+      'Safety of the farm and the project: violence, vandalism, theft, flooding, drought and fire',
+      'Follow-up after the money is paid: run the check again after planting or in the dry season, and compare',
+      'One report per farm or per farmer group, with the evidence behind every finding',
+    ],
+    sources: [
+      ['Sentinel-1 radar (ESA Copernicus)', 'Sees through cloud: rice and flooded fields, crop growth in the rainy season'],
+      ['NISAR radar (NASA and ISRO)', 'L- and S-band radar, free and every 12 days: crop structure and soil moisture under cloud, added as its data becomes routinely available'],
+      ['Sentinel-2 and Landsat 8 and 9', 'Crop type, crop cycles and dry-season greenness (irrigation)'],
+      ['CHIRPS rainfall (UCSB Climate Hazards Center)', 'The dry months at the farm and drought years, over 10 years'],
+      ['JRC Global Surface Water', 'Nearest river or lake, seasonal water and flooding history'],
+      ['Copernicus DEM GLO-30, iSDAsoil Africa', 'Slope and soil pH'],
+      ['NASA FIRMS, MODIS burnt area', 'Fires and burnt land near the farm'],
+      ['ACLED incident records and field teams', 'Reported violence, clashes and unrest within 25 km in the last 12 months, confirmed locally'],
+    ],
+    faqs: [
+      ['Can the satellite tell okra from tomato?', 'Not reliably on a small plot alone. Rice is easy to see from radar, and vegetables can be told apart from cereals, but small mixed vegetable plots need the farmer’s own word and a photo or a visit. The satellite then confirms the plot is farmed, season after season.'],
+      ['How do you know a farm is irrigated?', 'A field that is green between November and March, when there is little or no rain, is being watered. Two or three crop cycles a year, wet soil in a dry spell and a water source nearby point the same way.'],
+      ['How do you check the farm is safe?', 'We look at reported attacks, farmer and herder clashes, theft and vandalism around the farm, and at fire and flood risk. Where the area is risky, a local field team confirms the situation before the report is final.'],
+      ['Does this decide who gets the loan?', 'No. We give the evidence and the risk for each farm. The bank, the guarantee scheme or the grant giver makes the decision.'],
+      ['Does it keep checking the farm by itself?', 'No. You run the check again when you want to follow up, for example after planting or in the dry season, and compare the results.'],
+      ['Can we use it in our own system?', 'Yes. The same check is in the API: send your farms, and each farm comes back with its risk, the reasons, the evidence and what to confirm on the ground.'],
+    ],
+  },
   carbon: {
     title: 'Carbon accounting',
     headline: 'How much carbon your land holds, and how it has changed',
@@ -243,6 +282,23 @@ const EXTRAS = {
       ['Programmes and agencies', 'Know where a crop will do well across a region.'],
       ['Farmers', 'Pick the right crop for the field you have.']],
   },
+  credit: {
+    accent: '#3F8432', hero: '/crops/hero/finance.webp', gallery: ['/crops/rice.webp', '/crops/field_logs.webp', '/crops/hero/smallholder.webp'],
+    inside: [
+      ['The farm is real', 'MapPinned', 'The land is there, it is the size claimed, and a crop has grown on it in the last three years.'],
+      ['What it grows', 'Sprout', 'Rice, vegetables, cereals or tree crops, checked against what the farmer says.'],
+      ['Irrigation today', 'Droplets', 'Green in the dry season and crop cycles per year show whether the farm already has water.'],
+      ['Fit for an irrigation loan', 'Waves', 'Water through the dry season, soil, slope and flooding, before a pump or borehole is financed.'],
+      ['Safety and security', 'ShieldAlert', 'Violence, farmer and herder clashes, theft and vandalism around the farm and the project.'],
+      ['Disasters', 'Flame', 'Flood, drought and fire risk, and any new event while the loan runs.'],
+      ['The farm’s track record', 'TrendingUp', 'Past seasons from satellite, a history for farmers who have no bank records.'],
+      ['Report', 'FileText', 'The risk for each farm or group, the reasons and the evidence, ready for a credit committee or a funder.'],
+    ],
+    who: [['Guarantee schemes such as NIRSAL', 'Know the farms behind each guaranteed loan, and lose less to bad ones.'],
+      ['Banks and microfinance', 'Lend on evidence, not only paperwork, and see trouble early while the loan runs.'],
+      ['Grant givers and programmes', 'Choose the farms where irrigation will help most, and show the change before and after.'],
+      ['Insurers', 'Rain, flood and crop records for cover sold with the loan.']],
+  },
   carbon: {
     accent: '#3F8432', hero: '/crops/estate_carbon.webp', gallery: ['/crops/cocoa.webp', '/crops/hero/advisor.webp', '/crops/rubber.webp'],
     inside: [
@@ -258,7 +314,7 @@ const EXTRAS = {
 };
 
 // Only these services are in the public API (api_platform/products): the others are offered in the platform and app.
-const IN_API = new Set(['suitability', 'carbon']);
+const IN_API = new Set(['suitability', 'carbon', 'credit']);
 
 function Kicker({ color, children }) {
   return <p className="font-mono text-xs font-semibold uppercase tracking-wide" style={{ color }}>{children}</p>;
@@ -328,7 +384,8 @@ export default function ProductPage({ product }) {
           <Kicker color={x.accent}>How it works</Kicker>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">From your fields to an answer</h2>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {p.steps.map(([t, d], i) => (
+            {/* A step may carry an icon name in the middle ([title, icon, text]): the text is always the last item */}
+            {p.steps.map((s) => [s[0], s[s.length - 1]]).map(([t, d], i) => (
               <li key={t}>
                 <p className="text-xs font-semibold" style={{ color: x.accent }}>Step {i + 1}</p>
                 <p className="mt-3 font-semibold text-gray-900">{t}</p>
