@@ -159,6 +159,7 @@ const PAGES = {
       'Irrigation loans and grants: is the farm irrigated today, and is there enough water for the pump or borehole being financed',
       'Safety of the farm and the project: violence, vandalism, theft, flooding, drought and fire',
       'Follow-up after the money is paid: run the check again after planting or in the dry season, and compare',
+      'After the harvest, for inputs repaid in produce: was the crop planted, when was it harvested, and does what came back fit what the farm could grow',
       'One report per farm or per farmer group, with the evidence behind every finding',
     ],
     sources: [
@@ -176,6 +177,7 @@ const PAGES = {
       ['How do you know a farm is irrigated?', 'A field that is green between November and March, when there is little or no rain, is being watered. Two or three crop cycles a year, wet soil in a dry spell and a water source nearby point the same way.'],
       ['How do you check the farm is safe?', 'We look at reported attacks, farmer and herder clashes, theft and vandalism around the farm, and at fire and flood risk. Where the area is risky, a local field team confirms the situation before the report is final.'],
       ['Does this decide who gets the loan?', 'No. We give the evidence and the risk for each farm. The bank, the guarantee scheme or the grant giver makes the decision.'],
+      ['We give farmers seeds and inputs and they repay in produce. Can you see if they sell the harvest elsewhere?', 'Yes, as far as space allows. Send the date the inputs were given, what each farmer owes and delivered, and the yield you expect. We read when each farm was planted and harvested, and what it could have grown in that season. A farm harvested with nothing delivered, one that delivered much less than it grew, or one that delivered more than it could have grown is flagged for a visit. The satellite shows the harvest; where the produce went is confirmed on the ground.'],
       ['Does it keep checking the farm by itself?', 'No. You run the check again when you want to follow up, for example after planting or in the dry season, and compare the results.'],
       ['Can we use it in our own system?', 'Yes. The same check is in the API: send your farms, and each farm comes back with its risk, the reasons, the evidence and what to confirm on the ground.'],
     ],
@@ -292,6 +294,7 @@ const EXTRAS = {
       ['Safety and security', 'ShieldAlert', 'Violence, farmer and herder clashes, theft and vandalism around the farm and the project.'],
       ['Disasters', 'Flame', 'Flood, drought and fire risk, and any new event while the loan runs.'],
       ['The farm’s track record', 'TrendingUp', 'Past seasons from satellite, a history for farmers who have no bank records.'],
+      ['After the harvest', 'ClipboardList', 'For seeds and inputs repaid in produce: planting and harvest dates from space, the quantity the farm could have grown, and deliveries that do not fit.'],
       ['Report', 'FileText', 'The risk for each farm or group, the reasons and the evidence, ready for a credit committee or a funder.'],
     ],
     who: [['Guarantee schemes such as NIRSAL', 'Know the farms behind each guaranteed loan, and lose less to bad ones.'],

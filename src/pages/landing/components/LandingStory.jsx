@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { creditFor } from './photoCredits';
-import { ArrowRight, Building2, Landmark, MapPinned, MessageSquareText, Satellite, Sprout, Trees, Users, Wheat } from 'lucide-react';
+import { ArrowRight, Building2, Landmark, Sprout, Trees, Users, Wheat } from 'lucide-react';
 
 /**
  * The warm middle of the front page: the people it is for, how a reading flows from the field to their phone,
@@ -11,13 +11,6 @@ const PEOPLE = [
   { src: '/crops/hero/field_logs.webp', alt: 'Two women farmers tending maize and vegetables on their smallholding in Kenya', label: 'Smallholders', className: 'sm:row-span-2' },
   { src: '/crops/hero/restoration.webp', alt: 'Two women in a tree nursery holding their phones among rows of seedlings in Tanzania', label: 'Co-operatives' },
   { src: '/crops/hero/advisor.webp', alt: 'A farmer kneeling among young plants in a shaded nursery', label: 'Field teams' },
-];
-
-const FLOW = [
-  { icon: Sprout, title: 'Add your fields', text: 'Draw your fields on the map or upload a file. You only need to do this once.' },
-  { icon: Satellite, title: 'Satellites and maps watch them', text: 'Every few days, new satellite images, radar that sees through cloud, and maps of forest, soil and protected land are read for each field.' },
-  { icon: MapPinned, title: 'Your team checks on the ground', text: 'Where something needs a visit, the app sends your team there to take a GPS photo and note what they find. The ground decides, not the map alone.' },
-  { icon: MessageSquareText, title: 'You receive clear advice and proof', text: 'A short update tells you what is going well and what to check, with evidence buyers and lenders can trust.' },
 ];
 
 const WHO = [
@@ -65,28 +58,6 @@ const LandingStory = () => {
               </figure>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* How a reading flows from the field to the phone */}
-      <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <p className="text-sm font-medium text-[var(--brand-primary)] text-center">How it works</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mt-3 text-center">Satellites, maps and your field team, together</h2>
-          <p className="text-gray-600 mt-4 leading-relaxed text-center max-w-2xl mx-auto">Built on research: satellite images and maps show where to look, and records from the field confirm what is really there. Each result says which part comes from space and which from the ground.</p>
-          <ol className="relative mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <span aria-hidden="true" className="fi-flow-line hidden lg:block absolute top-7 left-[12.5%] right-[12.5%] h-0.5" />
-            {FLOW.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative text-center">
-                <span className="relative mx-auto w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-[var(--brand-primary)]">
-                  <Icon size={28} />
-                </span>
-                <p className="mt-5 text-xs font-semibold text-[var(--accent-sun-text)]">Step {i + 1}</p>
-                <h3 className="font-display text-lg font-semibold text-gray-900 mt-1">{title}</h3>
-                <p className="text-sm text-gray-600 mt-2 leading-relaxed max-w-[15rem] mx-auto">{text}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
