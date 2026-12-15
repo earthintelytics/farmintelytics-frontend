@@ -30,15 +30,15 @@ export const Card = ({ children, className = '' }) => (
 
 /** Shown when the backend endpoint for a page does not exist yet. */
 export const NotConnectedNote = ({ what }) => (
-  <div className="rounded-2xl border border-sky-200 bg-sky-50 px-5 py-4 text-sm text-sky-900">
+  <div className="rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800">
     {what} is not connected yet. Nothing is shown until it is: no sample data.
   </div>
 );
 
 export const ErrorNote = ({ message, onRetry }) => (
-  <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800 flex items-center justify-between gap-4">
+  <div className="rounded-lg bg-red-50 px-5 py-4 text-sm text-red-800 flex items-center justify-between gap-4">
     <span>{message}</span>
-    {onRetry && <button onClick={onRetry} className="px-3 py-1.5 rounded-lg border border-red-200 bg-white text-sm font-medium">Try again</button>}
+    {onRetry && <button onClick={onRetry} className="px-3 py-1.5 rounded-md border border-gray-300 bg-white text-sm font-medium">Try again</button>}
   </div>
 );
 
@@ -51,22 +51,22 @@ export const EmptyState = ({ title, text, action }) => (
 );
 
 const PILL = {
-  good: 'bg-green-50 text-[var(--brand-primary-dark)] border-green-200',
-  warning: 'bg-amber-50 text-[var(--status-warning)] border-amber-200',
-  critical: 'bg-red-50 text-[var(--status-critical)] border-red-200',
-  info: 'bg-sky-50 text-[var(--status-info)] border-sky-200',
-  neutral: 'bg-white text-gray-700 border-gray-200',
+  good: 'bg-green-50 text-[var(--brand-primary-dark)] ',
+  warning: 'bg-amber-50 text-[var(--status-warning)] ',
+  critical: 'bg-red-50 text-[var(--status-critical)] ',
+  info: 'bg-sky-50 text-[var(--status-info)] ',
+  neutral: 'bg-gray-100 text-gray-700',
 };
 export const StatusPill = ({ tone = 'neutral', children }) => (
-  <span className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full border ${PILL[tone] || PILL.neutral}`}>{children}</span>
+  <span className={`inline-flex items-center text-xs font-semibold px-1.5 py-0.5 rounded ${PILL[tone] || PILL.neutral}`}>{children}</span>
 );
 
 export const PrimaryButton = ({ children, className = '', ...props }) => (
-  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-green-700 hover:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
+  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-green-700 hover:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
 );
 
 export const SecondaryButton = ({ children, className = '', ...props }) => (
-  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
+  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
 );
 
 export const Field = ({ label, hint, error, required = false, children }) => (

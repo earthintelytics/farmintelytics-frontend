@@ -145,7 +145,7 @@ function Home({ onOpen }) {
       ) : (
         <div className="space-y-2">
           {picked.size > 0 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm">
               <span className="font-semibold text-red-900">{picked.size} selected</span>
               <button type="button" onClick={removeMany} disabled={deleting} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"><Trash2 size={14} />{deleting ? 'Deleting…' : `Delete ${picked.size}`}</button>
               <button type="button" onClick={() => setPicked(new Set())} className="font-semibold text-gray-700">Clear</button>
@@ -302,7 +302,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
       </div>
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={`rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-green-700 bg-green-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
+        className={`rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-gray-400 bg-green-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
         <p className="mt-3 text-base font-semibold text-gray-900">Drop your files here</p>
         <p className="text-sm text-gray-600">or <button type="button" onClick={() => input.current?.click()} className="font-semibold text-green-800 underline underline-offset-2">choose them from your computer</button></p>
@@ -322,7 +322,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
       {pending.length > 0 && (
         <ul className="space-y-1.5">
           {pending.map((s) => (
-            <li key={s.name} className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm ${s.state === 'error' ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'}`}>
+            <li key={s.name} className={`flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm ${s.state === 'error' ? 'bg-red-50' : 'border-gray-200 bg-white'}`}>
               <span className="min-w-0 truncate font-medium text-gray-900">{s.name}</span>
               <span className={`shrink-0 ${s.state === 'error' ? 'text-red-700' : 'text-gray-500'}`}>{s.state === 'error' ? `Not added: ${s.why}` : s.state === 'sending' ? 'Uploading…' : 'Waiting'}</span>
             </li>
@@ -335,7 +335,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
             const Icon = KIND_ICON[f.kind] || FileText;
             const ok = matched(f);
             return (
-              <li key={f.id} className={`rounded-xl border bg-white ${ok ? 'border-gray-200' : 'border-amber-300'}`}>
+              <li key={f.id} className={`rounded-lg border border-gray-200 ${ok ? 'bg-white' : 'bg-amber-50/60'}`}>
                 <div className="flex items-center gap-3 px-4 py-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 ring-1 ring-gray-200"><Icon size={18} /></span>
                   <span className="min-w-0 flex-1">
@@ -408,7 +408,7 @@ function CheckStep({ b, onBack, onNext, setErr }) {
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="grid grid-cols-3 gap-3">
         {stats.map(([label, n, tone, sub]) => (
-          <div key={label} className="rounded-xl border border-gray-200 bg-white px-4 py-3">
+          <div key={label} className="rounded-lg bg-gray-50 px-4 py-3">
             <p className="text-sm font-semibold text-gray-700">{label}</p>
             <p className={`font-display text-2xl font-semibold tabular-nums ${n ? tone : 'text-gray-400'}`}>{num(n || 0)}</p>
             <p className="text-xs text-gray-500">{sub}</p>
@@ -416,37 +416,42 @@ function CheckStep({ b, onBack, onNext, setErr }) {
         ))}
       </div>
       {clean
-        ? <p className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
-        : <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
+        ? <p className="flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
+        : <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
       {(b.files || []).length > 1 && (
         <div className="fi-table-wrap">
           <table className="fi-table">
             <thead><tr><th>File</th><th className="!text-right">Accepted</th><th className="!text-right">Refused</th><th className="!text-right">Sent twice</th></tr></thead>
-            <tbody>{b.files.map((f) => (
+            <tbody>{b.files.slice(0, 10).map((f) => (
               <tr key={f.id}><td className="font-semibold text-gray-900">{f.name}{f.error && <span className="block text-xs font-normal text-red-700">{f.error}</span>}</td>
                 <td className="fi-num">{num(f.valid)}</td><td className="fi-num">{num(f.refused)}</td><td className="fi-num">{num(f.duplicates)}</td></tr>
             ))}</tbody>
           </table>
+          {b.files.length > 10 && <p className="px-1 pt-2 text-xs text-gray-500">The first 10 of {num(b.files.length)} files; the verification report (CSV) has every plot of every file.</p>}
         </div>
       )}
       {Object.keys(groups).length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-gray-900">Why farms were refused</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-gray-900">Why farms were refused</p>
+            <button type="button" onClick={() => download(`${B}/${b.id}/verification.csv`, `${slug(b.name)}_geolocation_verification.csv`).catch((e) => setErr(e.message))}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><Download size={14} />Every plot and its reason (CSV)</button>
+          </div>
           {Object.entries(groups).map(([k, g]) => (
-            <div key={k} className="rounded-xl border border-red-200 bg-white">
+            <div key={k} className="rounded-lg bg-gray-50">
               <button type="button" onClick={() => setOpen(open === k ? '' : k)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left">
                 <span className="min-w-0 text-sm text-gray-900">{g.message}</span>
-                <span className="shrink-0 rounded-md bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">{num(g.rows.length)} farm{g.rows.length === 1 ? '' : 's'}</span>
+                <span className="shrink-0 text-sm font-semibold text-red-800 tabular-nums">{num(g.rows.length)} farm{g.rows.length === 1 ? '' : 's'}</span>
               </button>
               {open === k && (
-                <ul className="border-t border-gray-100 px-4 py-2 text-sm text-gray-700">
-                  {g.rows.slice(0, 50).map((r, i) => <li key={i} className="py-0.5"><span className="font-medium text-gray-900">{r.ref ?? `Plot ${(r.index ?? 0) + 1}`}</span> <span className="text-gray-500">· {r.file}</span></li>)}
-                  {g.rows.length > 50 && <li className="py-0.5 text-gray-500">and {num(g.rows.length - 50)} more: see the verification report.</li>}
+                <ul className="border-t border-gray-200 px-4 py-2 text-sm text-gray-700">
+                  {g.rows.slice(0, 10).map((r, i) => <li key={i} className="py-0.5"><span className="font-medium text-gray-900">{r.ref ?? `Plot ${(r.index ?? 0) + 1}`}</span> <span className="text-gray-500">· {r.file}</span></li>)}
+                  {g.rows.length > 10 && <li className="py-0.5 text-gray-500">A preview of 10 of {num(g.rows.length)}: download the CSV above for all of them.</li>}
                 </ul>
               )}
             </div>
           ))}
-          {refused?.total > 200 && <p className="text-xs text-gray-500">The first 200 refused farms are shown; the verification report lists all {num(refused.total)}.</p>}
+          {refused?.total > 200 && <p className="text-xs text-gray-500">Counted from the first 200 refused farms; the CSV lists all {num(refused.total)}.</p>}
         </div>
       )}
       <StepBar back={<>
@@ -470,19 +475,21 @@ const unitOf = (by) => (!by || by === 'farmer' ? 'farmer' : by === 'place' ? 'pr
 /** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
 function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) {
   return (
-    <div className={`rounded-2xl border p-4 sm:p-5 transition-colors ${on ? 'border-green-700 bg-green-50/40' : 'border-gray-200 bg-white'}`}>
+    <div className={`flex flex-col rounded-lg border border-gray-200 p-5 transition-colors ${on ? 'bg-green-50/70' : 'bg-white'}`}>
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-green-700" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+        <input type="checkbox" className="mt-1 h-4 w-4 rounded-sm accent-green-700" checked={on} onChange={(e) => onToggle(e.target.checked)} />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 font-semibold text-gray-900">{title} {tip}</span>
-          <span className="mt-0.5 block text-sm text-gray-600">{text}</span>
-        </span>
-        <span className="shrink-0 text-right">
-          <span className={`block text-sm font-semibold tabular-nums ${on ? 'text-gray-900' : 'text-gray-400 line-through'}`}>{amount}</span>
-          <span className="block text-xs text-gray-500">{price}</span>
+          <span className="flex items-center gap-1.5 text-base font-semibold text-gray-900">{title} {tip}</span>
+          <span className="mt-1 block text-sm leading-relaxed text-gray-600">{text}</span>
         </span>
       </label>
       {children}
+      <div className="mt-auto pt-4">
+        <div className="flex items-end justify-between gap-3 border-t border-gray-200 pt-3">
+          <span className="text-xs text-gray-500">{price}</span>
+          <span className={`text-base font-semibold tabular-nums ${on ? 'text-gray-900' : 'text-gray-400'}`}>{on ? amount : 'Not chosen'}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -495,14 +502,15 @@ const roundNaira = (minor) => naira(Math.round((minor || 0) / 100) * 100);
  * CSV naming the plots that hold it back.
  */
 function GroupingCard({ b, setB }) {
-  const [options, setOptions] = useState([{ id: 'farmer', label: 'Farmer' }]);
+  const [options, setOptions] = useState(null);
   const [preview, setPreview] = useState(null);
   const [err, setErr] = useState('');
-  useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => {}); }, [b.id]);
+  useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => setOptions([])); }, [b.id]);
   const by = b.options?.group_by || '';                  // nothing chosen yet: the person chooses (owner, 9 Dec 2026)
   const whole = !!b.options?.plot_of_land_by;
   const column = by === 'place' || by.startsWith('attr:');
-  const label = (options.find((o) => o.id === by)?.label || 'farmer').toLowerCase();
+  const chosen = (options || []).find((o) => o.id === by);
+  const label = (chosen?.label || 'farmer').toLowerCase();
   useEffect(() => {
     if (!by) return;
     serviceCall(`${B}/${b.id}/group-preview?by=${encodeURIComponent(by)}`, { quiet: true }).then(setPreview).catch(() => setPreview(null));
@@ -513,32 +521,35 @@ function GroupingCard({ b, setB }) {
     catch (e) { setErr(e.message); }
   };
   const unit = column && whole ? 'farm' : 'group';
+  const describe = (o) => (o.one_per_plot ? 'one group per plot' : `${num(o.groups)} group${o.groups === 1 ? '' : 's'}`)
+    + (o.filled < o.plots ? `, ${num(o.plots - o.filled)} plot${o.plots - o.filled === 1 ? '' : 's'} without a value` : '');
   return (
-    <div className={`rounded-xl border px-4 py-3 space-y-2 ${by ? 'border-gray-200 bg-white' : 'border-amber-300 bg-amber-50/40'}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-sm font-semibold text-gray-900">How are your plots grouped? <span className="text-red-700">*</span>
-          <span className="ml-2 font-normal text-gray-600">The column of your file that names the estate or farm.</span></p>
-        {column && (
-          <label className="flex items-center gap-2 text-sm text-gray-800">
-            <input type="checkbox" className="h-4 w-4 accent-green-700" checked={whole} onChange={(e) => save({ one_farm: e.target.checked })} />
-            Treat each {label} as one farm <span className="text-gray-500">(one report, ready only when all its plots are)</span>
-          </label>
-        )}
+    <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+      <div>
+        <p className="font-semibold text-gray-900">1. How are your plots grouped? <span className="text-red-700">*</span></p>
+        <p className="mt-0.5 text-sm text-gray-600">Choose the column of your file that names the farmer, estate or farm. Each group gets one report.</p>
       </div>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="How are your plots grouped?">
-        {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={by === o.id} onClick={() => save({ by: o.id, one_farm: o.id === by ? whole : false })}
-            className={`rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition-colors ${by === o.id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'}`}>
-            {o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}
-          </button>
-        ))}
-      </div>
+      {options === null ? <p className="text-sm text-gray-500">Reading the columns of your files…</p> : (
+        <select className={`${inputCls} max-w-xl`} value={by} aria-label="Group the plots by"
+          onChange={(e) => save({ by: e.target.value, one_farm: false })}>
+          <option value="" disabled>Choose a column…</option>
+          {options.map((o) => <option key={o.id} value={o.id}>{o.label}: {describe(o)}</option>)}
+        </select>
+      )}
+      {chosen?.one_per_plot && (
+        <p className="text-sm text-amber-900">Every plot has its own {label}, so each plot will be its own group with its own report. Choose the farmer or estate column instead if plots belong together.</p>
+      )}
       {by && preview && preview.by === by && (
         <p className="text-sm text-gray-700">
-          <span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots: {preview.names.map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.more ? ` and ${num(preview.more)} more` : ''}.
+          <span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots: {preview.names.slice(0, 6).map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.farms > 6 ? ` and ${num(preview.farms - 6)} more` : ''}.
           {preview.unnamed > 0 && <span className="text-amber-900"> {num(preview.unnamed)} plot{preview.unnamed === 1 ? ' has' : 's have'} no {label}: grouped as "Not given".</span>}
-          <span className="block text-xs text-gray-500">Each {unit} gets one PDF, CSV and JSON{column && whole ? ', and is ready only when all its plots are' : ''}; an Issues CSV names the plots that stop it.</span>
         </p>
+      )}
+      {column && (
+        <label className="flex items-start gap-2 text-sm text-gray-800">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-green-700" checked={whole} onChange={(e) => save({ one_farm: e.target.checked })} />
+          <span>Treat each {label} as one farm <span className="text-gray-500">(one report, ready only when all its plots are)</span></span>
+        </label>
       )}
       {err && <p className="text-sm text-red-700">{err}</p>}
     </div>
@@ -563,27 +574,34 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
   return (
     <Card className="p-5 sm:p-6 space-y-4">
       <GroupingCard b={b} setB={setB} />
+      <div>
+        <p className="font-semibold text-gray-900">2. Which checks? <span className="font-normal text-gray-600">Choose one or both.</span></p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
       <CheckCard on={choice.deforestation} onToggle={(v) => setChoice({ ...choice, deforestation: v })} title="Deforestation check"
         tip={<InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." />}
-        text={`Satellite check of ${num(farms)} farm${farms === 1 ? '' : 's'} against the 31 December 2020 cut-off. Paid as each part is checked, only for the area really checked.`}
+        text={`Was forest cleared after 31 December 2020? ${num(farms)} plot${farms === 1 ? '' : 's'} against the EU's 2020 forest map, tree loss since and protected areas. You pay only for the area really checked.`}
         amount={q ? `about ${roundNaira(q.cost_minor)}` : ''} price={q ? `${naira(q.price_per_ha_minor)} a hectare · ${ha} ha` : ''} />
       <CheckCard on={legalOn} onToggle={(v) => setChoice({ ...choice, legality: v ? 'group' : 'none' })} title="Legality"
         tip={<InfoTip section="verdict" text="Was the crop grown within the country's laws (EUDR Article 2(40))? Six categories of questions plus your own. Your auditor reviews and signs." />}
-        text="Land rights, environment and workers, others' rights, tax and trade: six categories, with your own questions."
+        text="Was it produced legally? Land rights, environment and workers, others' rights, tax and trade: six categories of questions plus your own, signed by your auditor."
         amount={lp ? roundNaira(perFarm * farms) : ''} price={lp ? `${naira(perFarm)} a farm${choice.deforestation ? ' with the deforestation check' : ''}` : ''}>
         {legalOn && (
-          <p className="mt-3 text-sm text-gray-700 sm:pl-7">
+          <p className="mt-3 text-sm text-gray-700 pl-7">
             One form for each {unitOf(b.options?.group_by)}: its plots share the answers. Answer it in the next step, or skip and
             answer later from the upload, {unitOf(b.options?.group_by)} by {unitOf(b.options?.group_by)}.
           </p>
         )}
       </CheckCard>
+      </div>
       {!nothing && (lp || q) && (
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl bg-gray-50 px-4 py-3 text-sm">
-          <span><span className="text-gray-500">Total</span> <span className="font-semibold text-gray-900 tabular-nums">about {roundNaira(total)}</span></span>
-          {balance !== null && <span><span className="text-gray-500">Balance</span> <span className="font-semibold text-gray-900 tabular-nums">{naira(balance)}</span></span>}
-          {balance !== null && total > balance && <span><span className="text-gray-500">To top up</span> <span className="font-semibold text-amber-800 tabular-nums">{roundNaira(total - balance)}</span></span>}
-        </div>
+        <dl className="ml-auto w-full max-w-sm divide-y divide-gray-200 text-sm">
+          {choice.deforestation && q && <div className="flex justify-between py-1.5"><dt className="text-gray-600">Deforestation check</dt><dd className="tabular-nums text-gray-900">about {roundNaira(defoCost)}</dd></div>}
+          {legalOn && lp && <div className="flex justify-between py-1.5"><dt className="text-gray-600">Legality</dt><dd className="tabular-nums text-gray-900">{roundNaira(legalCost)}</dd></div>}
+          <div className="flex justify-between py-1.5 font-semibold"><dt className="text-gray-900">Total</dt><dd className="tabular-nums text-gray-900">about {roundNaira(total)}</dd></div>
+          {balance !== null && <div className="flex justify-between py-1.5"><dt className="text-gray-600">Your balance</dt><dd className="tabular-nums text-gray-900">{naira(balance)}</dd></div>}
+          {balance !== null && total > balance && <div className="flex justify-between py-1.5"><dt className="text-amber-900">To top up</dt><dd className="tabular-nums font-semibold text-amber-900">{roundNaira(total - balance)}</dd></div>}
+        </dl>
       )}
       {(legalShort || defoShort) && (
         <p className="text-sm text-amber-900">
@@ -632,7 +650,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         <div className="flex flex-wrap gap-2">
           {files.map((f) => (
             <button key={f.id} type="button" onClick={() => setFileId(f.id)}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === f.id ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === f.id ? 'border-gray-300 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
               {filled(f.id) && <Check size={13} className="inline mr-1" />}{f.name} <span className="font-normal text-gray-500">({num(f.valid)})</span>
             </button>
           ))}
@@ -648,7 +666,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         <div className="flex flex-wrap gap-2">
           {groups.map((g) => (
             <button key={g.name} type="button" onClick={() => setFileId(g.name)}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === g.name ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === g.name ? 'border-gray-300 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
               {filled(g.name) && <Check size={13} className="inline mr-1" />}{g.name} <span className="font-normal text-gray-500">({num(g.plots)} plots)</span>
             </button>
           ))}
@@ -676,7 +694,7 @@ function Setup({ b, setB, onRan }) {
   const [want, setAt] = useState(Math.min(reached, 2));
   // A file changed after the check: back to the files (unless the check itself failed, which step 2 explains).
   const at = b.status === 'draft' && want > 0 && !b.summary?.error ? 0 : want;
-  const [choice, setChoice] = useState({ deforestation: true, legality: 'group' });
+  const [choice, setChoice] = useState({ deforestation: true, legality: 'none' });   // legality only when ticked (owner, 15 Dec 2026)
   const [err, setErr] = useState('');
   const [running, setRunning] = useState(false);
   const run = async (answers, fields) => {
@@ -754,7 +772,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
           <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={18} /></button>
         </div>
         <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
             {/* After a save it shows the farm as it stands now, not as it was when the panel opened. */}
             <p className="text-sm">
               {v && <span className="font-semibold text-gray-900">Saved. </span>}
@@ -812,7 +830,7 @@ function FarmsTab({ b, setErr, onView }) {
       <div className={`grid grid-cols-2 gap-3 ${{ 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-xl border bg-white px-4 py-3 text-left ${chip === id ? 'border-green-700 ring-1 ring-green-700' : 'border-gray-200 hover:border-gray-300'}`}>
+            className={`rounded-lg border px-4 py-3 text-left ${chip === id ? 'border-gray-300 bg-green-50' : 'border-gray-200 hover:border-gray-300'}`}>
             <span className="block text-sm font-semibold text-gray-700">{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[id || 'all']) : '—'}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
