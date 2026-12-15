@@ -1,3 +1,4 @@
+import WeeklyAdvice from '../advisor/WeeklyAdvice';
 import { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck, Lightbulb, ArrowRight, Info } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
@@ -97,7 +98,8 @@ export function AdvicePage({ page, alerts, onAsk }) {
   return (
     <div className="p-10 space-y-8">
       <Header title={page.title} text={page.text} icon={<Lightbulb size={20} />} />
-      <Note>Built from your live alerts. Advice written for each crop and stage (for example, top-dress now because the window closes next week) comes with the advisor rules being connected; meanwhile ask the Assistant for a what-if on any field.</Note>
+      <WeeklyAdvice onAsk={onAsk} />
+      <h3 className="font-display text-base font-semibold text-gray-900">Alerts from the latest run</h3>
       {sorted.length === 0 ? (
         <Card className="p-10 text-center text-sm text-gray-600">Nothing needs action this week. New alerts from the monitoring pipeline appear here as advice.</Card>
       ) : (

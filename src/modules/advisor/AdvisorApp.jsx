@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Bell, FileText, MessageSquare, Download, LogOut, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarCheck, FileText, MessageSquare, Download, LogOut, RefreshCw } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { tenantKey } from '../../services/session';
 import AdvisorChat from '../../components/ai/AdvisorChat';
 import { PageLoader } from '../../components/page/PageKit';
+import WeeklyAdvice from './WeeklyAdvice';
 
 /**
  * Farm advisor: a phone-first expert for this one farm. Ask questions (answers come only from this
@@ -16,13 +17,14 @@ const saveChat = (m) => { try { localStorage.setItem(tenantKey(CHAT_KEY), JSON.s
 
 // Plain text with **bold**, "- " bullets and line breaks: no HTML is ever injected.
 const TABS = [
+  { id: 'week', label: 'This week', icon: CalendarCheck },
   { id: 'ask', label: 'Ask', icon: MessageSquare },
   { id: 'advisories', label: 'Advisories', icon: Bell },
   { id: 'reports', label: 'Reports', icon: FileText },
 ];
 
 export default function AdvisorApp({ onBack, onSignOut }) {
-  const [tab, setTab] = useState('ask');
+  const [tab, setTab] = useState('week');
   const [prefill, setPrefill] = useState('');
   return (
     <div className="h-[100dvh] flex flex-col bg-white text-gray-900">
@@ -44,6 +46,11 @@ export default function AdvisorApp({ onBack, onSignOut }) {
       </header>
 
       <main className="flex-1 min-h-0">
+        {tab === 'week' && (
+          <div className="h-full overflow-y-auto"><div className="max-w-3xl mx-auto px-4 py-6">
+            <WeeklyAdvice onAsk={(q) => { setPrefill(q); setTab('ask'); }} />
+          </div></div>
+        )}
         {tab === 'ask' && <AskTab prefill={prefill} onPrefillUsed={() => setPrefill('')} />}
         {tab === 'advisories' && <AdvisoriesTab onAsk={(q) => { setPrefill(q); setTab('ask'); }} />}
         {tab === 'reports' && <ReportsTab onAsk={(q) => { setPrefill(q); setTab('ask'); }} />}
