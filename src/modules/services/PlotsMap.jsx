@@ -1,0 +1,217 @@
+/**
+ * The map view of an upload's plots (owner, 15 Dec 2026: "a Map beside CSV, JSON and TRACES, a popup screen of a map
+ * loading and showing them"): a group's plots, one plot, or the whole upload, on the satellite picture, outlined in
+ * white like a printed map (never filled red or green), with the forest of 2020, tree cover lost since 2021, land use
+ * and protected areas as layers, a legend, and each plot's data beside the map.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { MapContainer, TileLayer, WMSTileLayer, GeoJSON, useMap } from 'react-leaflet';
+import { ChevronLeft, X } from 'lucide-react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { serviceCall } from '../../services/serviceClient';
+import { PageLoader } from '../../components/page/PageKit';
+
+const DEFO = { pass: ['No deforestation', 'text-[var(--brand-primary-dark)]'], review: ['Needs review', 'text-amber-800'], fail: ['Deforestation found', 'text-red-700'],
+  waiting: ['Not checked yet', 'text-gray-500'], not_checked: ['Not checked yet', 'text-gray-500'], not_requested: ['Not chosen', 'text-gray-500'], failed: ['Check failed', 'text-gray-500'] };
+const LAYERS = [
+  ['forest', 'Forest on 31 Dec 2020', '#1B5E20', 'JRC Global Forest Cover 2020'],
+  ['loss', 'Tree cover lost since 2021', '#D32F2F', 'Hansen/UMD, Global Forest Watch'],
+  ['land', 'Land use', null, 'ESA WorldCover 2021'],
+  ['protected', 'Protected areas', '#7C3AED', 'WDPA'],
+];
+const LAND = [['Trees', '#006400'], ['Shrubland', '#FFBB22'], ['Grassland', '#FFFF4C'], ['Cropland', '#F096FF'], ['Built-up', '#FA0000'],
+  ['Bare or sparse', '#B4B4B4'], ['Water', '#0064C8'], ['Wetland', '#0096A0']];
+const SUN = '#F2B233';
+const num = (v, d = 0) => (v == null || v === '' ? '' : Number(v).toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }));
+
+/** The plot's bounds: its outline, or for a point the circle of its area (4 ha when none is given). */
+function plotBounds(f) {
+  if (f.geometry?.type === 'Point') {
+    const [lng, lat] = f.geometry.coordinates;
+    const ha = Number(f.properties.area_ha) > 0 ? Number(f.properties.area_ha) : 4;
+    return L.latLng(lat, lng).toBounds(2 * Math.sqrt((ha * 10000) / Math.PI));
+  }
+  return L.geoJSON(f).getBounds();
+}
+
+function Fit({ fc, pick }) {
+  const map = useMap();
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current || !fc.features.length) return;
+    done.current = true;
+    const b = L.geoJSON(fc).getBounds();
+    if (b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 16 });
+  }, [fc, map]);
+  useEffect(() => {
+    if (!pick) return;
+    const b = plotBounds(pick);
+    if (b.isValid()) map.flyToBounds(b, { padding: [80, 80], maxZoom: 17, duration: 0.6 });
+  }, [pick, map]);
+  return null;
+}
+
+function Protected({ on }) {
+  const map = useMap();
+  const [fc, setFc] = useState(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    let t;
+    const load = () => {
+      clearTimeout(t);
+      if (map.getZoom() < 8) { setFc(null); return; }
+      const b = map.getBounds();
+      const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((n) => n.toFixed(4)).join(',');
+      t = setTimeout(() => serviceCall(`/eudr/screen/protected-areas?bbox=${bbox}`, { quiet: true }).then((r) => setFc(r?.features?.length ? r : null)).catch(() => setFc(null)), 250);
+    };
+    load();
+    map.on('moveend', load);
+    return () => { clearTimeout(t); map.off('moveend', load); };
+  }, [on, map]);
+  if (!on || !fc) return null;
+  return <GeoJSON key={fc.features.map((f) => f.id).join(',')} data={fc} style={{ color: '#7C3AED', weight: 1.5, dashArray: '5 4', fill: false }}
+    onEachFeature={(f, layer) => layer.bindTooltip(String(f.properties?.name || 'Protected area'), { sticky: true })} />;
+}
+
+function Facts({ p }) {
+  const [word, tone] = DEFO[p.deforestation] || [p.deforestation || 'Not checked yet', 'text-gray-500'];
+  const rows = [
+    ['Farmer', p.farmer],
+    ['Area', p.area_ha != null ? `${num(p.area_ha, 2)} ha` : ''],
+    ['Forest on 31 Dec 2020', p.forest_2020_pct != null ? `${num(p.forest_2020_pct)}% of the plot` : 'Not measured'],
+    ['Tree cover lost since', p.loss_after_cutoff_ha != null ? `${num(p.loss_after_cutoff_ha, 2)} ha${p.loss_year ? ` (${p.loss_year})` : ''}` : 'Not measured'],
+    ['Land use 2020, now', [p.land_2020, p.land_now].filter(Boolean).join(', ')],
+    ['Natural land turned to farm', p.converted_natural_ha != null ? `${num(p.converted_natural_ha, 2)} ha` : ''],
+    ['In a protected area', p.protected_overlap ? 'Yes' : 'No'],
+  ].filter(([, v]) => v);
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className={`text-sm font-semibold ${tone}`}>{word}</p>
+        {p.reason && <p className="text-sm text-gray-600">{p.reason}</p>}
+      </div>
+      <dl className="divide-y divide-gray-100 text-sm">
+        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt className="text-gray-500">{k}</dt><dd className="text-right text-gray-900">{v}</dd></div>)}
+      </dl>
+      <div className="rounded-md bg-gray-50 px-3 py-2 text-sm">
+        <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : `Stopped at ${p.stopped_at || 'a check'}`}</p>
+        {!p.ready && p.why && <p className="text-gray-600">{p.why}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** path: the map endpoint with its query (a group, a plot or the whole upload); title: what is shown. */
+export default function PlotsMap({ path, title, onClose }) {
+  const [fc, setFc] = useState(null);
+  const [err, setErr] = useState('');
+  const [on, setOn] = useState({ forest: true, loss: true, land: false, protected: true });
+  const [pick, setPick] = useState(null);
+  const [q, setQ] = useState('');
+  useEffect(() => { serviceCall(path, { quiet: true }).then(setFc).catch((e) => setErr(e.message)); }, [path]);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return (fc?.features || []).filter((f) => !needle || `${f.properties.ref} ${f.properties.farmer}`.toLowerCase().includes(needle));
+  }, [fc, q]);
+  const style = (f) => {
+    const me = pick && pick.properties.index === f.properties.index;
+    return { color: me ? SUN : '#FFFFFF', weight: me ? 3.5 : 2, fillColor: '#FFFFFF', fillOpacity: me ? 0.12 : 0.04 };
+  };
+  const one = fc?.features?.length === 1;
+  const shown = pick || (one ? fc.features[0] : null);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className="flex h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-semibold text-gray-900">{title}</p>
+            {fc && <p className="text-sm text-gray-500">{num(fc.total)} plot{fc.total === 1 ? '' : 's'} · {num(fc.area_ha, 1)} ha{fc.shown < fc.total ? ` · the first ${num(fc.shown)} on the map` : ''}</p>}
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+        </div>
+        {err ? <p className="p-6 text-sm text-red-700">{err}</p> : !fc ? <div className="flex flex-1 items-center justify-center"><PageLoader label="Loading the map…" /></div> : !fc.features.length ? (
+          <p className="p-6 text-sm text-gray-600">No plot with a location to show.</p>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+            <div className="relative min-h-[50vh] flex-1">
+              <MapContainer center={[7, 6]} zoom={6} className="h-full w-full" scrollWheelZoom preferCanvas>
+                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={19} />
+                {on.land && <WMSTileLayer url="https://services.terrascope.be/wms/v2" layers="WORLDCOVER_2021_MAP" format="image/png" transparent opacity={0.55} attribution="ESA WorldCover" />}
+                {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} attribution="JRC GFC2020" />}
+                {on.loss && <TileLayer url="https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2021&tree_cover_density_threshold=30" opacity={0.85} minZoom={8} maxNativeZoom={12} attribution="Hansen/UMD/GFW" />}
+                <Protected on={on.protected} />
+                <GeoJSON key={`${fc.features.length}-${pick?.properties.index ?? ''}`} data={fc} style={style}
+                  pointToLayer={(f, latlng) => L.circle(latlng, { radius: Math.sqrt(((Number(f.properties.area_ha) > 0 ? Number(f.properties.area_ha) : 4) * 10000) / Math.PI) })}
+                  onEachFeature={(f, layer) => {
+                    layer.bindTooltip(String(f.properties.ref || ''), { sticky: true });
+                    layer.on('click', () => setPick(f));
+                  }} />
+                <Fit fc={fc} pick={pick} />
+              </MapContainer>
+              <div className="absolute left-3 top-3 z-[400] w-60 rounded-md bg-white/95 p-3 text-sm shadow-sm">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Layers</p>
+                {LAYERS.map(([k, label, colour]) => (
+                  <label key={k} className="flex cursor-pointer items-center gap-2 py-0.5 text-gray-800">
+                    <input type="checkbox" className="h-4 w-4 accent-green-700" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />
+                    {colour && <span className="inline-block h-3 w-3 shrink-0" style={k === 'protected' ? { border: `2px dashed ${colour}` } : { background: colour }} aria-hidden="true" />}
+                    {label}
+                  </label>
+                ))}
+                {on.land && (
+                  <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-gray-700">
+                    {LAND.map(([n, c]) => <span key={n} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5" style={{ background: c }} />{n}</span>)}
+                  </div>
+                )}
+                <p className="mt-2 flex items-center gap-2 text-xs text-gray-600"><span className="inline-block h-3 w-3 border-2 border-white bg-gray-700" />Plot <span className="inline-block h-3 w-3 border-2" style={{ borderColor: SUN }} />Chosen</p>
+                {(on.forest || on.loss || on.protected) && <p className="mt-1 text-xs text-gray-500">Forest, loss and protected areas show when zoomed in.</p>}
+              </div>
+            </div>
+            <aside className="flex max-h-[40vh] w-full shrink-0 flex-col border-t border-gray-200 lg:max-h-none lg:w-96 lg:border-l lg:border-t-0">
+              {shown ? (
+                <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                  {!one && <button type="button" onClick={() => setPick(null)} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-green-800 hover:underline"><ChevronLeft size={15} />All plots</button>}
+                  <p className="font-display text-lg font-semibold text-gray-900">{shown.properties.ref}</p>
+                  <div className="mt-3"><Facts p={shown.properties} /></div>
+                </div>
+              ) : (
+                <>
+                  {fc.features.length > 8 && (
+                    <div className="border-b border-gray-100 p-3"><input className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="Find a plot or farmer" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+                  )}
+                  <ul className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto">
+                    {list.slice(0, 500).map((f) => {
+                      const p = f.properties;
+                      const [word, tone] = DEFO[p.deforestation] || [p.deforestation, 'text-gray-500'];
+                      return (
+                        <li key={p.index}>
+                          <button type="button" onClick={() => setPick(f)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50">
+                            <span className="w-7 shrink-0 font-display text-sm font-semibold tabular-nums text-gray-400">{String(p.n).padStart(2, '0')}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-gray-900">{p.ref}</span>
+                              <span className="block truncate text-xs text-gray-500">{[p.farmer, p.area_ha != null ? `${num(p.area_ha, 2)} ha` : ''].filter(Boolean).join(' · ')}</span>
+                            </span>
+                            <span className={`shrink-0 text-xs font-semibold ${tone}`}>{word}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                    {list.length > 500 && <li className="px-4 py-3 text-xs text-gray-500">And {num(list.length - 500)} more: search to find one.</li>}
+                  </ul>
+                </>
+              )}
+            </aside>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}

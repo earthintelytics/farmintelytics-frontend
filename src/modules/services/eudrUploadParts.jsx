@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Search, Send, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
@@ -71,7 +72,7 @@ export function Pager({ page, size, total, onPage }) {
 const iconBtn = 'inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800';
 
 /** A plot's result as JSON or CSV (its PDF is its farmer's or group's). */
-export function ReportIcons({ base, name, onError, onView }) {
+export function ReportIcons({ base, name, onError, onView, onMap }) {
   const icon = (fmt, Icon, label) => (
     <button key={fmt} type="button" title={fmt === 'pdf' ? 'Read the PDF report' : `${label} report`} aria-label={`${label} report`} className={iconBtn}
       onClick={(e) => { e.stopPropagation(); if (fmt === 'pdf' && onView) onView(`${base}?format=pdf`, `${name}.pdf`, name); else download(`${base}?format=${fmt}`, `${name}.${fmt}`).catch((x) => onError(x.message)); }}>
@@ -79,7 +80,12 @@ export function ReportIcons({ base, name, onError, onView }) {
     </button>
   );
   // No PDF per plot (owner, 8 Dec 2026): one PDF per farmer or group covers every plot; a plot keeps its JSON and CSV.
-  return <div className="flex justify-end gap-0.5">{icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}</div>;
+  return (
+    <div className="flex justify-end gap-0.5">
+      {onMap && <button type="button" title="See the plot on the map" aria-label="Map" className={iconBtn} onClick={(e) => { e.stopPropagation(); onMap(); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>}
+      {icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}
+    </div>
+  );
 }
 
 // ── Farmers ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -92,6 +98,7 @@ const FARMER_CARDS = [
 
 function FarmerPlots({ b, farmer, by, onView, setErr }) {
   const [rows, setRows] = useState(null);
+  const [map, setMap] = useState(null);
   useEffect(() => {
     serviceCall(`${B}/${b.id}/farms?size=200&group=${encodeURIComponent(farmer)}&by=${encodeURIComponent(by)}`, { quiet: true })
       .then((r) => setRows(r.data || [])).catch((e) => setErr(e.message));
@@ -104,10 +111,12 @@ function FarmerPlots({ b, farmer, by, onView, setErr }) {
           <span className="w-28 shrink-0 truncate font-medium text-gray-900">{r.ref}</span>
           <span className={`w-44 shrink-0 ${word(DEFO, r.deforestation.status)[1]}`}>{word(DEFO, r.deforestation.status)[0]}</span>
           <span className="min-w-0 flex-1"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</span>
-          <ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView} />
+          <ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView}
+            onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />
         </li>
       ))}
       {!rows.length && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
+      {map && <PlotsMap path={map.path} title={map.title} onClose={() => setMap(null)} />}
     </ul>
   );
 }
@@ -125,6 +134,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [open, setOpen] = useState('');
+  const [map, setMap] = useState(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/farmers?page=${page}&size=50&q=${encodeURIComponent(q)}&filter=${chip}&by=${encodeURIComponent(by)}`, { quiet: true })
     .then(setData).catch((e) => setErr(e.message)), [b.id, page, q, chip, by, setErr]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
@@ -201,6 +211,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
                         <button type="button" className={iconBtn} title="Read this group's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
+                        <button type="button" className={iconBtn} title="See this group's plots on the map" onClick={(e) => { e.stopPropagation(); setMap({ path: `${B}/${b.id}/map?${qs(g)}`, title: `${g.farmer}: map` }); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>
                         <button type="button" className={iconBtn} title="This group's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
                         <button type="button" className={iconBtn} title="This group's result as JSON" onClick={(e) => { e.stopPropagation(); json(g); }}><FileJson size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
                         {onFile && (
@@ -221,6 +232,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
           <Pager page={page} size={50} total={data.total} onPage={setPage} />
         </div>
       )}
+      {map && <PlotsMap path={map.path} title={map.title} onClose={() => setMap(null)} />}
     </div>
   );
 }

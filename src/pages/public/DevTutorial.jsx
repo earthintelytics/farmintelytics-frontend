@@ -307,18 +307,18 @@ console.log(chk.status, chk.summary);`,
   },
   {
     title: 'Read each farm\'s risk and what to confirm on the ground',
-    text: 'Each farm comes back with its risk level (low, medium, high) and every reason, whether it is farmed, its crop group and whether that matches the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, security, and the list of what a field visit must confirm. Okra and tomato, groundwater and security are always confirmed on the ground. You make the decision.',
+    text: 'Each farm comes back with its risk score (0 to 100, higher is riskier; 20 or more means a field visit before a decision), its risk level (low, medium, high) and every reason, whether it is farmed, its crop group and whether that matches the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, security, and the list of what a field visit must confirm. Okra and tomato, groundwater and security are always confirmed on the ground. You make the decision.',
     python: `if chk["status"] == "done":
     with open("farm_risk.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["ref", "risk", "reasons", "crop_group", "matches_declared", "irrigation", "irrigation_fit", "security", "confirm_on_ground"])
+        w.writerow(["ref", "score", "visit", "risk", "reasons", "crop_group", "matches_declared", "irrigation", "irrigation_fit", "security", "confirm_on_ground"])
         for farm in chk["results"]:
-            w.writerow([farm["ref"], farm["risk"]["level"], "; ".join(farm["risk"]["reasons"]), farm["crop"]["group"],
+            w.writerow([farm["ref"], farm["risk"].get("score"), farm["risk"]["ground_check"]["needed"], farm["risk"]["level"], "; ".join(farm["risk"]["reasons"]), farm["crop"]["group"],
                         farm["crop"]["matches_declared"], farm["irrigation"]["status"], farm["irrigation_suitability"]["class"],
                         farm["security"]["level"], "; ".join(farm["risk"]["ground_check"]["what_to_confirm"])])`,
     javascript: `if (chk.status === "done") {
   for (const farm of chk.results) {
-    console.log(farm.ref, farm.risk.level, farm.risk.reasons.join("; "), "| crop:", farm.crop.group,
+    console.log(farm.ref, farm.risk.score, farm.risk.ground_check.needed ? "visit" : "", farm.risk.level, farm.risk.reasons.join("; "), "| crop:", farm.crop.group,
       "| irrigation:", farm.irrigation.status, "| fit:", farm.irrigation_suitability.class, "| security:", farm.security.level);
     for (const item of farm.risk.ground_check.what_to_confirm) console.log("  confirm:", item);
   }

@@ -21,6 +21,17 @@ const FIT = { good: 'Good', possible: 'Possible', poor: 'Poor', needs_ground_che
 const HZ = { low: 'Low', medium: 'Some', high: 'High', unknown: 'Not measured', not_checked: 'Not checked' };
 const PURPOSES = [['', 'Not said'], ['inputs', 'Inputs'], ['irrigation', 'Irrigation (pump, borehole, drip)'], ['equipment', 'Equipment'], ['land', 'Land'], ['other', 'Other']];
 const live = (s) => s === 'queued' || s === 'running';
+// The risk score, 0 to 100, higher is riskier (owner, 15 Dec 2026); a farm scoring 20 or more is visited. Checks made
+// before scores get the same score from their reasons (as the report does: report_engine/farm_risk.py score()).
+function score(f) {
+  const r = f.risk || {};
+  if (r.score != null) return r.score;
+  const n = (r.reasons || []).length;
+  const g = (r.ground_check?.what_to_confirm || []).length;
+  if (r.level === 'high') return Math.min(100, Math.max(50, 40 + 15 * Math.max(n - 1, 0) + 5 * g));
+  if (r.level === 'medium') return Math.min(49, Math.max(20, 15 * n + 5 * g));
+  return Math.min(19, 15 * n + 5 * g);
+}
 const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 function Level({ level }) {
@@ -40,9 +51,10 @@ function Fit({ data }) {
 
 function FarmsMap({ shapes, onPick }) {
   if (!shapes?.features?.length) return null;
-  const style = (f) => { const c = (LEVEL[f.properties.risk] || [, '#9CA3AF'])[1]; return { color: c, weight: 2, fillColor: c, fillOpacity: 0.35 }; };
+  // Outlined in white on the satellite picture, like a printed map: the risk is in the table, not painted on the land.
+  const style = () => ({ color: '#FFFFFF', weight: 2, fillColor: '#FFFFFF', fillOpacity: 0.05 });
   return (
-    <div className="h-80 rounded-xl overflow-hidden border border-gray-200">
+    <div className="h-[28rem] rounded-lg overflow-hidden">
       <MapContainer center={[9, 8]} zoom={6} className="h-full w-full" scrollWheelZoom={false}>
         <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" />
         <GeoJSON key={shapes.features.length} data={shapes} style={style}
@@ -74,7 +86,8 @@ function FarmDetail({ farm, onBack }) {
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)]"><ArrowLeft size={16} />All farms</button>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 className="font-display text-2xl font-semibold text-gray-900">{farm.ref}</h3>
-        <Level level={r.level} />
+        <p className="text-sm"><span className="font-display text-2xl font-semibold text-gray-900">{score(farm)}</span><span className="text-gray-500"> of 100 · </span><Level level={r.level} />
+          {score(farm) >= 20 && <span className="block text-gray-600">Visit before a decision</span>}</p>
       </div>
       <div>
         <h4 className="font-semibold text-gray-900 mb-2">Why</h4>
@@ -151,8 +164,8 @@ function CheckView({ id, onBack }) {
         {chk.status === 'failed' && <p className="mt-4 text-sm text-red-700">{chk.error?.message || 'The check could not be done.'} Nothing was charged.</p>}
         {chk.status === 'done' && (
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[['Low risk', s.low || 0], ['Some risk', s.medium || 0], ['High risk', s.high || 0], ['To visit', chk.summary?.ground_checks_needed || 0]].map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-[var(--band-green-soft)] px-4 py-3"><p className="text-xs text-gray-500">{k}</p><p className="font-display text-2xl font-semibold text-gray-900">{v}</p></div>
+            {[['Low risk', s.low || 0], ['Some risk', s.medium || 0], ['High risk', s.high || 0], ['To visit (score 20 or more)', farms.filter((f) => score(f) >= 20).length]].map(([k, v]) => (
+              <div key={k} className="rounded-lg bg-[var(--band-green-soft)] px-4 py-3"><p className="text-xs text-gray-500">{k}</p><p className="font-display text-2xl font-semibold text-gray-900">{v}</p></div>
             ))}
           </div>
         )}
@@ -163,14 +176,14 @@ function CheckView({ id, onBack }) {
           <table className="w-full text-sm">
             <thead><tr className="text-left text-gray-500 border-b border-gray-100">
               <th className="px-4 py-3 font-medium">Farm</th><th className="px-4 py-3 font-medium">Area</th><th className="px-4 py-3 font-medium">Crop seen</th>
-              <th className="px-4 py-3 font-medium">Irrigation</th><th className="px-4 py-3 font-medium">Risk</th><th className="px-4 py-3 font-medium">Main reason</th><th />
+              <th className="px-4 py-3 font-medium">Irrigation</th><th className="px-4 py-3 font-medium text-right">Score</th><th className="px-4 py-3 font-medium">Risk</th><th className="px-4 py-3 font-medium">Main reason</th><th />
             </tr></thead>
             <tbody>
-              {[...farms].sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.risk?.level] ?? 3) - ({ high: 0, medium: 1, low: 2 }[b.risk?.level] ?? 3)).map((f) => (
+              {[...farms].sort((a, b) => score(b) - score(a)).map((f) => (
                 <tr key={f.ref} className="border-b border-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">{f.ref}</td><td className="px-4 py-3">{(f.area_ha || 0).toFixed(2)} ha</td>
                   <td className="px-4 py-3">{f.crop?.group_name || ''}</td><td className="px-4 py-3">{IRR[f.irrigation?.status] || ''}</td>
-                  <td className="px-4 py-3"><Level level={f.risk?.level} /></td><td className="px-4 py-3 text-gray-600">{f.risk?.reasons?.[0] || 'None'}</td>
+                  <td className="px-4 py-3 text-right font-display font-semibold tabular-nums">{score(f)}</td><td className="px-4 py-3"><Level level={f.risk?.level} /></td><td className="px-4 py-3 text-gray-600">{f.risk?.reasons?.[0] || 'None'}</td>
                   <td className="px-4 py-3 text-right"><button type="button" onClick={() => setFarm(f)} className="text-sm font-semibold text-[var(--brand-primary)]">Details</button></td>
                 </tr>
               ))}

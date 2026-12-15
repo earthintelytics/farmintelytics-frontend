@@ -7,7 +7,8 @@
  * The same layout whatever the size: everything is paged and worked out on the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
+import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
@@ -741,7 +742,7 @@ const CARDS = [
   ['for_review', 'For the reviewer', 'Accepted: documents to check and sign', 'text-sky-800'],
 ];
 
-function FarmPanel({ b, farm, onClose, onSaved }) {
+function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   const [form, setForm] = useState(null);
   const [answers, setAnswers] = useState({});
   const [err, setErr] = useState('');
@@ -781,7 +782,8 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
               </span>{' '}
               <span className="text-gray-600">{v ? (v.ready ? '' : v.summary) : (farm.ready ? '' : farm.why)}</span>
             </p>
-            <ReportIcons base={`${B}/${b.id}/farms/${farm.index}/report`} name={`eudr_verdict_${slug(farm.ref)}`} onError={setErr} />
+            <ReportIcons base={`${B}/${b.id}/farms/${farm.index}/report`} name={`eudr_verdict_${slug(farm.ref)}`} onError={setErr}
+              onMap={onMap && (() => onMap(`${B}/${b.id}/map?plot=${farm.index}`, `${farm.ref}: map`))} />
           </div>
           {err && <ErrorNote message={err} />}
           {!form ? (!err && <PageLoader label="Loading the form…" />) : (
@@ -797,7 +799,7 @@ function FarmPanel({ b, farm, onClose, onSaved }) {
   );
 }
 
-function FarmsTab({ b, setErr, onView }) {
+function FarmsTab({ b, setErr, onView, onMap }) {
   const [q, setQ] = useState('');
   const [fileId, setFileId] = useState('');
   const [chip, setChip] = useState('');
@@ -850,7 +852,8 @@ function FarmsTab({ b, setErr, onView }) {
                   {defo && <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
                   {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
-                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView} /></td>
+                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView}
+                    onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
@@ -859,7 +862,7 @@ function FarmsTab({ b, setErr, onView }) {
           <Pager page={page} size={50} total={data.total} onPage={setPage} />
         </div>
       )}
-      {farm && <FarmPanel b={b} farm={farm} onClose={() => setFarm(null)} onSaved={load} />}
+      {farm && <FarmPanel b={b} farm={farm} onClose={() => setFarm(null)} onSaved={load} onMap={onMap} />}
     </div>
   );
 }
@@ -1068,6 +1071,8 @@ function Workspace({ b, reload, note }) {
   const [tab, setTab] = useState('farmers');
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
+  const [mapping, setMapping] = useState(null);   // plots on the map (a popup)
+  const onMap = useCallback((path, title) => setMapping({ path, title }), []);
   const [flagged, setFlagged] = useState(0);       // farms the satellite flagged: the Ground check tab shows only then
   useEffect(() => {
     if (b.options?.deforestation === false || b.status === 'draft') return;
@@ -1085,6 +1090,7 @@ function Workspace({ b, reload, note }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
+            <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />CSV</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
           </div>
@@ -1106,11 +1112,12 @@ function Workspace({ b, reload, note }) {
         ))}
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} onMap={onMap} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
+      {mapping && <PlotsMap {...mapping} onClose={() => setMapping(null)} />}
     </div>
   );
 }
