@@ -25,6 +25,7 @@ import { Tabs } from '../components/ui';
 import SecretInput from '../components/SecretInput';
 import { PageLoader } from '../../components/page/PageKit';
 import UploadGtdModal from './integrations/UploadGtdModal';
+import UcdpPanel from './integrations/UcdpPanel';
 
 const inputCls =
   'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-green-600 transition-colors';
@@ -44,7 +45,7 @@ const GROUPS = [
   { id: 'maps', label: 'Maps', members: ['maps'] },
   { id: 'checks', label: 'EUDR and carbon', members: ['eudr', 'gfw', 'group_carbon'] },
   { id: 'landcover', label: 'Land cover', members: ['greenness', 'land_history'] },
-  { id: 'security', label: 'Security', members: ['acled', 'gtd'] },
+  { id: 'security', label: 'Security', members: ['ucdp', 'acled', 'gtd'] },
 ];
 const groupOf = (id) => (GROUPS.find((g) => g.members.includes(id)) || { id: 'other' }).id;
 
@@ -57,6 +58,7 @@ const INTEGRATION_ICONS = {
   gee: Satellite,
   acled: ShieldAlert,
   gtd: ShieldAlert,
+  ucdp: ShieldAlert,
 };
 
 export default function Integrations() {
@@ -482,6 +484,8 @@ export default function Integrations() {
                       Test connection
                     </button>
                   )}
+
+                  {integ.integration === 'ucdp' && <UcdpPanel />}
 
                   {integ.integration === 'gtd' && (
                     <button

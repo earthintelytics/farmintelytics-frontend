@@ -652,6 +652,13 @@ export async function uploadGtdPart(uploadId, n, blob) {
 export async function completeGtdUpload(uploadId) {
   return adminFetch(`/security/gtd/uploads/${uploadId}/complete`, { method: 'POST' });
 }
+/** UCDP security records: load the newest files, and what is loaded (backend admin_router/protected_areas.py). */
+export async function loadUcdp() {
+  return adminFetch('/security/ucdp/load', { method: 'POST' });
+}
+export async function fetchUcdpStatus() {
+  return rawAdminFetch('/security/ucdp/status');
+}
 export async function fetchGtdReleases() {
   return rawAdminFetch('/security/gtd/releases');
 }
