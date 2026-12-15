@@ -464,10 +464,8 @@ const rowsOf = (b) => (b.files || []).reduce((n, f) => n + (f.rows || 0), 0);
 // Legality follows the grouping (owner, 11 Dec 2026): once for each estate (or farm, or farmer), once for the whole
 // upload, or plot by plot later. "Once per file" stays for uploads made before.
 const unitOf = (by) => (!by || by === 'farmer' ? 'farmer' : by === 'place' ? 'production place' : by === 'file' ? 'file' : by.replace(/^attr:/, '').replace(/_/g, ' ').toLowerCase());
-const modesFor = (by) => [
-  ['group', `Answer now, once for each ${unitOf(by)}`, `Its plots share the answers. If they all share them, tick "Same answers for every ${unitOf(by)}" in the form.`],
-  ['farm', 'Later, plot by plot', 'Answer each plot on its own after the run, from Plots.'],
-];
+// Legality belongs to the farm (owner, 15 Dec 2026): one form for each farm of the chosen grouping, answered now
+// (next step) or later from the upload's "Legality per ..." tab. No plot-by-plot mode.
 
 /** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
 function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) {
@@ -523,13 +521,13 @@ function GroupingCard({ b, setB }) {
         {column && (
           <label className="flex items-center gap-2 text-sm text-gray-800">
             <input type="checkbox" className="h-4 w-4 accent-green-700" checked={whole} onChange={(e) => save({ one_farm: e.target.checked })} />
-            Each {label} is one farm
+            Treat each {label} as one farm <span className="text-gray-500">(one report, ready only when all its plots are)</span>
           </label>
         )}
       </div>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="How are your plots grouped?">
         {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={by === o.id} onClick={() => save({ by: o.id, one_farm: true })}
+          <button key={o.id} type="button" role="radio" aria-checked={by === o.id} onClick={() => save({ by: o.id, one_farm: o.id === by ? whole : false })}
             className={`rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition-colors ${by === o.id ? 'border-green-700 bg-green-700 text-white' : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'}`}>
             {o.id === 'farmer' ? 'By farmer' : `By ${o.label.toLowerCase()}`}
           </button>
@@ -569,19 +567,15 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
         tip={<InfoTip section="covers" text="Forest at the end of 2020 from the EU's own map, tree cover lost since 2021, protected areas, and the land each year since 2020." />}
         text={`Satellite check of ${num(farms)} farm${farms === 1 ? '' : 's'} against the 31 December 2020 cut-off. Paid as each part is checked, only for the area really checked.`}
         amount={q ? `about ${roundNaira(q.cost_minor)}` : ''} price={q ? `${naira(q.price_per_ha_minor)} a hectare · ${ha} ha` : ''} />
-      <CheckCard on={legalOn} onToggle={(v) => setChoice({ ...choice, legality: v ? 'batch' : 'none' })} title="Legality"
+      <CheckCard on={legalOn} onToggle={(v) => setChoice({ ...choice, legality: v ? 'group' : 'none' })} title="Legality"
         tip={<InfoTip section="verdict" text="Was the crop grown within the country's laws (EUDR Article 2(40))? Six categories of questions plus your own. Your auditor reviews and signs." />}
         text="Land rights, environment and workers, others' rights, tax and trade: six categories, with your own questions."
         amount={lp ? roundNaira(perFarm * farms) : ''} price={lp ? `${naira(perFarm)} a farm${choice.deforestation ? ' with the deforestation check' : ''}` : ''}>
         {legalOn && (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:pl-7">
-            {modesFor(b.options?.group_by).map(([id, label, text]) => (
-              <button key={id} type="button" onClick={() => setChoice({ ...choice, legality: id })} aria-pressed={choice.legality === id}
-                className={`rounded-xl border px-4 py-3 text-left ${choice.legality === id ? 'border-green-700 bg-white ring-1 ring-green-700' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
-                <p className="text-sm font-semibold text-gray-900">{label}</p><p className="mt-1 text-xs text-gray-600">{text}</p>
-              </button>
-            ))}
-          </div>
+          <p className="mt-3 text-sm text-gray-700 sm:pl-7">
+            One form for each {unitOf(b.options?.group_by)}: its plots share the answers. Answer it in the next step, or skip and
+            answer later from the upload, {unitOf(b.options?.group_by)} by {unitOf(b.options?.group_by)}.
+          </p>
         )}
       </CheckCard>
       {!nothing && (lp || q) && (
@@ -599,7 +593,7 @@ function ChooseStep({ b, setB, choice, setChoice, onBack, onNext }) {
       <StepBar back={<SecondaryButton onClick={onBack}><ArrowLeft size={15} />Locations</SecondaryButton>}
         hint={!b.options?.group_by ? 'Choose how your plots are grouped.' : nothing ? 'Choose at least one check.' : ''}>
         <PrimaryButton onClick={onNext} disabled={!b.options?.group_by || nothing || legalShort}>
-          {['batch', 'file', 'group'].includes(choice.legality) ? 'Next: the legality form' : 'Run the checks'}
+          {legalOn ? 'Next: the legality form' : 'Run the checks'}
         </PrimaryButton>
       </StepBar>
     </Card>
