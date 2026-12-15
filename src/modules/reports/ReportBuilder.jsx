@@ -17,7 +17,7 @@ import AiAnswer from '../../components/ai/AiAnswer';
 import AiThinking from '../../components/ai/AiThinking';
 
 /**
- * Reports & AI Decision Intelligence Engine (design: docs/services/reports-and-verification.md).
+ * Reports & AI Decision Intelligence Engine (design: docs/METHODS.md).
  * Built by the server from stored results (POST /reports, report_builder.py) and drawn by the report engine:
  * the page shows the designed report exactly as its PDF prints (DesignedReport).
  * and live active alerts to provide actionable agronomic guidance.

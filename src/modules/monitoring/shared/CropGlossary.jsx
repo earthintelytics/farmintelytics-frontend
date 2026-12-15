@@ -3,7 +3,7 @@ import { BookOpen, Search } from 'lucide-react';
 import { TOOLTIP_DESCRIPTIONS } from './dashboard/constants/tooltipDescriptions';
 
 /**
- * Crop glossary (docs/INFORMATION_PRESENTATION.md): where technical terms live.
+ * Crop glossary (docs/METHODS.md): where technical terms live.
  * Built per crop from the crop's own indices as served by the backend
  * (labels, notes and legend classes set by the admin), plus a catalogue
  * `glossary` list when the backend provides one. Each entry links the farmer

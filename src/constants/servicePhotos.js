@@ -14,6 +14,7 @@ export const SERVICE_PHOTOS = {
   'group-monitoring': '/crops/advisor.webp', 'smallholder-eudr': '/crops/eudr.webp',
   'rs-drone': '/crops/drone.webp',
   'ffb-counter': '/crops/oil_palm.webp',
+  'farm-risk': '/crops/rice.webp',
 };
 
 // Services an organisation can be given at onboarding, grouped as on the hub.
@@ -25,6 +26,10 @@ export const SERVICE_GROUPS = [
     { id: 'carbon-estimator', label: 'Carbon estimator', desc: 'Estimates and scenarios before a project' },
     { id: 'land-restoration', label: 'Land restoration', desc: 'Restoration zones and recovery' },
     { id: 'eudr-check', label: 'EUDR check', desc: 'Deforestation proof for your farm' },
+  ] },
+  // Finance: it runs on the organisation's API account and farm-risk plan, made when the service is given.
+  { id: 'finance', label: 'Finance', services: [
+    { id: 'farm-risk', label: 'Farm credit & risk', desc: 'Each farm behind a loan or grant: real and farmed, crop, irrigation, disaster and security risk, harvest follow-up' },
   ] },
   { id: 'field-advisory', label: 'Field advisory', services: [
     { id: 'advisor', label: 'Farm AI advisor', desc: 'Weather and advice per field' },
@@ -44,6 +49,9 @@ export const SERVICE_GROUPS = [
   // The public API: switching it on makes the organisation an API client (wallet, keys) on the product's plan.
   { id: 'api', label: 'API', services: [
     { id: 'eudr-api', label: 'EUDR check API', desc: 'The EUDR check from the client\'s own software, charged per hectare from a prepaid wallet' },
+    { id: 'suitability-api', label: 'Crop suitability API', desc: 'Crop suitability from the client\'s own software, charged per hectare' },
+    { id: 'carbon-api', label: 'Carbon accounting API', desc: 'Carbon accounting from the client\'s own software, charged per hectare' },
+    { id: 'farm-api', label: 'Farm credit & risk API', desc: 'Farm credit & risk from the client\'s own software, charged per hectare' },
   ] },
   // Platforms built for one organisation and hosted on the hub (their own name, menu and pages).
   { id: 'platforms', label: 'Managed platforms', services: [

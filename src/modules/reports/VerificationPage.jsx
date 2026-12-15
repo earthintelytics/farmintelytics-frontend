@@ -3,7 +3,7 @@ import { ShieldCheck, Download, Info, ChevronDown } from 'lucide-react';
 import { fetchVerification } from '../../services/verificationApi';
 
 /**
- * Verification page (design: docs/services/reports-and-verification.md):
+ * Verification page (design: docs/METHODS.md):
  * "can we prove it?" A checklist with evidence per check, what the client
  * still has to provide, and an evidence pack. A check that did not run is
  * "Not checked", never "Passed".

@@ -3,7 +3,7 @@ import { Download, Search } from 'lucide-react';
 
 /**
  * Register page kind: one row per registered plot/block with the columns a
- * service needs (docs/services/00-shared-principles.md, page kinds). Columns
+ * service needs (docs/METHODS.md, page kinds). Columns
  * come from the service catalogue entry (`register`). Values the backend does
  * not provide yet show as "Not checked" / "—", never as a pass.
  */

@@ -53,7 +53,7 @@ export function useBasemap({ tenant, currentTimeline, noteLoadIssue }) {
     return STATIC_BASEMAP_FALLBACK;
   }, [selectedBasemap, activeComposite, compositeTileUrl, showGoogleLabels]);
 
-  // Credit for whichever background is showing (docs/DATA_SOURCES.md, credits).
+  // Credit for whichever background is showing (docs/METHODS.md, credits).
   const basemapAttribution = activeComposite ? `Contains modified Copernicus Sentinel data ${new Date().getFullYear()}`
     : selectedBasemap === 'google-hybrid' ? 'Imagery © Google'
       : selectedBasemap === 'terrain' ? 'Map data © OpenStreetMap contributors, SRTM · Map style © OpenTopoMap (CC-BY-SA)'

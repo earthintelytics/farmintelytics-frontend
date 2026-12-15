@@ -8,7 +8,7 @@ import { DATASET_DEFINITIONS, scopeKeys, datasetsForScope, scopedDatasets } from
  * are missing or due. "Remind me later" snoozes it for 4 hours (and it opens
  * again at every sign-in), so
  * it asks again at the next sign-in until the data is in.
- * Spec: docs/services/00-shared-principles.md, section 3 (reminders).
+ * Spec: docs/METHODS.md, section 3 (reminders).
  */
 const SNOOZE_KEY = 'fi_data_needed_snoozed';
 const REMIND_AFTER_MS = 4 * 60 * 60 * 1000;

@@ -3,9 +3,9 @@ import { ShieldCheck, Lightbulb, ArrowRight, Info } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 
 /**
- * Service page kinds: Check, Log, Advice (docs/services/00-shared-principles.md).
+ * Service page kinds: Check, Log, Advice (docs/METHODS.md).
  * Same design as every page. Each reads its backend endpoint from the shared
- * contract (docs/API_CONTRACTS.md) and says so honestly until it exists.
+ * contract (docs/TECHNICAL.md) and says so honestly until it exists.
  */
 const getJson = (path) => serviceCall(path);
 

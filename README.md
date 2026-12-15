@@ -2,7 +2,7 @@
 
 React 19 + Vite portal with two entry points: the **tenant portal** (crop monitoring dashboard, alerts and scouting, reports, AI assistant) and the **super-admin portal** (`/admin`: organisations, farms, onboarding, credentials, users, scheduler, logs).
 
-Conventions (component layout, tokens, API client) are in the root repo's [`docs/DEVELOPMENT.md`](../docs/DEVELOPMENT.md).
+Conventions (component layout, tokens, API client) are in the root repo's [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
 ## Layout
 

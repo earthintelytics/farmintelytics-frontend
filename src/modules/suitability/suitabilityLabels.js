@@ -33,7 +33,7 @@ export const CROPS = [
   { id: 'rice', admin: 'rice', name: 'Rice', photo: '/crops/rice.webp' },
   { id: 'cassava', admin: 'cassava', name: 'Cassava', photo: '/crops/cassava.webp' },
   { id: 'sugarcane', admin: 'sugarcane', name: 'Sugarcane', photo: '/crops/sugarcane.webp' },
-  // Limits from FAO EcoCrop (docs/services/suitability-ecocrop-crops.md); photos from Wikimedia Commons (public/crops/CREDITS.md).
+  // Limits from FAO EcoCrop (docs/METHODS.md); photos from Wikimedia Commons (public/crops/CREDITS.md).
   { id: 'millet', admin: 'millet', name: 'Millet (pearl)', photo: '/crops/millet.webp' },
   { id: 'sorghum', admin: 'sorghum', name: 'Sorghum', photo: '/crops/sorghum.webp' },
   { id: 'ginger', admin: 'ginger', name: 'Ginger', photo: '/crops/ginger.webp' },

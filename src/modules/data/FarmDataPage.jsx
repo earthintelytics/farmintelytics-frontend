@@ -11,7 +11,7 @@ import { PageLoader } from '../../components/page/PageKit';
  * (planting years, harvests, flowering months…) and uploads calibration data:
  * by hand, or as a CSV whose columns it matches to ours. Rows are checked
  * against the blocks registered at onboarding before anything is saved.
- * Spec: docs/services/00-shared-principles.md, section 3.
+ * Spec: docs/METHODS.md, section 3.
  */
 
 const STATUS = {

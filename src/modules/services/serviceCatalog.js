@@ -5,7 +5,7 @@
  * (CropDashboardLayout: header, sidebar, map, calendar, time slider, split
  * comparison, alerts, reports). A service only defines which sub-pages it
  * shows, in which order and under which names. Labels are plain, sentence
- * case, with no sensor or index names (docs/INFORMATION_PRESENTATION.md).
+ * case, with no sensor or index names (docs/METHODS.md).
  *
  *   sidebar    left sidebar pages: analytics, crop-health, crop-yield,
  *              moisture-content, climate, land-restoration, alerts, and the
@@ -16,7 +16,7 @@
  *   topTabs    CORE_TABS: Monitor, Reports, Assistant. No service has a Verification tab (owner, 24 Nov 2026):
  *              EUDR results live on the EUDR service's own pages (Plot register, Deforestation check).
  *
- * The backend catalogue (GET /crop-monitoring/catalogue/{id}, API_CONTRACTS.md)
+ * The backend catalogue (GET /crop-monitoring/catalogue/{id}, docs/TECHNICAL.md)
  * has the same shape and replaces this copy when it is live.
  */
 const CLAIM_TABS = [

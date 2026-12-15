@@ -2,8 +2,8 @@
  * Dataset definitions — interim copy.
  *
  * The source of truth is the backend catalogue (`GET /datasets`, contract in
- * docs/API_CONTRACTS.md). This file mirrors the seed in
- * docs/services/00-shared-principles.md section 3 and each crop/service
+ * docs/TECHNICAL.md). This file mirrors the seed in
+ * docs/METHODS.md section 1 and each crop/service
  * document's "Data to upload", in the same shape, so the page works before
  * the endpoint exists. Once `GET /datasets` answers, this file is not used.
  *

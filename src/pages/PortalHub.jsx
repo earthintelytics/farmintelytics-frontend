@@ -12,6 +12,7 @@ import {
   BookOpen,
   KeyRound,
   Map as MapIcon,
+  Landmark,
 } from 'lucide-react';
 import { 
   OilPalmIcon, 
@@ -162,6 +163,14 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
       ]),
     },
     {
+      id: 'finance',
+      title: 'Finance',
+      description: 'For lenders, guarantors, grant givers and outgrower schemes: the farms behind each loan or grant.',
+      modules: filterModules([
+        { id: 'farm-risk', title: 'Farm credit & risk', crop: 'Loans, grants and inputs', icon: <Landmark /> },
+      ]),
+    },
+    {
       id: 'field-advisory',
       title: 'Field advisory',
       description: 'Advice for farmers and co-operatives, smallholder registers and forms, and land suitability.',
@@ -183,7 +192,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
       // The public API: what clients call from their own software, its reference and its accounts.
       id: 'api',
       title: 'API',
-      description: 'The public FarmIntelytics API: the EUDR check and crop suitability, priced per hectare, with its reference and client accounts.',
+      description: 'The public FarmIntelytics API: the EUDR check, crop suitability, carbon accounting and farm credit & risk, priced per hectare, with its reference and client accounts.',
       modules: filterModules([
         { id: 'link:/developers', title: 'Developers', crop: 'The public API, for clients', icon: <Code2 /> },
         { id: 'link:/public-api/v1/redoc', title: 'API reference', crop: 'Every endpoint, field and error', icon: <BookOpen /> },
@@ -207,10 +216,11 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
     },
   ];
 
-  // Organisations come last. Finance & ledger is not in the current plan and has no tab.
+  // Organisations come last.
   const visibleTabs = [
     { id: 'monitoring', label: 'Crop monitoring' },
     { id: 'sustainability', label: 'ESG & Compliance' },
+    { id: 'finance', label: 'Finance' },
     { id: 'field-advisory', label: 'Field advisory' },
     { id: 'engine', label: 'Engine' },
     { id: 'management', label: 'Management' },

@@ -23,7 +23,7 @@ function groupFromTags(tags = [], key = '') {
   return 'Vegetation Health';
 }
 
-// Plain empty state (docs/INFORMATION_PRESENTATION.md, section 5)
+// Plain empty state (docs/METHODS.md, section 5)
 export const emptyLegendMessage = "We're preparing your first satellite views. They usually appear within a few days of setup.";
 
 export function useLegendEntries({ isOrg, availableIndices, cropProfileEntries }) {

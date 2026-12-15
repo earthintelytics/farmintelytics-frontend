@@ -7,7 +7,7 @@ import { ROLES } from '../orgProfile';
 import { MODAL_HELP } from '../../../components/page/modalHelpText';
 /**
  * Add or edit one account. Services: none ticked = every service the
- * organisation has; ticked = only those (DEVELOPMENT.md, "Access model").
+ * organisation has; ticked = only those (docs/TECHNICAL.md, "Access model").
  */
 const MemberModal = ({ member, services, onSave, onClose }) => {
   const editing = Boolean(member?.id);

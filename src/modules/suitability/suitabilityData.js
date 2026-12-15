@@ -1,6 +1,6 @@
 /**
  * The client's own data that makes a suitability analysis better, per crop
- * (docs/services/suitability.md §3 and §2b). Each entry points at a Farm data
+ * (docs/METHODS.md, Crop suitability). Each entry points at a Farm data
  * dataset (modules/data/datasetDefinitions.js), so the client uploads it once
  * in Farm data and every analysis for their organisation uses it.
  *

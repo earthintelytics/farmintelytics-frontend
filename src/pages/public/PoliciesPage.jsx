@@ -3,7 +3,7 @@ import PublicLayout, { Section, CapsuleTabs, PageAside } from './PublicLayout';
 
 /**
  * Policies: three sub-pages behind capsule buttons, the terms of service, the privacy policy and the
- * credits the data sources ask for (docs/DATA_SOURCES.md section 8). The full terms are in each
+ * credits the data sources ask for (docs/METHODS.md section 11, Credits). The full terms are in each
  * organisation's agreement. Keep every line true to what the platform does; review with counsel
  * before launch.
  */
