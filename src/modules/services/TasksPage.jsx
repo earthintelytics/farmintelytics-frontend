@@ -146,7 +146,7 @@ export default function TasksPage({ onNavigate }) {
     if (onNavigate) onNavigate(page, id);
   };
 
-  const openReport = (t) => setViewing({ path: t.report.path, name: t.report.name, title: `${t.title}: report` });
+  const openReport = (t) => setViewing({ path: t.report.path, name: t.report.name, title: `${t.title}: report`, wait: 'The first time takes a few seconds: the report is drawn with the maps of your farms. After that it opens at once.', });
 
   const waiting = tasks.filter((t) => t.status === 'waiting');
   const running = tasks.filter((t) => t.status === 'running');

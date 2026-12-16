@@ -23,14 +23,23 @@ const PURPOSES = [['', 'Not said'], ['inputs', 'Inputs'], ['irrigation', 'Irriga
 const live = (s) => s === 'queued' || s === 'running';
 // The risk score, 0 to 100, higher is riskier (owner, 15 Dec 2026); a farm scoring 20 or more is visited. Checks made
 // before scores get the same score from their reasons (as the report does: report_engine/farm_risk.py score()).
+// What each reason is worth: the same weights as the pipeline's (farm_risk/rules.py), found by its words, for checks made
+// before the score was saved with them.
+const POINTS = [['no crop seen', 80], ['is not the crop declared', 40], ['violence reported', 40], ['incidents reported', 15], ['poorly suited', 30],
+  ['not proven', 10], ['already irrigated', 5], ['a history of', 10], ['too few clear', 15]];
+function reasonPoints(text) {
+  const t = String(text).toLowerCase();
+  const hit = POINTS.find(([k]) => t.includes(k));
+  if (hit) return hit[1];
+  return t.startsWith('high ') ? 25 : t.startsWith('some ') ? 10 : 15;
+}
 function score(f) {
   const r = f.risk || {};
   if (r.score != null) return r.score;
-  const n = (r.reasons || []).length;
-  const g = (r.ground_check?.what_to_confirm || []).length;
-  if (r.level === 'high') return Math.min(100, Math.max(50, 40 + 15 * Math.max(n - 1, 0) + 5 * g));
-  if (r.level === 'medium') return Math.min(49, Math.max(20, 15 * n + 5 * g));
-  return Math.min(19, 15 * n + 5 * g);
+  const raw = (r.reasons || []).reduce((a, t) => a + reasonPoints(t), 0) + 3 * Math.min((r.ground_check?.what_to_confirm || []).length, 4);
+  if (r.level === 'high') return Math.min(100, Math.max(50, raw));
+  if (r.level === 'medium') return Math.min(49, Math.max(20, raw));
+  return Math.min(19, raw);
 }
 const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
@@ -157,7 +166,7 @@ function CheckView({ id, onBack }) {
           </div>
           {chk.status === 'done' && (
             <div className="flex flex-wrap gap-2">
-              <PrimaryButton onClick={() => setViewing({ path: `${B}/${chk.id}/report.pdf`, name: `farm-risk-${chk.reference || chk.id}.pdf`, title: `${chk.reference || 'Farm check'}: report` })}><FileText size={16} />Report (PDF)</PrimaryButton>
+              <PrimaryButton onClick={() => setViewing({ path: `${B}/${chk.id}/report.pdf`, name: `farm-risk-${chk.reference || chk.id}.pdf`, title: `${chk.reference || 'Farm check'}: report`, wait: 'The first time takes a few seconds: the report is drawn with the maps of your farms. After that it opens at once.', })}><FileText size={16} />Report (PDF)</PrimaryButton>
               <SecondaryButton onClick={json}><FileJson size={16} />Data (JSON)</SecondaryButton>
             </div>
           )}
@@ -275,7 +284,7 @@ export default function FarmRiskPage() {
                 <p className="text-sm text-gray-500">{when(c.created_at)} · {c.plots?.valid || 0} farms · {live(c.status) ? 'Being checked' : c.status === 'failed' ? 'Could not be done' : `${c.summary?.by_risk?.high || 0} high, ${c.summary?.by_risk?.medium || 0} some risk`}</p>
               </div>
               <div className="flex gap-2">
-                {c.status === 'done' && <SecondaryButton onClick={() => setViewing({ path: `${B}/${c.id}/report.pdf`, name: `farm-risk-${c.reference || c.id}.pdf`, title: `${c.reference || 'Farm check'}: report` })}><FileText size={15} />PDF</SecondaryButton>}
+                {c.status === 'done' && <SecondaryButton onClick={() => setViewing({ path: `${B}/${c.id}/report.pdf`, name: `farm-risk-${c.reference || c.id}.pdf`, title: `${c.reference || 'Farm check'}: report`, wait: 'The first time takes a few seconds: the report is drawn with the maps of your farms. After that it opens at once.', })}><FileText size={15} />PDF</SecondaryButton>}
                 <SecondaryButton onClick={() => setOpen(c.id)}>Details</SecondaryButton>
               </div>
             </div>

@@ -18,7 +18,7 @@ async function blobUrl(path) {
 }
 
 /** A PDF read on the page; it can still be downloaded from the viewer. */
-export function PdfViewer({ path, name, title, onClose }) {
+export function PdfViewer({ path, name, title, wait, onClose }) {
   const [url, setUrl] = useState('');
   const [err, setErr] = useState('');
   const [slow, setSlow] = useState(false);
@@ -47,7 +47,7 @@ export function PdfViewer({ path, name, title, onClose }) {
         {err ? <p className="p-6 text-sm text-red-700">{err}</p> : url ? <iframe title={title} src={url} className="w-full flex-1" /> : (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
             <PageLoader label="Preparing the report…" />
-            {slow && <p className="max-w-sm text-sm text-gray-600">The first time takes a few seconds: each legality report is drawn with its documents. After that it opens at once.</p>}
+            {slow && <p className="max-w-sm text-sm text-gray-600">{wait || 'The first time takes a few seconds: each legality report is drawn with its documents. After that it opens at once.'}</p>}
           </div>
         )}
       </div>
