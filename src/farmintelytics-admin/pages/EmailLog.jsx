@@ -270,7 +270,7 @@ const EmailLog = () => {
               </div>
 
               {inspectLog.error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900 space-y-1">
+                <div className="rounded-xl border border-gray-200 bg-red-50 p-4 text-xs text-red-900 space-y-1">
                   <div className="flex items-center gap-1.5 font-semibold text-red-800">
                     <AlertCircle size={14} />
                     Delivery error

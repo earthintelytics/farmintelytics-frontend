@@ -239,7 +239,7 @@ function Stepper({ at, onStep, reached }) {
             <li key={s} className="flex flex-1 items-start last:flex-none">
               <button type="button" disabled={i > reached} onClick={() => onStep(i)} aria-current={here ? 'step' : undefined}
                 className="group flex min-w-0 items-start gap-3 text-left disabled:cursor-not-allowed">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${done ? 'bg-green-700 text-white' : here ? 'bg-green-700 text-white ring-4 ring-green-100' : 'border border-gray-300 bg-white text-gray-500'}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${done ? 'bg-green-700 text-white' : here ? 'bg-green-700 text-white ring-4 ring-gray-200' : 'border border-gray-300 bg-white text-gray-500'}`}>
                   {done ? <Check size={15} /> : i + 1}
                 </span>
                 <span className="min-w-0 pt-0.5">
@@ -379,10 +379,10 @@ function FilesStep({ b, setB, onNext, setErr }) {
                   </span>
                   {f.kind === 'csv' ? (
                     <button type="button" onClick={() => setOpen(open === f.id ? '' : f.id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-gray-50 text-amber-900 '}`}>
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-gray-200' : 'bg-gray-50 text-amber-900 '}`}>
                       {ok ? <><Check size={13} />{Object.values(f.mapping || {}).filter(Boolean).length} columns matched</> : 'Match the columns'}
                     </button>
-                  ) : <span className="shrink-0 rounded-md bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"><Check size={13} className="mr-1 inline" />Ready</span>}
+                  ) : <span className="shrink-0 rounded-md bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-gray-200"><Check size={13} className="mr-1 inline" />Ready</span>}
                   <button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-700"><X size={16} /></button>
                 </div>
                 {f.kind === 'csv' && (open === f.id || !ok) && (

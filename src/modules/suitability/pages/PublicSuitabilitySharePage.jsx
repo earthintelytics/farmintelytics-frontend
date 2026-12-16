@@ -70,7 +70,7 @@ export const PublicSuitabilitySharePage = () => {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center font-sans">
         <div className="max-w-md w-full bg-white border border-gray-200 rounded-3xl p-8 shadow-xl space-y-4">
-          <div className="w-14 h-14 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-center mx-auto text-red-600">
+          <div className="w-14 h-14 bg-red-50 border border-gray-200 rounded-2xl flex items-center justify-center mx-auto text-red-600">
             <AlertTriangle size={28} />
           </div>
           <h2 className="text-xl font-bold text-gray-900 tracking-tight">Link Expired or Invalid</h2>
@@ -144,7 +144,7 @@ export const PublicSuitabilitySharePage = () => {
             <h1 className="text-base font-bold tracking-tight text-gray-900 leading-tight flex flex-wrap items-center gap-2">
               {crop} Suitability Analysis
               {result?.variant && (
-                <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+                <span className="text-xs font-normal px-2 py-0.5 rounded-md bg-green-50 text-green-700 border border-gray-200">
                   {result.variant}
                 </span>
               )}

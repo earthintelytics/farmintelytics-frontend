@@ -17,7 +17,7 @@ const Tabs = ({ tabs, value, onChange }) => (
   <nav className="flex gap-8 border-b border-gray-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     {tabs.map(([id, label, count]) => (
       <button key={id} onClick={() => onChange(id)} className={`-mb-px pb-3 border-b-2 text-sm font-medium whitespace-nowrap ${value === id ? 'border-green-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
-        {label}{count != null && <span className="ml-2 px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">{count}</span>}
+        {label}{count != null && <span className="ml-2 px-2 py-0.5 rounded-md text-xs bg-gray-100 text-gray-600">{count}</span>}
       </button>
     ))}
   </nav>

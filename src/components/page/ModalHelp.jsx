@@ -15,7 +15,7 @@ export function useModalHelp(help) {
     </button>
   );
   const panel = open ? (
-    <div role="note" className="relative rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+    <div role="note" className="relative rounded-xl border border-gray-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
       <button type="button" onClick={() => setOpen(false)} aria-label="Close the explanation" className="absolute top-2 right-2 p-1 rounded text-sky-700 hover:text-sky-950"><X size={14} /></button>
       {help.intro && (
         <>

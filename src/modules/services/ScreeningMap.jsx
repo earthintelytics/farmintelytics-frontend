@@ -137,21 +137,21 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
           <button
             type="button"
             onClick={() => setShowForest((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showForest ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-gray-200 bg-white text-gray-500'}`}
+            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showForest ? 'border-gray-200 bg-emerald-50 text-emerald-800' : 'border-gray-200 bg-white text-gray-500'}`}
           >
             Forest 2020
           </button>
           <button
             type="button"
             onClick={() => setShowProtected((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showProtected ? 'border-purple-300 bg-purple-50 text-purple-800' : 'border-gray-200 bg-white text-gray-500'}`}
+            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showProtected ? 'border-gray-200 bg-purple-50 text-purple-800' : 'border-gray-200 bg-white text-gray-500'}`}
           >
             Protected areas
           </button>
           <button
             type="button"
             onClick={() => setShowLoss((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showLoss ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-gray-200 bg-white text-gray-500'}`}
+            className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${showLoss ? 'border-gray-200 bg-rose-50 text-rose-800' : 'border-gray-200 bg-white text-gray-500'}`}
           >
             Tree loss
           </button>

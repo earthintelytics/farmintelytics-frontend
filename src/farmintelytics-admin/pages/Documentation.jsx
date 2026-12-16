@@ -25,7 +25,7 @@ const md = (open) => ({
   strong: (p) => <strong className="font-semibold text-gray-900" {...p} />,
   code: (p) => <code className="text-[13px] bg-gray-100 text-gray-800 rounded px-1 py-0.5 break-words" {...p} />,
   pre: (p) => <pre className="text-[13px] bg-gray-50 border border-gray-200 rounded-xl p-4 overflow-x-auto my-4" {...p} />,
-  blockquote: (p) => <blockquote className="border-l-4 border-green-200 pl-4 text-sm text-gray-600 my-4" {...p} />,
+  blockquote: (p) => <blockquote className="border-l-4 border-gray-200 pl-4 text-sm text-gray-600 my-4" {...p} />,
   hr: () => <hr className="my-8 border-gray-200" />,
   // Photos are the portal's own service pictures (/crops/*.webp).
   img: ({ src, alt }) => <img src={src} alt={alt || ''} loading="lazy" className="w-full h-56 object-cover rounded-xl border border-gray-200 my-4" />,

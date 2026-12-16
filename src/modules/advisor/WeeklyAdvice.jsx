@@ -8,7 +8,7 @@ import { PageLoader } from '../../components/page/PageKit';
  * block's condition and the 7-day forecast (backend GET /advisor/weekly, pipeline weekly_advice.py). Most urgent first.
  */
 const PRIO = {
-  act_now: ['Act now', 'border-red-200 bg-red-50 text-red-800'],
+  act_now: ['Act now', 'border-gray-200 bg-red-50 text-red-800'],
   this_week: ['This week', 'border-gray-200 bg-gray-50 text-amber-800'],
   watch: ['Good to know', 'border-gray-200 bg-white text-gray-700'],
 };
@@ -66,7 +66,7 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
         return (
           <article key={`${it.kind}-${i}`} className="rounded-xl border border-gray-200 p-4 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${cls}`}>{label}</span>
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${cls}`}>{label}</span>
               <span className="text-sm font-semibold">{it.title}</span>
             </div>
             <p className="text-sm text-gray-800">{it.action}</p>

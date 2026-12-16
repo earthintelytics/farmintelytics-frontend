@@ -91,7 +91,7 @@ function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, inde
         <h3 className="text-xl font-bold text-gray-900 leading-snug">{q.text}</h3>
         {q.help && <p className="text-sm text-gray-600">{q.help}</p>}
         {cur.review?.state === 'rejected' ? (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"><b>Rejected by {cur.review.by}:</b> {cur.review.note} Change the answer or add the missing document; it goes back to the reviewer.</p>
+          <p className="rounded-xl border border-gray-200 bg-red-50 px-4 py-3 text-sm text-red-800"><b>Rejected by {cur.review.by}:</b> {cur.review.note} Change the answer or add the missing document; it goes back to the reviewer.</p>
         ) : q.why && q.outcome && q.outcome !== 'pass' && <p className="text-sm text-gray-700">{q.why}</p>}
       </div>
       {err && <ErrorNote message={err} />}
@@ -270,7 +270,7 @@ export function Assessment({ id, uploadJob, onBack }) {
       {err && <ErrorNote message={err} />}
 
       {a.verdict && (
-        <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-green-200' : 'border-gray-200'}`}>
+        <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-gray-200' : 'border-gray-200'}`}>
           <p className={`text-base font-semibold ${a.verdict.ready ? 'text-[var(--brand-primary-dark)]' : 'text-gray-900'}`}>{a.verdict.summary} <InfoTip section="verdict" text="Ready only when every layer passes: location, deforestation, each legality section, and the third-party auditor's signature." /></p>
           {a.verdict.reasons.length > 0 && (
             <ol className="space-y-2 text-sm">
@@ -306,7 +306,7 @@ export function Assessment({ id, uploadJob, onBack }) {
       </Card>
 
       {uploadJob && step === null && a.progress.asked > 0 && a.progress.answered >= a.progress.asked && (
-        <Card className="p-5 space-y-3 border border-green-200">
+        <Card className="p-5 space-y-3 border border-gray-200">
           <p className="text-base font-semibold text-gray-900">Every question is answered for all {a.plots} plots.</p>
           <p className="text-sm text-gray-700">{a.status === 'draft' ? 'Send it to your third-party auditor, who checks the documents and signs. ' : ''}The final verdict of every plot (location, deforestation, each legality section, sign-off) is ready to download.</p>
           <div className="flex flex-wrap gap-2">

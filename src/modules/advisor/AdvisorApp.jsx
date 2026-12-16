@@ -109,7 +109,7 @@ function AskTab({ prefill, onPrefillUsed }) {
   );
 }
 
-const SEVERITY = { Critical: ['Act now', 'border-red-200 bg-red-50 text-red-800'], Warning: ['Watch', 'border-gray-200 bg-gray-50 text-amber-800'] };
+const SEVERITY = { Critical: ['Act now', 'border-gray-200 bg-red-50 text-red-800'], Warning: ['Watch', 'border-gray-200 bg-gray-50 text-amber-800'] };
 
 function AdvisoriesTab({ onAsk }) {
   const [feed, setFeed] = useState(null);
@@ -141,7 +141,7 @@ function AdvisoriesTab({ onAsk }) {
           return (
             <article key={a.alert_id || `${a.plot_id}-${a.type}`} className="rounded-xl border border-gray-200 p-4 space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${cls}`}>{label}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${cls}`}>{label}</span>
                 <span className="text-sm font-semibold">{a.type}</span>
                 <span className="text-xs text-gray-500 ml-auto">{a.timestamp ? new Date(a.timestamp).toLocaleDateString() : ''}</span>
               </div>
@@ -250,7 +250,7 @@ function ReportsTab({ onAsk }) {
             <div className="flex flex-wrap gap-2">
               {types.map((t) => (
                 <button key={t.id} type="button" onClick={() => setForm((f) => ({ ...f, type: t.id }))}
-                  className={`px-3 py-1.5 rounded-full text-sm border ${form.type === t.id ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>{t.label}</button>
+                  className={`px-3 py-1.5 rounded-md text-sm border ${form.type === t.id ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>{t.label}</button>
               ))}
             </div>
           </div>
@@ -302,13 +302,13 @@ function ReportsTab({ onAsk }) {
         </section>
 
         {made && (
-          <section className="rounded-2xl border border-green-200 bg-green-50 p-4 space-y-2">
+          <section className="rounded-2xl border border-gray-200 bg-green-50 p-4 space-y-2">
             <p className="text-sm font-semibold text-green-900">{made.title || 'Report ready'}</p>
             {summaryText(made) && <p className="text-sm text-green-900/80">{summaryText(made)}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" onClick={() => downloadPdf(made.report_id, made.title).catch((e) => setMsg(e.message))}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-green-200 text-sm font-medium"><Download size={15} />PDF</button>
-              <button type="button" onClick={() => ask(made)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-green-200 text-sm font-medium"><MessageSquare size={15} />Ask the advisor about this report</button>
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm font-medium"><Download size={15} />PDF</button>
+              <button type="button" onClick={() => ask(made)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm font-medium"><MessageSquare size={15} />Ask the advisor about this report</button>
             </div>
           </section>
         )}

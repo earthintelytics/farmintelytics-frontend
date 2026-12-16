@@ -232,7 +232,7 @@ const AdminPortal = () => {
 
         {/* ── Red status alert line on admin console (T38) ── */}
         {(activeAlertsCount > 0 || isSystemDegraded) && (
-          <div className="shrink-0 bg-red-50 border-b border-red-200 px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-red-900">
+          <div className="shrink-0 bg-red-50 border-b border-gray-200 px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-red-900">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse shrink-0" />
               <span className="font-semibold">System attention required:</span>

@@ -138,7 +138,7 @@ const SuitabilityConfigPanel = ({
             {activeDefaultFactors.map((f) => (
               <span
                 key={f.id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-xs text-gray-800"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white text-xs text-gray-800"
               >
                 <span>{f.label}</span>
                 <span className="text-emerald-700 font-medium">{Math.round(f.default_weight * 100)}%</span>
@@ -209,7 +209,7 @@ const SuitabilityConfigPanel = ({
                       <span className="text-xs font-medium text-gray-900 truncate">{f.label}</span>
                       <span className="text-[11px] text-gray-400">({f.unit})</span>
                       {skippedByIrrigation && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">
                           Irrigated (skipped)
                         </span>
                       )}

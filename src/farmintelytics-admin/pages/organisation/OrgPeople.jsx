@@ -104,7 +104,7 @@ const OrgPeople = ({ org }) => {
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   <Pill tone={p.role === 'admin' ? 'good' : p.role === 'analyst' ? 'info' : 'neutral'}>{ROLES.find((r) => r.id === p.role)?.label || p.role || 'Admin'}</Pill>
                   {revealed[p.id] && (
-                    <button type="button" onClick={() => copy(revealed[p.id])} className="inline-flex items-center gap-1 text-xs font-mono text-green-800 bg-green-50 border border-green-200 px-2 py-0.5 rounded-md">
+                    <button type="button" onClick={() => copy(revealed[p.id])} className="inline-flex items-center gap-1 text-xs font-mono text-green-800 bg-green-50 border border-gray-200 px-2 py-0.5 rounded-md">
                       {copied === revealed[p.id] ? <Check size={12} /> : <Copy size={12} />}{revealed[p.id]}
                     </button>
                   )}

@@ -172,7 +172,7 @@ function MonthPopover({ ctx, onClose }) {
         })}
       </div>
       <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-green-50 border border-green-200" />Image available</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-green-50 border border-gray-200" />Image available</span>
         {latestCalDate && latestCalDate.slice(0, 7) !== prefix && <button type="button" onClick={jumpToLatestMonth} className="font-medium text-green-800 hover:underline">Latest</button>}
       </div>
     </div>

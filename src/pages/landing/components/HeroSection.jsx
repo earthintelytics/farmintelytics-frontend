@@ -54,7 +54,7 @@ const HeroSection = () => {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Reading</p>
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-base font-semibold text-gray-900">Field 12</p>
-            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-green-50 text-green-800 border border-green-200">Growing well</span>
+            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-green-50 text-green-800 border border-gray-200">Growing well</span>
           </div>
           <p className="text-sm text-gray-600 leading-relaxed">Growing well and steady since last month. No action needed this week.</p>
           <p className="text-xs text-gray-500">Latest image 7 Oct · 92% of the field clear</p>

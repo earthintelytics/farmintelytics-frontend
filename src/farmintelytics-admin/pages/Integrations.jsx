@@ -234,7 +234,7 @@ export default function Integrations() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 text-sm text-red-800">
+        <div className="p-4 rounded-xl bg-red-50 border border-gray-200 flex items-start gap-3 text-sm text-red-800">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
           <div className="flex-1">
             <p className="font-medium">Failed to load integration settings</p>
@@ -415,8 +415,8 @@ export default function Integrations() {
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                     msg.type === 'success'
-                      ? 'bg-green-50 text-green-800 border border-green-200'
-                      : 'bg-red-50 text-red-800 border border-red-200'
+                      ? 'bg-green-50 text-green-800 border border-gray-200'
+                      : 'bg-red-50 text-red-800 border border-gray-200'
                   }`}
                 >
                   {msg.type === 'success' ? (
@@ -433,8 +433,8 @@ export default function Integrations() {
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                     testMsg.type === 'success'
-                      ? 'bg-sky-50 text-sky-800 border border-sky-200'
-                      : 'bg-red-50 text-red-800 border border-red-200'
+                      ? 'bg-sky-50 text-sky-800 border border-gray-200'
+                      : 'bg-red-50 text-red-800 border border-gray-200'
                   }`}
                 >
                   {testMsg.type === 'success' ? (

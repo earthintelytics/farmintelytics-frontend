@@ -14,7 +14,7 @@ const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length =
 export function SectionHeading({ label, help }) {
   const m = /^(\d+)\.\s*(.*)$/.exec(label || '');
   return (
-    <div className="rounded-xl border border-green-100 bg-green-50 px-4 py-3">
+    <div className="rounded-xl border border-gray-200 bg-green-50 px-4 py-3">
       <div className="flex items-center gap-3">
         <h3 className="font-display text-lg font-bold leading-snug text-gray-900">{m && <span className="mr-2 text-green-800">{m[1]}.</span>}{m ? m[2] : label}</h3>
       </div>
@@ -65,7 +65,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
         <div className={'space-y-1.5'}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-gray-900 flex items-start gap-2">
-              {f.source === 'eudr' ? null : <span className="mt-0.5 shrink-0 text-xs font-semibold text-gray-500 border border-gray-200 rounded-full px-2">Yours</span>}
+              {f.source === 'eudr' ? null : <span className="mt-0.5 shrink-0 text-xs font-semibold text-gray-500 border border-gray-200 rounded-md px-2">Yours</span>}
               <span>{f.label}{f.required ? <span className="text-red-700"> *</span> : null}</span>
             </p>
             {f.help && <p className="mt-0.5 text-xs text-gray-500">{f.help}</p>}
@@ -93,7 +93,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
       {sections.length > 1 && <div className="sticky top-0 z-10 -mx-1 bg-white px-1 py-2"><CategoryBar sections={sections} onPick={go} /></div>}
       {rows}
       {footer}
-      {error && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
       <div className="sticky bottom-0 -mx-1 px-1 py-3 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-600">{done} of {asked.length} answered</p>
         {readOnly

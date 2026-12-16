@@ -21,8 +21,8 @@ export default function WalkSpotCard({ spot, language, voice, isFirst = true, on
       </div>
       {(spot.getting_worse || spot.standing_water) && (
         <div className="flex flex-wrap gap-2">
-          {spot.getting_worse && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-light)] px-3 py-1 text-sm text-[var(--status-critical)]"><TrendingDown size={16} aria-hidden="true" />Getting worse</span>}
-          {spot.standing_water && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-light)] px-3 py-1 text-sm text-[var(--status-info)]"><Waves size={16} aria-hidden="true" />Standing water</span>}
+          {spot.getting_worse && <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-light)] px-3 py-1 text-sm text-[var(--status-critical)]"><TrendingDown size={16} aria-hidden="true" />Getting worse</span>}
+          {spot.standing_water && <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-light)] px-3 py-1 text-sm text-[var(--status-info)]"><Waves size={16} aria-hidden="true" />Standing water</span>}
         </div>
       )}
       {first && (

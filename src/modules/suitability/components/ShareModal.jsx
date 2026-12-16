@@ -145,18 +145,18 @@ You can explore high-resolution 30m terrain, climate, and soil maps, inspect pla
         </p>
 
         {error && <ErrorNote message={error} onRetry={loadShares} />}
-        {successMsg && <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">{successMsg}</p>}
+        {successMsg && <p role="status" className="rounded-xl border border-gray-200 bg-green-50 px-4 py-3 text-sm text-green-900">{successMsg}</p>}
 
         {/* ── Share the link (only a real link: none exists until one is created) ── */}
         {currentShareUrl ? (
-        <div className="p-5 rounded-2xl border border-green-200 bg-green-50/60 space-y-4">
+        <div className="p-5 rounded-2xl border border-gray-200 bg-green-50/60 space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
               <Sparkles size={16} className="text-green-700" />
               <span>Instant Client Share</span>
             </h4>
             {activeShare && (
-              <span className="text-[11px] font-mono text-green-800 bg-green-100 px-2 py-0.5 rounded-full font-semibold">
+              <span className="text-[11px] font-mono text-green-800 bg-green-100 px-2 py-0.5 rounded-md font-semibold">
                 {activeShare.days_left > 0 ? `Valid for ${daysLeftText(activeShare.days_left)} more` : 'Last day'}
               </span>
             )}
@@ -167,7 +167,7 @@ You can explore high-resolution 30m terrain, climate, and soil maps, inspect pla
               type="text"
               readOnly
               value={currentShareUrl}
-              className="w-full text-xs font-mono px-3.5 py-2.5 bg-white border border-green-300 rounded-xl text-gray-800 select-all shadow-2xs"
+              className="w-full text-xs font-mono px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-800 select-all shadow-2xs"
             />
             <button
               type="button"
@@ -364,7 +364,7 @@ You can explore high-resolution 30m terrain, climate, and soil maps, inspect pla
                           <button
                             type="button"
                             onClick={() => handleRevoke(s.id, s.client_email)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-red-50 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                             title="Revoke client access"
                           >
                             <Trash2 size={13} />

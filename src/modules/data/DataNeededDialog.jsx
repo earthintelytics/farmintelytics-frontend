@@ -66,7 +66,7 @@ const DataNeededDialog = ({ cropType, serviceId, onFill }) => {
       <div className="w-full max-w-xl bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="px-7 pt-7 pb-5 relative">
           <button onClick={later} aria-label="Close and remind me later" className="absolute right-5 top-5 p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"><X size={18} /></button>
-          <div className="w-11 h-11 rounded-xl bg-green-50 border border-green-100 flex items-center justify-center text-green-700"><ClipboardList size={20} /></div>
+          <div className="w-11 h-11 rounded-xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700"><ClipboardList size={20} /></div>
           <h2 id="data-needed-title" className="text-xl font-bold text-gray-900 tracking-tight mt-4">Please upload your farm data</h2>
           <p className="text-sm text-gray-600 mt-1.5">These facts make your maps, alerts and reports fit your farms. Upload them now, or close this and carry on: we remind you again later and at your next sign-in. They are always under Settings → Farm data.</p>
           {preview && <p className="text-xs text-sky-800 mt-2">Saving is not connected right now; you can still prepare the files.</p>}
@@ -79,7 +79,7 @@ const DataNeededDialog = ({ cropType, serviceId, onFill }) => {
                 <div className="text-xs text-gray-600 mt-0.5">{d.why}</div>
                 <div className="text-[11px] font-semibold text-gray-600 mt-1">{DUE_TEXT[d.status] || 'Needed'}</div>
               </div>
-              <button onClick={() => fill(d.id)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 border border-green-200 hover:bg-green-50">
+              <button onClick={() => fill(d.id)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 border border-gray-200 hover:bg-green-50">
                 Fill now <ArrowRight size={14} />
               </button>
             </li>

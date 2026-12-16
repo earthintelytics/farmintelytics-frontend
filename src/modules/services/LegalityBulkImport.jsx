@@ -168,7 +168,7 @@ export default function LegalityBulkImport({ onDone }) {
               {files.map((f, i) => (
                 <tr key={`${f.file.name}-${i}`}>
                   <td className="px-4 py-2 text-gray-800">{f.file.name}</td>
-                  <td className="px-4 py-2"><input className={`${inputCls} ${known(f.ref) ? '' : 'border-red-300'}`} value={f.ref} placeholder="Plot reference" onChange={(e) => setFile(i, { ref: e.target.value.trim().toLowerCase() })} /></td>
+                  <td className="px-4 py-2"><input className={`${inputCls} ${known(f.ref) ? '' : 'border-gray-200'}`} value={f.ref} placeholder="Plot reference" onChange={(e) => setFile(i, { ref: e.target.value.trim().toLowerCase() })} /></td>
                   <td className="px-4 py-2">
                     <select className={inputCls} value={f.qid} onChange={(e) => setFile(i, { qid: e.target.value })}>
                       <option value="">{`Default (${defaultQ})`}</option>

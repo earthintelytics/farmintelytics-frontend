@@ -85,7 +85,7 @@ export function renderDashboardHeader(ctx) {
           <div className="md:relative">
             <button 
               onClick={() => { setShowNotifications(n => !n); setShowUserMenu(false); }}
-              className={`p-2.5 rounded-xl transition-all border relative ${showNotifications ? 'bg-green-50 text-green-700 border-green-200' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-800'}`}
+              className={`p-2.5 rounded-xl transition-all border relative ${showNotifications ? 'bg-green-50 text-green-700 border-gray-200' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-800'}`}
             >
               <Bell size={17} />
               {alerts.filter(a => a.status === 'Active').length > 0 && (
@@ -96,7 +96,7 @@ export function renderDashboardHeader(ctx) {
               <div className="absolute right-0 top-full mt-2 w-80 max-md:fixed max-md:inset-x-3 max-md:top-16 max-md:w-auto bg-white border border-gray-200 rounded-2xl shadow-xl z-[500] overflow-hidden">
                 <div className="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center bg-white">
                   <div className="text-xs font-bold text-gray-700">Live alerts feed</div>
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${'bg-green-50 text-green-700'}`}>
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${'bg-green-50 text-green-700'}`}>
                     {alerts.filter(a => a.status === 'Active').length} Active
                   </span>
                 </div>
@@ -133,7 +133,7 @@ export function renderDashboardHeader(ctx) {
                 <div className="text-sm font-bold text-gray-900 leading-none">{profileName}</div>
                 <div className="text-xs font-medium mt-1 text-gray-500">{profileRole}</div>
               </div>
-              <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl flex items-center justify-center font-semibold text-sm border text-green-800 border-green-200 bg-green-50">
+              <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl flex items-center justify-center font-semibold text-sm border text-green-800 border-gray-200 bg-green-50">
                 {profileInitials}
               </div>
             </button>
@@ -145,7 +145,7 @@ export function renderDashboardHeader(ctx) {
                   </div>
                   <div className="text-sm font-semibold text-gray-950">{profileName}</div>
                   <div className="text-[11px] font-semibold text-gray-600 mt-0.5">{profileEmail}</div>
-                  <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full mt-2 border bg-green-50 text-green-800 border-green-200`}>
+                  <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mt-2 border bg-green-50 text-green-800 border-gray-200`}>
                     {profileRole}
                   </span>
                 </div>
@@ -256,7 +256,7 @@ export function renderDashboardSidebar(ctx) {
                     </span>
                     <span className="hidden md:inline flex-1 text-left">{item.label}</span>
                     {item.badge > 0 && (
-                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ${activeSidebarItem === item.id ? 'bg-white/25 text-white' : 'bg-green-100 text-green-700'}`}>
+                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-md min-w-[18px] text-center ${activeSidebarItem === item.id ? 'bg-white/25 text-white' : 'bg-green-100 text-green-700'}`}>
                         {item.badge}
                       </span>
                     )}
@@ -291,7 +291,7 @@ export function renderDashboardSidebar(ctx) {
                 ))}
 
                 {isCompareMode && (
-                  <div className="px-3 py-2.5 bg-green-50/40 rounded-xl mt-1.5 space-y-2 border border-green-100/50">
+                  <div className="px-3 py-2.5 bg-green-50/40 rounded-xl mt-1.5 space-y-2 border border-gray-200/50">
                     <div className="text-[11px] font-bold text-green-700 px-1">Active date slot</div>
                     <div className="grid grid-cols-2 gap-1.5">
                       <button

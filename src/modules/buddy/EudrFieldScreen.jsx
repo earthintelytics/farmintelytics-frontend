@@ -51,7 +51,7 @@ function Outbox({ refresh }) {
       </div>
       {note && <p className={`text-sm ${main}`}>{note}</p>}
       {refused.map((i) => (
-        <div key={i.uuid} className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm">
+        <div key={i.uuid} className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-red-50 px-4 py-3 text-sm">
           <span><span className="font-semibold text-red-800">Not sent: {i.label}</span><span className="block text-red-700">{i.error}</span></span>
           <button type="button" aria-label="Remove" className="text-red-700" onClick={() => drop(i.uuid).then(load)}><Trash2 size={16} /></button>
         </div>
@@ -142,7 +142,7 @@ function BatchFarms({ onSaved }) {
           <ArrowUpDown size={15} className={`shrink-0 ${muted}`} />
           {[['todo', 'Not answered first'], ['name', 'Name A–Z']].map(([id, label]) => (
             <button key={id} type="button" onClick={() => setSort(id)} aria-pressed={sort === id}
-              className={`shrink-0 min-h-[36px] rounded-full border px-3 text-sm font-semibold ${sort === id ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : `border-[var(--border-light)] bg-white ${main}`}`}>{label}</button>
+              className={`shrink-0 min-h-[36px] rounded-md border px-3 text-sm font-semibold ${sort === id ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : `border-[var(--border-light)] bg-white ${main}`}`}>{label}</button>
           ))}
           <span className={`ml-auto shrink-0 text-xs ${muted}`}>{rows.length} farms</span>
         </div>

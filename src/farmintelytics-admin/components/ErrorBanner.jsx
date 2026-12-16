@@ -26,13 +26,13 @@ const ErrorBanner = ({ message, onDismiss, onRetry }) => {
   };
 
   return (
-    <div role="alert" className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div role="alert" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-red-50 px-4 py-3 text-sm text-red-800">
       <AlertCircle size={18} className="shrink-0 text-red-700" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold leading-snug break-words">{text}</p>
         {reqId && <p className="mt-1 text-xs font-mono text-red-700">Request ID: {reqId}</p>}
       </div>
-      <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1 shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
+      <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1 shrink-0 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
         {copied ? <Check size={12} className="text-green-700" /> : <Copy size={12} />}
         {copied ? 'Copied' : 'Copy'}
       </button>

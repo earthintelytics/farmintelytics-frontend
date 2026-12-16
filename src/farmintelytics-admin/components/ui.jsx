@@ -40,7 +40,7 @@ export const Button = ({ variant = 'primary', className = '', children, ...props
   const styles = {
     primary: 'text-white bg-green-700 hover:bg-green-800',
     secondary: 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50',
-    danger: 'text-red-700 bg-white border border-red-200 hover:bg-red-50',
+    danger: 'text-red-700 bg-white border border-gray-200 hover:bg-red-50',
     ghost: 'text-gray-600 hover:bg-gray-100',
   };
   return (
@@ -67,7 +67,7 @@ export function Field({ label, hint, error, help, children, className = '' }) {
           </button>
         )}
       </span>
-      {help && open && <span className="block rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-950">{help}</span>}
+      {help && open && <span className="block rounded-lg border border-gray-200 bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-950">{help}</span>}
       {children}
       {error ? <span className="block text-xs text-red-700">{error}</span> : hint ? <span className="block text-xs text-gray-500">{hint}</span> : null}
     </label>
@@ -82,13 +82,13 @@ export const Toggle = ({ on, onChange, label, disabled = false }) => (
 );
 
 const PILL = {
-  good: 'bg-green-50 text-green-800 border-green-200',
+  good: 'bg-green-50 text-green-800 border-gray-200',
   warning: 'bg-gray-50 text-amber-800 border-gray-200',
-  critical: 'bg-red-50 text-red-700 border-red-200',
-  info: 'bg-sky-50 text-sky-800 border-sky-200',
+  critical: 'bg-red-50 text-red-700 border-gray-200',
+  info: 'bg-sky-50 text-sky-800 border-gray-200',
   neutral: 'bg-white text-gray-700 border-gray-200',
 };
-export const Pill = ({ tone = 'neutral', children }) => <span className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full border ${PILL[tone] || PILL.neutral}`}>{children}</span>;
+export const Pill = ({ tone = 'neutral', children }) => <span className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-md border ${PILL[tone] || PILL.neutral}`}>{children}</span>;
 
 export const Chip = ({ on, children, ...rest }) => (
   <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${on ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
@@ -99,7 +99,7 @@ export const Tabs = ({ tabs, value, onChange }) => (
     {tabs.map((t) => (
       <button key={t.id} type="button" onClick={() => onChange(t.id)}
         className={`-mb-px pb-3 border-b-2 text-sm font-medium whitespace-nowrap inline-flex items-center gap-2 ${value === t.id ? 'border-green-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
-        {t.icon}{t.label}{t.count != null && <span className={`px-2 py-0.5 rounded-full text-xs ${value === t.id ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{t.count}</span>}
+        {t.icon}{t.label}{t.count != null && <span className={`px-2 py-0.5 rounded-md text-xs ${value === t.id ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{t.count}</span>}
       </button>
     ))}
   </nav>
@@ -121,7 +121,7 @@ export const Td = ({ className = '', children, ...props }) => <td {...props} cla
 export const Empty = ({ children }) => <div className="text-center py-14 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600 px-6">{children}</div>;
 export const Loading = ({ children = 'Loading…' }) => <div className="text-center py-16 text-sm text-gray-500">{children}</div>;
 export const Note = ({ tone = 'info', children }) => (
-  <div className={`rounded-xl border px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 border-sky-200 text-sky-900' : tone === 'warning' ? 'bg-gray-50 border-gray-200 text-amber-900' : 'bg-green-50 border-green-200 text-green-900'}`}>{children}</div>
+  <div className={`rounded-xl border px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 border-gray-200 text-sky-900' : tone === 'warning' ? 'bg-gray-50 border-gray-200 text-amber-900' : 'bg-green-50 border-gray-200 text-green-900'}`}>{children}</div>
 );
 
 export const Modal = ({ title, text, onClose, footer, children, size = 'md', help }) => {

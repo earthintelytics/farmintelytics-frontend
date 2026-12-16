@@ -49,7 +49,7 @@ export default function CropGlossary({ entries, extra, cropName, focusKey }) {
     <div className="p-10 space-y-8 overflow-y-auto h-full">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="flex items-start gap-4">
-          <span className="w-11 h-11 rounded-xl bg-green-50 border border-green-100 flex items-center justify-center text-green-700 shrink-0"><BookOpen size={20} /></span>
+          <span className="w-11 h-11 rounded-xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700 shrink-0"><BookOpen size={20} /></span>
           <div>
             <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Glossary{cropName ? `: ${cropName}` : ''}</h2>
             <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">The words used on your screens, what they mean, how to read the colours, and the technical name behind each one.</p>

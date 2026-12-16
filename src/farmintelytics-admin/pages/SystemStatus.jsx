@@ -181,7 +181,7 @@ export default function SystemStatus() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-red-50 border border-gray-200 text-sm text-red-700 flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="text-xs font-semibold underline">Dismiss</button>
         </div>
@@ -201,10 +201,10 @@ export default function SystemStatus() {
           overallStatus === 'checking'
             ? 'bg-white border-gray-200 text-gray-800'
             : overallStatus === 'healthy'
-            ? 'bg-green-50/50 border-green-200 text-green-900'
+            ? 'bg-green-50/50 border-gray-200 text-green-900'
             : overallStatus === 'degraded'
             ? 'bg-gray-50 border-gray-200 text-amber-900'
-            : 'bg-red-50/60 border-red-200 text-red-900'
+            : 'bg-red-50/60 border-gray-200 text-red-900'
         }`}
       >
         <div className="flex items-center gap-4">
@@ -250,7 +250,7 @@ export default function SystemStatus() {
         </div>
 
         {activeAlerts.length > 0 && (
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 self-start md:self-auto">
+          <span className="px-3 py-1 rounded-md text-xs font-semibold bg-red-100 text-red-800 self-start md:self-auto">
             {activeAlerts.length} need action
           </span>
         )}

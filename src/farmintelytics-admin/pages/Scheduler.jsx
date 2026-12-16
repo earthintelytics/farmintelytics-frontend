@@ -384,7 +384,7 @@ const Scheduler = () => {
                 )}
               </div>
               {gOrg && (orgStarted[key]
-                ? <button onClick={() => navigate('/admin/runs')} className="shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-sky-800 bg-sky-50 border border-sky-200">{orgStarted[key]} started · view runs</button>
+                ? <button onClick={() => navigate('/admin/runs')} className="shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-sky-800 bg-sky-50 border border-gray-200">{orgStarted[key]} started · view runs</button>
                 : <button onClick={() => setRunFor(gOrg)} disabled={!services.length} className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 hover:bg-gray-50 disabled:opacity-40"><Play size={15} />Run now…</button>)}
             </div>
             {gRows.length === 0 ? (
@@ -410,7 +410,7 @@ const Scheduler = () => {
                         <tr key={job.name} className={job.enabled ? 'hover:bg-gray-50/50' : 'bg-white'}>
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
-                              <span className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${job.enabled ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-gray-200 text-gray-400'}`}>
+                              <span className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${job.enabled ? 'bg-green-50 border-gray-200 text-green-700' : 'bg-white border-gray-200 text-gray-400'}`}>
                                 <Clock size={16} />
                               </span>
                               <div>
@@ -440,7 +440,7 @@ const Scheduler = () => {
                           <td className="px-5 py-4 text-right">
                             <div className="flex items-center justify-end gap-1">
                               {started[job.name]
-                                ? <button onClick={() => navigate('/admin/runs')} className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200">Started · view</button>
+                                ? <button onClick={() => navigate('/admin/runs')} className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-800 bg-sky-50 border border-gray-200">Started · view</button>
                                 : <IconButton label="Run now" onClick={() => runNow(job.name)}><Play size={15} /></IconButton>}
                               <IconButton label="Edit" onClick={() => setModal({ job })}><Pencil size={15} /></IconButton>
                               <IconButton label="Delete" danger onClick={() => remove(job.name)}><Trash2 size={15} /></IconButton>

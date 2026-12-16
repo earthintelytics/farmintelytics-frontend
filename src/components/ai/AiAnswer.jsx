@@ -25,7 +25,7 @@ const parts = {
   a: ({ href, children }) => (String(href || '').startsWith(DIRECTIONS_URL) ? (
     // A GPS point: a button that opens directions to it in Google Maps (or the phone's maps app).
     <a href={href} target="_blank" rel="noreferrer" title="Directions to this point"
-      className="inline-flex items-center gap-1 align-baseline whitespace-nowrap rounded-md border border-green-200 bg-green-50 px-1.5 py-0.5 font-mono text-[12px] text-green-900 no-underline hover:bg-green-100">
+      className="inline-flex items-center gap-1 align-baseline whitespace-nowrap rounded-md border border-gray-200 bg-green-50 px-1.5 py-0.5 font-mono text-[12px] text-green-900 no-underline hover:bg-green-100">
       <MapPin size={12} className="shrink-0" />{children}<span className="font-sans font-semibold">· Directions</span>
     </a>
   ) : <a href={href} target="_blank" rel="noreferrer" className={`text-green-800 underline ${WRAP}`}>{children}</a>),

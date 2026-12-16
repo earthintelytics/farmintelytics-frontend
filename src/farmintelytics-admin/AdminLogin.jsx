@@ -57,7 +57,7 @@ const AdminLogin = ({ onSuccess = null, context = 'admin' }) => {
           <p className="text-sm text-[var(--text-muted)] mt-2">{isHub ? 'Internal access to every crop and organisation service.' : 'Manage organisations, farms, logins and schedules.'}</p>
 
           {error && (
-            <div className="mt-6 p-3.5 rounded-[10px] border border-red-200 bg-red-50 text-sm text-red-800">{error}</div>
+            <div className="mt-6 p-3.5 rounded-[10px] border border-gray-200 bg-red-50 text-sm text-red-800">{error}</div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-5" method="POST" action="#" name="admin-login-form">

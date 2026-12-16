@@ -200,13 +200,13 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
             <p className="text-xs text-gray-500 truncate">Block {alert.plot_name || alert.plot_id}{!visitOnly && alert.type ? ` · ${alert.type}` : ''}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${isOnline ? 'bg-green-50 text-green-800 border-green-200' : 'bg-gray-50 text-amber-800 border-gray-200'}`}>
+            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${isOnline ? 'bg-green-50 text-green-800 border-gray-200' : 'bg-gray-50 text-amber-800 border-gray-200'}`}>
               {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
               {isOnline ? 'Online' : 'No signal: saved on this device'}
             </span>
             {pendingSync > 0 && (
               <button onClick={handleSyncNow} disabled={submitting} title="Send the visits saved without signal"
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-white bg-green-700 hover:bg-green-800">
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-green-700 hover:bg-green-800">
                 <RefreshCw size={12} className={submitting ? 'animate-spin' : ''} />{pendingSync} to send
               </button>
             )}
@@ -251,7 +251,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
         </div>
 
         {errorMsg && (
-          <div role="alert" className="mx-6 mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start justify-between gap-3">
+          <div role="alert" className="mx-6 mt-4 p-3 rounded-xl bg-red-50 border border-gray-200 text-red-800 text-xs flex items-start justify-between gap-3">
             <span>{errorMsg}</span>
             <button type="button" onClick={() => setErrorMsg('')} className="font-semibold shrink-0">Close</button>
           </div>
@@ -259,7 +259,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
 
         {/* Feedback Message */}
         {successMsg && (
-          <div className="mx-6 mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center space-x-2 animate-fade-in">
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-emerald-50 border border-gray-200 text-emerald-800 text-xs flex items-center space-x-2 animate-fade-in">
             <Check size={16} className="text-emerald-600 flex-shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -492,7 +492,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <span className="font-bold text-gray-800">{obs.scout_name || 'Field Officer'}</span>
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 ">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 ">
                           {obs.finding_type ? obs.finding_type.replace('_', ' ') : 'Observation'}
                         </span>
                       </div>

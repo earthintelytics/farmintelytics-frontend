@@ -110,7 +110,7 @@ const Logs = () => {
                 const highlighted = highlightKey && (log.id === highlightKey || log._minio_path === highlightKey);
                 return (
                   <button key={log.id || log._minio_path || i} type="button" onClick={() => setOpenRun(log)}
-                    className={`w-full text-left bg-white rounded-2xl border px-5 py-4 space-y-2 hover:border-gray-300 ${highlighted ? 'border-sky-500' : st === 'failed' ? 'border-red-200' : 'border-gray-200'}`}>
+                    className={`w-full text-left bg-white rounded-2xl border px-5 py-4 space-y-2 hover:border-gray-300 ${highlighted ? 'border-sky-500' : st === 'failed' ? 'border-gray-200' : 'border-gray-200'}`}>
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="font-semibold text-gray-900">{log.job_name || (log._minio_path || '').split('/').pop()}</span>
                       {st === 'processing' && log.progress != null && <span className="text-xs text-gray-500">{log.progress}%</span>}

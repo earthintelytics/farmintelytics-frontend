@@ -324,7 +324,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between bg-white border border-green-200 rounded-lg p-2.5">
+                <div className="flex items-center justify-between bg-white border border-gray-200 rounded-lg p-2.5">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-green-600 shrink-0" />
                     <div>

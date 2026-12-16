@@ -12,7 +12,7 @@ export default function AiFollowUps({ questions, onAsk, disabled = false }) {
       <div className="flex flex-wrap gap-2">
         {questions.map((q) => (
           <button key={q} type="button" disabled={disabled} onClick={() => onAsk(q)}
-            className="inline-flex items-start gap-1.5 text-left text-sm px-3 py-1.5 rounded-xl border border-green-200 bg-green-50/60 text-green-900 hover:bg-green-50 disabled:opacity-50">
+            className="inline-flex items-start gap-1.5 text-left text-sm px-3 py-1.5 rounded-xl border border-gray-200 bg-green-50/60 text-green-900 hover:bg-green-50 disabled:opacity-50">
             <CornerDownRight size={14} className="mt-0.5 shrink-0" />{q}
           </button>
         ))}

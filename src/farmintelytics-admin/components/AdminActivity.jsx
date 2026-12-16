@@ -45,7 +45,7 @@ const AdminActivity = () => {
     <>
       {busy > 0 && <div role="progressbar" aria-label="Saving" className="fixed top-0 inset-x-0 h-1 z-[2000] bg-green-100 overflow-hidden"><div className="h-full w-1/3 bg-green-700 animate-pulse" /></div>}
       {toast && (
-        <div role={toast.tone === 'good' ? 'status' : 'alert'} className={`fixed bottom-6 right-6 z-[2000] max-w-sm px-4 py-3 rounded-xl border bg-white text-sm ${toast.tone === 'good' ? 'border-green-200 text-green-900' : 'border-gray-200 text-amber-900'}`}>
+        <div role={toast.tone === 'good' ? 'status' : 'alert'} className={`fixed bottom-6 right-6 z-[2000] max-w-sm px-4 py-3 rounded-xl border bg-white text-sm ${toast.tone === 'good' ? 'border-gray-200 text-green-900' : 'border-gray-200 text-amber-900'}`}>
           <div className="flex items-start gap-2.5">
             {toast.tone === 'good' ? <CheckCircle2 size={18} className="text-green-700 shrink-0" /> : <AlertTriangle size={18} className="text-amber-600 shrink-0" />}
             <span className="flex-1">{toast.text}</span>

@@ -121,7 +121,7 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
         />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950/70 via-gray-950/20 to-transparent" />
         <div className="relative h-full flex flex-col justify-end p-8 lg:p-14 text-white">
-          <span className="self-start mb-4 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-medium">
+          <span className="self-start mb-4 px-3 py-1 rounded-md bg-white/15 border border-white/25 text-xs font-medium">
             {currentDesign.group}
           </span>
           <h1 className="font-display text-3xl lg:text-4xl font-semibold leading-tight max-w-lg">
@@ -162,7 +162,7 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
             </p>
 
             {error && (
-              <div className="mt-6 p-3.5 rounded-[10px] border border-red-200 bg-red-50 text-sm text-red-800">
+              <div className="mt-6 p-3.5 rounded-[10px] border border-gray-200 bg-red-50 text-sm text-red-800">
                 {error}
               </div>
             )}

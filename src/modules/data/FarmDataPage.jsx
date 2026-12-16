@@ -16,8 +16,8 @@ import { PageLoader } from '../../components/page/PageKit';
 
 const STATUS = {
   missing: { label: 'Not provided yet', cls: 'bg-white text-gray-700 border-gray-200' },
-  due: { label: 'Update due', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-  ok: { label: 'Up to date', cls: 'bg-green-50 text-green-700 border-green-200' },
+  due: { label: 'Update due', cls: 'bg-sky-50 text-sky-700 border-gray-200' },
+  ok: { label: 'Up to date', cls: 'bg-green-50 text-green-700 border-gray-200' },
 };
 const DUE_TEXT = { once: 'Once, update when it changes', season: 'Every season', monthly: 'Every month' };
 const TYPE_TEXT = { field_id: 'Block ID', estate: 'Estate', number: 'Number', year: 'Year (YYYY)', date: 'Date (YYYY-MM-DD)', month: 'Month (YYYY-MM)', choice: 'One of a list', yesno: 'Yes / no', text: 'Text' };
@@ -39,7 +39,7 @@ const Card = ({ className = '', children }) => (
 
 const Pill = ({ status }) => {
   const s = STATUS[status] || STATUS.missing;
-  return <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${s.cls}`}>{s.label}</span>;
+  return <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${s.cls}`}>{s.label}</span>;
 };
 
 const StepBar = ({ step }) => (
@@ -131,7 +131,7 @@ function SaveBar({ connected, disabled, saving, saved, error, onSave, isTestData
         <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
           <CheckCircle2 size={15} /> Saved as version {saved.version} ({saved.rows_saved} rows)
           {saved.is_test_data && (
-            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-amber-800">
+            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-md border border-gray-200 bg-gray-50 text-amber-800">
               Test data
             </span>
           )}
@@ -450,7 +450,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
       </div>
 
       {!connected && datasets && (
-        <div className="flex gap-3 rounded-2xl border border-sky-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900">
+        <div className="flex gap-3 rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900">
           <Info size={18} className="shrink-0 mt-0.5" />
           <div>Saving is being connected by our team. You can already pick a dataset, match your file&rsquo;s columns and check every row against your registered blocks.</div>
         </div>
@@ -484,7 +484,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
                 <p className="text-sm text-gray-600 mt-2 max-w-2xl">{selected.why}</p>
                 <p className="text-xs text-gray-500 mt-1">{DUE_TEXT[selected.due] || selected.due} · {selected.grain}</p>
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {(selected.unlocks || []).map(u => <span key={u} className="text-xs font-medium px-2.5 py-1 rounded-full bg-green-50 text-green-800 border border-green-100">Unlocks: {u}</span>)}
+                  {(selected.unlocks || []).map(u => <span key={u} className="text-xs font-medium px-2.5 py-1 rounded-md bg-green-50 text-green-800 border border-gray-200">Unlocks: {u}</span>)}
                 </div>
               </div>
 

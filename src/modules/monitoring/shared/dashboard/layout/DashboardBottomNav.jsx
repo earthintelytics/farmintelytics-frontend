@@ -36,7 +36,7 @@ export default function DashboardBottomNav({ ctx }) {
               {nav.main.map((item) => (
                 <button key={item.id} type="button" onClick={() => go(item.id)} className={row(activeSidebarItem === item.id)}>
                   {item.icon}<span className="flex-1 text-left">{item.label}</span>
-                  {item.badge > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700">{item.badge}</span>}
+                  {item.badge > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-green-100 text-green-700">{item.badge}</span>}
                 </button>
               ))}
             </div>

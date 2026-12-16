@@ -76,7 +76,7 @@ function JobDetailModal({ job, orgName, onClose, onRetry }) {
           {label}{job.status === 'running' && job.progress != null ? ` · ${job.progress}%` : ''}
         </Pill>
         {job.queue_position != null && job.status === 'queued' && (
-          <span className="text-xs font-medium text-amber-800 bg-gray-50 px-2 py-0.5 rounded-full border border-gray-200">
+          <span className="text-xs font-medium text-amber-800 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">
             Queue place #{job.queue_position}
           </span>
         )}

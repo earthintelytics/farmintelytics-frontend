@@ -40,7 +40,7 @@ const BoundaryServicesModal = ({ org, farm, onClose, onSaved }) => {
   return (
     <Modal help={MODAL_HELP.boundaryServices} title={`${farm.farm_name}: services`} text="Choose where this estate's boundary is used." onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button></>}>
-      {error && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
       <ServicesPicker org={org} value={services} onChange={setServices} disabled={busy} />
       {needsStart && (
         <Field label={<>Monitoring start date <span className="text-red-600">*</span></>} hint="Satellite results are kept from this date. Pictures start on 23 June 2015.">
