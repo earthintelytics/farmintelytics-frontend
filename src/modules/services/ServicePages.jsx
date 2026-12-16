@@ -24,7 +24,7 @@ const Card = ({ className = '', children }) => <div className={`bg-white rounded
 
 const CHECK = {
   pass: ['No deforestation found', 'bg-green-50 text-green-800 border-green-200'],
-  review: ['Needs review', 'bg-amber-50 text-amber-800 border-amber-200'],
+  review: ['Needs review', 'bg-gray-50 text-amber-800 border-gray-200'],
   fail: ['Deforestation found', 'bg-red-50 text-red-700 border-red-200'],
   not_checked: ['Not checked', 'bg-white text-gray-600 border-gray-200'],
 };
@@ -91,7 +91,7 @@ export function CheckPage({ page, plots, onOpenData }) {
   );
 }
 
-const SEV = { Critical: ['Act now', 'bg-red-50 text-red-700 border-red-200'], Warning: ['This week', 'bg-amber-50 text-amber-800 border-amber-200'] };
+const SEV = { Critical: ['Act now', 'bg-red-50 text-red-700 border-red-200'], Warning: ['This week', 'bg-gray-50 text-amber-800 border-gray-200'] };
 export function AdvicePage({ page, alerts, onAsk }) {
   const active = (alerts || []).filter(a => a.status === 'Active' || !a.status);
   const sorted = [...active].sort((a, b) => (a.severity === 'Critical' ? 0 : 1) - (b.severity === 'Critical' ? 0 : 1));

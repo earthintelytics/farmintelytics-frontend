@@ -7,6 +7,7 @@
  * The same layout whatever the size: everything is paged and worked out on the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
 import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
@@ -369,7 +370,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
             const Icon = KIND_ICON[f.kind] || FileText;
             const ok = matched(f);
             return (
-              <li key={f.id} className={`rounded-lg border border-gray-200 ${ok ? 'bg-white' : 'bg-amber-50/60'}`}>
+              <li key={f.id} className={`rounded-lg border border-gray-200 ${ok ? 'bg-white' : 'bg-gray-50'}`}>
                 <div className="flex items-center gap-3 px-4 py-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-600 ring-1 ring-gray-200"><Icon size={18} /></span>
                   <span className="min-w-0 flex-1">
@@ -378,7 +379,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
                   </span>
                   {f.kind === 'csv' ? (
                     <button type="button" onClick={() => setOpen(open === f.id ? '' : f.id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-amber-50 text-amber-900 ring-1 ring-amber-300'}`}>
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-green-200' : 'bg-gray-50 text-amber-900 '}`}>
                       {ok ? <><Check size={13} />{Object.values(f.mapping || {}).filter(Boolean).length} columns matched</> : 'Match the columns'}
                     </button>
                   ) : <span className="shrink-0 rounded-md bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"><Check size={13} className="mr-1 inline" />Ready</span>}
@@ -451,7 +452,7 @@ function CheckStep({ b, onBack, onNext, setErr }) {
       </div>
       {clean
         ? <p className="flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
-        : <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
+        : <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
       {(b.files || []).length > 1 && (
         <div className="fi-table-wrap">
           <table className="fi-table">
@@ -538,6 +539,7 @@ const roundNaira = (minor) => naira(Math.round((minor || 0) / 100) * 100);
 function GroupingCard({ b, setB }) {
   const [options, setOptions] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [listing, setListing] = useState(false);   // every group, in a list to read
   const [err, setErr] = useState('');
   useEffect(() => { serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => setOptions(r.data || [])).catch(() => setOptions([])); }, [b.id]);
   const by = b.options?.group_by || '';                  // nothing chosen yet: the person chooses (owner, 9 Dec 2026)
@@ -575,7 +577,8 @@ function GroupingCard({ b, setB }) {
       )}
       {by && preview && preview.by === by && (
         <p className="text-sm text-gray-700">
-          <span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots: {preview.names.slice(0, 6).map((n) => `${n.name} (${num(n.plots)})`).join(', ')}{preview.farms > 6 ? ` and ${num(preview.farms - 6)} more` : ''}.
+          <span className="font-semibold">{preview.farms === 1 ? `1 ${unit}` : `${num(preview.farms)} ${unit}s`}</span> from {num(preview.plots)} plots. The biggest: {preview.names.slice(0, 5).map((n) => `${n.name} (${num(n.plots)})`).join(', ')}.
+          {preview.farms > 5 && <button type="button" onClick={() => setListing(true)} className="ml-2 font-semibold text-green-800 hover:underline">Preview all {num(preview.farms)}</button>}
           {preview.unnamed > 0 && <span className="text-amber-900"> {num(preview.unnamed)} plot{preview.unnamed === 1 ? ' has' : 's have'} no {label}: grouped as "Not given".</span>}
         </p>
       )}
@@ -586,7 +589,42 @@ function GroupingCard({ b, setB }) {
         </label>
       )}
       {err && <p className="text-sm text-red-700">{err}</p>}
+      {listing && preview && <GroupsPreview preview={preview} unit={unit} onClose={() => setListing(false)} />}
     </div>
+  );
+}
+
+/** Every group the chosen column makes, with its plots, to read before running (a long list is searched, not shortened). */
+function GroupsPreview({ preview, unit, onClose }) {
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const all = [...(preview.all || [])].sort((x, y) => y.plots - x.plots || x.name.localeCompare(y.name));
+  const shown = all.filter((g) => g.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Groups" onClick={onClose}>
+      <div className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3 px-5 py-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-gray-900">{num(preview.farms)} {unit}s from {num(preview.plots)} plots</p>
+            <p className="text-sm text-gray-500">Each gets one report. Biggest first.</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+        </div>
+        {all.length > 8 && <div className="px-5 pb-3"><input className={inputCls} placeholder="Find a name" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
+        <ul className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto border-t border-gray-100">
+          {shown.slice(0, 500).map((g) => (
+            <li key={g.name} className="flex items-center justify-between gap-3 px-5 py-2 text-sm"><span className="min-w-0 truncate text-gray-900">{g.name}</span><span className="shrink-0 tabular-nums text-gray-600">{num(g.plots)} plot{g.plots === 1 ? '' : 's'}</span></li>
+          ))}
+          {!shown.length && <li className="px-5 py-4 text-sm text-gray-500">No name matches.</li>}
+          {shown.length > 500 && <li className="px-5 py-3 text-xs text-gray-500">The first 500 are shown: search to find one.</li>}
+        </ul>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

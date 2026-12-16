@@ -109,7 +109,7 @@ function AskTab({ prefill, onPrefillUsed }) {
   );
 }
 
-const SEVERITY = { Critical: ['Act now', 'border-red-200 bg-red-50 text-red-800'], Warning: ['Watch', 'border-amber-200 bg-amber-50 text-amber-800'] };
+const SEVERITY = { Critical: ['Act now', 'border-red-200 bg-red-50 text-red-800'], Warning: ['Watch', 'border-gray-200 bg-gray-50 text-amber-800'] };
 
 function AdvisoriesTab({ onAsk }) {
   const [feed, setFeed] = useState(null);

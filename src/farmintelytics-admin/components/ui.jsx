@@ -83,7 +83,7 @@ export const Toggle = ({ on, onChange, label, disabled = false }) => (
 
 const PILL = {
   good: 'bg-green-50 text-green-800 border-green-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
+  warning: 'bg-gray-50 text-amber-800 border-gray-200',
   critical: 'bg-red-50 text-red-700 border-red-200',
   info: 'bg-sky-50 text-sky-800 border-sky-200',
   neutral: 'bg-white text-gray-700 border-gray-200',
@@ -121,7 +121,7 @@ export const Td = ({ className = '', children, ...props }) => <td {...props} cla
 export const Empty = ({ children }) => <div className="text-center py-14 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600 px-6">{children}</div>;
 export const Loading = ({ children = 'Loading…' }) => <div className="text-center py-16 text-sm text-gray-500">{children}</div>;
 export const Note = ({ tone = 'info', children }) => (
-  <div className={`rounded-xl border px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 border-sky-200 text-sky-900' : tone === 'warning' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-green-50 border-green-200 text-green-900'}`}>{children}</div>
+  <div className={`rounded-xl border px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 border-sky-200 text-sky-900' : tone === 'warning' ? 'bg-gray-50 border-gray-200 text-amber-900' : 'bg-green-50 border-green-200 text-green-900'}`}>{children}</div>
 );
 
 export const Modal = ({ title, text, onClose, footer, children, size = 'md', help }) => {

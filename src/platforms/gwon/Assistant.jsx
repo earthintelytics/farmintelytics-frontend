@@ -54,7 +54,7 @@ export default function Assistant({ facts, module, compact = false }) {
         )}
         {log.map((m, i) => (
           <div key={i} className={m.role === 'you' ? 'flex justify-end' : ''}>
-            <div className={`rounded-xl px-4 py-3 text-sm leading-relaxed max-w-[92%] ${m.role === 'you' ? 'bg-[#007248] text-white' : m.error ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'bg-gray-50 border border-gray-200 text-gray-800'}`}>
+            <div className={`rounded-xl px-4 py-3 text-sm leading-relaxed max-w-[92%] ${m.role === 'you' ? 'bg-[#007248] text-white' : m.error ? 'bg-gray-50 border border-gray-200 text-amber-900' : 'bg-gray-50 border border-gray-200 text-gray-800'}`}>
               {m.role === 'you' ? m.text : <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>}
             </div>
           </div>

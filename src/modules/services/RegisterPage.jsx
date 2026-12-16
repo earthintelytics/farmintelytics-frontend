@@ -9,7 +9,7 @@ import { Download, Search } from 'lucide-react';
  */
 const STATUS = {
   pass: ['No deforestation found', 'bg-green-50 text-green-800 border-green-200'],
-  review: ['Needs review', 'bg-amber-50 text-amber-800 border-amber-200'],
+  review: ['Needs review', 'bg-gray-50 text-amber-800 border-gray-200'],
   fail: ['Deforestation found', 'bg-red-50 text-red-700 border-red-200'],
   not_checked: ['Not checked', 'bg-white text-gray-600 border-gray-200'],
 };

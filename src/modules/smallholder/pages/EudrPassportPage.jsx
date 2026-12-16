@@ -112,7 +112,7 @@ const EudrPassportPage = () => {
         </div>
       )}
       {quote && (
-        <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-amber-300 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
+        <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-gray-200 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
           Checking {quoteLoader.data.parcels} farm{quoteLoader.data.parcels === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
           {short ? ' The balance is not enough: top up your wallet by bank transfer, quoting the payment reference shown under Account.' : ' You are charged only for the area really checked.'}
         </p>

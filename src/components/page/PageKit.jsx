@@ -52,7 +52,7 @@ export const EmptyState = ({ title, text, action }) => (
 
 const PILL = {
   good: 'bg-green-50 text-[var(--brand-primary-dark)] ',
-  warning: 'bg-amber-50 text-[var(--status-warning)] ',
+  warning: 'bg-gray-50 text-[var(--status-warning)] ',
   critical: 'bg-red-50 text-[var(--status-critical)] ',
   info: 'bg-sky-50 text-[var(--status-info)] ',
   neutral: 'bg-gray-100 text-gray-700',

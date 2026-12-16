@@ -221,9 +221,9 @@ function ClientPanel({ id, plans, owner, onClose, onChanged }) {
               </div>
             </div>
             {shownKey && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2">
                 <p className="text-sm font-semibold text-amber-900">Send this {shownKey.mode} key to the client safely: it is shown only once.</p>
-                <div className="flex items-center gap-2"><code className="flex-1 min-w-0 break-all bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs">{shownKey.key}</code>
+                <div className="flex items-center gap-2"><code className="flex-1 min-w-0 break-all bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs">{shownKey.key}</code>
                   <Button variant="secondary" onClick={() => copyText(shownKey.key).then(() => setCopied(true))}>{copied ? <Check size={14} /> : <Copy size={14} />}</Button></div>
               </div>
             )}

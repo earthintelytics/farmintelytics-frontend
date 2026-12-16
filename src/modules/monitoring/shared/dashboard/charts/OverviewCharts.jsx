@@ -135,7 +135,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
               rows={g.by_estate.map((e) => [e.estate, `${e.greenness_score.toFixed(2)}${e.reference ? ` (was ${e.reference.greenness_score.toFixed(2)})` : ''}`, pct(e.top_class_pct), ha(e.area_ha)])} />
           )}
           {ref && ref.area_ha < g.area_ha * 0.95 && (
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-amber-800 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
               Clear images a year before covered {ha(ref.area_ha)} of {ha(g.area_ha)} (clouds hid the rest), so compare the hectares that changed rather than the shares.
             </p>
           )}
@@ -207,7 +207,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
               return <p className="text-xs text-green-800">The records agree for {y}: {recs.map(([n, cr, tr]) => `${n} ${Math.round(cr)}% cropland, ${Math.round(tr)}% trees`).join('; ')}.</p>;
             }
             return (
-              <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 space-y-1">
+              <div className="text-xs text-amber-800 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 space-y-1">
                 <p className="font-semibold">The records disagree for this land in {y}, so treat the history with care:</p>
                 <p>{recs.map(([n, cr, tr]) => `${n}: ${Math.round(cr)}% cropland, ${Math.round(tr)}% trees`).join('; ')}.</p>
                 <p>Trust the record that matches what is on the ground (for example, the crop you farm). Global maps can misread irrigated fields, young plantations and mixed farms.</p>
@@ -248,11 +248,11 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
       const bar = hBar(EUDR.map(([, l]) => l), counts, EUDR.map(([, , col]) => col), ` ${unitLabel}`);
       return (
         <DataCard key={c.id} title={c.title || 'Deforestation check results'} empty={plots.length ? null : `No ${unitLabel} registered yet.`}
-          text={c.text || `How many ${unitLabel} passed, need a look or lost forest after 31 December 2020.`}
-          chart={<Bar data={bar.data} options={bar.options} />}>
+          text={c.text || (c.compact ? 'The plots the satellite flagged or that overlap a protected area. Open EUDR checks for each group, its map and report.' : `How many ${unitLabel} passed, need a look or lost forest after 31 December 2020.`)}
+          chart={c.compact ? null : <Bar data={bar.data} options={bar.options} />}>
           {flagged.length ? (
             <Table head={['Plot', 'Result', 'Forest lost', 'Year', 'Forest in 2020', 'Protected area']}
-              rows={flagged.map((p) => [p.name || p.id, EUDR.find(([s]) => s === p.eudrStatus)?.[1] || 'Not checked', ha(p.eudrLossHa), p.eudrLossYear || '—', pct(p.eudrForest2020), p.eudrProtected ? 'Overlaps' : '—'])} />
+              rows={flagged.map((p, i) => [(p.name && p.name !== 'Unknown Plot' ? p.name : p.id) || `Plot ${i + 1}`, EUDR.find(([s]) => s === p.eudrStatus)?.[1] || 'Not checked', ha(p.eudrLossHa), p.eudrLossYear || '—', pct(p.eudrForest2020), p.eudrProtected ? 'Overlaps' : '—'])} />
           ) : <p className="text-sm text-gray-500">{counts[3] === plots.length ? 'No plot has been checked yet.' : 'No forest loss found on the checked plots.'}</p>}
         </DataCard>
       );
@@ -316,7 +316,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
         scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, suggestedMin: def.range[0], suggestedMax: def.range[1] } },
       };
       const radarBadge = hasRadarEstimates ? (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-50 text-amber-700 border border-gray-200">
           From radar (cloudy)
         </span>
       ) : null;

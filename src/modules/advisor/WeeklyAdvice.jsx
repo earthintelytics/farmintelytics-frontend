@@ -9,7 +9,7 @@ import { PageLoader } from '../../components/page/PageKit';
  */
 const PRIO = {
   act_now: ['Act now', 'border-red-200 bg-red-50 text-red-800'],
-  this_week: ['This week', 'border-amber-200 bg-amber-50 text-amber-800'],
+  this_week: ['This week', 'border-gray-200 bg-gray-50 text-amber-800'],
   watch: ['Good to know', 'border-gray-200 bg-white text-gray-700'],
 };
 const day = (d) => { try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' }); } catch { return d; } };
@@ -39,7 +39,7 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
       {data.out_of_date && (
-        <p className="text-sm rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+        <p className="text-sm rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-amber-900">
           This advice is from a run more than a week ago: the weather part may no longer hold. Run the monitoring again for this week.
         </p>
       )}

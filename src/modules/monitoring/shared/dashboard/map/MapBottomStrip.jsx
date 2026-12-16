@@ -49,7 +49,7 @@ export default function MapBottomStrip({ ctx, centerContent, hideTimeline }) {
                     <span className="font-semibold text-gray-900">{current.date ? longLabel(current.date) : current.label}</span>
                     <span className="text-gray-500"> · {measure}{count > 1 ? ` · ${Math.min(activeIdx, count - 1) + 1} of ${count}` : ''}</span>
                     {(current.source === 'radar_estimate' || current.is_estimated) && (
-                      <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-gray-50 text-amber-700 border border-gray-200">
                         From radar (cloudy)
                       </span>
                     )}
@@ -94,7 +94,7 @@ export default function MapBottomStrip({ ctx, centerContent, hideTimeline }) {
                         : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}>
                   <span>{t.date ? dayLabel(t.date) : t.label}</span>
                   {(t.source === 'radar_estimate' || t.is_estimated) && (
-                    <span className={`text-[9px] px-1 py-0.5 rounded font-normal ${isA || isB ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}`}>Radar</span>
+                    <span className={`text-[9px] px-1 py-0.5 rounded font-normal ${isA || isB ? 'bg-white/20 text-white' : 'bg-gray-50 text-amber-800'}`}>Radar</span>
                   )}
                 </button>
               </div>

@@ -205,7 +205,7 @@ export default function FfbAppConnection({ tenantSlug }) {
                           <Download size={14} strokeWidth={1.5} /> Download APK
                         </a>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">
+                        <span className="px-2.5 py-1 rounded-lg bg-gray-50 text-amber-800 border border-gray-200 text-[11px] font-medium">
                           APK not yet uploaded in Admin Hub
                         </span>
                       )}

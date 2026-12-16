@@ -129,10 +129,10 @@ export const SERVICE_CATALOG = {
       title: 'Deforestation check',
       text: 'For each plot: was it forest on 31 December 2020, has any been cleared since, does it overlap a protected area, and on what evidence.',
     },
-    // EUDR checks first: it is where the service opens (owner, 8 Dec 2026).
+    // The overview first: it is where the service opens (owner, 16 Dec 2026; it was EUDR checks from 8 Dec).
     sidebar: [
-      { id: 'screen', label: 'EUDR checks' },
       { id: 'analytics', label: 'Overview' },
+      { id: 'screen', label: 'EUDR checks' },
       { id: 'register', label: 'Plot register' },
       { id: 'check', label: 'Deforestation check' },
       { id: 'eudr-help', label: 'Help and FAQ' },

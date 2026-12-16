@@ -252,7 +252,7 @@ const AdminPortal = () => {
         )}
 
         {role === 'support' && (
-          <p className="shrink-0 px-4 md:px-8 py-2 bg-amber-50 border-b border-amber-200 text-sm text-amber-900">Support access: you can look at everything, but changes will be refused.</p>
+          <p className="shrink-0 px-4 md:px-8 py-2 bg-gray-50 border-b border-gray-200 text-sm text-amber-900">Support access: you can look at everything, but changes will be refused.</p>
         )}
         <main className="relative flex-1 overflow-auto">
           <Routes>

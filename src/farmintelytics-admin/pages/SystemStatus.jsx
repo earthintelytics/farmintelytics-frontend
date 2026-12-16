@@ -203,7 +203,7 @@ export default function SystemStatus() {
             : overallStatus === 'healthy'
             ? 'bg-green-50/50 border-green-200 text-green-900'
             : overallStatus === 'degraded'
-            ? 'bg-amber-50/60 border-amber-200 text-amber-900'
+            ? 'bg-gray-50 border-gray-200 text-amber-900'
             : 'bg-red-50/60 border-red-200 text-red-900'
         }`}
       >
@@ -215,7 +215,7 @@ export default function SystemStatus() {
                 : overallStatus === 'healthy'
                 ? 'bg-green-100 text-green-700'
                 : overallStatus === 'degraded'
-                ? 'bg-amber-100 text-amber-700'
+                ? 'bg-gray-50 text-amber-700'
                 : 'bg-red-100 text-red-700'
             }`}
           >

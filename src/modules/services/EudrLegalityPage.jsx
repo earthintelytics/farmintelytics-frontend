@@ -266,11 +266,11 @@ export function Assessment({ id, uploadJob, onBack }) {
             <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.json`, `due_diligence_report_${a.subject_id}.json`).catch((e) => setErr(e.message))}><Download size={15} />JSON</SecondaryButton>
           </>}
         </div>} />
-      {a.skipped?.length > 0 && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Not done on {a.skipped.length} plot{a.skipped.length > 1 ? 's' : ''}: {a.skipped.slice(0, 3).map((s) => `${s.plot} (${s.why})`).join('; ')}</p>}
+      {a.skipped?.length > 0 && <p className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-amber-900">Not done on {a.skipped.length} plot{a.skipped.length > 1 ? 's' : ''}: {a.skipped.slice(0, 3).map((s) => `${s.plot} (${s.why})`).join('; ')}</p>}
       {err && <ErrorNote message={err} />}
 
       {a.verdict && (
-        <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-green-200' : 'border-amber-200'}`}>
+        <Card className={`p-5 space-y-3 border ${a.verdict.ready ? 'border-green-200' : 'border-gray-200'}`}>
           <p className={`text-base font-semibold ${a.verdict.ready ? 'text-[var(--brand-primary-dark)]' : 'text-gray-900'}`}>{a.verdict.summary} <InfoTip section="verdict" text="Ready only when every layer passes: location, deforestation, each legality section, and the third-party auditor's signature." /></p>
           {a.verdict.reasons.length > 0 && (
             <ol className="space-y-2 text-sm">

@@ -43,7 +43,7 @@ export function renderDashboardPages(ctx) {
   return (
 <main className={`flex-1 flex flex-col relative bg-white ${['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration', 'block-summary'].includes(activeSidebarItem) ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {loadIssues.length > 0 && (
-            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-900 flex items-center justify-between gap-3 z-[1100]">
+            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-amber-900 flex items-center justify-between gap-3 z-[1100]">
               <span>Could not load {loadIssues.join(', ')}. What is shown may be incomplete.</span>
               <span className="flex gap-2 shrink-0">
                 <button type="button" onClick={() => window.location.reload()} className="font-semibold underline">Try again</button>
@@ -77,8 +77,8 @@ export function renderDashboardPages(ctx) {
                   <LastUpdated newestImageDate={TIMELINE_DATA.length ? TIMELINE_DATA[TIMELINE_DATA.length - 1].date : null} />
                 </div>
 
-                {/* Subtabs Menu */}
-                <div className="flex border-b border-gray-200">
+                {/* Subtabs Menu: only when there is more than one page to move between */}
+                {ANALYTICS_SUBPAGES.length > 1 && <div className="flex border-b border-gray-200">
                   {ANALYTICS_SUBPAGES.map(sub => (
                     <button
                       key={sub.id}
@@ -93,10 +93,10 @@ export function renderDashboardPages(ctx) {
                       {sub.label}
                     </button>
                   ))}
-                </div>
+                </div>}
 
-                {/* Search & Filters */}
-                <div className="bg-white px-6 py-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
+                {/* Search & Filters: not on the EUDR overview, where they filter nothing a person needs (owner, 16 Dec 2026) */}
+                {service?.id !== 'eudr-check' && <div className="bg-white px-6 py-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
                   <div className="relative flex-1 max-w-md w-full">
                     <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600" />
                     <input
@@ -165,7 +165,7 @@ export function renderDashboardPages(ctx) {
                       </button>
                     )}
                   </div>
-                </div>
+                </div>}
 
                 {/* Subpage Contents */}
                 {activeAnalyticsSubpage === 'overview' && (

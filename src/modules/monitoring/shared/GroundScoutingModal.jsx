@@ -200,7 +200,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
             <p className="text-xs text-gray-500 truncate">Block {alert.plot_name || alert.plot_id}{!visitOnly && alert.type ? ` · ${alert.type}` : ''}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${isOnline ? 'bg-green-50 text-green-800 border-green-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${isOnline ? 'bg-green-50 text-green-800 border-green-200' : 'bg-gray-50 text-amber-800 border-gray-200'}`}>
               {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
               {isOnline ? 'Online' : 'No signal: saved on this device'}
             </span>
@@ -214,7 +214,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
           </div>
         </div>
 
-        {!isOnline && <p className="sm:hidden px-5 py-2 text-xs bg-amber-50 text-amber-900 border-b border-amber-200">No signal: what you record is saved on this phone and sent later.</p>}
+        {!isOnline && <p className="sm:hidden px-5 py-2 text-xs bg-gray-50 text-amber-900 border-b border-gray-200">No signal: what you record is saved on this phone and sent later.</p>}
 
         {/* The alert, in its own words */}
         {!visitOnly && (

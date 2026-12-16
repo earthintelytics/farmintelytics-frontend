@@ -679,7 +679,7 @@ const Onboarding = () => {
                   {e.boundaryError && <div className="text-sm text-red-700">{e.boundaryError}</div>}
                   {e.boundaryInfo && !e.boundaryError && <div className="text-xs text-gray-600">Boundary read: {e.boundaryInfo}</div>}
                   {e.dataWarnings?.length > 0 ? <DataWarnings warnings={e.dataWarnings} /> : e.strayShapes?.length > 0 && (
-                    <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    <div className="text-xs text-amber-800 bg-gray-50 border border-gray-200 rounded-lg p-3">
                       Left out: {e.strayShapes.map(s => `${s.plot_id}, ${Math.round(s.distance_km)} km from the estate`).join(' · ')}
                     </div>
                   )}
@@ -717,7 +717,7 @@ const Onboarding = () => {
               <div className="rounded-xl border border-gray-200 p-4 space-y-2">
                 <Toggle on={grouped} label="These estates are next to each other: process them as one site" sub="Only for neighbouring estates (e.g. a main estate and its extensions). Estates in different places are processed separately." onChange={setGrouped} />
                 {grouped && farApart > NEAR_KM && (
-                  <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <div className="flex items-start gap-2 text-xs text-amber-900 bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" /> These estates are about {Math.round(farApart)} km apart. Processing them as one site covers all the land between them; keep them separate unless they really are neighbours.
                   </div>
                 )}

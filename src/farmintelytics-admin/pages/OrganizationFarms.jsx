@@ -183,7 +183,7 @@ function EstateRow({ org, farm, onDelete, onReplace, onSaved }) {
           {details && <p className="text-xs text-gray-600 mt-0.5">{details}</p>}
           <p className="text-xs text-gray-600 mt-0.5">{serviceNames.length ? `For: ${serviceNames.join(', ')}` : 'For: all services'}</p>
           {uploadWarnings ? <DataWarnings warnings={uploadWarnings} /> : strayList.length > 0 && (
-            <div className="mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+            <div className="mt-2 text-xs text-amber-900 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
               <AlertTriangle size={13} className="shrink-0 text-amber-700" />
               <span>
                 {strayList.map((s) => `left out: ${s.plot_id || s.name || 'shape'}${s.distance_km != null ? `, ${Math.round(s.distance_km)} km from the estate` : ''}`).join(' · ')}

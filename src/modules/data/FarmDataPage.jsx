@@ -131,7 +131,7 @@ function SaveBar({ connected, disabled, saving, saved, error, onSave, isTestData
         <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
           <CheckCircle2 size={15} /> Saved as version {saved.version} ({saved.rows_saved} rows)
           {saved.is_test_data && (
-            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800">
+            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-amber-800">
               Test data
             </span>
           )}
@@ -231,7 +231,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
                           <select
                             value={mapping[col.name] || ''}
                             onChange={e => setMapping(m => ({ ...m, [col.name]: e.target.value || undefined }))}
-                            className={`w-full px-3 py-2 rounded-lg border text-sm bg-white ${col.required && !mapping[col.name] ? 'border-amber-300' : 'border-gray-200'}`}
+                            className={`w-full px-3 py-2 rounded-lg border text-sm bg-white ${col.required && !mapping[col.name] ? 'border-gray-200' : 'border-gray-200'}`}
                           >
                             <option value="">Not in my file</option>
                             {parsed.headers.map(h => <option key={h} value={h}>{h}</option>)}
