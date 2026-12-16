@@ -131,7 +131,7 @@ function SaveBar({ connected, disabled, saving, saved, error, onSave, isTestData
         <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
           <CheckCircle2 size={15} /> Saved as version {saved.version} ({saved.rows_saved} rows)
           {saved.is_test_data && (
-            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-md border border-gray-200 bg-gray-50 text-amber-800">
+            <span className="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-50 text-amber-800">
               Test data
             </span>
           )}
@@ -450,7 +450,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
       </div>
 
       {!connected && datasets && (
-        <div className="flex gap-3 rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900">
+        <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900">
           <Info size={18} className="shrink-0 mt-0.5" />
           <div>Saving is being connected by our team. You can already pick a dataset, match your file&rsquo;s columns and check every row against your registered blocks.</div>
         </div>
@@ -484,7 +484,7 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
                 <p className="text-sm text-gray-600 mt-2 max-w-2xl">{selected.why}</p>
                 <p className="text-xs text-gray-500 mt-1">{DUE_TEXT[selected.due] || selected.due} · {selected.grain}</p>
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {(selected.unlocks || []).map(u => <span key={u} className="text-xs font-medium px-2.5 py-1 rounded-md bg-green-50 text-green-800 border border-gray-200">Unlocks: {u}</span>)}
+                  {(selected.unlocks || []).map(u => <span key={u} className="text-xs font-medium px-2.5 py-1 rounded-md bg-green-50 text-green-800 ">Unlocks: {u}</span>)}
                 </div>
               </div>
 

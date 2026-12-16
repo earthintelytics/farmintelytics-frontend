@@ -471,7 +471,7 @@ export default function SuitabilityMapView({
                                     {info.plainTitle || info.label}
                                   </span>
                                   {isOnMap && (
-                                    <span className="text-[11px] font-bold text-green-700 bg-green-50 border border-gray-200 rounded-md px-1.5 py-px shrink-0">
+                                    <span className="text-[11px] font-bold text-green-700 bg-green-50 rounded-md px-1.5 py-px shrink-0">
                                       On map
                                     </span>
                                   )}
@@ -539,7 +539,7 @@ export default function SuitabilityMapView({
                                     </div>
                                   ) : legend?.kind === 'exclusion' ? (
                                     /* 3. Regulatory Exclusion */
-                                    <div className="p-2 rounded-lg bg-red-50 border border-gray-200 text-red-900 space-y-0.5">
+                                    <div className="p-2 rounded-lg bg-red-50 text-red-900 space-y-0.5">
                                       <div className="flex items-center gap-1.5 font-bold text-[11px] text-red-800">
                                         <ShieldAlert size={14} className="text-red-700 shrink-0" />
                                         <span>Regulatory Exclusion Zone</span>

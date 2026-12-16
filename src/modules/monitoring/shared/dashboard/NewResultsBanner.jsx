@@ -33,7 +33,7 @@ const NewResultsBanner = ({ farmId }) => {
   return (
     <div className="flex items-center justify-between gap-4 px-8 py-2.5 bg-sky-50 border-b border-gray-200 text-sm text-sky-900">
       <span>New results are in from the latest satellite run.</span>
-      <button type="button" onClick={() => window.location.reload()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-medium">
+      <button type="button" onClick={() => window.location.reload()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 font-medium">
         <RefreshCw size={14} />Refresh
       </button>
     </div>

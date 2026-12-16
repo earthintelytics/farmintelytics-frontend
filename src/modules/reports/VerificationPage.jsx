@@ -71,7 +71,7 @@ export default function VerificationPage({ plots, serviceId, onOpenData }) {
   return (
     <div className="p-4 sm:p-10 space-y-8">
       <div className="flex items-start gap-4">
-        <span className="w-11 h-11 rounded-xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700 shrink-0"><ShieldCheck size={20} /></span>
+        <span className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-green-700 shrink-0"><ShieldCheck size={20} /></span>
         <div>
           <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Verification</h2>
           <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">The evidence behind a claim someone else will check: a buyer, an auditor or a lender. Each check says what it found and on what data.</p>
@@ -80,7 +80,7 @@ export default function VerificationPage({ plots, serviceId, onOpenData }) {
       <div className="flex flex-wrap gap-2">
         {kinds.length > 1 && kinds.map(k => [k, KINDS[k]]).map(([k, label]) => <button key={k} onClick={() => setKind(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${kind === k ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>)}
       </div>
-      {!remote && <div className="flex gap-3 rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>Boundary and geolocation checks run here on your registered plots. Checks that need the verification service show <strong>Not checked</strong> until it is connected; nothing is marked passed without a real check.</div></div>}
+      {!remote && <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>Boundary and geolocation checks run here on your registered plots. Checks that need the verification service show <strong>Not checked</strong> until it is connected; nothing is marked passed without a real check.</div></div>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Object.entries(STATUS).map(([k, [label]]) => <Card key={k} className="px-5 py-4"><div className="text-xs font-semibold text-gray-600">{label}</div><div className="text-2xl font-bold text-gray-900 mt-1">{counts[k] || 0}</div></Card>)}

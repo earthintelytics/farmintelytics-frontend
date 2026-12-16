@@ -74,7 +74,7 @@ const Credentials = () => {
           <Card key={companyId} className="overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-6 py-4 bg-white border-b border-gray-100">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-green-50 border border-gray-200 text-green-700 flex items-center justify-center"><Shield size={16} /></span>
+                <span className="w-9 h-9 rounded-xl bg-green-50 text-green-700 flex items-center justify-center"><Shield size={16} /></span>
                 <div>
                   <p className="font-semibold text-gray-900">{org?.display_name || companyId}</p>
                   <p className="text-xs text-gray-500">{list.length} sign-in{list.length === 1 ? '' : 's'}</p>
@@ -99,7 +99,7 @@ const Credentials = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-gray-500">
                       {revealed[cred.id] ? (
-                        <><code className="font-mono text-sm text-green-800 bg-green-50 border border-gray-200 px-2 py-0.5 rounded-md">{revealed[cred.id]}</code><span className="text-red-700 font-medium">Copy it now: it is not shown again</span></>
+                        <><code className="font-mono text-sm text-green-800 bg-green-50 px-2 py-0.5 rounded-md">{revealed[cred.id]}</code><span className="text-red-700 font-medium">Copy it now: it is not shown again</span></>
                       ) : <code className="font-mono text-gray-400 tracking-widest">••••••••••</code>}
                       <span>Created {new Date(cred.created_at).toLocaleDateString()}</span>
                     </div>
@@ -140,7 +140,7 @@ function NewCredential({ orgs, onClose, onSaved }) {
   return (
     <Modal help={MODAL_HELP.newSignIn} title="New sign-in" text="The person signs in with this email and access code on the organisation's own sign-in page." onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={!valid || saving}>{saving ? 'Creating…' : 'Create sign-in'}</Button></>}>
-      {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
       <Field label="Organisation">
         <select className={inputCls} value={form.company_id} onChange={set('company_id')}>
           <option value="">Choose an organisation</option>

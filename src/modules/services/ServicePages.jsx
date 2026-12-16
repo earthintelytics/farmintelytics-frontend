@@ -12,14 +12,14 @@ const getJson = (path) => serviceCall(path);
 
 const Header = ({ title, text, icon }) => (
   <div className="flex items-start gap-4">
-    <span className="w-11 h-11 rounded-xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700 shrink-0">{icon}</span>
+    <span className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-green-700 shrink-0">{icon}</span>
     <div>
       <h2 className="text-3xl font-bold text-gray-900 tracking-tight">{title}</h2>
       <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">{text}</p>
     </div>
   </div>
 );
-const Note = ({ children }) => <div className="flex gap-3 rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
+const Note = ({ children }) => <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
 const Card = ({ className = '', children }) => <div className={`bg-white rounded-2xl border border-gray-200 shadow-sm ${className}`}>{children}</div>;
 
 const CHECK = {
@@ -113,7 +113,7 @@ export function AdvicePage({ page, alerts, onAsk }) {
                   <p className="text-sm text-gray-700 mt-2">{a.desc}</p>
                   <p className="text-xs text-gray-500 mt-1">{a.category} · {a.date}</p>
                 </div>
-                <button onClick={() => onAsk?.(`What should we do about this on ${a.plot}: ${a.desc}`)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 border border-gray-200 hover:bg-green-50">Ask the advisor <ArrowRight size={14} /></button>
+                <button onClick={() => onAsk?.(`What should we do about this on ${a.plot}: ${a.desc}`)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 hover:bg-green-50">Ask the advisor <ArrowRight size={14} /></button>
               </Card>
             );
           })}

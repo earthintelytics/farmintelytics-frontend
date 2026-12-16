@@ -71,7 +71,7 @@ const Organizations = () => {
       <ErrorBanner message={error} onDismiss={() => setError('')} onRetry={load} />
 
       {successMsg && (
-        <div className="p-3.5 rounded-xl bg-green-50 border border-gray-200 text-green-900 text-sm flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-green-50 text-green-900 text-sm flex items-center justify-between">
           <span>{successMsg}</span>
           <button type="button" onClick={() => setSuccessMsg('')} className="text-green-700 hover:text-green-900 text-xs font-semibold">Dismiss</button>
         </div>
@@ -184,7 +184,7 @@ function OrgModal({ org, onClose, onSaved }) {
   return (
     <Modal help={MODAL_HELP.editOrganisation} size="lg" title={`Edit ${org.display_name}`} text="Name, logo, and what the organisation is licensed for." onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={saving || !form.company_name?.trim()}>{saving ? 'Saving…' : 'Save changes'}</Button></>}>
-      {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
       <div className="flex items-end gap-4">
         <button type="button" onClick={() => fileRef.current?.click()} className="w-16 h-16 rounded-xl bg-white border border-dashed border-gray-300 flex items-center justify-center overflow-hidden shrink-0" aria-label="Change logo">
           {preview ? <img src={preview} alt="" className="w-full h-full object-contain p-1" /> : <Building2 size={22} className="text-gray-400" />}
@@ -233,7 +233,7 @@ function DeleteOrgModal({ org, onClose, onDeleted }) {
   return (
     <Modal help={MODAL_HELP.deleteOrganisationData} title="Delete organisation data" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="p-4 rounded-xl bg-red-50 border border-gray-200 text-sm text-red-900 space-y-2">
+        <div className="p-4 rounded-xl bg-red-50 text-sm text-red-900 space-y-2">
           <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle size={18} className="text-red-600 shrink-0" />
             <span>Permanent data deletion (NDPA 2023 &amp; Privacy Policy)</span>

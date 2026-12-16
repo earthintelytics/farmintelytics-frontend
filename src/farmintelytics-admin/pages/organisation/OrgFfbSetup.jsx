@@ -231,7 +231,7 @@ const OrgFfbSetup = ({ org }) => {
 
   return (
     <div className="space-y-5">
-      {err && <div className="p-3 rounded-xl bg-red-50 border border-gray-200 text-xs text-red-700">{err}</div>}
+      {err && <div className="p-3 rounded-xl bg-red-50 text-xs text-red-700">{err}</div>}
       {msg && <div className="p-3 rounded-xl bg-[#E8F2E5] border border-[#5AA041] text-xs text-[#034321] font-medium">{msg}</div>}
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">

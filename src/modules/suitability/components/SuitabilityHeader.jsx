@@ -34,7 +34,7 @@ export default function SuitabilityHeader({
             <h1 className="text-base font-bold tracking-tight text-gray-900 leading-tight flex flex-wrap items-center gap-2">
               {crop} Suitability Analysis
               {run?.variant && (
-                <span className="text-xs font-normal px-2 py-0.5 rounded-md bg-green-50 text-green-700 border border-gray-200">
+                <span className="text-xs font-normal px-2 py-0.5 rounded-md bg-green-50 text-green-700 ">
                   {run.variant}
                 </span>
               )}

@@ -162,7 +162,7 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
             </p>
 
             {error && (
-              <div className="mt-6 p-3.5 rounded-[10px] border border-gray-200 bg-red-50 text-sm text-red-800">
+              <div className="mt-6 p-3.5 rounded-[10px] bg-red-50 text-sm text-red-800">
                 {error}
               </div>
             )}

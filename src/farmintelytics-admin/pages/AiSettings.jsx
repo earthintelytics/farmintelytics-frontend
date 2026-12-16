@@ -67,7 +67,7 @@ const num = (v) => (v == null ? '—' : new Intl.NumberFormat().format(v));
 const iso = (d) => d.toISOString().slice(0, 10);
 
 function NotConnected() {
-  return <div className="flex gap-3 rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>The AI settings service is being connected. Until then the AI uses the keys set on the server, and usage is not recorded here.</div></div>;
+  return <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>The AI settings service is being connected. Until then the AI uses the keys set on the server, and usage is not recorded here.</div></div>;
 }
 
 function ProvidersTab({ settings, setSettings, connected }) {
@@ -122,7 +122,7 @@ function ProvidersTab({ settings, setSettings, connected }) {
             <Card key={p.id} className="p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="text-sm font-semibold text-gray-900">{p.label}</div>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${s.configured ? 'bg-green-50 text-green-800 border-gray-200' : 'bg-white text-gray-600 border-gray-200'}`}>{s.configured ? `Key set ···${s.key_last4 || ''}` : 'No key'}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${s.configured ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-600'}`}>{s.configured ? `Key set ···${s.key_last4 || ''}` : 'No key'}</span>
               </div>
               <label className="block space-y-1.5"><span className="text-xs font-semibold text-gray-700">{s.configured ? 'Replace key' : 'API key'}</span>
                 <SecretInput className={inputCls} value={keys[p.id] || ''} onChange={e => { setKeys(k => ({ ...k, [p.id]: e.target.value })); setDirty(d => ({ ...d, [p.id]: Boolean(e.target.value) || d[p.id] })); }} placeholder={p.hint} />

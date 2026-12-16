@@ -51,7 +51,7 @@ function Outbox({ refresh }) {
       </div>
       {note && <p className={`text-sm ${main}`}>{note}</p>}
       {refused.map((i) => (
-        <div key={i.uuid} className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-red-50 px-4 py-3 text-sm">
+        <div key={i.uuid} className="flex items-start justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm">
           <span><span className="font-semibold text-red-800">Not sent: {i.label}</span><span className="block text-red-700">{i.error}</span></span>
           <button type="button" aria-label="Remove" className="text-red-700" onClick={() => drop(i.uuid).then(load)}><Trash2 size={16} /></button>
         </div>

@@ -98,7 +98,7 @@ const PublicFormPage = () => {
       </div>
       <FormRenderer fields={form.fields} answers={answers} onChange={setAnswers} errors={errors} />
       {consentBox}
-      {sendError && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{sendError}</p>}
+      {sendError && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{sendError}</p>}
       <button onClick={() => send()} disabled={sending} className="w-full py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 disabled:opacity-50">{sending ? 'Sending…' : 'Send answers'}</button>
       <p className="text-xs text-gray-500 text-center">Sent with FarmIntelytics</p>
     </>,

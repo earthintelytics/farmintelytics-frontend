@@ -10,7 +10,7 @@ const KpiCards = ({ serviceId, cropType, ctx }) => {
         // Until the data has arrived a card shows Loading, never a result such as "0 of 0" or "not checked".
         const r = ctx.loading ? { missing: 'Loading…' } : def.compute(ctx);
         return (
-          <div key={id} className="bg-white p-6 rounded-2xl border border-gray-200">
+          <div key={id} className="bg-gray-50 p-6 rounded-lg">
             <p className="text-sm font-medium text-gray-600">{label || def.label}</p>
             {r.missing ? (
               <>

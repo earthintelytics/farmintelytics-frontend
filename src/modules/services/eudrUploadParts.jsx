@@ -237,7 +237,7 @@ const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'te
 function Readiness({ r }) {
   if (!r) return null;
   return (
-    <div className={`rounded-xl border px-4 py-3 ${r.ready ? 'border-gray-200 bg-green-50/60' : 'border-gray-200 bg-white'}`}>
+    <div className={`rounded-xl px-4 py-3 ${r.ready ? ' bg-green-50/60' : ' bg-gray-100'}`}>
       <p className={`text-sm font-semibold ${r.ready ? 'text-green-900' : 'text-gray-900'}`}>{r.summary}</p>
       <ul className="mt-2 space-y-1.5">
         {r.steps.map((st) => (

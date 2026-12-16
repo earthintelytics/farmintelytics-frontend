@@ -115,7 +115,7 @@ const OrgAlertEmails = ({ org }) => {
 
       {error && <Note tone="warning">{error}</Note>}
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+        <div className="flex items-center gap-2 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-900">
           <CheckCircle2 size={16} className="text-green-700 shrink-0" />
           <span>{success}</span>
         </div>

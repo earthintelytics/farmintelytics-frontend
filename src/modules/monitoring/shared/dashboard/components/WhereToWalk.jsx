@@ -77,8 +77,8 @@ export default function WhereToWalk({ data, error, onSelect, tenant, unitLabel =
                   </button>
                   {(s.getting_worse || s.standing_water) && (
                     <div className="flex flex-wrap gap-1.5">
-                      {s.getting_worse && <span className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-0.5 text-xs text-[var(--status-critical)]"><TrendingDown size={12} />Getting worse</span>}
-                      {s.standing_water && <span className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-0.5 text-xs text-[var(--status-info)]"><Waves size={12} />Standing water</span>}
+                      {s.getting_worse && <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs text-[var(--status-critical)]"><TrendingDown size={12} />Getting worse</span>}
+                      {s.standing_water && <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs text-[var(--status-info)]"><Waves size={12} />Standing water</span>}
                     </div>
                   )}
                   {first && (

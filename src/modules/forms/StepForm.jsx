@@ -162,7 +162,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           </section>
         ))}
         {footer}
-        {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
+        {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
         <div className="sticky bottom-0 z-10 flex gap-3 border-t border-gray-100 bg-white py-3">
           <button type="button" onClick={back} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-3.5 text-sm font-semibold text-gray-800"><ArrowLeft size={17} />Back</button>
           <button type="button" onClick={() => onSubmit(answers)} disabled={submitting} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-800 disabled:opacity-50">
@@ -203,7 +203,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           return (
             <div key={f.id} className="space-y-3">
               {sub && sub !== page.items[i - 1]?.sub && <div className="pt-2"><SubHeading label={sub.label} /></div>}
-              <div className={`rounded-2xl border bg-white p-4 sm:p-5 transition-colors ${done ? 'border-gray-200' : 'border-gray-200'}`}>
+              <div className={`rounded-2xl bg-white p-4 sm:p-5 transition-colors ${done ? '' : ''}`}>
                 <div className={cols}>
                   <div className="flex min-w-0 gap-3">
                     <span className={`mt-0.5 w-6 shrink-0 text-right text-sm font-semibold tabular-nums ${done ? 'text-green-700' : 'text-gray-400'}`} aria-hidden="true">
@@ -217,7 +217,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
                   <div className={`mt-3 ${wide ? 'md:mt-0' : ''} ${wide ? '' : 'pl-9'}`}>
                     <Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} />
                     {doc && (
-                      <div className="mt-3 space-y-2 rounded-xl border border-gray-200 bg-green-50/60 p-3">
+                      <div className="mt-3 space-y-2 rounded-xl bg-green-50/60 p-3">
                         <p className="text-xs font-bold uppercase tracking-wide text-green-900">Proof</p>
                         <p className="text-sm font-semibold text-gray-900">{doc.label}</p>
                         {doc.help && <p className="text-xs text-gray-600">{doc.help}</p>}

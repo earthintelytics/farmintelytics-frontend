@@ -30,7 +30,7 @@ function ConfirmDialog({ request, onAnswer }) {
       <div role="alertdialog" aria-modal="true" aria-labelledby="fi-confirm-text"
         className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3">
-          <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border ${request.typed ? 'bg-red-50 border-gray-200 text-[var(--status-critical)]' : 'bg-gray-50 border-gray-200 text-[var(--status-warning)]'}`}>
+          <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${request.typed ? 'bg-red-50 text-[var(--status-critical)]' : 'bg-gray-50 text-[var(--status-warning)]'}`}>
             <AlertTriangle size={18} aria-hidden="true" />
           </span>
           <p id="fi-confirm-text" className="pt-1.5 text-sm font-semibold text-gray-900 leading-relaxed whitespace-pre-line">{request.message}</p>

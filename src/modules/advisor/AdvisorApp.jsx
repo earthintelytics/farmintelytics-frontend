@@ -250,7 +250,7 @@ function ReportsTab({ onAsk }) {
             <div className="flex flex-wrap gap-2">
               {types.map((t) => (
                 <button key={t.id} type="button" onClick={() => setForm((f) => ({ ...f, type: t.id }))}
-                  className={`px-3 py-1.5 rounded-md text-sm border ${form.type === t.id ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>{t.label}</button>
+                  className={`px-3 py-1.5 rounded-md text-sm ${form.type === t.id ? 'border-green-700 bg-green-50 text-green-900' : ' text-gray-700'}`}>{t.label}</button>
               ))}
             </div>
           </div>
@@ -302,13 +302,13 @@ function ReportsTab({ onAsk }) {
         </section>
 
         {made && (
-          <section className="rounded-2xl border border-gray-200 bg-green-50 p-4 space-y-2">
+          <section className="rounded-2xl bg-green-50 p-4 space-y-2">
             <p className="text-sm font-semibold text-green-900">{made.title || 'Report ready'}</p>
             {summaryText(made) && <p className="text-sm text-green-900/80">{summaryText(made)}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" onClick={() => downloadPdf(made.report_id, made.title).catch((e) => setMsg(e.message))}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm font-medium"><Download size={15} />PDF</button>
-              <button type="button" onClick={() => ask(made)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm font-medium"><MessageSquare size={15} />Ask the advisor about this report</button>
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gray-100 text-sm font-medium"><Download size={15} />PDF</button>
+              <button type="button" onClick={() => ask(made)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gray-100 text-sm font-medium"><MessageSquare size={15} />Ask the advisor about this report</button>
             </div>
           </section>
         )}

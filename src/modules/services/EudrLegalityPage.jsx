@@ -91,7 +91,7 @@ function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, inde
         <h3 className="text-xl font-bold text-gray-900 leading-snug">{q.text}</h3>
         {q.help && <p className="text-sm text-gray-600">{q.help}</p>}
         {cur.review?.state === 'rejected' ? (
-          <p className="rounded-xl border border-gray-200 bg-red-50 px-4 py-3 text-sm text-red-800"><b>Rejected by {cur.review.by}:</b> {cur.review.note} Change the answer or add the missing document; it goes back to the reviewer.</p>
+          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800"><b>Rejected by {cur.review.by}:</b> {cur.review.note} Change the answer or add the missing document; it goes back to the reviewer.</p>
         ) : q.why && q.outcome && q.outcome !== 'pass' && <p className="text-sm text-gray-700">{q.why}</p>}
       </div>
       {err && <ErrorNote message={err} />}

@@ -129,7 +129,7 @@ export default function Activity() {
     >
       {error && <ErrorBanner error={error} onDismiss={() => setError('')} />}
       {successMsg && (
-        <div className="p-4 bg-green-50 border border-gray-200 rounded-xl text-sm text-green-800 font-medium">
+        <div className="p-4 bg-green-50 rounded-xl text-sm text-green-800 font-medium">
           {successMsg}
         </div>
       )}

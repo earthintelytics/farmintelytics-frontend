@@ -6,7 +6,7 @@ const noLegend = { ...CHART_DEFAULTS, plugins: { ...CHART_DEFAULTS.plugins, lege
 const CLASS_COLOUR = { best: '#3F8432', middle: '#D97706', worst: '#DC2626' };
 
 const ChartCard = ({ title, text, badge, empty, children }) => (
-  <div className="bg-white p-6 rounded-2xl border border-gray-200 space-y-3">
+  <div className="bg-gray-50 p-6 rounded-lg space-y-3">
     <div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-semibold text-gray-900">{title}</h3>
@@ -22,7 +22,7 @@ const ChartCard = ({ title, text, badge, empty, children }) => (
 
 // A chart with a table under it (the table sets the card's height).
 const DataCard = ({ title, text, badge, empty, chartHeight = 220, chart, children, wide }) => (
-  <div className={`bg-white p-6 rounded-2xl border border-gray-200 space-y-4 ${wide ? 'xl:col-span-2' : ''}`}>
+  <div className={`bg-gray-50 p-6 rounded-lg space-y-4 ${wide ? 'xl:col-span-2' : ''}`}>
     <div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-semibold text-gray-900">{title}</h3>

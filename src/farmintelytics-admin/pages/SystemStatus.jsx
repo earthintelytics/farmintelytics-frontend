@@ -181,7 +181,7 @@ export default function SystemStatus() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-gray-200 text-sm text-red-700 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-red-50 text-sm text-red-700 flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="text-xs font-semibold underline">Dismiss</button>
         </div>

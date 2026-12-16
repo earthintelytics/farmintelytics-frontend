@@ -57,7 +57,7 @@ const RegisterPage = ({ register, plots }) => {
           <button onClick={exportCsv} disabled={!rows.length} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"><Download size={15} />Export</button>
         </div>
       </div>
-      {register.note && <div className="rounded-2xl border border-gray-200 bg-sky-50/60 px-5 py-4 text-sm text-sky-900">{register.note}</div>}
+      {register.note && <div className="rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900">{register.note}</div>}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
         {rows.length === 0 ? (
           <div className="p-10 text-center text-sm text-gray-600">No registered plots yet. Plots appear here once their boundaries are uploaded at onboarding.</div>

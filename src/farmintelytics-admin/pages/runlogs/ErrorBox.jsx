@@ -13,13 +13,13 @@ const ErrorBox = ({ error, compact = false }) => {
     copyText(e.full).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {});
   };
   const copyBtn = (
-    <button type="button" onClick={copy} className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 bg-white text-xs font-semibold text-red-700">
+    <button type="button" onClick={copy} className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 text-xs font-semibold text-red-700">
       {copied ? <><Check size={12} />Copied</> : <><Copy size={12} />Copy</>}
     </button>
   );
   if (compact) {
     return (
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 bg-red-50 text-xs text-red-800 max-w-full">
+      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 text-xs text-red-800 max-w-full">
         <AlertTriangle size={13} className="shrink-0" />
         <span className="truncate font-mono flex-1">{e.title}</span>
         {copyBtn}
@@ -27,7 +27,7 @@ const ErrorBox = ({ error, compact = false }) => {
     );
   }
   return (
-    <div className="rounded-xl border border-gray-200 overflow-hidden">
+    <div className="rounded-xl overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-red-50 border-b border-gray-200">
         <span className="flex items-center gap-2 text-sm font-semibold text-red-800"><AlertTriangle size={15} />{e.title}</span>
         {copyBtn}

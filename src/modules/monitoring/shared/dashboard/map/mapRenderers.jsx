@@ -126,12 +126,12 @@ export function renderLegendCard(ctx, entry) {
           else { setSelectedIndex(entry.key); setShowRasterLayer(true); }
         };
         return (
-          <div key={entry.key} className={`border rounded-xl p-3.5 bg-white space-y-2.5 ${isOnMap ? 'border-gray-200 ring-1 ring-gray-200' : 'border-gray-100'} ${!entry.hasData ? 'opacity-60' : ''}`}>
+          <div key={entry.key} className={`rounded-xl p-3.5 bg-white space-y-2.5 ${isOnMap ? ' ' : 'border-gray-100'} ${!entry.hasData ? 'opacity-60' : ''}`}>
             <div className="flex items-center justify-between">
               <div onClick={() => toggleLegendKey(entry.key)} style={{ cursor: 'pointer' }}>
                 <div className="text-xs font-bold text-gray-700 leading-tight flex items-center gap-1.5">
                   {entry.title} {renderInfoTooltip(entry.tooltip)}
-                  {isOnMap && <span className="text-[11px] font-bold text-green-700 bg-green-50 border border-gray-200 rounded-md px-1.5 py-0.5">On map</span>}
+                  {isOnMap && <span className="text-[11px] font-bold text-green-700 bg-green-50 rounded-md px-1.5 py-0.5">On map</span>}
                 </div>
                 <span className="text-[11px] text-gray-600">
                   <button type="button" onClick={(ev) => { ev.stopPropagation(); openGlossary(entry.key); }} className="underline decoration-dotted hover:text-green-700">What is this?</button>{!entry.hasData && <span className="text-gray-500"> · no clear view yet</span>}
@@ -206,7 +206,7 @@ export function renderLegendCards(ctx, groupFilter = null) {
               >
                 {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />} {name}
                 <span className="font-semibold normal-case tracking-normal text-gray-500">({entries.length})</span>
-                {onMapCount > 0 && <span className="text-[11px] font-bold text-green-700 bg-green-50 border border-gray-200 rounded-md px-1.5 py-0.5">On map</span>}
+                {onMapCount > 0 && <span className="text-[11px] font-bold text-green-700 bg-green-50 rounded-md px-1.5 py-0.5">On map</span>}
               </div>
               {isOpen && <div className="space-y-3">{entries.map(entry => renderLegendCard(entry))}</div>}
             </div>

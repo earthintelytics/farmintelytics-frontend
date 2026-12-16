@@ -78,7 +78,7 @@ const AddEstateForm = ({ org, farms, onClose, onSaved }) => {
   return (
     <Modal help={MODAL_HELP.addEstate} title="Add an estate" text={org.display_name} onClose={busy ? undefined : onClose}
       footer={warnings ? <Button onClick={() => onSaved()}>Done</Button> : <><Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={save} disabled={busy || !name.trim() || !startDate || Boolean(fileError)}>{busy ? `Adding (${progress.pct}%)…` : 'Add estate'}</Button></>}>
-      {error && <p className="text-sm text-red-800 bg-red-50 border border-gray-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
       {warnings && <><p className="text-sm text-gray-700">{progress?.text}</p><DataWarnings warnings={warnings} /></>}
       <Field label="Estate name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} placeholder="e.g. North estate" /></Field>
       <Field label="Monitoring start date" hint="Date monitoring begins (earliest 23 June 2015). The first run covers up to 12 months before today from this date.">

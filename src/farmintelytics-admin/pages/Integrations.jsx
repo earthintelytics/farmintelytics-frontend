@@ -234,7 +234,7 @@ export default function Integrations() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-gray-200 flex items-start gap-3 text-sm text-red-800">
+        <div className="p-4 rounded-xl bg-red-50 flex items-start gap-3 text-sm text-red-800">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
           <div className="flex-1">
             <p className="font-medium">Failed to load integration settings</p>

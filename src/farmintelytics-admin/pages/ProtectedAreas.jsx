@@ -169,13 +169,13 @@ export default function ProtectedAreas() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-gray-200 text-sm text-red-800">
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 text-sm text-red-800">
           <AlertCircle size={18} className="shrink-0 text-red-600" /><p className="flex-1">{error}</p>
           <button type="button" aria-label="Close" onClick={() => setError('')} className="text-red-500 hover:text-red-700"><X size={16} /></button>
         </div>
       )}
       {successMsg && (
-        <div className="flex items-center gap-3 p-4 rounded-xl bg-green-50 border border-gray-200 text-sm text-green-800">
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-green-50 text-sm text-green-800">
           <Check size={18} className="shrink-0 text-green-600" /><p className="flex-1">{successMsg}</p>
           <button type="button" aria-label="Close" onClick={() => setSuccessMsg('')} className="text-green-500 hover:text-green-700"><X size={16} /></button>
         </div>

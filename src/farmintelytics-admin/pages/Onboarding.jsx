@@ -830,7 +830,7 @@ const Onboarding = () => {
           <div className="space-y-6">
             <Card>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700"><Check size={22} strokeWidth={2.5} /></div>
+                <div className="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center text-green-700"><Check size={22} strokeWidth={2.5} /></div>
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">{done.org?.display_name || company.company_name} is set up</h2>
                   <p className="text-sm text-gray-500">Dashboards fill with real data after the first monitoring run.</p>
@@ -855,7 +855,7 @@ const Onboarding = () => {
                     <p className="text-sm text-gray-500 mt-1">Start it now instead of waiting for the schedule. Follow it on Pipeline runs; the client's maps and figures fill in when it finishes.</p>
                   </div>
                   {Object.keys(firstRun).length
-                    ? <Link to="/admin/runs" className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-sky-800 bg-sky-50 border border-gray-200">Started · view progress</Link>
+                    ? <Link to="/admin/runs" className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-sky-800 bg-sky-50 ">Started · view progress</Link>
                     : <Primary onClick={startFirstRuns} disabled={busy}>{busy ? 'Starting…' : 'Run now'}</Primary>}
                 </div>
               </Card>

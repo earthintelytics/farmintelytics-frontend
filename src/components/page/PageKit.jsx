@@ -28,7 +28,7 @@ export const PageHeader = ({ title, text, actions }) => (
 );
 
 export const Card = ({ children, className = '' }) => (
-  <div className={`bg-white rounded-2xl border border-gray-200 ${className}`}>{children}</div>
+  <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>
 );
 
 /** Shown when the backend endpoint for a page does not exist yet. */
@@ -61,7 +61,7 @@ export const ErrorNote = ({ message, onRetry }) => {
     return (
       <div className="flex items-center justify-between gap-4 rounded-lg bg-gray-50 px-5 py-3 text-sm text-gray-700">
         <span className="min-w-0 break-words"><span className="font-semibold text-amber-800">{titleFor(message)}.</span> {message}</span>
-        {onRetry && <button type="button" onClick={onRetry} className="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium">Try again</button>}
+        {onRetry && <button type="button" onClick={onRetry} className="shrink-0 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-medium hover:bg-gray-200">Try again</button>}
       </div>
     );
   }
@@ -77,7 +77,7 @@ export const ErrorNote = ({ message, onRetry }) => {
         </div>
         <div className="mt-6 flex justify-end gap-2">
           {onRetry && <button type="button" onClick={onRetry} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
-          <button type="button" onClick={() => setClosed(message)} className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800">Close</button>
+          <button type="button" onClick={() => setClosed(message)} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
         </div>
       </div>
     </div>,
@@ -86,7 +86,7 @@ export const ErrorNote = ({ message, onRetry }) => {
 };
 
 export const EmptyState = ({ title, text, action }) => (
-  <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+  <div className="rounded-lg bg-gray-50 px-6 py-12 text-center">
     <p className="font-semibold text-gray-900">{title}</p>
     {text && <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">{text}</p>}
     {action && <div className="mt-5">{action}</div>}
@@ -109,7 +109,7 @@ export const PrimaryButton = ({ children, className = '', ...props }) => (
 );
 
 export const SecondaryButton = ({ children, className = '', ...props }) => (
-  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
+  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
 );
 
 export const Field = ({ label, hint, error, required = false, children }) => (

@@ -67,7 +67,7 @@ export function Field({ label, hint, error, help, children, className = '' }) {
           </button>
         )}
       </span>
-      {help && open && <span className="block rounded-lg border border-gray-200 bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-950">{help}</span>}
+      {help && open && <span className="block rounded-lg bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-950">{help}</span>}
       {children}
       {error ? <span className="block text-xs text-red-700">{error}</span> : hint ? <span className="block text-xs text-gray-500">{hint}</span> : null}
     </label>
@@ -121,7 +121,7 @@ export const Td = ({ className = '', children, ...props }) => <td {...props} cla
 export const Empty = ({ children }) => <div className="text-center py-14 bg-white border border-dashed border-gray-300 rounded-2xl text-sm text-gray-600 px-6">{children}</div>;
 export const Loading = ({ children = 'Loading…' }) => <div className="text-center py-16 text-sm text-gray-500">{children}</div>;
 export const Note = ({ tone = 'info', children }) => (
-  <div className={`rounded-xl border px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 border-gray-200 text-sky-900' : tone === 'warning' ? 'bg-gray-50 border-gray-200 text-amber-900' : 'bg-green-50 border-gray-200 text-green-900'}`}>{children}</div>
+  <div className={`rounded-xl px-4 py-3 text-sm ${tone === 'info' ? 'bg-sky-50 text-sky-900' : tone === 'warning' ? 'bg-gray-50 text-amber-900' : 'bg-green-50 text-green-900'}`}>{children}</div>
 );
 
 export const Modal = ({ title, text, onClose, footer, children, size = 'md', help }) => {

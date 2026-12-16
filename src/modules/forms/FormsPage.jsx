@@ -70,8 +70,8 @@ const FormsPage = ({ onOpenAnswers }) => {
               <h3 className="font-display text-lg font-semibold text-gray-900">{f.title}</h3>
               {f.description && <p className="text-sm text-gray-500 mt-1 line-clamp-2">{f.description}</p>}
             </div>
-            {f.purpose === 'legality' && <span className="w-fit text-xs font-medium px-2 py-0.5 rounded-md border bg-green-50 text-[var(--brand-primary-dark)] border-gray-200">EUDR legality · per parcel</span>}
-            {f.purpose === 'registration' && <span className="w-fit text-xs font-medium px-2 py-0.5 rounded-md border bg-green-50 text-[var(--brand-primary-dark)] border-gray-200">Registers members</span>}
+            {f.purpose === 'legality' && <span className="w-fit text-xs font-medium px-2 py-0.5 rounded-md bg-green-50 text-[var(--brand-primary-dark)]">EUDR legality · per parcel</span>}
+            {f.purpose === 'registration' && <span className="w-fit text-xs font-medium px-2 py-0.5 rounded-md bg-green-50 text-[var(--brand-primary-dark)]">Registers members</span>}
             <p className="text-xs text-gray-500">{(f.fields || []).length} fields · {f.submissions_count ?? 0} answers{f.updated_at ? ` · changed ${new Date(f.updated_at).toLocaleDateString()}` : ''}</p>
             <div className="flex gap-2 mt-auto">
               <SecondaryButton onClick={() => { setEditing(f); setTab('design'); }}>Edit</SecondaryButton>

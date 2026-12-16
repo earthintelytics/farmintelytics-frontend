@@ -254,7 +254,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
         <div className="fixed inset-0 z-[1100] bg-gray-900/40 flex items-center justify-center p-4" onClick={() => setDeleteModal(false)}>
           <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-gray-200 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-50 border border-gray-200 flex items-center justify-center text-red-600 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600 shrink-0">
                 <AlertTriangle size={20} />
               </div>
               <div className="min-w-0">
@@ -284,7 +284,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
                 type="button"
                 disabled={deleting}
                 onClick={() => handleDelete(true)}
-                className="w-full text-left p-3.5 rounded-xl border border-gray-200 bg-red-50/50 hover:bg-red-50 hover:border-gray-200 transition-colors"
+                className="w-full text-left p-3.5 rounded-xl bg-red-50/50 hover:bg-red-50 hover: transition-colors"
               >
                 <p className="text-sm font-semibold text-red-900">Permanently delete member &amp; land records</p>
                 <p className="text-xs text-red-700 mt-1">

@@ -230,7 +230,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-9 h-9 rounded-xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700">
+            <span className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-700">
               <BrainCircuit size={20} />
             </span>
             <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Reports</h2>
@@ -442,7 +442,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       {/* RIGHT: results */}
       <section className="min-w-0 space-y-8">
       {errorMsg && (
-        <div role="alert" className="p-4 rounded-xl border border-gray-200 bg-red-50 text-sm text-red-800 flex items-center justify-between gap-3">
+        <div role="alert" className="p-4 rounded-xl bg-red-50 text-sm text-red-800 flex items-center justify-between gap-3">
           <span>{errorMsg}</span>
           <button type="button" onClick={() => setErrorMsg('')} className="font-semibold text-red-900 shrink-0">Close</button>
         </div>
@@ -458,7 +458,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
                     <div className="font-semibold text-sm text-gray-900">{h.title || `${typesList.find(x => x.id === h.type)?.label || 'Report'}: ${h.where}`}</div>
                     <div className="text-xs text-gray-500">{fmtDate(h.period?.from)} – {fmtDate(h.period?.to)} · created {h.created ? new Date(h.created).toLocaleString() : 'recently'}</div>
                   </div>
-                  <button onClick={() => { setReport(h); setHistoryTab(false); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 text-green-800 border border-gray-200 hover:bg-green-100">Open <ChevronRight size={14} /></button>
+                  <button onClick={() => { setReport(h); setHistoryTab(false); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 text-green-800 hover:bg-green-100">Open <ChevronRight size={14} /></button>
                 </div>
               ))}
             </div>
@@ -517,7 +517,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       {!report && !historyTab && (
         <Card className="p-10 no-print">
           <div className="max-w-xl mx-auto text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-green-50 border border-gray-200 flex items-center justify-center text-green-700"><FileText size={22} /></div>
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-green-50 flex items-center justify-center text-green-700"><FileText size={22} /></div>
             <h3 className="text-lg font-semibold text-gray-900">Your report will appear here</h3>
             <p className="text-sm text-gray-500">Pick the report, the area and the period on the left, then press Create report. It reads top to bottom:</p>
           </div>

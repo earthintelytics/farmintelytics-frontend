@@ -212,7 +212,7 @@ button:active {
 /* The one table: spending, registers, admin lists and comparison tables. White, a soft green head, thin rules,
    numbers aligned in the figures font. In the components layer, so a utility class on a cell still wins. */
 @layer components {
-  .fi-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E5E7EB; border-radius: 0.75rem; }
+  .fi-table-wrap { overflow-x: auto; background: #fff; border-radius: 0.5rem; }   /* no outline: rows have their dividers */
   .fi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
   .fi-table thead th { background: #F5FAF3; color: #374151; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.25rem;
     border-bottom: 1px solid #E3EFDF; white-space: nowrap; }

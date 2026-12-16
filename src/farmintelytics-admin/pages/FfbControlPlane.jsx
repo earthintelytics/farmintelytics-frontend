@@ -169,8 +169,8 @@ export default function FfbControlPlane() {
         </div>
       </div>
 
-      {err && <div className="p-3 rounded-xl bg-red-50 border border-gray-200 text-xs text-red-700">{err}</div>}
-      {msg && <div className="p-3 rounded-xl bg-green-50 border border-gray-200 text-xs text-green-800">{msg}</div>}
+      {err && <div className="p-3 rounded-xl bg-red-50 text-xs text-red-700">{err}</div>}
+      {msg && <div className="p-3 rounded-xl bg-green-50 text-xs text-green-800">{msg}</div>}
 
       {tab === 'orgs' && (
         <div className="bg-white rounded-2xl border border-gray-200 overflow-x-auto">
