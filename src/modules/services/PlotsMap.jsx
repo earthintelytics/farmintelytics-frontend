@@ -87,6 +87,7 @@ function Facts({ p }) {
     ['Land use 2020, now', [p.land_2020, p.land_now].filter(Boolean).join(', ')],
     ['Natural land turned to farm', p.converted_natural_ha != null ? `${num(p.converted_natural_ha, 2)} ha` : ''],
     ['In a protected area', p.protected_overlap ? 'Yes' : 'No'],
+    ['Built up', p.built_up_pct != null ? `${num(p.built_up_pct)}% of the plot` : ''],
   ].filter(([, v]) => v);
   return (
     <div className="space-y-3">
