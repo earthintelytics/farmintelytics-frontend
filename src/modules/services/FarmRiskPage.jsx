@@ -8,11 +8,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowLeft, Download, FileJson, FileText, FileUp } from 'lucide-react';
+import { ArrowLeft, FileJson, FileText, FileUp } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
-import { download } from './eudrUpload';
+import { PdfViewer } from './eudrUploadParts';
 
 const B = '/farm-risk/checks';
 const LEVEL = { low: ['Low risk', '#3F8432'], medium: ['Some risk', '#B45309'], high: ['High risk', '#B91C1C'] };
@@ -130,6 +130,7 @@ function CheckView({ id, onBack }) {
   const [chk, setChk] = useState(null);
   const [err, setErr] = useState('');
   const [farm, setFarm] = useState(null);
+  const [viewing, setViewing] = useState(null);   // the PDF, read on the page
   const load = useCallback(() => serviceCall(`${B}/${id}`).then(setChk).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!chk || !live(chk.status)) return undefined; const t = setInterval(load, 10000); return () => clearInterval(t); }, [chk, load]);
@@ -155,7 +156,7 @@ function CheckView({ id, onBack }) {
           </div>
           {chk.status === 'done' && (
             <div className="flex flex-wrap gap-2">
-              <PrimaryButton onClick={() => download(`${B}/${chk.id}/report.pdf`, `farm-risk-${chk.reference || chk.id}.pdf`)}><FileText size={16} />Report (PDF)</PrimaryButton>
+              <PrimaryButton onClick={() => setViewing({ path: `${B}/${chk.id}/report.pdf`, name: `farm-risk-${chk.reference || chk.id}.pdf`, title: `${chk.reference || 'Farm check'}: report` })}><FileText size={16} />Report (PDF)</PrimaryButton>
               <SecondaryButton onClick={json}><FileJson size={16} />Data (JSON)</SecondaryButton>
             </div>
           )}
@@ -191,6 +192,7 @@ function CheckView({ id, onBack }) {
           </table>
         </Card>
       )}
+      {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
   );
 }
@@ -243,6 +245,7 @@ export default function FarmRiskPage() {
   const [err, setErr] = useState('');
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [viewing, setViewing] = useState(null);   // the PDF, read on the page
   const load = useCallback(() => serviceCall(B).then((d) => setItems(d.items || [])).catch((e) => setErr(e.message)), []);
   useEffect(() => { load(); }, [load]);
   const anyLive = useMemo(() => (items || []).some((c) => live(c.status)), [items]);
@@ -268,13 +271,14 @@ export default function FarmRiskPage() {
                 <p className="text-sm text-gray-500">{when(c.created_at)} · {c.plots?.valid || 0} farms · {live(c.status) ? 'Being checked' : c.status === 'failed' ? 'Could not be done' : `${c.summary?.by_risk?.high || 0} high, ${c.summary?.by_risk?.medium || 0} some risk`}</p>
               </div>
               <div className="flex gap-2">
-                {c.status === 'done' && <SecondaryButton onClick={() => download(`${B}/${c.id}/report.pdf`, `farm-risk-${c.reference || c.id}.pdf`)}><Download size={15} />PDF</SecondaryButton>}
+                {c.status === 'done' && <SecondaryButton onClick={() => setViewing({ path: `${B}/${c.id}/report.pdf`, name: `farm-risk-${c.reference || c.id}.pdf`, title: `${c.reference || 'Farm check'}: report` })}><FileText size={15} />PDF</SecondaryButton>}
                 <SecondaryButton onClick={() => setOpen(c.id)}>Details</SecondaryButton>
               </div>
             </div>
           ))}
         </Card>
       )}
+      {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
   );
 }
