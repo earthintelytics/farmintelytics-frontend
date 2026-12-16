@@ -1,4 +1,4 @@
-import { Line, Bar } from 'react-chartjs-2';
+import { Line, Bar, Doughnut } from 'react-chartjs-2';
 import { CHART_DEFAULTS } from '../constants/chartConfig';
 import { SERIES } from './chartCatalog';
 
@@ -67,6 +67,29 @@ const HISTORY_COLOUR = {
   'Built-up': '#C31400', 'Bare land': '#BDBDBD', Water: '#0046C8', 'Snow and ice': '#E5E7EB',
 };
 const EUDR = [['pass', 'No deforestation', '#3F8432'], ['review', 'To review', '#D97706'], ['fail', 'Deforestation found', '#DC2626'], ['not_checked', 'Not checked', '#9CA3AF']];
+
+// The EUDR breakdown: how many plots in each result (pie) and how many hectares (bars), side by side.
+const EudrBreakdown = ({ counts, areas }) => {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  const labels = EUDR.map(([, l]) => l);
+  const colours = EUDR.map(([, , col]) => col);
+  const legend = { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } };
+  return (
+    <div className="grid h-full grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="relative min-h-[220px]">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Plots by result</p>
+        <Doughnut data={{ labels, datasets: [{ data: counts, backgroundColor: colours, borderWidth: 0 }] }}
+          options={{ ...CHART_DEFAULTS, cutout: '58%', plugins: { ...CHART_DEFAULTS.plugins, legend, tooltip: { callbacks: { label: (t) => `${t.label}: ${t.formattedValue} (${Math.round((100 * t.raw) / total)}%)` } } } }} />
+      </div>
+      <div className="relative min-h-[220px]">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Hectares by result</p>
+        <Bar data={{ labels, datasets: [{ data: areas.map((v) => Math.round(v * 10) / 10), backgroundColor: colours, borderRadius: 4 }] }}
+          options={{ ...noLegend, plugins: { ...noLegend.plugins, tooltip: { callbacks: { label: (t) => `${t.formattedValue} ha` } } } }} />
+      </div>
+    </div>
+  );
+};
 
 const hBar = (labels, values, colours, unitText = '%') => ({
   data: { labels, datasets: [{ data: values, backgroundColor: colours, borderRadius: 4 }] },
@@ -248,8 +271,9 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
       const bar = hBar(EUDR.map(([, l]) => l), counts, EUDR.map(([, , col]) => col), ` ${unitLabel}`);
       return (
         <DataCard key={c.id} title={c.title || 'Deforestation check results'} empty={plots.length ? null : `No ${unitLabel} registered yet.`}
-          text={c.text || (c.compact ? 'The plots the satellite flagged or that overlap a protected area. Open EUDR checks for each group, its map and report.' : `How many ${unitLabel} passed, need a look or lost forest after 31 December 2020.`)}
-          chart={c.compact ? null : <Bar data={bar.data} options={bar.options} />}>
+          text={c.text || (c.compact ? 'How many plots passed, need a look or lost forest after 31 December 2020, in plots and in hectares; below, the plots that need a look. Open EUDR checks for each group, its map and report.' : `How many ${unitLabel} passed, need a look or lost forest after 31 December 2020.`)}
+          chartHeight={c.compact ? 240 : 220}
+          chart={c.compact ? <EudrBreakdown counts={counts} areas={EUDR.map(([s]) => plots.filter((p) => (p.eudrStatus || 'not_checked') === s).reduce((a, p) => a + (parseFloat(p.area) || 0), 0))} /> : <Bar data={bar.data} options={bar.options} />}>
           {flagged.length ? (
             <Table head={['Plot', 'Result', 'Forest lost', 'Year', 'Forest in 2020', 'Protected area']}
               rows={flagged.map((p, i) => [(p.name && p.name !== 'Unknown Plot' ? p.name : p.id) || `Plot ${i + 1}`, EUDR.find(([s]) => s === p.eudrStatus)?.[1] || 'Not checked', ha(p.eudrLossHa), p.eudrLossYear || '—', pct(p.eudrForest2020), p.eudrProtected ? 'Overlaps' : '—'])} />

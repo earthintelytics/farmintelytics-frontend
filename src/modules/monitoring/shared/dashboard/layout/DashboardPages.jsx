@@ -15,7 +15,6 @@ import { CheckPage, AdvicePage } from '../../../../services/ServicePages';
 import MembersPage from '../../../../smallholder/pages/MembersPage';
 import KpiCards from '../KpiCards';
 import AlertsPage from '../alerts/AlertsPage';
-import DataUsedNote from '../DataUsedNote';
 import LastUpdated from '../LastUpdated';
 import ParcelMapPage from '../pages/ParcelMapPage';
 import CropHealthMapPage from '../pages/CropHealthMapPage';
@@ -185,7 +184,6 @@ export function renderDashboardPages(ctx) {
                       primaryKey={kpiContext.primaryKey}
                       unitLabel={kpiContext.unitLabel}
                     />
-                    <DataUsedNote serviceId={service?.id} />
                   </div>
                 )}
 

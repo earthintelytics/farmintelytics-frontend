@@ -3,6 +3,9 @@
  * matching the Register / Check / Log pages: white cards, gray borders,
  * sentence case, status colours from tokens, no glows.
  */
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AlertTriangle } from 'lucide-react';
 import { useModalHelp } from './ModalHelp';
 
 
@@ -35,12 +38,43 @@ export const NotConnectedNote = ({ what }) => (
   </div>
 );
 
-export const ErrorNote = ({ message, onRetry }) => (
-  <div className="rounded-lg bg-red-50 px-5 py-4 text-sm text-red-800 flex items-center justify-between gap-4">
-    <span>{message}</span>
-    {onRetry && <button onClick={onRetry} className="px-3 py-1.5 rounded-md border border-gray-300 bg-white text-sm font-medium">Try again</button>}
-  </div>
-);
+/** A problem or caution opens as a dialog in the middle of the screen (owner, 16 Dec 2026), not a red bar that is easy to
+ *  miss: what happened, what to do, and Try again where it helps. Closing it hides it until the message changes. */
+const titleFor = (m) => {
+  const t = String(m || '').toLowerCase();
+  if (/balance|top up|top-up|wallet|insufficient|credit/.test(t)) return 'Your wallet needs a top up';
+  if (/not connected|network|failed to fetch|timed out|unavailable|try again later/.test(t)) return 'We could not reach the service';
+  if (/not set up|not switched on|permission|not allowed|forbidden/.test(t)) return 'This is not available to you yet';
+  return 'This could not be done';
+};
+export const ErrorNote = ({ message, onRetry }) => {
+  const [closed, setClosed] = useState('');
+  useEffect(() => {
+    if (!message || closed === message) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setClosed(message); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [message, closed]);
+  if (!message || closed === message) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 p-4" role="alertdialog" aria-modal="true" aria-label={titleFor(message)} onClick={() => setClosed(message)}>
+      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3">
+          <AlertTriangle size={22} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-display text-lg font-semibold text-gray-900">{titleFor(message)}</p>
+            <p className="mt-1.5 text-sm text-gray-700 break-words">{message}</p>
+          </div>
+        </div>
+        <div className="mt-6 flex justify-end gap-2">
+          {onRetry && <button type="button" onClick={() => { setClosed(message); onRetry(); }} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
+          <button type="button" onClick={() => setClosed(message)} className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800">Close</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
 
 export const EmptyState = ({ title, text, action }) => (
   <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">

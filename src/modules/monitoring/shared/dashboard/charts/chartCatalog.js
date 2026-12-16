@@ -49,7 +49,7 @@ export const CHART_CATALOG = {
   'forestry-intel': [greenness('Forest and vegetation cover now', 'Hectares of dense canopy and how they changed since the same weeks last year.'), landcover(), history(), t('ndvi', 'Forest canopy over time'), t('ndmi', 'Canopy dryness (fire risk)', 'Very dry canopy in the dry season means high fire risk.'), t('rvi', 'Canopy seen by radar', 'Clearing shows up here even when it is cloudy.'), classes('Compartments by condition')],
   'land-restoration': [greenness('Cover in the zones now', 'Restoration is working when hectares move into the greener classes year on year.'), landcover(), history(), t('ndvi', 'Greening of the zones', 'Should rise as planting takes hold; flat after a year means poor survival.'), t('ndmi'), classes('Zones by recovery'), weakest('Zones not recovering')],
   // The EUDR overview is the answer and what needs a look (owner, 16 Dec 2026): the cards above and the plots to review.
-  'eudr-check': [{ ...card('eudr', 'Plots that need a look'), compact: true }],
+  'eudr-check': [{ ...card('eudr', 'Where your plots stand'), compact: true }],
   advisor: [t('ndvi', 'Crop condition over time'), t('ndmi'), t('lst'), classes('Fields by condition')],
   'group-monitoring': [classes('Member farms by condition'), weakest('Farms to visit first', 'The weakest member farms today.'), t('ndvi', 'All member farms over time'), t('ndmi')],
   'carbon-groups': [greenness('Vegetation cover on member farms now'), t('ndvi', 'Tree cover on member farms'), classes('Member farms by tree cover')],
