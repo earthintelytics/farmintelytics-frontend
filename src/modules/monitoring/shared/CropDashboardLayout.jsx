@@ -131,6 +131,11 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
   // from any page; choosing a sidebar page returns to Monitor.
   const handleTopNavTabClick = (tabId) => {
     if (tabId !== 'monitor') setActiveSidebarItem('analytics');
+    // Back to Monitor from Tasks or the Assistant: a service without an overview (Farm credit & risk) opens its own first
+    // page again, not an empty overview.
+    else if (activeSidebarItem === 'analytics' && service?.sidebar?.length && !service.sidebar.some((s) => s.id === 'analytics')) {
+      setActiveSidebarItem(service.sidebar[0].id);
+    }
     setActiveTab(tabId);
   };
 

@@ -106,7 +106,7 @@ function TaskCard({ task, onOpen, onReport }) {
 }
 
 /* ── main page ────────────────────────────────────────────────────────────── */
-export default function TasksPage({ onNavigate }) {
+export default function TasksPage({ service, onNavigate }) {
   const [tasks, setTasks] = useState([]);
   const [active, setActive] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -118,7 +118,9 @@ export default function TasksPage({ onNavigate }) {
     if (!silent) setLoading(true);
     try {
       const r = await serviceCall('/tasks');
-      setTasks(r.data ?? []);
+      // Each service's own work (owner, 16 Dec 2026): farm checks on Farm credit & risk, the rest elsewhere.
+      const mine = (t) => (service === 'farm-risk' ? t.open?.page === 'farm-risk' : t.open?.page !== 'farm-risk');
+      setTasks((r.data ?? []).filter(mine));
       setActive(r.active ?? 0);
       setError('');
     } catch (e) {
@@ -126,7 +128,7 @@ export default function TasksPage({ onNavigate }) {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, []);
+  }, [service]);
 
   /* initial load + live poll every 4 s when any task is active */
   useEffect(() => {

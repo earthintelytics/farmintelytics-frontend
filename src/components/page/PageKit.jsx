@@ -55,7 +55,16 @@ export const ErrorNote = ({ message, onRetry }) => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [message, closed]);
-  if (!message || closed === message) return null;
+  if (!message) return null;
+  // Closed: a quiet line stays on the page, so a page that could not load is never left blank.
+  if (closed === message) {
+    return (
+      <div className="flex items-center justify-between gap-4 rounded-lg bg-gray-50 px-5 py-3 text-sm text-gray-700">
+        <span className="min-w-0 break-words"><span className="font-semibold text-amber-800">{titleFor(message)}.</span> {message}</span>
+        {onRetry && <button type="button" onClick={onRetry} className="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium">Try again</button>}
+      </div>
+    );
+  }
   return createPortal(
     <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 p-4" role="alertdialog" aria-modal="true" aria-label={titleFor(message)} onClick={() => setClosed(message)}>
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -67,7 +76,7 @@ export const ErrorNote = ({ message, onRetry }) => {
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
-          {onRetry && <button type="button" onClick={() => { setClosed(message); onRetry(); }} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
+          {onRetry && <button type="button" onClick={onRetry} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
           <button type="button" onClick={() => setClosed(message)} className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800">Close</button>
         </div>
       </div>

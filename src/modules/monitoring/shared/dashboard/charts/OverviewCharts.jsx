@@ -76,16 +76,21 @@ const EudrBreakdown = ({ counts, areas }) => {
   const colours = EUDR.map(([, , col]) => col);
   const legend = { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } };
   return (
-    <div className="grid h-full grid-cols-1 gap-6 sm:grid-cols-2">
-      <div className="relative min-h-[220px]">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Plots by result</p>
-        <Doughnut data={{ labels, datasets: [{ data: counts, backgroundColor: colours, borderWidth: 0 }] }}
-          options={{ ...CHART_DEFAULTS, cutout: '58%', plugins: { ...CHART_DEFAULTS.plugins, legend, tooltip: { callbacks: { label: (t) => `${t.label}: ${t.formattedValue} (${Math.round((100 * t.raw) / total)}%)` } } } }} />
+        <div className="relative h-[220px]">
+          {/* A pie has no axes: its own options, not the line and bar defaults (their x and y scales draw a grid over it). */}
+          <Doughnut data={{ labels, datasets: [{ data: counts, backgroundColor: colours, borderWidth: 0 }] }}
+            options={{ responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend, tooltip: { callbacks: { label: (t) => `${t.label}: ${t.formattedValue} (${Math.round((100 * t.raw) / total)}%)` } } } }} />
+        </div>
       </div>
-      <div className="relative min-h-[220px]">
+      <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Hectares by result</p>
-        <Bar data={{ labels, datasets: [{ data: areas.map((v) => Math.round(v * 10) / 10), backgroundColor: colours, borderRadius: 4 }] }}
-          options={{ ...noLegend, plugins: { ...noLegend.plugins, tooltip: { callbacks: { label: (t) => `${t.formattedValue} ha` } } } }} />
+        <div className="relative h-[220px]">
+          <Bar data={{ labels, datasets: [{ data: areas.map((v) => Math.round(v * 10) / 10), backgroundColor: colours, borderRadius: 4 }] }}
+            options={{ ...noLegend, plugins: { ...noLegend.plugins, tooltip: { callbacks: { label: (t) => `${t.formattedValue} ha` } } } }} />
+        </div>
       </div>
     </div>
   );
@@ -272,7 +277,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
       return (
         <DataCard key={c.id} title={c.title || 'Deforestation check results'} empty={plots.length ? null : `No ${unitLabel} registered yet.`}
           text={c.text || (c.compact ? 'How many plots passed, need a look or lost forest after 31 December 2020, in plots and in hectares; below, the plots that need a look. Open EUDR checks for each group, its map and report.' : `How many ${unitLabel} passed, need a look or lost forest after 31 December 2020.`)}
-          chartHeight={c.compact ? 240 : 220}
+          chartHeight={c.compact ? 'auto' : 220}
           chart={c.compact ? <EudrBreakdown counts={counts} areas={EUDR.map(([s]) => plots.filter((p) => (p.eudrStatus || 'not_checked') === s).reduce((a, p) => a + (parseFloat(p.area) || 0), 0))} /> : <Bar data={bar.data} options={bar.options} />}>
           {flagged.length ? (
             <Table head={['Plot', 'Result', 'Forest lost', 'Year', 'Forest in 2020', 'Protected area']}

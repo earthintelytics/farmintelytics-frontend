@@ -488,7 +488,7 @@ export function renderDashboardPages(ctx) {
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}
           {activeSidebarItem === 'eudr-help' && <EudrHelpPage />}
-          {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage onNavigate={(page) => handleSidebarClick(page)} />}
+          {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage service={service?.id} onNavigate={(page) => handleSidebarClick(page)} />}
 
           {activeSidebarItem === 'register' && service?.register && (
             <RegisterPage register={service.register} plots={plotsData} />
