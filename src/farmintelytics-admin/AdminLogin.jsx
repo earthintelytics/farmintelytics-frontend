@@ -67,10 +67,11 @@ const AdminLogin = ({ onSuccess = null, context = 'admin' }) => {
                 <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   id="admin-email"
-                  name="username"
+                  data-form-type="admin"
+                  name="admin_username"
                   type="email"
                   required
-                  autoComplete="username email"
+                  autoComplete="section-admin username"
                   placeholder="admin@farmintelytics.com"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
@@ -85,10 +86,10 @@ const AdminLogin = ({ onSuccess = null, context = 'admin' }) => {
                 <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   id="admin-password"
-                  name="password"
+                  name="admin_password"
                   type={showCode ? 'text' : 'password'}
                   required
-                  autoComplete="current-password"
+                  autoComplete="section-admin current-password"
                   placeholder="••••••••••••"
                   value={code}
                   onChange={e => setCode(e.target.value)}

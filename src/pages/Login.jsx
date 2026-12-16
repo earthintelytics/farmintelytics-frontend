@@ -174,10 +174,10 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
                   <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     id="login-email"
-                    name="username"
+                    name="member_username"
                     type="email"
                     required
-                    autoComplete="username email"
+                    autoComplete="section-member username"
                     placeholder="you@organisation.com"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
@@ -201,10 +201,10 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
                   <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     id="login-password"
-                    name="password"
+                    name="member_password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    autoComplete="current-password"
+                    autoComplete="section-member current-password"
                     placeholder="••••••••"
                     value={accessCode}
                     onChange={e => setAccessCode(e.target.value)}

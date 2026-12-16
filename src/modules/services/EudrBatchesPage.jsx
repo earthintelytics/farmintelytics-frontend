@@ -22,6 +22,12 @@ import { changedOnly, issuesText, withFiles } from './legalityFormSend';
 import { DEFO, LEGAL, word, naira, num } from './eudrWords';
 import { FarmersTab, Pager, PdfViewer, ReportIcons, TracesPanel } from './eudrUploadParts';
 import { B, download, live, slug } from './eudrUpload';
+
+/** A file's text as the server reads it: UTF-8 (with or without the Excel mark), else Windows' ANSI (an Excel "CSV"). */
+function decodeText(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf).replace(/^\uFEFF/, ''); }
+  catch { return new TextDecoder('windows-1252').decode(buf); }
+}
 import { Detail as GroundDetail } from './EudrReviewPage';
 import ScreeningReport from './ScreeningReport';
 import InfoTip from './InfoTip';
@@ -96,6 +102,32 @@ const legalFields = async () => {
 
 // ── Home ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** What is on offer and how it works, before anything is uploaded (owner's colleague, 16 Dec 2026): two checks that can be
+ *  chosen alone or together, and what a person does in each. */
+const CHECKS = [
+  ['Deforestation check', 'Was forest cleared after 31 December 2020?',
+    ['We read each plot against the EU 2020 forest map, tree loss since then, and protected areas.', 'You do nothing: it runs by satellite.', 'You get each plot\'s result and a map with the evidence, ready to attach to your compliance file.']],
+  ['Legality check', 'Was the produce grown legally?',
+    ['One form of questions: land rights, taxes, environment and workers, others\' rights, trade, with documents.', 'You answer it once for a farmer or an estate; its plots share the answers. You can skip it and answer later.', 'Your auditor reviews the documents and signs the final report.']],
+];
+function WhatYouCanDo() {
+  return (
+    <section className="space-y-4" aria-label="What you can do here">
+      <div className="grid gap-4 md:grid-cols-2">
+        {CHECKS.map(([title, ask, lines], i) => (
+          <div key={title} className="rounded-lg bg-gray-50 p-5">
+            <p className="font-display text-sm font-semibold text-gray-400">{String(i + 1).padStart(2, '0')}</p>
+            <p className="font-display text-lg font-semibold text-gray-900">{title}</p>
+            <p className="text-sm text-gray-600">{ask}</p>
+            <ul className="mt-3 space-y-1.5 text-sm text-gray-700">{lines.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-gray-600">Choose one or both for each upload. Every plot gets its own number, and every farmer, estate or state gets one report with a map, a result per check and an Excel workbook, so nothing needs analysing again.</p>
+    </section>
+  );
+}
+
 function Home({ onOpen }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
@@ -141,6 +173,7 @@ function Home({ onOpen }) {
         text="Upload your farms: one file or many, CSV or GeoJSON, from one farm to tens of thousands. We check the locations, then deforestation and legality, and each farm gets a verdict and a report."
         actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       {err && <ErrorNote message={err} />}
+      <WhatYouCanDo />
       {!rows ? <PageLoader /> : rows.length === 0 ? (
         <EmptyState title="No upload yet" text="Start an upload, add your files, and follow the steps." action={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       ) : (
@@ -255,7 +288,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
         const form = new FormData();
         form.append('file', f);
         if (/\.csv$/i.test(f.name)) {
-          const { headers } = parseCsv(await f.slice(0, 65536).text());
+          const { headers } = parseCsv(decodeText(await f.slice(0, 65536).arrayBuffer()));
           const same = (cur.files || []).find((x) => x.kind === 'csv' && JSON.stringify(x.headers) === JSON.stringify(headers));
           form.append('mapping', JSON.stringify(same ? same.mapping : suggestMapping(COLUMNS, headers)));
         }
@@ -782,8 +815,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
               </span>{' '}
               <span className="text-gray-600">{v ? (v.ready ? '' : v.summary) : (farm.ready ? '' : farm.why)}</span>
             </p>
-            <ReportIcons base={`${B}/${b.id}/farms/${farm.index}/report`} name={`eudr_verdict_${slug(farm.ref)}`} onError={setErr}
-              onMap={onMap && (() => onMap(`${B}/${b.id}/map?plot=${farm.index}`, `${farm.ref}: map`))} />
+            <ReportIcons onMap={onMap && (() => onMap(`${B}/${b.id}/map?plot=${farm.index}`, `${farm.ref}: map`))} />
           </div>
           {err && <ErrorNote message={err} />}
           {!form ? (!err && <PageLoader label="Loading the form…" />) : (
@@ -799,7 +831,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   );
 }
 
-function FarmsTab({ b, setErr, onView, onMap }) {
+function FarmsTab({ b, setErr, onMap }) {
   const [q, setQ] = useState('');
   const [fileId, setFileId] = useState('');
   const [chip, setChip] = useState('');
@@ -852,8 +884,7 @@ function FarmsTab({ b, setErr, onView, onMap }) {
                   {defo && <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
                   {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
-                  <td className="!py-1"><ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView}
-                    onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
+                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
@@ -1091,7 +1122,8 @@ function Workspace({ b, reload, note }) {
           <div className="flex flex-wrap gap-2">
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
             <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileSpreadsheet size={15} />CSV</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`)}><FileSpreadsheet size={15} />Excel</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileText size={15} />CSV</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
           </div>
         </div>
@@ -1112,7 +1144,7 @@ function Workspace({ b, reload, note }) {
         ))}
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onView={onView} onMap={onMap} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}

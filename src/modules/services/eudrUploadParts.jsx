@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
@@ -71,19 +71,12 @@ export function Pager({ page, size, total, onPage }) {
 
 const iconBtn = 'inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-gray-600 hover:bg-gray-100 hover:text-green-800';
 
-/** A plot's result as JSON or CSV (its PDF is its farmer's or group's). */
-export function ReportIcons({ base, name, onError, onView, onMap }) {
-  const icon = (fmt, Icon, label) => (
-    <button key={fmt} type="button" title={fmt === 'pdf' ? 'Read the PDF report' : `${label} report`} aria-label={`${label} report`} className={iconBtn}
-      onClick={(e) => { e.stopPropagation(); if (fmt === 'pdf' && onView) onView(`${base}?format=pdf`, `${name}.pdf`, name); else download(`${base}?format=${fmt}`, `${name}.${fmt}`).catch((x) => onError(x.message)); }}>
-      <Icon size={17} /><span className="text-[11px] font-semibold">{label}</span>
-    </button>
-  );
-  // No PDF per plot (owner, 8 Dec 2026): one PDF per farmer or group covers every plot; a plot keeps its JSON and CSV.
+/** A plot has its Map (owner, 16 Dec 2026): results are read by farmer, estate or state, in the group's PDF and Excel
+ *  workbook; the API gives each plot's JSON. No CSV or JSON for every plot. */
+export function ReportIcons({ onMap }) {
   return (
     <div className="flex justify-end gap-0.5">
       {onMap && <button type="button" title="See the plot on the map" aria-label="Map" className={iconBtn} onClick={(e) => { e.stopPropagation(); onMap(); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>}
-      {icon('json', FileJson, 'JSON')}{icon('csv', FileSpreadsheet, 'CSV')}
     </div>
   );
 }
@@ -96,7 +89,7 @@ const FARMER_CARDS = [
   ['issues', 'With issues', 'At least one plot stopped', 'text-amber-800', 'issues'],
 ];
 
-function FarmerPlots({ b, farmer, by, onView, setErr }) {
+function FarmerPlots({ b, farmer, by, setErr }) {
   const [rows, setRows] = useState(null);
   const [map, setMap] = useState(null);
   useEffect(() => {
@@ -111,8 +104,7 @@ function FarmerPlots({ b, farmer, by, onView, setErr }) {
           <span className="w-28 shrink-0 truncate font-medium text-gray-900">{r.ref}</span>
           <span className={`w-44 shrink-0 ${word(DEFO, r.deforestation.status)[1]}`}>{word(DEFO, r.deforestation.status)[0]}</span>
           <span className="min-w-0 flex-1"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</span>
-          <ReportIcons base={`${B}/${b.id}/farms/${r.index}/report`} name={`eudr_verdict_${slug(r.ref)}`} onError={setErr} onView={onView}
-            onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />
+          <ReportIcons onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />
         </li>
       ))}
       {!rows.length && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
@@ -142,8 +134,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
   const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
-  const csv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}`, `${slug(g.farmer)}_eudr.csv`).catch((x) => setErr(x.message));
-  const json = (g) => download(`${B}/${b.id}/export.json?${qs(g)}`, `${slug(g.farmer)}_eudr.json`).catch((x) => setErr(x.message));
+  const xlsx = (g) => download(`${B}/${b.id}/export.xlsx?${qs(g)}`, `${slug(g.farmer)}_eudr.xlsx`).catch((x) => setErr(x.message));
   const issuesCsv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}&issues=true`, `${slug(g.farmer)}_eudr_issues.csv`).catch((x) => setErr(x.message));
   return (
     <div className="space-y-4">
@@ -212,8 +203,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                       <div className="flex justify-end gap-0.5">
                         <button type="button" className={iconBtn} title="Read this group's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
                         <button type="button" className={iconBtn} title="See this group's plots on the map" onClick={(e) => { e.stopPropagation(); setMap({ path: `${B}/${b.id}/map?${qs(g)}`, title: `${g.farmer}: map` }); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>
-                        <button type="button" className={iconBtn} title="This group's plots as CSV" onClick={(e) => { e.stopPropagation(); csv(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">CSV</span></button>
-                        <button type="button" className={iconBtn} title="This group's result as JSON" onClick={(e) => { e.stopPropagation(); json(g); }}><FileJson size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
+                        <button type="button" className={iconBtn} title="This group's Excel workbook: summary with charts, reasons, every plot" onClick={(e) => { e.stopPropagation(); xlsx(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">Excel</span></button>
                         {onFile && (
                           <button type="button" className={iconBtn} title="Can this be filed to EU TRACES? File it on its own" onClick={(e) => { e.stopPropagation(); onFile({ group: g.farmer, by }); }}><Send size={17} /><span className="text-[11px] font-semibold">TRACES</span></button>
                         )}
@@ -223,7 +213,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                       </div>
                     </td>
                   </tr>
-                  {open === g.farmer && <tr><td colSpan={6} className="!p-0 bg-gray-50"><FarmerPlots b={b} farmer={g.farmer} by={by} onView={onView} setErr={setErr} /></td></tr>}
+                  {open === g.farmer && <tr><td colSpan={6} className="!p-0 bg-gray-50"><FarmerPlots b={b} farmer={g.farmer} by={by} setErr={setErr} /></td></tr>}
                 </Fragment>
               ))}
               {!data.data.length && <tr><td colSpan={6} className="py-8 text-center text-gray-500">Nothing here.</td></tr>}

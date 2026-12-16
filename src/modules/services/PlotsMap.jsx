@@ -24,6 +24,8 @@ const LAYERS = [
 const LAND = [['Trees', '#006400'], ['Shrubland', '#FFBB22'], ['Grassland', '#FFFF4C'], ['Cropland', '#F096FF'], ['Built-up', '#FA0000'],
   ['Bare or sparse', '#B4B4B4'], ['Water', '#0064C8'], ['Wetland', '#0096A0']];
 const SUN = '#F2B233';
+// The satellite picture has real tiles to this zoom over most of the country; past it the tiles are blank, so the map stops here.
+const MAX_ZOOM = 17;
 const num = (v, d = 0) => (v == null || v === '' ? '' : Number(v).toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }));
 
 /** The plot's bounds: its outline, or for a point the circle of its area (4 ha when none is given). */
@@ -142,10 +144,10 @@ export default function PlotsMap({ path, title, onClose }) {
         ) : (
           <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
             <div className="relative min-h-[50vh] flex-1">
-              <MapContainer center={[7, 6]} zoom={6} className="h-full w-full" scrollWheelZoom preferCanvas>
-                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={19} />
+              <MapContainer center={[7, 6]} zoom={6} maxZoom={MAX_ZOOM} className="h-full w-full" scrollWheelZoom preferCanvas>
+                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={MAX_ZOOM} maxNativeZoom={MAX_ZOOM} />
                 {on.land && <WMSTileLayer url="https://services.terrascope.be/wms/v2" layers="WORLDCOVER_2021_MAP" format="image/png" transparent opacity={0.55} attribution="ESA WorldCover" />}
-                {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} attribution="JRC GFC2020" />}
+                {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} maxNativeZoom={16} attribution="JRC GFC2020" />}
                 {on.loss && <TileLayer url="https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2021&tree_cover_density_threshold=30" opacity={0.85} minZoom={8} maxNativeZoom={12} attribution="Hansen/UMD/GFW" />}
                 <Protected on={on.protected} />
                 <GeoJSON key={`${fc.features.length}-${pick?.properties.index ?? ''}`} data={fc} style={style}
