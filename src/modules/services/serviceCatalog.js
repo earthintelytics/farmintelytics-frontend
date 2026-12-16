@@ -153,7 +153,7 @@ export const SERVICE_CATALOG = {
     overviewText: 'For each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security risk, and the harvest follow-up.',
     sidebar: [{ id: 'farm-risk', label: 'Farm checks' }],
     analytics: [],
-    topTabs: [{ id: 'monitor', label: 'Checks' }],
+    topTabs: [{ id: 'monitor', label: 'Checks' }, { id: 'tasks', label: 'Tasks' }],
   },
 
   // ── Field advisory ────────────────────────────────────────────────────────

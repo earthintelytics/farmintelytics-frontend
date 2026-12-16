@@ -95,7 +95,7 @@ function FarmDetail({ farm, onBack }) {
           : <p className="text-sm text-gray-600">No risk was found in the satellite record.</p>}
       </div>
       <Rows rows={[
-        ['Area', `${(farm.area_ha || 0).toFixed(2)} ha`],
+        ['Area', `${(farm.area_ha || 0).toFixed(2)} ha${farm.parcels > 1 ? `, ${farm.parcels} parcels checked together as one farm` : ''}`],
         ['Crop seen', crop.group_name || 'Not known'],
         farm.declared_crop && ['Crop declared', `${farm.declared_crop}${crop.matches_declared === false ? ' (does not match)' : crop.matches_declared == null ? ' (confirm on the ground)' : ''}`],
         ['Irrigation', IRR[farm.irrigation?.status] || 'Unclear'],
@@ -152,7 +152,8 @@ function CheckView({ id, onBack }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h3 className="font-display text-xl font-semibold text-gray-900">{chk.reference || 'Farm check'}</h3>
-            <p className="text-sm text-gray-500 mt-1">{when(chk.created_at)} · {chk.plots?.valid || 0} farms · {(chk.area_ha?.valid || 0).toFixed(1)} ha</p>
+            <p className="text-sm text-gray-500 mt-1">{when(chk.created_at)} · {chk.plots?.valid || 0} farms · {(chk.area_ha?.valid || 0).toFixed(1)} ha
+              {chk.validation?.merged ? ` · ${chk.validation.merged.parcels} parcels joined into ${chk.validation.merged.farms} whole farm${chk.validation.merged.farms === 1 ? '' : 's'}` : ''}</p>
           </div>
           {chk.status === 'done' && (
             <div className="flex flex-wrap gap-2">
@@ -199,7 +200,7 @@ function CheckView({ id, onBack }) {
 
 function NewCheck({ onSent }) {
   const [file, setFile] = useState(null);
-  const [v, setV] = useState({ reference: '', crop: '', purpose: '', inputs_given_on: '', yield_low_t_ha: '', yield_high_t_ha: '' });
+  const [v, setV] = useState({ reference: '', crop: '', purpose: '', farm_by: '', inputs_given_on: '', yield_low_t_ha: '', yield_high_t_ha: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
@@ -226,7 +227,10 @@ function NewCheck({ onSent }) {
           <select className={inputCls} value={v.purpose} onChange={set('purpose')}>{PURPOSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         </Field>
       </div>
-      <details className="rounded-xl border border-gray-200 px-4 py-3">
+      <Field label="Column that names the farm (optional)" hint="A farm is checked as a whole. Polygons that share a farm name or ID are joined into one farm, whatever its blocks or plots. We look for farm, farm_id, farmer, owner; type your own column here if it is called something else.">
+        <input className={inputCls} value={v.farm_by} onChange={set('farm_by')} placeholder="For example farm_id" />
+      </Field>
+      <details className="rounded-lg bg-gray-50 px-4 py-3">
         <summary className="cursor-pointer text-sm font-semibold text-gray-800">Inputs repaid in produce (harvest follow-up)</summary>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
           <Field label="Inputs given on"><input type="date" className={inputCls} value={v.inputs_given_on} onChange={set('inputs_given_on')} /></Field>
