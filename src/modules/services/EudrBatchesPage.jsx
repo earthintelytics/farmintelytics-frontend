@@ -1279,11 +1279,14 @@ function GroundTab({ b, setErr, onMap }) {
       {picked && createPortal(
         <div className="fixed inset-0 z-[1100] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={`Ground check: ${picked.ref}`} onClick={() => setPicked(null)}>
           <div className="w-full max-w-4xl rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-3">
-              <p className="font-display text-lg font-semibold text-gray-900">Ground check · {picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
-              <span className="flex gap-2">
-                {onMap && <button type="button" onClick={() => onMap(`${B}/${b.id}/map?plot=${picked.index}`, `${picked.ref}: map`)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><MapIcon size={14} />See on the map</button>}
-                <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-4 py-3 sm:px-5">
+              <p className="min-w-0 truncate font-display text-lg font-semibold text-gray-900">Ground check · {picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
+              {/* On a phone the buttons are icons, so the title keeps its room (owner, 18 Dec 2026: mobile friendly). */}
+              <span className="flex shrink-0 gap-2">
+                {onMap && <button type="button" onClick={() => onMap(`${B}/${b.id}/map?plot=${picked.index}`, `${picked.ref}: map`)} aria-label="See on the map" title="See on the map"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200 sm:px-3"><MapIcon size={15} /><span className="hidden sm:inline">See on the map</span></button>}
+                <button type="button" onClick={() => setPicked(null)} aria-label="Close" title="Close"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200 sm:px-3"><X size={15} /><span className="hidden sm:inline">Close</span></button>
               </span>
             </div>
             <div className="px-4 pb-6 pt-5 sm:px-6">
@@ -1295,10 +1298,10 @@ function GroundTab({ b, setErr, onMap }) {
         </div>, document.body)}
       <div className="fi-table-wrap">
         <table className="fi-table">
-          <thead><tr><th>Plot ID</th><th>Farmer</th><th>File</th><th>Satellite</th><th>Ground</th></tr></thead>
+          <thead><tr><th>Plot ID</th><th className="hidden sm:table-cell">Farmer</th><th className="hidden sm:table-cell">File</th><th>Satellite</th><th>Ground</th></tr></thead>
           <tbody>{data.data.map((r) => (
             <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => pick(r)}>
-              <td className="font-semibold text-gray-900">{r.ref}</td><td className="text-gray-700">{r.farmer || '—'}</td><td className="text-gray-600">{r.file}</td>
+              <td className="font-semibold text-gray-900">{r.ref}</td><td className="hidden text-gray-700 sm:table-cell">{r.farmer || '—'}</td><td className="hidden text-gray-600 sm:table-cell">{r.file}</td>
               <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</td>
               <td className="text-gray-700">{r.ground ? r.ground[0].toUpperCase() + r.ground.slice(1) : 'To decide'}</td>
             </tr>
