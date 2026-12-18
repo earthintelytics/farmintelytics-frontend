@@ -1278,7 +1278,6 @@ function AddLegality({ b, reload, setErr }) {
 
 function Workspace({ b, reload, note }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
-  const tracesRef = useRef(null);
   const [tab, setTab] = useState('farmers');
   const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
   const [err, setErr] = useState('');
@@ -1315,22 +1314,24 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
-      <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
-          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
+          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : []),
+          // EU TRACES brings the three together, so it is a tab of its own after them (owner, 18 Dec 2026).
+          ...(b.status !== 'draft' ? [['traces', 'EU TRACES']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
-        onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
+        onFile={(t) => { setFileTarget(t); setTab('traces'); }} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} onMap={onMap} />}
+      {tab === 'traces' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
       {mapping && <PlotsMap {...mapping} onClose={() => setMapping(null)} />}
     </div>

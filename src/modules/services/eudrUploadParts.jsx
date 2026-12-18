@@ -147,18 +147,18 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
           <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder={`Find a ${byLabel.toLowerCase()}`} aria-label={`Find a ${byLabel.toLowerCase()}`} />
         </label>
         {options.length > 1 && (
-          <label className="flex items-center gap-2 text-sm text-gray-700">Group by
+          <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Group by
             <select className={`${inputCls} w-auto`} value={by} onChange={(e) => reset(setBy)(e.target.value)}>
               {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
           </label>
         )}
-        <label className="flex items-center gap-2 text-sm text-gray-700">Show
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Show
           <select className={`${inputCls} w-auto`} value={chip} onChange={(e) => reset(setChip)(e.target.value)}>
             {FILTERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-700">Sort by
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Sort by
           <select className={`${inputCls} w-auto`} value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
             {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
