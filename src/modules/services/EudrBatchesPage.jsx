@@ -20,7 +20,7 @@ import LongForm from '../forms/LongForm';
 import StepForm from '../forms/StepForm';
 import { typeInfo } from '../forms/fieldTypes';
 import { changedOnly, issuesText, withFiles } from './legalityFormSend';
-import { DEFO, LEGAL, word, satWord, naira, num } from './eudrWords';
+import { LEGAL, word, satWord, naira, num } from './eudrWords';
 import { FarmersTab, Pager, PdfViewer, ReportIcons, TracesPanel } from './eudrUploadParts';
 import { B, download, live, slug } from './eudrUpload';
 

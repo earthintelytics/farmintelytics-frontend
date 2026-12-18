@@ -234,7 +234,7 @@ const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'te
 
 /** File the due diligence statement of the upload's ready farms to EU TRACES, check first, then follow the EU's answer. */
 /** "Can I submit this to EU TRACES?" (owner, 11 Dec 2026): each step the EU needs, ticked or with what is left. */
-function Readiness({ r, onSkipped }) {
+function Readiness({ r }) {
   if (!r) return null;
   return (
     <div className={`rounded-xl px-4 py-3 ${r.ready ? ' bg-green-50/60' : ' bg-gray-100'}`}>
@@ -250,9 +250,6 @@ function Readiness({ r, onSkipped }) {
               <span className="text-gray-900">{st.label}</span>
               {st.key !== 'credentials' && st.total > 0 && <span className="ml-2 tabular-nums text-gray-500">{num(st.done)} of {num(st.total)}</span>}
               {st.todo && <span className="block text-gray-600">{st.todo}</span>}
-              {st.key === 'location' && !st.ok && onSkipped && (
-                <button type="button" onClick={onSkipped} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-green-800 hover:underline"><Download size={14} />Download the plots with errors</button>
-              )}
             </span>
           </li>
         ))}
@@ -309,7 +306,7 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
           ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready farm${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
           : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">{readiness ? readiness.summary : 'Checking…'}</span>)}
       </div>
-      {!open && <Readiness r={readiness} onSkipped={() => download(`${B}/${b.id}/skipped`, `${slug(b.name)}_skipped`).catch((x) => setErr(x.message))} />}
+      {!open && <Readiness r={readiness} />}
       {open && (
         <div className="space-y-3 rounded-xl bg-gray-50 p-4">
           <div className="grid gap-3 sm:grid-cols-3">
