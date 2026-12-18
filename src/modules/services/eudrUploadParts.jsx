@@ -107,8 +107,8 @@ export function ReportIcons({ onMap, onLegality }) {
 const FARMER_CARDS = [
   ['', 'Groups', 'Every group of the upload', 'text-gray-900', 'all'],
   ['ready', 'All plots passed', 'Location and forest checks', 'text-[var(--brand-primary-dark)]', 'ready'],
-  ['flagged', 'Flagged on the satellite', 'At least one plot', 'text-red-700', 'flagged'],
   ['issues', 'With issues', 'At least one plot stopped or with an error', 'text-amber-800', 'issues'],
+  ['flagged', 'Flagged on the satellite', 'At least one plot', 'text-red-700', 'flagged'],
   ['errors', 'With plot errors', 'Failed the basic topological check', 'text-red-700', 'errors'],
 ];
 const FILTERS = [['', 'All groups'], ['not_ready', 'Not ready'], ['ready', 'All plots passed'], ['flagged', 'Flagged on the satellite'],

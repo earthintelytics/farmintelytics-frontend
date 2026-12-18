@@ -840,10 +840,9 @@ function Setup({ b, setB, onRan }) {
 // The Legality tab's cards are about legality only (owner, 18 Dec 2026). The reviewer (lawyer or auditor) reviews only
 // accepted plots, with their documents, and signs (owner, 7 Dec 2026).
 const CARDS = [
-  ['', 'Plots', 'Every plot checked', 'text-gray-900'],
+  ['', 'Plots', 'Passed the location and forest checks', 'text-gray-900'],
   ['legal_not_started', 'Not started', 'No answers yet', 'text-gray-900'],
   ['legal_to_fix', 'To answer or fix', 'Questions or documents missing', 'text-amber-800'],
-  ['legal_after_ground', 'After the ground check', 'Flagged plots: legality waits', 'text-gray-900'],
   ['for_review', 'For the reviewer', 'Documents to check and sign', 'text-gray-900'],
   ['legal_signed', 'Signed', 'Signed by your reviewer', 'text-[var(--brand-primary-dark)]'],
 ];
@@ -916,7 +915,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [farm, setFarm] = useState(null);
-  const load = useCallback(() => serviceCall(`${B}/${b.id}/farms?page=${page}&size=${size}&q=${encodeURIComponent(q)}&file_id=${fileId}&filter=${chip}&group=${encodeURIComponent(group)}&by=${encodeURIComponent(by)}`, { quiet: true })
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/farms?page=${page}&size=${size}&q=${encodeURIComponent(q)}&file_id=${fileId}&filter=${chip}&group=${encodeURIComponent(group)}&by=${encodeURIComponent(by)}&stage=legality`, { quiet: true })
     .then(setData).catch((e) => setErr(e.message)), [b.id, page, size, q, fileId, chip, group, by, setErr]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 8000); return () => clearInterval(t); }, [b.status, load]);
@@ -1276,7 +1275,7 @@ function AddLegality({ b, reload, setErr }) {
   );
 }
 
-function Workspace({ b, reload, note }) {
+function Workspace({ b, reload, note, onBack }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const [tab, setTab] = useState('farmers');
   const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
@@ -1293,11 +1292,13 @@ function Workspace({ b, reload, note }) {
   const dl = (path, name) => download(path, name).catch((e) => setErr(e.message));
   return (
     <div className="space-y-5">
-      <Card className="p-5 space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}</p>
-            <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</p>
+      {/* The upload's header stays at the top while the page scrolls, and is kept short (owner, 18 Dec 2026). */}
+      <div className="sticky top-0 z-30 -mx-4 space-y-2 bg-white px-4 pb-3 pt-2 sm:-mx-10 sm:px-10">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>
+      <Card className="space-y-2 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'} <span className="ml-2 text-sm font-normal text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</span></p>
           </div>
           <div className="flex flex-wrap gap-2">
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
@@ -1309,10 +1310,12 @@ function Workspace({ b, reload, note }) {
             {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
           </div>
         </div>
-        <Progress b={b} />
-        {b.status === 'waiting_funds' && <p className="text-sm text-amber-900">{b.note || 'The other farms start after you top up.'}</p>}
+        {/* The figures line only while checks run: then it is the progress (owner, 18 Dec 2026). */}
+        {live(b.status) && <Progress b={b} />}
+        {b.status === 'waiting_funds' && <p className="text-sm text-gray-800">{b.note || 'The other farms start after you top up.'}</p>}
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
+      </div>
       {(note || err) && <ErrorNote message={note || err} />}
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
@@ -1349,14 +1352,14 @@ function Batch({ id, onBack }) {
   const setup = b && ['draft', 'checking', 'checked'].includes(b.status);
   return (
     <div className="p-4 sm:p-10 space-y-6">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>
+      {(!b || setup) && <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>}
       {err && <ErrorNote message={err} />}
       {!b ? (!err && <PageLoader />) : setup ? (
         <>
           <PageHeader title={b.name || 'New upload'} text="Add your files, check the locations, choose the checks, and fill the legality form once if many farms share it." />
           <Setup b={b} setB={setB} onRan={(n, rc) => { setNote(n); setReceipt(rc || null); load(); }} />
         </>
-      ) : <Workspace b={b} reload={load} note={note} />}
+      ) : <Workspace b={b} reload={load} note={note} onBack={onBack} />}
       {receipt && <DoneNote {...receipt} onClose={() => setReceipt(null)} />}
     </div>
   );
