@@ -339,7 +339,8 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
     <Wrap className={bare ? 'space-y-3' : 'p-5 space-y-3'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          {bare && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{mode === 'summary' ? 'Where the upload stands' : 'EU TRACES'}</p>}
+          {bare && mode === 'file' && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">2. Can it be filed</p>}
+          {bare && mode !== 'file' && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Where the upload stands</p>}
           <p className={bare ? 'mt-1 font-display text-lg font-semibold text-gray-900' : 'font-semibold text-gray-900'}>
             {!bare ? 'EU TRACES' : !readiness ? 'Checking…' : mode === 'file' ? (ready > 0 ? `${num(ready)} plot${ready === 1 ? '' : 's'} ready to file` : 'Nothing ready to file yet')
               : readiness.ready ? 'Ready to file' : readiness.summary}
@@ -353,7 +354,7 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
               <button type="button" onClick={onSummary} className="ml-2 font-semibold text-green-800 hover:underline">See what is left in Summary</button>)}
           </p>
         </div>
-        {!open && mode !== 'summary' && (readiness?.ready
+        {!open && !mode && (readiness?.ready
           ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready plot${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
           : !bare && <span className="rounded-md bg-gray-100 px-3 py-2 text-sm text-gray-600">{readiness ? readiness.summary : 'Checking…'}</span>)}
         {mode === 'summary' && readiness?.ready && onFile && <PrimaryButton onClick={onFile}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
@@ -367,10 +368,12 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
           confirmLabel="Yes, file it" busy={busy === 'file'} onConfirm={() => run(false)} onCancel={() => setSure(false)} />
       )}
       {filed && <DoneNote {...filed} onClose={() => setFiled(null)} />}
-      {open && (
-        <div className="space-y-3 rounded-xl bg-gray-50 p-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="Where"><select className={inputCls} value={form.environment} onChange={set('environment')}><option value="acceptance">EU test system (no legal value)</option><option value="production">EU production</option></select></Field>
+      {(open || (mode === 'file' && readiness?.ready)) && (
+        <div className={mode === 'file' ? 'space-y-6' : 'space-y-3 rounded-xl bg-gray-50 p-4'}>
+          {mode === 'file' && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">3. The statement</p>}
+          <div className={`grid gap-3 ${mode === 'file' ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+            <Field label="Where"><select className={inputCls} value={form.environment} onChange={set('environment')}><option value="acceptance">EU test system (no legal value)</option><option value="production">EU production</option></select>
+              {mode === 'file' && <span className="mt-1 block text-xs text-gray-500">{form.environment === 'production' ? 'A legal statement, with the EU’s reference and verification numbers.' : 'To try it first: the EU answers, but the statement has no legal value.'}</span>}</Field>
             <Field label="Activity"><select className={inputCls} value={form.activity} onChange={set('activity')}><option>EXPORT</option><option>IMPORT</option><option>DOMESTIC</option></select></Field>
             <Field label="Your reference"><input className={inputCls} maxLength={50} value={form.internal_reference} onChange={set('internal_reference')} /></Field>
             <Field label="Goods (trade name and type)"><input className={inputCls} maxLength={150} value={form.description} onChange={set('description')} /></Field>
@@ -384,17 +387,21 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
               Legality was not part of this upload: our organisation holds the legality evidence for these farms.
             </label>
           )}
+          {mode === 'file' && <p className="border-t border-gray-100 pt-5 text-xs font-semibold uppercase tracking-wide text-gray-500">4. Check and file</p>}
           {check && (check.ready
-            ? <p className="text-sm text-green-800">Ready to file: {num(check.farms)} ready farm{check.farms === 1 ? '' : 's'}{check.price_minor ? ` · ${naira(check.price_minor)} for the statement` : ''}.</p>
+            ? <p className="text-sm text-green-800">The statement meets the EU rules: {num(check.farms)} plot{check.farms === 1 ? '' : 's'}{check.price_minor ? `, ${naira(check.price_minor)} for the statement` : ''}.</p>
             : <ul className="list-disc pl-5 text-sm text-red-700">{check.issues.slice(0, 8).map((i, n) => <li key={n}>{i.message}</li>)}</ul>)}
           <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => run(true)} disabled={!!busy}>{busy === 'check' ? 'Checking…' : 'Check first'}</SecondaryButton>
-            <PrimaryButton onClick={() => setSure(true)} disabled={!!busy || !check?.ready}>File to TRACES</PrimaryButton>
-            <SecondaryButton onClick={() => { setOpen(false); setCheck(null); }} disabled={!!busy}>Cancel</SecondaryButton>
+            <SecondaryButton onClick={() => run(true)} disabled={!!busy}>{busy === 'check' ? 'Checking…' : mode === 'file' ? 'Check the statement' : 'Check first'}</SecondaryButton>
+            <PrimaryButton onClick={() => setSure(true)} disabled={!!busy || !check?.ready}>{mode === 'file' ? 'File to EU TRACES' : 'File to TRACES'}</PrimaryButton>
+            {mode !== 'file' && <SecondaryButton onClick={() => { setOpen(false); setCheck(null); }} disabled={!!busy}>Cancel</SecondaryButton>}
           </div>
+          {mode === 'file' && !check && <p className="text-xs text-gray-500">Check the statement first: it is tested against the EU’s own rules, and the price is shown before anything is paid.</p>}
         </div>
       )}
       {mode !== 'summary' && (list || []).length > 0 && (
+        <div className={mode === 'file' ? 'space-y-2 border-t border-gray-100 pt-5' : ''}>
+        {mode === 'file' && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Statements filed</p>}
         <div className="fi-table-wrap">
           <table className="fi-table">
             <thead><tr><th>Filed</th><th>Where</th><th>Status</th><th>Reference number</th><th>Verification number</th><th className="!text-right">Farms</th></tr></thead>
@@ -410,6 +417,7 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
                 <td className="fi-num">{num(d.plots?.length)}</td>
               </tr>))}</tbody>
           </table>
+        </div>
         </div>
       )}
     </Wrap>

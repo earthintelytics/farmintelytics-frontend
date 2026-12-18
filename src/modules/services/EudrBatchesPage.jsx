@@ -1445,7 +1445,7 @@ function TracesChoice({ b, target, onTarget }) {
   const one = !!target;
   return (
     <section className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">What to file</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">1. What to file</p>
       <div className="space-y-1 rounded-lg bg-gray-50 px-4 py-3">
         <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-gray-900">
           <input type="radio" name="traces-what" className="h-4 w-4 accent-green-700" checked={!one} onChange={() => onTarget(null)} />
