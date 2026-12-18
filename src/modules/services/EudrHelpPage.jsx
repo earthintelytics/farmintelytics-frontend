@@ -48,7 +48,7 @@ const LAYERS = [
 const CONFIDENCE = [
   ['Small for the maps', 'Under 10 map squares: −25 points. Under 30 squares: −10. A Global Forest Change square is 30 m by 30 m (0.09 ha); on a small plot a few wrong squares at its edge decide the answer.'],
   ['Close to the limit', 'Forest loss within one square (0.09 ha) of the review or fail limit: −25. Within three squares: −10. One square more or less would flip the answer.'],
-  ['The second forest map disagrees', 'The EU’s JRC Tropical Moist Forest map disagrees with the first map on forest in 2020 or on loss since: −20. Where it does not cover the plot, as in the savanna: −5.'],
+  ['The second forest map disagrees', 'A second, independent forest map disagrees with the first on forest in 2020 or on loss since: −20. Where it does not cover the plot, as in the savanna: −5.'],
   ['A GPS point, not a boundary', '−15: we check a circle of the plot’s size, not its real shape.'],
   ['Protected areas not checked', '−10: one part of the check is missing.'],
   ['Mostly built up', '−10: the 10 m land map can mistake bare ground for buildings.'],
