@@ -34,7 +34,6 @@ const STATUS_META = {
   completed:{ label: 'Done',     color: 'text-green-800', Icon: CheckCircle },
   failed:   { label: 'Failed',   color: 'text-red-700',   Icon: AlertCircle },
 };
-const FILTERS = [['all', 'All'], ['active', 'Active'], ['done', 'Finished'], ['failed', 'Failed']];
 const isActive = (t) => t.status === 'waiting' || t.status === 'running';
 const isDone = (t) => t.status === 'done' || t.status === 'completed';
 const dayOf = (iso) => {
@@ -55,7 +54,7 @@ function TaskRow({ task, onOpen, onReport }) {
       <div className="min-w-0">
         <p className="truncate font-semibold text-gray-900">{task.title}</p>
         <p className="mt-0.5 text-xs text-gray-500">
-          Started {fmt(task.created_at)}{isDone(task) && task.finished_at ? ` · finished ${fmt(task.finished_at)}` : ''}
+          {task.kind ? `${task.kind} · ` : ''}Started {fmt(task.created_at)}{isDone(task) && task.finished_at ? ` · finished ${fmt(task.finished_at)}` : ''}
         </p>
         {task.status === 'failed' && task.message && <p className="mt-1 text-sm text-red-700">{task.message}</p>}
       </div>
@@ -156,7 +155,7 @@ export default function TasksPage({ service, onNavigate }) {
   };
   const needle = q.trim().toLowerCase();
   const shown = tasks
-    .filter((t) => (filter === 'all' ? true : filter === 'active' ? isActive(t) : filter === 'done' ? isDone(t) : t.status === 'failed'))
+    .filter((t) => (filter === 'all' ? true : filter === 'done' ? isDone(t) : t.status === filter))
     .filter((t) => !needle || String(t.title || '').toLowerCase().includes(needle))
     .filter((t) => !kind || t.kind === kind)
     .filter((t) => { const d = String(t.created_at || '').slice(0, 10); return (!from || d >= from) && (!to || d <= to); })
@@ -182,38 +181,42 @@ export default function TasksPage({ service, onNavigate }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[['Running', counts.running, 'text-green-800'], ['Waiting', counts.waiting, 'text-amber-800'], ['Finished', counts.done, 'text-gray-900'], ['Failed', counts.failed, counts.failed ? 'text-red-700' : 'text-gray-900']].map(([label, n, tone]) => (
-          <div key={label} className="rounded-lg bg-gray-50 px-4 py-3">
-            <p className="text-sm font-semibold text-gray-600">{label}</p>
-            <p className={`font-display text-2xl font-semibold tabular-nums ${tone}`}>{loading ? '—' : n}</p>
-          </div>
+      {/* The figures are the filter (owner, 18 Dec 2026: the page checked again): no second row of tabs. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[['all', 'All tasks', tasks.length, 'text-gray-900'], ['running', 'Running', counts.running, 'text-green-800'], ['waiting', 'Waiting', counts.waiting, 'text-amber-800'],
+          ['done', 'Finished', counts.done, 'text-gray-900'], ['failed', 'Failed', counts.failed, counts.failed ? 'text-red-700' : 'text-gray-900']].map(([id, label, n, tone]) => (
+          <button key={id} type="button" onClick={() => { setFilter(id); setLimit(30); }} aria-pressed={filter === id}
+            className={`rounded-lg px-4 py-3 text-left ${filter === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            <span className={`block text-sm ${filter === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-600'}`}>{label}</span>
+            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{loading ? '—' : n}</span>
+          </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-lg bg-gray-100 p-1" role="tablist" aria-label="Show">
-          {FILTERS.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => { setFilter(id); setLimit(30); }}
-              className={`rounded-md px-3 py-1.5 text-sm font-semibold ${filter === id ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>{label}</button>
-          ))}
-        </div>
-        <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(30); }} aria-label="Kind of task"
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-          <option value="">Every kind of task</option>
-          {[...new Set(tasks.map((t) => t.kind).filter(Boolean))].sort().map((k) => <option key={k} value={k}>{k}</option>)}
-        </select>
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">From
-          <input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setLimit(30); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
-        </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">To
-          <input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setLimit(30); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
-        </label>
-        {(kind || from || to) && <button type="button" onClick={() => { setKind(''); setFrom(''); setTo(''); }} className="text-sm font-semibold text-green-800 hover:underline">Clear</button>}
-        <label className="flex min-w-[14rem] max-w-sm flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-[14rem] flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2">
           <Search size={15} className="text-gray-400" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a task by name" className="w-full text-sm outline-none" aria-label="Find a task by name" />
         </label>
+        <label className="text-xs font-semibold text-gray-500">Kind
+          <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(30); }}
+            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-900">
+            <option value="">Every kind</option>
+            {[...new Set(tasks.map((t) => t.kind).filter(Boolean))].sort().map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-gray-500">From
+          <input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setLimit(30); }}
+            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
+        </label>
+        <label className="text-xs font-semibold text-gray-500">To
+          <input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setLimit(30); }}
+            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
+        </label>
+        {(kind || from || to || q || filter !== 'all') && (
+          <button type="button" onClick={() => { setKind(''); setFrom(''); setTo(''); setQ(''); setFilter('all'); }}
+            className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200">Clear the filters</button>
+        )}
       </div>
 
       {error && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-red-700">{error} <button type="button" onClick={() => load()} className="font-semibold text-green-800 hover:underline">Try again</button></p>}
