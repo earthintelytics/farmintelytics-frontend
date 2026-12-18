@@ -174,7 +174,7 @@ export function YearStrip({ geometry, areaHa }) {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-semibold text-gray-900">The plot year by year</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">The plot year by year</p>
         <p className="text-xs text-gray-500">Esri World Imagery Wayback · scroll sideways</p>
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2">

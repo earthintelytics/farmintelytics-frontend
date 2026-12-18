@@ -160,52 +160,74 @@ function Decide({ row, onSaved }) {
   );
 }
 
-export function Detail({ row, canDecide, onChanged }) {
+/** A section's heading in the ground check: small capitals in a window, plain bold on the page. */
+function H({ bare, children }) {
+  return <h4 className={bare ? 'text-xs font-semibold uppercase tracking-wide text-gray-500' : 'text-sm font-semibold text-gray-900'}>{children}</h4>;
+}
+
+export function Detail({ row, canDecide, onChanged, bare = false, children = null }) {
   const load = useCallback(() => serviceCall(`/eudr/reviews/${row.subject}/${encodeURIComponent(row.subject_id)}`), [row.subject, row.subject_id]);
   const { state, data, error, reload } = useLoader(load);
   const d = data || row;
   const saved = () => { reload(); onChanged(); };
+  const Wrap = bare ? 'div' : Card;
+  // In a window (bare, owner 18 Dec 2026): no card inside the window, no second title; why it was flagged first, then the
+  // pictures year by year (children), the evidence and the decision, each under a small heading.
+  const facts = [['Satellite result', SAT[row.status] || row.status], ['Forest in 2020', row.forest_2020_pct != null ? `${row.forest_2020_pct}%` : '—'],
+    ['Forest lost since 2021', row.loss_after_cutoff_ha != null ? `${row.loss_after_cutoff_ha} ha${row.loss_year ? ` (${row.loss_year})` : ''}` : '—'],
+    ['Protected area', row.protected_overlap === true ? 'Touches one' : row.protected_overlap === false ? 'None' : 'Not checked'],
+    ['Checked on', day(row.checked_at)], ...(!bare || row.planting_year ? [['Planting year on record', row.planting_year || '—']] : [])];
   return (
-    <Card className="p-6 space-y-6 lg:sticky lg:top-4">
-      <div>
-        <p className="text-xs text-gray-500">{{ parcel: 'Member parcel', upload: 'Uploaded farm' }[row.subject] || 'Estate plot'}{row.group ? ` · ${row.group}` : ''}</p>
-        <h3 className="font-display text-xl font-semibold text-gray-900">{row.label}</h3>
-        <p className="mt-1 text-sm font-semibold text-gray-900">{d.decision_words}{d.out_of_date ? ' (a newer check reopened it)' : ''}</p>
-        {d.decision_note && <p className="text-sm text-gray-600 mt-1">“{d.decision_note}”, {d.decided_by}, {day(d.decided_at)}</p>}
-      </div>
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        {[['Satellite result', SAT[row.status] || row.status], ['Checked on', day(row.checked_at)],
-          ['Forest in 2020', row.forest_2020_pct != null ? `${row.forest_2020_pct}%` : '—'],
-          ['Forest lost since 2021', row.loss_after_cutoff_ha != null ? `${row.loss_after_cutoff_ha} ha${row.loss_year ? ` (${row.loss_year})` : ''}` : '—'],
-          ['Protected area', row.protected_overlap === true ? 'Touches one' : row.protected_overlap === false ? 'None' : 'Not checked'],
-          ['Planting year on record', row.planting_year || '—']].map(([k, v]) => (
-          <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="font-semibold text-gray-900">{v}</dd></div>
-        ))}
-      </dl>
-      {row.reason && <p className="text-sm text-gray-700">{row.reason}</p>}
+    <Wrap className={bare ? 'space-y-6' : 'p-6 space-y-6 lg:sticky lg:top-4'}>
+      {bare ? (
+        <div>
+          <p className="text-sm"><span className="text-gray-500">Status </span><span className="font-semibold text-gray-900">{d.decision_words}{d.out_of_date ? ' (a newer check reopened it)' : ''}</span></p>
+          {d.decision_note && <p className="mt-1 text-sm text-gray-600">“{d.decision_note}”, {d.decided_by}, {day(d.decided_at)}</p>}
+        </div>
+      ) : (
+        <div>
+          <p className="text-xs text-gray-500">{{ parcel: 'Member parcel', upload: 'Uploaded farm' }[row.subject] || 'Estate plot'}{row.group ? ` · ${row.group}` : ''}</p>
+          <h3 className="font-display text-xl font-semibold text-gray-900">{row.label}</h3>
+          <p className="mt-1 text-sm font-semibold text-gray-900">{d.decision_words}{d.out_of_date ? ' (a newer check reopened it)' : ''}</p>
+          {d.decision_note && <p className="text-sm text-gray-600 mt-1">“{d.decision_note}”, {d.decided_by}, {day(d.decided_at)}</p>}
+        </div>
+      )}
+      <section className="space-y-3">
+        {bare && <H bare={bare}>Why it was flagged</H>}
+        {bare && row.reason && <p className="text-gray-800">{row.reason}</p>}
+        <dl className={bare ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5' : 'grid grid-cols-2 gap-3 text-sm'}>
+          {facts.map(([k, v]) => (
+            <div key={k} className={bare ? 'rounded-lg bg-gray-50 px-3 py-2.5' : ''}>
+              <dt className="text-xs text-gray-500">{k}</dt><dd className={bare ? 'mt-0.5 font-semibold text-gray-900' : 'font-semibold text-gray-900'}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {!bare && row.reason && <p className="text-sm text-gray-700">{row.reason}</p>}
+      </section>
+      {children && <section className={bare ? 'border-t border-gray-100 pt-5' : ''}>{children}</section>}
 
-      <section>
-        <h4 className="text-sm font-semibold text-gray-900">Evidence ({d.evidence?.length || 0})</h4>
+      <section className={bare ? 'space-y-2 border-t border-gray-100 pt-5' : ''}>
+        <H bare={bare}>Evidence ({d.evidence?.length || 0})</H>
         {state === 'error' && <ErrorNote message={error} onRetry={reload} />}
         {d.evidence?.length ? <ul className="divide-y divide-gray-100">{d.evidence.map((e) => <EvidenceItem key={e.id} e={e} />)}</ul>
           : <p className="text-sm text-gray-500 mt-1">None yet. A field visit with its position at the farm, or a document, is what clears a plot; a planting year or a declaration supports it.</p>}
       </section>
 
       {d.decision === 'open' && (
-        <section className="border-t border-gray-100 pt-5"><h4 className="text-sm font-semibold text-gray-900 mb-3">Add evidence</h4><AddEvidence row={row} onSaved={saved} /></section>
+        <section className="border-t border-gray-100 pt-5"><div className="mb-3"><H bare={bare}>Add evidence</H></div><AddEvidence row={row} onSaved={saved} /></section>
       )}
       <section className="border-t border-gray-100 pt-5">
-        <h4 className="text-sm font-semibold text-gray-900 mb-3">Decision</h4>
+        <div className="mb-3"><H bare={bare}>Decision</H></div>
         {canDecide ? <Decide row={d} onSaved={saved} /> : <p className="text-sm text-gray-500">An admin of your organisation decides once the evidence is in.</p>}
       </section>
 
       {d.history?.length > 0 && (
         <section className="border-t border-gray-100 pt-5">
-          <h4 className="text-sm font-semibold text-gray-900">Record</h4>
+          <H bare={bare}>Record</H>
           <ul className="mt-2 space-y-1 text-xs text-gray-600">{[...d.history].reverse().map((h, i) => <li key={i}>{day(h.at)} · {h.by || 'Someone'}: {h.what}</li>)}</ul>
         </section>
       )}
-    </Card>
+    </Wrap>
   );
 }
 

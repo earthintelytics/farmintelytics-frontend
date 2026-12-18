@@ -1263,8 +1263,11 @@ function GroundTab({ b, setErr, onMap }) {
                 <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
               </span>
             </div>
-            {picked.geometry && <div className="px-5 pt-4"><YearStrip geometry={picked.geometry} areaHa={picked.area_ha} /></div>}
-            <div className="p-2 sm:p-4"><GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} /></div>
+            <div className="px-6 pb-6 pt-5">
+              <GroundDetail bare key={picked.id} row={row(picked)} canDecide onChanged={load}>
+                {picked.geometry ? <YearStrip geometry={picked.geometry} areaHa={picked.area_ha} /> : null}
+              </GroundDetail>
+            </div>
           </div>
         </div>, document.body)}
       <div className="fi-table-wrap">
