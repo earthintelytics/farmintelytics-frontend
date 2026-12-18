@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useModalHelp } from './ModalHelp';
 
 
@@ -84,6 +84,55 @@ export const ErrorNote = ({ message, onRetry }) => {
     document.body,
   );
 };
+
+/** Money in a window (owner, 18 Dec 2026: "pop-ups for amounts, money transactions, errors and failures"): what is
+ *  being paid for, the amounts, the balance before and after, and a plain question before anything is paid. lines:
+ *  [[label, value], ...]; the last line is the total. short: the wallet cannot cover it. */
+export const ConfirmPay = ({ title, text, lines = [], question, confirmLabel, busy, short, onConfirm, onCancel }) => createPortal(
+  <div className="fixed inset-0 z-[1100] flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onClick={() => !busy && onCancel()}>
+    <div className="w-full max-w-lg space-y-4 rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div>
+        <p className="font-display text-xl font-semibold text-gray-900">{title}</p>
+        {text && <p className="mt-1 text-sm text-gray-600">{text}</p>}
+      </div>
+      {lines.length > 0 && (
+        <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+          {lines.map(([k, v, strong]) => (
+            <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className={`text-right tabular-nums ${strong ? 'font-semibold text-gray-900' : 'text-gray-900'}`}>{v}</dd></div>
+          ))}
+        </dl>
+      )}
+      {short ? <p className="text-sm text-gray-800">{short}</p> : question && <p className="text-sm text-gray-700">{question}</p>}
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onCancel} disabled={busy} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200 disabled:opacity-50">Cancel</button>
+        <button type="button" onClick={onConfirm} disabled={busy || !!short} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Working…' : confirmLabel}</button>
+      </div>
+    </div>
+  </div>,
+  document.body,
+);
+
+/** What was done and what it cost, in a window once a paid action succeeds (a receipt on the screen). */
+export const DoneNote = ({ title, text, lines = [], onClose }) => createPortal(
+  <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div className="w-full max-w-md space-y-4 rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-start gap-3">
+        <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="font-display text-lg font-semibold text-gray-900">{title}</p>
+          {text && <p className="mt-1 text-sm text-gray-700">{text}</p>}
+        </div>
+      </div>
+      {lines.length > 0 && (
+        <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+          {lines.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className="text-right tabular-nums text-gray-900">{v}</dd></div>)}
+        </dl>
+      )}
+      <div className="flex justify-end"><button type="button" onClick={onClose} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button></div>
+    </div>
+  </div>,
+  document.body,
+);
 
 export const EmptyState = ({ title, text, action }) => (
   <div className="rounded-lg bg-gray-50 px-6 py-12 text-center">

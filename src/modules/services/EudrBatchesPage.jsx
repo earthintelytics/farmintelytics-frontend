@@ -12,7 +12,7 @@ import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp
 import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
-import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
+import { PageHeader, Card, ConfirmPay, DoneNote, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping } from '../data/tabular';
 import { fetchLegalityForm } from '../../services/formsApi';
@@ -784,20 +784,51 @@ function Setup({ b, setB, onRan }) {
         const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(given, fields), ...where } });
         if (issuesText(r)) notes.push(issuesText(r));
       }
-      onRan(notes.join(' '));
+      onRan(notes.join(' '), receipt());
     } catch (e) { setErr(e.message); }
     setRunning(false);
+    setPay(null);
   };
+  // What the run costs, asked in a window before anything is paid (owner, 18 Dec 2026), and a receipt after.
+  const [pay, setPay] = useState(null);
+  const q = b.summary?.quote;
+  const lp = b.legality_price;
+  const farms = b.summary?.valid || 0;
+  const legalOn = choice.legality !== 'none';
+  const perFarm = lp ? (choice.deforestation ? lp.per_farm_with_deforestation_minor : lp.per_farm_minor) : 0;
+  const defoCost = choice.deforestation && q ? q.cost_minor : 0;
+  const legalCost = legalOn ? perFarm * farms : 0;
+  const total = defoCost + legalCost;
+  const balance = (q || lp)?.balance_minor ?? null;
+  const ha = q ? Number(q.area_ha).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '';
+  const costLines = [
+    ...(defoCost ? [[`Deforestation check: ${ha} ha at ${naira(q.price_per_ha_minor)} a hectare`, `about ${naira(defoCost)}`]] : []),
+    ...(legalCost ? [[`Legality: ${num(farms)} farm${farms === 1 ? '' : 's'} at ${naira(perFarm)}`, naira(legalCost)]] : []),
+  ];
+  const receipt = () => (total ? {
+    title: 'The checks have started',
+    text: 'The satellite checks the plots part by part, and the upload shows the progress. The deforestation check is charged as each part starts, for the area actually checked.',
+    lines: [...costLines, ['Wallet balance before', balance != null ? naira(balance) : '—']],
+  } : null);
+  const start = (answers, fields) => (total > 0 ? setPay({ answers, fields }) : run(answers, fields));
   const steps = [
     <FilesStep key="f" b={b} setB={setB} setErr={setErr} onNext={() => setAt(1)} />,
     <CheckStep key="c" b={b} setErr={setErr} onBack={() => setAt(0)} onNext={() => setAt(2)} />,
-    <ChooseStep key="h" b={b} setB={setB} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file', 'group'].includes(choice.legality) ? setAt(3) : run({}))} />,
-    <FormStep key="l" b={b} choice={choice} running={running} onBack={() => setAt(2)} onRun={run} />,
+    <ChooseStep key="h" b={b} setB={setB} choice={choice} setChoice={setChoice} onBack={() => setAt(1)} onNext={() => (['batch', 'file', 'group'].includes(choice.legality) ? setAt(3) : start({}))} />,
+    <FormStep key="l" b={b} choice={choice} running={running} onBack={() => setAt(2)} onRun={start} />,
   ];
   return (
     <div className="space-y-5">
       <Stepper at={at} reached={Math.max(reached, at)} onStep={setAt} />
       {err && <ErrorNote message={err} />}
+      {pay && (
+        <ConfirmPay title="Start the checks?" text={`${num(farms)} plot${farms === 1 ? '' : 's'} of ${b.name || 'this upload'}.`}
+          lines={[...costLines, ['Total', `${defoCost ? 'about ' : ''}${naira(total)}`, true], ['Your wallet balance', balance != null ? naira(balance) : '—'],
+            ['Balance after', balance != null ? `about ${naira(Math.max(0, balance - total))}` : '—']]}
+          short={balance != null && balance < total ? `Your wallet is short by ${naira(total - balance)}. Top it up first, then start the checks.` : ''}
+          question={`Are you sure? ${defoCost ? 'The deforestation check is charged as each part starts, only for the area actually checked. ' : ''}${legalCost ? 'Legality is charged for each farm. ' : ''}`}
+          confirmLabel={`Yes, start the checks`} busy={running} onConfirm={() => run(pay.answers, pay.fields)} onCancel={() => setPay(null)} />
+      )}
       {running && at !== 3 && <p className="text-sm text-gray-600">Starting the checks…</p>}
       {steps[at]}
     </div>
@@ -813,6 +844,7 @@ const CARDS = [
   ['', 'Plots', 'Every plot checked', 'text-gray-900'],
   ['legal_not_started', 'Not started', 'No answers yet', 'text-gray-900'],
   ['legal_to_fix', 'To answer or fix', 'Questions or documents missing', 'text-amber-800'],
+  ['legal_after_ground', 'After the ground check', 'Flagged plots: legality waits', 'text-gray-900'],
   ['for_review', 'For the reviewer', 'Documents to check and sign', 'text-gray-900'],
   ['legal_signed', 'Signed', 'Signed by your reviewer', 'text-[var(--brand-primary-dark)]'],
 ];
@@ -892,7 +924,17 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const legal = (b.options?.legality || 'none') !== 'none';
   const cards = legal ? CARDS : CARDS.slice(0, 1);
-  const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Verdict'];
+  const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Next step'];
+  // What the plot needs next for its legality (owner, 18 Dec 2026: the Legality tab is about legality, not the forest).
+  const stop = (r) => (r.stopped_at || '').split(' › ')[0];
+  const next = (r) => {
+    if (r.ready) return ['Ready for EU TRACES', 'text-[var(--brand-primary-dark)]', ''];
+    if (stop(r) === 'Deforestation') return ['After the ground check', 'text-gray-500', 'Legality opens once Ground check clears the plot.'];
+    if (stop(r) === 'Plot of land') return ['Held by its group', 'text-gray-700', r.why];
+    if (!r.legality) return ['Fill the legality form', 'text-amber-800', ''];
+    if (stop(r) === 'Sign-off') return ['Waiting for your reviewer to sign', 'text-amber-800', ''];
+    return ['Answer or fix', 'text-amber-800', r.why];
+  };
   return (
     <div className="space-y-4">
       {!legal && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
@@ -929,13 +971,13 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
             <thead><tr>{heads.map((x) => <th key={x}>{x}</th>)}<th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((r) => (
-                <tr key={r.index} className="cursor-pointer align-top" onClick={() => setFarm(r)}>
+                <tr key={r.index} className={`align-top ${legal && stop(r) !== 'Deforestation' ? 'cursor-pointer' : ''}`} onClick={() => { if (legal && stop(r) !== 'Deforestation') setFarm(r); }}>
                   <td className="font-semibold text-gray-900">{r.ref}</td>
                   <td className="text-gray-700">{r.farmer || '—'}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (legal ? 'Not started: choose the plot to fill it' : 'Not part of this upload')}</td>
-                  <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
-                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} onLegality={legal ? () => setFarm(r) : undefined} /></td>
+                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
+                  <td className="max-w-xs"><span className={`font-semibold ${next(r)[1]}`}>{next(r)[0]}</span>{next(r)[2] && <span className="block text-xs text-gray-500">{next(r)[2]}</span>}</td>
+                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} onLegality={legal && stop(r) !== 'Deforestation' ? () => setFarm(r) : undefined} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No plot matches. Choose another card or clear the search.</td></tr>}
@@ -1145,6 +1187,7 @@ function AddLegality({ b, reload, setErr }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const [paid, setPaid] = useState(null);         // the receipt, in a window
   const done = b.status === 'done' || b.status === 'running';
   useEffect(() => {
     if (!done) return;
@@ -1153,12 +1196,16 @@ function AddLegality({ b, reload, setErr }) {
   if (step === 'offer' && !(offer?.farms > 0)) return null;
   const q = offer?.quote;
   const short = q && q.cost_minor > q.balance_minor;
+  // The quoted total for the farms offered; a share of it if fewer were added.
+  const cost = (added) => (q && offer?.farms ? Math.round((q.cost_minor * (added || 0)) / offer.farms) : 0);
   const add = async () => {
     setBusy(true);
     try {
       const r = await serviceCall(`${B}/${b.id}/legality/add`, { method: 'POST', quiet: true });
       setNote(`Legality added for ${num(r.added)} farm${r.added === 1 ? '' : 's'}.`);
       setConfirm(false);
+      setPaid(q ? { title: `Legality added for ${num(r.added)} farm${r.added === 1 ? '' : 's'}`, text: 'The form opens next: one set of answers for all of them.',
+        lines: [['Paid', naira(cost(r.added))], ['Balance before', naira(q.balance_minor)], ['Balance now', naira(q.balance_minor - cost(r.added))]] } : null);
       setFields(await legalFields());
       setStep('form');
       reload();
@@ -1176,6 +1223,7 @@ function AddLegality({ b, reload, setErr }) {
     setBusy(false);
   };
   if (step === 'done') return <span className="self-center text-sm text-green-800">{note}</span>;
+  if (step === 'form' && paid) return <DoneNote {...paid} onClose={() => setPaid(null)} />;
   if (step === 'form') {
     return (
       <Modal label="Legality form" wide onClose={() => setStep('done')}>
@@ -1293,6 +1341,7 @@ function Workspace({ b, reload, note }) {
 function Batch({ id, onBack }) {
   const [b, setB] = useState(null);
   const [err, setErr] = useState('');
+  const [receipt, setReceipt] = useState(null);   // what a paid action did and cost, in a window
   const [note, setNote] = useState('');
   const load = useCallback(() => serviceCall(`${B}/${id}`, { quiet: true }).then(setB).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
@@ -1305,9 +1354,10 @@ function Batch({ id, onBack }) {
       {!b ? (!err && <PageLoader />) : setup ? (
         <>
           <PageHeader title={b.name || 'New upload'} text="Add your files, check the locations, choose the checks, and fill the legality form once if many farms share it." />
-          <Setup b={b} setB={setB} onRan={(n) => { setNote(n); load(); }} />
+          <Setup b={b} setB={setB} onRan={(n, rc) => { setNote(n); setReceipt(rc || null); load(); }} />
         </>
       ) : <Workspace b={b} reload={load} note={note} />}
+      {receipt && <DoneNote {...receipt} onClose={() => setReceipt(null)} />}
     </div>
   );
 }

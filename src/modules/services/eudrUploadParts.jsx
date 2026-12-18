@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, ClipboardCheck, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
-import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
+import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
@@ -304,12 +304,23 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
     return () => clearInterval(t);
   }, [list, load]);
   const set = (k) => (e) => { setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); setCheck(null); };
+  // Filing costs money: asked in a window first, with a receipt after (owner, 18 Dec 2026).
+  const [sure, setSure] = useState(false);
+  const [filed, setFiled] = useState(null);
   const run = async (dry) => {
     setBusy(dry ? 'check' : 'file'); setErr('');
     try {
       const r = await serviceCall(`${B}/${b.id}/dds${dry ? '?dry_run=true' : ''}`, { method: 'POST', body: { ...form, net_weight_kg: form.net_weight_kg ? Number(form.net_weight_kg) : null, ...(target ? { group: target.group, by: target.by } : {}) } });
-      if (dry) setCheck(r); else { setOpen(false); setCheck(null); load(); }
-    } catch (e) { setErr(e.message); } finally { setBusy(''); }
+      if (dry) {
+        setCheck(r);
+        if (!r.ready && r.issues?.length) setErr(`It cannot be filed yet. ${r.issues.slice(0, 3).map((i) => i.message).join(' ')}${r.issues.length > 3 ? ` And ${r.issues.length - 3} more, listed under the form.` : ''}`);
+      } else {
+        setFiled({ title: 'Filed to EU TRACES', text: 'The EU answers with a reference number and a verification number; this panel asks again every 30 seconds while it waits.',
+          lines: [['Farms', num(check?.farms)], ['Where', form.environment === 'production' ? 'EU production' : 'EU test system (no legal value)'],
+            ...(check?.price_minor ? [['Paid', naira(check.price_minor)]] : [])] });
+        setSure(false); setOpen(false); setCheck(null); load();
+      }
+    } catch (e) { setSure(false); setErr(e.message); } finally { setBusy(''); }
   };
   return (
     <Card className="p-5 space-y-3">
@@ -327,6 +338,14 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
           : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">{readiness ? readiness.summary : 'Checking…'}</span>)}
       </div>
       {!open && <Readiness r={readiness} />}
+      {sure && check?.ready && (
+        <ConfirmPay title="File the statement to EU TRACES?" text={target ? `The statement for ${target.group} alone.` : 'The statement for the ready farms of this upload.'}
+          lines={[['Farms', num(check.farms)], ['Where', form.environment === 'production' ? 'EU production' : 'EU test system (no legal value)'],
+            ['Your reference', form.internal_reference || '—'], ...(check.price_minor ? [['Price of the statement', naira(check.price_minor), true]] : [])]}
+          question={`Are you sure? It is filed with your operator's own TRACES account${check.price_minor ? `, and ${naira(check.price_minor)} is taken from your wallet` : ''}.${form.environment === 'production' ? ' A statement filed to EU production is a legal statement.' : ''}`}
+          confirmLabel="Yes, file it" busy={busy === 'file'} onConfirm={() => run(false)} onCancel={() => setSure(false)} />
+      )}
+      {filed && <DoneNote {...filed} onClose={() => setFiled(null)} />}
       {open && (
         <div className="space-y-3 rounded-xl bg-gray-50 p-4">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -349,7 +368,7 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
             : <ul className="list-disc pl-5 text-sm text-red-700">{check.issues.slice(0, 8).map((i, n) => <li key={n}>{i.message}</li>)}</ul>)}
           <div className="flex flex-wrap gap-2">
             <SecondaryButton onClick={() => run(true)} disabled={!!busy}>{busy === 'check' ? 'Checking…' : 'Check first'}</SecondaryButton>
-            <PrimaryButton onClick={() => run(false)} disabled={!!busy || !check?.ready}>{busy === 'file' ? 'Filing…' : 'File to TRACES'}</PrimaryButton>
+            <PrimaryButton onClick={() => setSure(true)} disabled={!!busy || !check?.ready}>File to TRACES</PrimaryButton>
             <SecondaryButton onClick={() => { setOpen(false); setCheck(null); }} disabled={!!busy}>Cancel</SecondaryButton>
           </div>
         </div>
