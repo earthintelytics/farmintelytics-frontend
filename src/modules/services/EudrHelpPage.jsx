@@ -43,6 +43,16 @@ const LAYERS = [
   ['Legality', 'Every question that applies passes, or is accepted as not applicable, in all sections of the form.'],
   ['Sign-off', 'Your third-party auditor has checked the documents and signed.'],
 ];
+// The confidence score (owner, 18 Dec 2026: "put the confidence explanation in the help"); kept in step with
+// monitoring/services/eudr_confidence.py.
+const CONFIDENCE = [
+  ['Small for the maps', 'Under 10 map squares: −25 points. Under 30 squares: −10. A Global Forest Change square is 30 m by 30 m (0.09 ha); on a small plot a few wrong squares at its edge decide the answer.'],
+  ['Close to the limit', 'Forest loss within one square (0.09 ha) of the review or fail limit: −25. Within three squares: −10. One square more or less would flip the answer.'],
+  ['The second forest map disagrees', 'The EU’s JRC Tropical Moist Forest map disagrees with the first map on forest in 2020 or on loss since: −20. Where it does not cover the plot, as in the savanna: −5.'],
+  ['A GPS point, not a boundary', '−15: we check a circle of the plot’s size, not its real shape.'],
+  ['Protected areas not checked', '−10: one part of the check is missing.'],
+  ['Mostly built up', '−10: the 10 m land map can mistake bare ground for buildings.'],
+];
 const PASSPORT = [
   ['Built from your register', 'Every member and farm in Members and parcels is included: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
   ['A location is what a farm needs', 'A GPS point with the farm’s size is enough for a farm of up to 4 hectares; a larger farm needs its boundary. A member without a location stays on the register but is not checked, and the page says so.'],
@@ -60,7 +70,7 @@ const NOTES = [
   ['Limits of the maps', 'Clearings smaller than about 0.1 ha can be missed, and the yearly data does not yet show clearing after its latest year.'],
   ['Rivers, fertiliser and water', 'These are not part of the EUDR deforestation test; farm practices are covered by the legality questions.'],
 ];
-const TOC = [['how', 'How it works'], ['files', 'What you receive'], ['covers', 'What is checked'], ['verdict', 'How a plot is judged'],
+const TOC = [['how', 'How it works'], ['files', 'What you receive'], ['covers', 'What is checked'], ['verdict', 'How a plot is judged'], ['confidence', 'The confidence score'],
   ['passport', 'The EUDR passport'], ['dds', 'Lots and the statement'], ['notes', 'Good to know'], ['faq', 'Questions and answers']];
 
 const Section = ({ id, eyebrow, title, children }) => (
@@ -166,6 +176,21 @@ export default function EudrHelpPage() {
                     </li>
                   ))}
                 </ol>
+              </Section>
+
+              <Section id="confidence" eyebrow="How far a result can be trusted" title="The confidence score">
+                <p className="max-w-3xl text-sm leading-relaxed text-gray-700">Every plot checked by satellite starts at 100 and loses points for each known reason its result could be wrong. It is <span className="font-semibold">High</span> at 80 or more, <span className="font-semibold">Medium</span> from 60 to 79 and <span className="font-semibold">Low</span> under 60, and each plot lists what lowered its score in the Excel, the JSON and on the map.</p>
+                <Rows items={CONFIDENCE} />
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div className="rounded-lg bg-gray-50 p-5">
+                    <p className="font-semibold text-gray-900">An example</p>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-700">A large plot with no forest lost, in the savanna where no second map exists, scores 95 (High). A small plot that is mostly built up scores 75 (Medium). A plot with an error has no score: it was never checked by satellite.</p>
+                  </div>
+                  <div className="rounded-lg bg-gray-50 p-5">
+                    <p className="font-semibold text-gray-900">Not yet a probability</p>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-700">The points come from the known limits of the maps, not from a comparison with the ground. Each plot cleared or excluded in Ground check shows whether the satellite was right; once enough are recorded, the points will be set from that record and the score will become a measured likelihood.</p>
+                  </div>
+                </div>
               </Section>
 
               <Section id="passport" eyebrow="Smallholder registers" title="The EUDR passport"><Rows items={PASSPORT} /></Section>
