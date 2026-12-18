@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MapContainer, TileLayer, WMSTileLayer, GeoJSON, useMap } from 'react-leaflet';
-import { ChevronLeft, Pause, Play, X } from 'lucide-react';
+import { CalendarClock, ChevronLeft, Pause, Play, X } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { serviceCall } from '../../services/serviceClient';
@@ -115,6 +115,93 @@ function PictureDate({ version, onDate }) {
   return null;
 }
 
+/** The frame of a plot in pictures (Web Mercator tiles): the zoom that fits it, and where its outline falls. */
+const SW = 300;
+const SH = 200;
+const toPx = (lon, lat, z) => {
+  const n = 256 * 2 ** z;
+  const r = (Math.max(-85, Math.min(85, lat)) * Math.PI) / 180;
+  return [((lon + 180) / 360) * n, ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n];
+};
+function frameOf(geometry, areaHa) {
+  if (!geometry?.coordinates) return null;
+  const pts = [];
+  const walk = (c) => { if (typeof c?.[0] === 'number') pts.push(c); else (c || []).forEach(walk); };
+  walk(geometry.coordinates);
+  if (!pts.length) return null;
+  const isPoint = geometry.type === 'Point' || geometry.type === 'MultiPoint';
+  let z = MAX_ZOOM;
+  for (; z > 3; z -= 1) {
+    const xy = pts.map(([lo, la]) => toPx(lo, la, z));
+    const w = Math.max(...xy.map((p) => p[0])) - Math.min(...xy.map((p) => p[0]));
+    const h = Math.max(...xy.map((p) => p[1])) - Math.min(...xy.map((p) => p[1]));
+    if (w <= SW * 0.7 && h <= SH * 0.7) break;
+  }
+  const xy = pts.map(([lo, la]) => toPx(lo, la, z));
+  const cx = (Math.max(...xy.map((p) => p[0])) + Math.min(...xy.map((p) => p[0]))) / 2;
+  const cy = (Math.max(...xy.map((p) => p[1])) + Math.min(...xy.map((p) => p[1]))) / 2;
+  const left = cx - SW / 2;
+  const top = cy - SH / 2;
+  const tiles = [];
+  for (let tx = Math.floor(left / 256); tx <= Math.floor((left + SW) / 256); tx += 1) {
+    for (let ty = Math.floor(top / 256); ty <= Math.floor((top + SH) / 256); ty += 1) tiles.push([tx, ty, tx * 256 - left, ty * 256 - top]);
+  }
+  const rings = [];
+  const ringsOf = (c, depth) => { if (depth === 0) rings.push(c); else c.forEach((x) => ringsOf(x, depth - 1)); };
+  if (geometry.type === 'Polygon') ringsOf(geometry.coordinates, 1);
+  if (geometry.type === 'MultiPolygon') ringsOf(geometry.coordinates, 2);
+  const paths = rings.map((ring) => `M${ring.map(([lo, la]) => { const [x, y] = toPx(lo, la, z); return `${(x - left).toFixed(1)},${(y - top).toFixed(1)}`; }).join('L')}Z`);
+  let circle = null;
+  if (isPoint) {
+    const [lo, la] = pts[0];
+    const metres = Math.sqrt(((Number(areaHa) > 0 ? Number(areaHa) : 4) * 10000) / Math.PI);
+    const mpp = (156543.03392 * Math.cos((la * Math.PI) / 180)) / 2 ** z;
+    const [x, y] = toPx(lo, la, z);
+    circle = [x - left, y - top, metres / mpp];
+  }
+  return { z, tiles, paths, circle };
+}
+
+/** The plot's satellite picture year by year, side by side (owner, 18 Dec 2026: "see the satellite image timeline"),
+ *  to see how the land looked each year and rule out a false positive. Each picture is the newest Esri had of the place
+ *  at the end of that year, so two years can show the same picture. */
+export function YearStrip({ geometry, areaHa }) {
+  const years = useWaybackYears();
+  const f = useMemo(() => frameOf(geometry, areaHa), [geometry, areaHa]);
+  if (!f) return null;
+  const frames = [...years.map((y) => ({ key: y.year, label: String(y.year), sub: `Version of ${fmtDate(y.date)}`, url: WAYBACK_TILE(y.release) })),
+    { key: 'today', label: 'Today', sub: 'The current picture', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' }];
+  return (
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-semibold text-gray-900">The plot year by year</p>
+        <p className="text-xs text-gray-500">Esri World Imagery Wayback · scroll sideways</p>
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-2">
+        {frames.map((fr) => (
+          <figure key={fr.key} className="shrink-0">
+            <div className="relative overflow-hidden rounded-md bg-gray-200" style={{ width: SW, height: SH }}>
+              {f.tiles.map(([tx, ty, x, y]) => (
+                <img key={`${tx}-${ty}`} alt="" loading="lazy" draggable={false} className="absolute max-w-none" style={{ left: x, top: y, width: 256, height: 256 }}
+                  src={fr.url.replace('{z}', f.z).replace('{y}', ty).replace('{x}', tx)} />
+              ))}
+              <svg className="absolute inset-0" width={SW} height={SH} aria-hidden="true">
+                {f.paths.map((d, k) => <path key={k} d={d} fill="none" stroke="#FFFFFF" strokeWidth="2.5" />)}
+                {f.circle && <circle cx={f.circle[0]} cy={f.circle[1]} r={f.circle[2]} fill="none" stroke="#FFFFFF" strokeWidth="2.5" />}
+              </svg>
+            </div>
+            <figcaption className="mt-1 flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-display font-semibold tabular-nums text-gray-900">{fr.label}</span>
+              <span className="text-xs text-gray-500">{fr.sub}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="text-xs text-gray-500">Each picture is the newest Esri had of this place at the end of that year, so two years can show the same picture.</p>
+    </div>
+  );
+}
+
 function Protected({ on }) {
   const map = useMap();
   const [fc, setFc] = useState(null);
@@ -183,6 +270,7 @@ export default function PlotsMap({ path, title, onClose }) {
   const [legend, setLegend] = useState(true);
   const years = useWaybackYears();
   const [year, setYear] = useState(null);           // null: today's picture
+  const [showYears, setShowYears] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [taken, setTaken] = useState('');
   const version = years.find((y) => y.year === year) || null;
@@ -246,21 +334,31 @@ export default function PlotsMap({ path, title, onClose }) {
                   }} />
                 <Fit fc={drawn} pick={pick} />
               </MapContainer>
+              {/* The timeline opens from a button and closes again (owner, 18 Dec 2026: not always on screen). */}
               {years.length > 0 && (
-                <div className="absolute left-1/2 top-3 z-[400] w-[min(44rem,calc(100%-7rem))] -translate-x-1/2 rounded-lg bg-white/95 px-3 py-2 text-sm shadow-md">
-                  <div className="flex items-center gap-2">
+                <button type="button" onClick={() => { if (showYears) { setPlaying(false); setYear(null); } setShowYears(!showYears); }} aria-expanded={showYears}
+                  className="absolute right-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-md bg-white/95 px-3 py-2 text-sm font-semibold text-gray-800 shadow-md hover:bg-white">
+                  <CalendarClock size={16} aria-hidden="true" />{showYears ? 'Close the timeline' : 'Timeline'}
+                </button>
+              )}
+              {years.length > 0 && showYears && (
+                <div className="absolute left-1/2 top-3 z-[400] w-[min(40rem,calc(100%-16rem))] -translate-x-1/2 rounded-lg bg-white/95 px-4 py-3 text-sm shadow-md">
+                  {/* A slider from the first year to today (owner, 18 Dec 2026: a better timeline, no scrollbar). */}
+                  <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { if (!playing && year === null) setYear(years[0].year); setPlaying(!playing); }}
-                      aria-label={playing ? 'Pause the years' : 'Play the years'} className="rounded-md p-1.5 text-green-800 hover:bg-gray-100">
+                      aria-label={playing ? 'Pause the years' : 'Play the years'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-green-800 text-white hover:bg-green-900">
                       {playing ? <Pause size={16} /> : <Play size={16} />}
                     </button>
-                    <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-                      {years.map((y) => (
-                        <button key={y.year} type="button" onClick={() => { setPlaying(false); setYear(y.year); }} aria-pressed={year === y.year}
-                          className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${year === y.year ? 'bg-green-800 text-white' : 'text-gray-700 hover:bg-gray-100'}`}>{y.year}</button>
-                      ))}
-                      <button type="button" onClick={() => { setPlaying(false); setYear(null); }} aria-pressed={year === null}
-                        className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold ${year === null ? 'bg-green-800 text-white' : 'text-gray-700 hover:bg-gray-100'}`}>Today</button>
+                    <div className="min-w-0 flex-1">
+                      <input type="range" min={0} max={years.length} step={1} value={year === null ? years.length : Math.max(0, years.findIndex((y) => y.year === year))}
+                        onChange={(e) => { setPlaying(false); const k = Number(e.target.value); setYear(k >= years.length ? null : years[k].year); }}
+                        className="w-full accent-green-800" aria-label="Year of the satellite picture" />
+                      <div className="flex justify-between text-[11px] tabular-nums text-gray-500">
+                        {years.filter((_, k) => k % Math.max(1, Math.ceil(years.length / 6)) === 0).map((y) => <span key={y.year}>{y.year}</span>)}
+                        <span>Today</span>
+                      </div>
                     </div>
+                    <span className="w-16 shrink-0 text-right font-display text-2xl font-semibold tabular-nums text-gray-900">{year ?? 'Today'}</span>
                   </div>
                   <p className="mt-1 px-1 text-xs text-gray-600">
                     {version ? `The picture as Esri published it at the end of ${version.year} (version of ${fmtDate(version.date)}). ` : 'Today\'s satellite picture. Choose a year, or press play, to see the plots year by year. '}

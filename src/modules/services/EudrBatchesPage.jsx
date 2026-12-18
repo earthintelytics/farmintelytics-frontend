@@ -8,8 +8,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
-import PlotsMap from './PlotsMap';
+import { ArrowLeft, Check, ClipboardCheck, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
+import PlotsMap, { YearStrip } from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageHeader, Card, ConfirmPay, DoneNote, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
@@ -903,6 +903,118 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   );
 }
 
+/** Fill legality for many plots at once (owner, 18 Dec 2026: "one button; choose the groups one by one or by the
+ *  attribute in a window before the form"): all the plots of the tab, the plots sharing a value of a column of the
+ *  file, or plots ticked one by one; then one form answers them all. */
+function LegalityPicker({ b, setErr, onClose, onSaved }) {
+  const [mode, setMode] = useState('all');
+  const [options, setOptions] = useState([]);
+  const [by, setBy] = useState('');
+  const [values, setValues] = useState([]);
+  const [value, setValue] = useState('');
+  const [plots, setPlots] = useState(null);
+  const [q, setQ] = useState('');
+  const [ticked, setTicked] = useState(() => new Set());
+  const [fields, setFields] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [step, setStep] = useState('choose');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => {
+      const o = r.data || [];
+      setOptions(o); setBy((o.find((x) => x.id === b.options?.group_by) || o[0] || {}).id || 'farmer');
+    }).catch(() => {});
+  }, [b.id, b.options?.group_by]);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/farms?size=200&stage=legality&q=${encodeURIComponent(q)}`, { quiet: true }).then((r) => setPlots(r)).catch((e) => setErr(e.message));
+  }, [b.id, q, setErr]);
+  useEffect(() => {
+    if (!by) return;
+    serviceCall(`${B}/${b.id}/farmers?size=200&by=${encodeURIComponent(by)}`, { quiet: true })
+      .then((r) => { const v = (r.data || []).filter((g) => g.plots > (g.skipped || 0)).map((g) => ({ name: g.farmer, plots: g.plots - (g.skipped || 0) })); setValues(v); setValue(v[0]?.name || ''); })
+      .catch(() => setValues([]));
+  }, [b.id, by]);
+  const total = plots?.counts?.all ?? plots?.total ?? 0;
+  const chosen = mode === 'all' ? total : mode === 'column' ? (values.find((v) => v.name === value)?.plots || 0) : ticked.size;
+  const target = mode === 'pick' ? { indexes: [...ticked] }
+    : mode === 'column' ? { group: value, by }
+      : (plots && plots.total <= 200 && !q ? { indexes: plots.data.map((r) => r.index) } : {});
+  const open = async () => { setStep('form'); if (!fields) setFields(await legalFields().catch((e) => { setErr(e.message); return []; })); };
+  const send = async (final) => {
+    setBusy(true);
+    try {
+      const r = await serviceCall(`${B}/${b.id}/legality`, { method: 'PUT', quiet: true, body: { answers: await withFiles(changedOnly(final), fields), ...target } });
+      setSaved({ title: r.queued ? `Saving for ${num(r.queued)} plots` : `Saved for ${num(r.written)} plot${r.written === 1 ? '' : 's'}`,
+        text: r.queued ? 'The answers are written in the background; the upload says when it is done.' : (issuesText(r) || 'The answers are saved; your reviewer can now check the documents and sign.') });
+      onSaved();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  if (saved) return <DoneNote {...saved} onClose={onClose} />;
+  if (step === 'form') {
+    return (
+      <Modal label="Legality form" wide onClose={onClose}>
+        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-gray-900">Legality for {num(chosen)} plot{chosen === 1 ? '' : 's'}</p>
+            <p className="text-sm text-gray-600">{mode === 'column' ? `${value} (${(options.find((o) => o.id === by) || {}).label || by}). ` : ''}One set of answers for all of them. A “Yes” opens the proof to attach.</p>
+          </div>
+          <SecondaryButton onClick={() => setStep('choose')}>Back</SecondaryButton>
+        </div>
+        <div className="p-5">{!fields ? <PageLoader label="Loading the form…" /> : (
+          <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel={`Save for ${num(chosen)} plot${chosen === 1 ? '' : 's'}`} />
+        )}</div>
+      </Modal>
+    );
+  }
+  const radio = (id, label) => (
+    <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-gray-900">
+      <input type="radio" name="legal-pick" className="h-4 w-4 accent-green-700" checked={mode === id} onChange={() => setMode(id)} />{label}
+    </label>
+  );
+  return (
+    <Modal label="Fill legality" onClose={onClose}>
+      <div className="space-y-4 p-6">
+        <div>
+          <p className="font-display text-xl font-semibold text-gray-900">Fill legality</p>
+          <p className="mt-1 text-sm text-gray-600">Choose the plots first; one form then answers them all. Only plots that passed the location and forest checks are here.</p>
+        </div>
+        <div className="space-y-1 rounded-lg bg-gray-50 px-4 py-3">
+          {radio('all', `All the plots (${num(total)})`)}
+          {radio('column', 'The plots sharing a value of a column of your file')}
+          {mode === 'column' && (
+            <div className="grid gap-2 py-2 pl-7 sm:grid-cols-2">
+              <select className={inputCls} value={by} onChange={(e) => setBy(e.target.value)} aria-label="Column">{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+              <select className={inputCls} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Value">{values.map((v) => <option key={v.name} value={v.name}>{v.name} ({num(v.plots)})</option>)}</select>
+            </div>
+          )}
+          {radio('pick', 'Plots I choose one by one')}
+          {mode === 'pick' && (
+            <div className="space-y-2 py-2 pl-7">
+              <input className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a plot or farmer" aria-label="Find a plot or farmer" />
+              <div className="max-h-56 divide-y divide-gray-100 overflow-y-auto rounded-md bg-white">
+                {(plots?.data || []).map((r) => (
+                  <label key={r.index} className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm">
+                    <input type="checkbox" className="h-4 w-4 accent-green-700" checked={ticked.has(r.index)}
+                      onChange={() => setTicked((t) => { const n = new Set(t); if (n.has(r.index)) n.delete(r.index); else n.add(r.index); return n; })} />
+                    <span className="font-semibold text-gray-900">{r.ref}</span><span className="text-gray-500">{r.farmer || ''}</span>
+                  </label>
+                ))}
+                {plots && !plots.data.length && <p className="px-3 py-2 text-sm text-gray-500">No plot matches.</p>}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <SecondaryButton onClick={onClose}>Cancel</SecondaryButton>
+          <PrimaryButton onClick={open} disabled={!chosen}>{`Open the form for ${num(chosen)} plot${chosen === 1 ? '' : 's'}`}</PrimaryButton>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 /** Legality (owner, 18 Dec 2026: the tab beside Plots is about legality): every plot with its legality and verdict; a
  *  plot opens its form. Opened from a group's "Fill legality", it shows that group's plots. */
 function FarmsTab({ b, setErr, onMap, target, onTarget }) {
@@ -921,7 +1033,9 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 8000); return () => clearInterval(t); }, [b.status, load]);
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const legal = (b.options?.legality || 'none') !== 'none';
-  const cards = legal ? CARDS : CARDS.slice(0, 1);
+  // Only the cards that hold plots (owner, 18 Dec 2026: a card with nothing in it is not needed); Plots always.
+  const cards = legal ? CARDS.filter(([id]) => !id || (data?.counts?.[id] || 0) > 0 || chip === id) : CARDS.slice(0, 1);
+  const [picking, setPicking] = useState(false);
   const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Next step'];
   // What the plot needs next for its legality (owner, 18 Dec 2026: the Legality tab is about legality, not the forest).
   const stop = (r) => (r.stopped_at || '').split(' › ')[0];
@@ -936,6 +1050,13 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   return (
     <div className="space-y-4">
       {!legal && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
+      {legal && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-600">Choose a plot to see its answers, or fill the form for many plots at once.</p>
+          <PrimaryButton onClick={() => setPicking(true)}><ClipboardCheck size={15} />Fill legality</PrimaryButton>
+        </div>
+      )}
+      {picking && <LegalityPicker b={b} setErr={setErr} onClose={() => setPicking(false)} onSaved={load} />}
       {group && (
         <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
           Showing the plots of <span className="font-semibold text-gray-900">{group}</span>. Choose a plot to fill its legality form.
@@ -975,7 +1096,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
                   <td className="text-gray-600">{r.file}</td>
                   <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${next(r)[1]}`}>{next(r)[0]}</span>{next(r)[2] && <span className="block text-xs text-gray-500">{next(r)[2]}</span>}</td>
-                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} onLegality={legal && stop(r) !== 'Deforestation' ? () => setFarm(r) : undefined} /></td>
+                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No plot matches. Choose another card or clear the search.</td></tr>}
@@ -1142,6 +1263,7 @@ function GroundTab({ b, setErr, onMap }) {
                 <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
               </span>
             </div>
+            {picked.geometry && <div className="px-5 pt-4"><YearStrip geometry={picked.geometry} areaHa={picked.area_ha} /></div>}
             <div className="p-2 sm:p-4"><GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} /></div>
           </div>
         </div>, document.body)}
