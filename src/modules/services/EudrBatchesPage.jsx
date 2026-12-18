@@ -1245,7 +1245,7 @@ function GroundTab({ b, setErr, onMap }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [picked]);
   if (!data) return <PageLoader />;
-  if (!data.counts?.all && !data.total) return <EmptyState title="Nothing flagged" text="When the satellite flags a plot, you check it on the ground here." />;
+  if (!data.counts?.all && !data.total) return <EmptyState title="Nothing flagged" text="When a plot is flagged on the deforestation map, you check it on the ground here." />;
   const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha,
     reason: r.deforestation.reason, forest_2020_pct: r.forest_2020_pct, loss_after_cutoff_ha: r.loss_after_cutoff_ha, loss_year: r.loss_year,
     protected_overlap: r.protected_overlap, checked_at: r.checked_at });
@@ -1392,7 +1392,7 @@ function AddLegality({ b, reload, setErr }) {
           <div className="space-y-4 p-6">
             <div>
               <p className="font-display text-xl font-semibold text-gray-900">Add legality to {num(farms)} farm{farms === 1 ? '' : 's'}?</p>
-              <p className="mt-1 text-sm text-gray-600">The farms that passed the forest check. Farms the satellite flagged are left out; add one later in the Legality tab once it is cleared on the ground.</p>
+              <p className="mt-1 text-sm text-gray-600">The farms that passed the forest check. Farms flagged on the deforestation map are left out; add one later in the Legality tab once it is cleared on the ground.</p>
             </div>
             {q && (
               <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
@@ -1416,6 +1416,53 @@ function AddLegality({ b, reload, setErr }) {
   );
 }
 
+/** What to file to EU TRACES (owner, 18 Dec 2026: "one button that brings the choices"): the whole upload, or one group
+ *  chosen by a column of the file and its value. A statement is filed for a farm, an estate or the upload. */
+function TracesChoice({ b, target, onTarget }) {
+  const [options, setOptions] = useState([]);
+  const [by, setBy] = useState(target?.by || '');
+  const [groups, setGroups] = useState([]);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/group-by`, { quiet: true }).then((r) => {
+      const o = r.data || [];
+      setOptions(o);
+      setBy((cur) => cur || (o.find((x) => x.id === b.options?.group_by) || o[0] || {}).id || 'farmer');
+    }).catch(() => {});
+  }, [b.id, b.options?.group_by]);
+  useEffect(() => {
+    if (!by) return;
+    serviceCall(`${B}/${b.id}/farmers?size=200&by=${encodeURIComponent(by)}&sort=name`, { quiet: true })
+      .then((r) => setGroups((r.data || []).filter((g) => g.plots > (g.skipped || 0)))).catch(() => setGroups([]));
+  }, [b.id, by]);
+  const one = !!target;
+  return (
+    <section className="space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">What to file</p>
+      <div className="space-y-1 rounded-lg bg-gray-50 px-4 py-3">
+        <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-gray-900">
+          <input type="radio" name="traces-what" className="h-4 w-4 accent-green-700" checked={!one} onChange={() => onTarget(null)} />
+          The ready plots of the whole upload
+        </label>
+        <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-gray-900">
+          <input type="radio" name="traces-what" className="h-4 w-4 accent-green-700" checked={one}
+            onChange={() => groups[0] && onTarget({ group: groups[0].farmer, by })} />
+          One farm, estate or group
+        </label>
+        {one && (
+          <div className="grid gap-2 py-2 pl-7 sm:grid-cols-2">
+            <select className={inputCls} value={by} aria-label="Column" onChange={(e) => { setBy(e.target.value); onTarget(null); }}>
+              {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+            <select className={inputCls} value={target?.group || ''} aria-label="Group" onChange={(e) => onTarget({ group: e.target.value, by })}>
+              {groups.map((g) => <option key={g.farmer} value={g.farmer}>{g.farmer} ({num(g.plots - (g.skipped || 0))} plot{g.plots - (g.skipped || 0) === 1 ? '' : 's'})</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Workspace({ b, reload, note, onBack }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const [summary, setSummary] = useState(false);            // the Summary window: figures and EU TRACES
@@ -1425,7 +1472,7 @@ function Workspace({ b, reload, note, onBack }) {
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
   const [mapping, setMapping] = useState(null);   // plots on the map (a popup)
   const onMap = useCallback((path, title) => setMapping({ path, title }), []);
-  const [flagged, setFlagged] = useState(0);       // farms the satellite flagged: the Ground check tab shows only then
+  const [flagged, setFlagged] = useState(0);       // farms flagged on the deforestation map: the Ground check tab shows only then
   useEffect(() => {
     if (b.options?.deforestation === false || b.status === 'draft') return;
     serviceCall(`${B}/${b.id}/flagged?size=1`, { quiet: true }).then((r) => setFlagged(r.total || 0)).catch(() => {});
@@ -1462,7 +1509,7 @@ function Workspace({ b, reload, note, onBack }) {
       {(note || err) && <ErrorNote message={note || err} />}
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
-          // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
+          // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms flagged on the deforestation map.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
           ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
@@ -1486,6 +1533,7 @@ function Workspace({ b, reload, note, onBack }) {
             <button type="button" onClick={() => setSummary(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
           <div className="space-y-6 px-6 pb-6 pt-5">
+            <TracesChoice b={b} target={fileTarget} onTarget={setFileTarget} />
             <TracesPanel bare key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />
           </div>
         </Modal>

@@ -33,7 +33,7 @@ export const EUDR_QA = [
   ['Can we file the due diligence statement to the EU from FarmIntelytics?',
     'Yes. On an upload, File to EU TRACES: check first, then file. We build the statement from the ready farms, check it against the EU’s own schemas and rules, and file it with your operator’s own TRACES credentials (Account, EU TRACES); the operator stays responsible for it. The page shows the EU’s answer: sent, then the reference and verification numbers customs and buyers ask for, or the EU’s reasons if it refuses. Try it first on the EU test system, where statements have no legal value. Partners do the same through the API (POST /eudr/dds).'],
   ['One farmer has many plots. Do they get one report?',
-    'Yes. The upload opens on Farmers: each farmer is one row, however many plots and files, with how many plots are ready, flagged by the satellite or stopped. Their PDF and CSV list every plot with its result and each issue. A farm with no farmer named keeps its own row.'],
+    'Yes. The upload opens on Farmers: each farmer is one row, however many plots and files, with how many plots are ready, flagged on the deforestation map or stopped. Their PDF and CSV list every plot with its result and each issue. A farm with no farmer named keeps its own row.'],
   ['What does legality cost?',
     'Legality is paid once per farm, from the same wallet as the deforestation check: one price for a farm on its own and a lower one when the farm has the deforestation check too (both on the Pricing page). It covers the questions, the documents kept 5 years, your auditor’s review and signature, and the report. The deforestation check is paid by the hectare. Checking a file against the EU location rules stays free.'],
   ['A reviewer rejected an answer. What now?',
@@ -45,7 +45,7 @@ export const EUDR_QA = [
   ['My estate has 200 parcels. Is it one plot?',
     'It can be. The EUDR calls land within one property, assessed as a whole, one plot of land (Article 2(28)). Group the upload by the column that names the estate and keep "Each estate is one farm" ticked (it is by default when you choose the grouping of the upload): its parcels are then ready only together, one parcel flagged holds the whole estate, and it is filed to EU TRACES whole or not at all. Every parcel is still checked by satellite, and the estate gets one PDF, one CSV and one JSON, with an Issues CSV naming the parcels that hold it back. Left unticked, parcels are judged and filed one by one.'],
   ['Can I add legality after the forest check?',
-    'Yes. An upload sent for deforestation alone offers "Add legality to the farms that passed the forest check": paid once for all of them, then one form answers them all. A farm the satellite flagged can be added from Plots once it is cleared on the ground.'],
+    'Yes. An upload sent for deforestation alone offers "Add legality to the farms that passed the forest check": paid once for all of them, then one form answers them all. A farm flagged on the deforestation map can be added from the Legality tab once it is cleared on the ground.'],
   ['Which data do you use?',
     'Forest at the end of 2020: JRC Global Forest Cover 2020 (the EU\'s own reference map, 10 m). Tree cover lost each year since 2021: Global Forest Change (Hansen/UMD, 30 m). Protected areas: WDPA and the areas our team loads. Land since 2020: Esri / Impact Observatory 10 m yearly land cover. Second forest record: JRC Tropical Moist Forest. Each report names the sources and dates it used.'],
 ];
