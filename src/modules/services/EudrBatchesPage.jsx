@@ -867,39 +867,46 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
     setBusy(false);
   };
   const v = saved?.verdict;
+  // The plot's legality in a window like the others (owner, 18 Dec 2026): about legality only, no outlined box.
+  const stop = ((v ? v.stopped_at : farm.stopped_at) || '').split(' › ')[0];
+  const isReady = v ? v.ready : farm.ready;
+  const unanswered = !v && (!farm.legality || farm.legality.answered === false);
+  const nextStep = isReady ? 'Ready for EU TRACES' : unanswered ? 'Fill the legality form' : stop === 'Sign-off' ? 'Waiting for your reviewer to sign'
+    : stop === 'Plot of land' ? 'Held by its group' : 'Answer or fix';
+  const detail = isReady || unanswered || stop === 'Sign-off' ? '' : (v ? v.summary : farm.why);
   return (
-    <div className="fixed inset-0 z-[1100] flex justify-end bg-black/20" onClick={onClose}>
-      <aside className="h-full w-full max-w-3xl overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
-          <div>
-            <p className="font-display text-lg font-semibold text-gray-900">{farm.farmer || 'Farmer not named'} · {farm.ref}</p>
-            <p className="text-sm text-gray-600">{farm.file}{farm.area_ha ? ` · ${farm.area_ha} ha` : ''} · <span className={satWord(farm.deforestation.status, farm.deforestation.reason)[1]}>{satWord(farm.deforestation.status, farm.deforestation.reason)[0]}</span></p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={18} /></button>
+    <Modal label={`Legality of ${farm.ref}`} wide onClose={onClose}>
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Legality</p>
+          <p className="font-display text-xl font-semibold text-gray-900">{farm.ref}</p>
+          <p className="text-sm text-gray-600">{[farm.farmer || 'Farmer not named', farm.file, farm.area_ha ? `${farm.area_ha} ha` : ''].filter(Boolean).join(' · ')}</p>
         </div>
-        <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
-            {/* After a save it shows the farm as it stands now, not as it was when the panel opened. */}
-            <p className="text-sm">
-              {v && <span className="font-semibold text-gray-900">Saved. </span>}
-              <span className={`font-semibold ${(v ? v.ready : farm.ready) ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>
-                {(v ? v.ready : farm.ready) ? 'Ready' : `Stopped at ${((v ? v.stopped_at : farm.stopped_at) || '').split(' › ')[0]}`.trim()}
-              </span>{' '}
-              <span className="text-gray-600">{v ? (v.ready ? '' : v.summary) : (farm.ready ? '' : farm.why)}</span>
-            </p>
-            <ReportIcons onMap={onMap && (() => onMap(`${B}/${b.id}/map?plot=${farm.index}`, `${farm.ref}: map`))} />
-          </div>
-          {err && <ErrorNote message={err} />}
-          {!form ? (!err && <PageLoader label="Loading the form…" />) : (
-            form.can_answer
-              ? <StepForm wide onExplain={explainLegality} fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
-                  submitting={busy} submitLabel="Save the answers" />
-              : <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
-                  submitting={busy} submitLabel="Save the answers" readOnly />
-          )}
+        <span className="flex shrink-0 gap-2">
+          {onMap && <button type="button" onClick={() => onMap(`${B}/${b.id}/map?plot=${farm.index}`, `${farm.ref}: map`)} title="See the plot on the map" aria-label="Map"
+            className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200"><MapIcon size={17} /></button>}
+          <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+        </span>
+      </div>
+      <div className="space-y-5 px-6 pb-6 pt-4">
+        <div>
+          <p className="text-sm">
+            {v && <span className="font-semibold text-gray-900">Saved. </span>}
+            <span className="text-gray-500">Next step </span>
+            <span className={`font-semibold ${isReady ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{nextStep}</span>
+          </p>
+          {detail && <p className="mt-1 text-sm text-gray-600">{detail}</p>}
         </div>
-      </aside>
-    </div>
+        {err && <ErrorNote message={err} />}
+        {!form ? (!err && <PageLoader label="Loading the form…" />) : (
+          form.can_answer
+            ? <StepForm wide onExplain={explainLegality} fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+                submitting={busy} submitLabel="Save the answers" />
+            : <LongForm fields={form.fields} answers={answers} onChange={setAnswers} known={form.known} onSubmit={send}
+                submitting={busy} submitLabel="Save the answers" readOnly />
+        )}
+      </div>
+    </Modal>
   );
 }
 
@@ -957,7 +964,8 @@ function LegalityPicker({ b, setErr, onClose, onSaved }) {
       <Modal label="Legality form" wide onClose={onClose}>
         <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-4">
           <div>
-            <p className="font-display text-lg font-semibold text-gray-900">Legality for {num(chosen)} plot{chosen === 1 ? '' : 's'}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Legality</p>
+            <p className="font-display text-xl font-semibold text-gray-900">{num(chosen)} plot{chosen === 1 ? '' : 's'}, one form</p>
             <p className="text-sm text-gray-600">{mode === 'column' ? `${value} (${(options.find((o) => o.id === by) || {}).label || by}). ` : ''}One set of answers for all of them. A “Yes” opens the proof to attach.</p>
           </div>
           <SecondaryButton onClick={() => setStep('choose')}>Back</SecondaryButton>
@@ -1017,7 +1025,7 @@ function LegalityPicker({ b, setErr, onClose, onSaved }) {
 
 /** Legality (owner, 18 Dec 2026: the tab beside Plots is about legality): every plot with its legality and verdict; a
  *  plot opens its form. Opened from a group's "Fill legality", it shows that group's plots. */
-function FarmsTab({ b, setErr, onMap, target, onTarget }) {
+function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
   const [q, setQ] = useState('');
   const [size, setSize] = useState(25);
   const group = target?.group || '';
@@ -1050,6 +1058,13 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   return (
     <div className="space-y-4">
       {!legal && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
+      {/* From legality to filing (owner, 18 Dec 2026): the plots ready lead to the Summary window, where they are filed. */}
+      {legal && (data?.counts?.ready || 0) > 0 && (
+        <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          <span><span className="font-semibold text-gray-900">{num(data.counts.ready)} plot{data.counts.ready === 1 ? ' is' : 's are'} ready for EU TRACES</span>: legality signed and the forest check passed.</span>
+          {onSummary && <button type="button" onClick={onSummary} className="font-semibold text-green-800 hover:underline">Open Summary to file</button>}
+        </p>
+      )}
       {legal && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-gray-600">Choose a plot to see its answers, or fill the form for many plots at once.</p>
@@ -1352,7 +1367,8 @@ function AddLegality({ b, reload, setErr }) {
       <Modal label="Legality form" wide onClose={() => setStep('done')}>
         <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-4">
           <div>
-            <p className="font-display text-lg font-semibold text-gray-900">Legality: one form for these farms</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Legality</p>
+            <p className="font-display text-xl font-semibold text-gray-900">One form for these farms</p>
             <p className="max-w-2xl text-sm text-gray-600">{note} Answer once for all of them, or later plot by plot in the Legality tab. A “Yes” opens the proof to attach.</p>
           </div>
           <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
@@ -1455,7 +1471,7 @@ function Workspace({ b, reload, note, onBack }) {
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
         onFile={(t) => { setFileTarget(t); setSummary(true); }} />}
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} onSummary={() => { setFileTarget(null); setSummary(true); }} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} onMap={onMap} />}

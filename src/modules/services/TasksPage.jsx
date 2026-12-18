@@ -106,6 +106,9 @@ export default function TasksPage({ service, onNavigate }) {
   const [viewing, setViewing] = useState(null);   // a finished farm check's PDF, read on the page
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [kind, setKind] = useState('');
+  const [from, setFrom] = useState('');      // dates as YYYY-MM-DD (owner, 18 Dec 2026: filter by kind and by dates)
+  const [to, setTo] = useState('');
   const [limit, setLimit] = useState(30);
   const timerRef = useRef(null);
 
@@ -155,6 +158,8 @@ export default function TasksPage({ service, onNavigate }) {
   const shown = tasks
     .filter((t) => (filter === 'all' ? true : filter === 'active' ? isActive(t) : filter === 'done' ? isDone(t) : t.status === 'failed'))
     .filter((t) => !needle || String(t.title || '').toLowerCase().includes(needle))
+    .filter((t) => !kind || t.kind === kind)
+    .filter((t) => { const d = String(t.created_at || '').slice(0, 10); return (!from || d >= from) && (!to || d <= to); })
     .sort((a, b) => (isActive(b) - isActive(a)) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
   const days = [];
   shown.slice(0, limit).forEach((t) => {
@@ -169,7 +174,7 @@ export default function TasksPage({ service, onNavigate }) {
         <div>
           <h2 className="font-display text-2xl font-semibold text-gray-900">My tasks</h2>
           <p className="mt-1 max-w-2xl text-sm text-gray-600">
-            Your uploads, plot checks and farm checks, with where each one stands and its report. Your own tasks run ahead of scheduled background work.
+            The uploads, plot checks and farm checks you started, with where each one stands and its report. Your own tasks run ahead of scheduled background work.
           </p>
         </div>
         <button type="button" onClick={() => load()} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200" title="Refresh">
@@ -193,6 +198,18 @@ export default function TasksPage({ service, onNavigate }) {
               className={`rounded-md px-3 py-1.5 text-sm font-semibold ${filter === id ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>{label}</button>
           ))}
         </div>
+        <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(30); }} aria-label="Kind of task"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+          <option value="">Every kind of task</option>
+          {[...new Set(tasks.map((t) => t.kind).filter(Boolean))].sort().map((k) => <option key={k} value={k}>{k}</option>)}
+        </select>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">From
+          <input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setLimit(30); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">To
+          <input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setLimit(30); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+        </label>
+        {(kind || from || to) && <button type="button" onClick={() => { setKind(''); setFrom(''); setTo(''); }} className="text-sm font-semibold text-green-800 hover:underline">Clear</button>}
         <label className="flex min-w-[14rem] max-w-sm flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2">
           <Search size={15} className="text-gray-400" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a task by name" className="w-full text-sm outline-none" aria-label="Find a task by name" />
@@ -225,7 +242,7 @@ export default function TasksPage({ service, onNavigate }) {
         <div className="rounded-lg bg-gray-50 px-6 py-10 text-center">
           <p className="font-semibold text-gray-800">{tasks.length ? 'No task matches.' : 'No tasks yet.'}</p>
           <p className="mt-1 text-sm text-gray-600">
-            {tasks.length ? 'Choose another filter or clear the search.' : 'When you screen a file or run a check, it appears here with its progress and its result.'}
+            {tasks.length ? 'Choose another filter, change the dates or clear the search.' : 'When you screen a file or run a check, it appears here with its progress and its result.'}
           </p>
         </div>
       )}
