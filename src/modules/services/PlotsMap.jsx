@@ -2,21 +2,22 @@
  * The map view of an upload's plots (owner, 15 Dec 2026: "a Map beside CSV, JSON and TRACES, a popup screen of a map
  * loading and showing them"): a group's plots, one plot, or the whole upload, on the satellite picture, outlined in
  * white like a printed map (never filled red or green), with the forest of 2020, tree cover lost since 2021, land use
- * and protected areas as layers, a legend, and each plot's data beside the map. The plots skipped at upload (refused by
- * the EU location rules) show too, where the file put them, dashed, with why (owner, 18 Dec 2026).
+ * and protected areas as layers, a legend, and each plot's data beside the map. The plots with errors (they failed the
+ * basic topological check at upload) show too, where the file put them, dashed, with their error (owner, 18 Dec 2026).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MapContainer, TileLayer, WMSTileLayer, GeoJSON, useMap } from 'react-leaflet';
-import { ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, Pause, Play, X } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { serviceCall } from '../../services/serviceClient';
 import { PageLoader } from '../../components/page/PageKit';
+import { satWord } from './eudrWords';
 
 const DEFO = { pass: ['No deforestation', 'text-[var(--brand-primary-dark)]'], review: ['Needs review', 'text-amber-800'], fail: ['Deforestation found', 'text-red-700'],
   waiting: ['Not checked yet', 'text-gray-500'], not_checked: ['Not checked yet', 'text-gray-500'], not_requested: ['Not chosen', 'text-gray-500'], failed: ['Check failed', 'text-gray-500'],
-  skipped: ['Skipped at upload', 'text-red-700'] };
+  skipped: ['Plot error', 'text-red-700'] };
 const SKIP = '#E53935';
 const LAYERS = [
   ['forest', 'Forest on 31 Dec 2020', '#1B5E20', 'JRC Global Forest Cover 2020'],
@@ -58,6 +59,62 @@ function Fit({ fc, pick }) {
   return null;
 }
 
+// The satellite picture year by year (owner, 18 Dec 2026: "a time series of yearly clear images, to slide through and
+// see the natural view and false positives"): Esri World Imagery Wayback, the archived versions of the same picture the
+// map shows, the last version of each year since 2014. A version shows the newest picture Esri had of each place then,
+// so the date the picture was taken is read for the middle of the view and said under the timeline.
+const WAYBACK_CONFIG = 'https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json';
+const WAYBACK_TILE = (release) => `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${release}/{z}/{y}/{x}`;
+const fmtDate = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function useWaybackYears() {
+  const [years, setYears] = useState([]);
+  useEffect(() => {
+    let live = true;
+    fetch(WAYBACK_CONFIG).then((r) => r.json()).then((cfg) => {
+      const last = {};
+      Object.entries(cfg).forEach(([release, v]) => {
+        const d = /(\d{4})-(\d{2})-(\d{2})/.exec(v.itemTitle || '');
+        if (!d) return;
+        const year = Number(d[1]);
+        if (!last[year] || d[0] > last[year].date) last[year] = { year, release, date: d[0], meta: v.metadataLayerUrl };
+      });
+      if (live) setYears(Object.values(last).sort((a, b) => a.year - b.year));
+    }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  return years;
+}
+
+/** When the picture in the middle of the view was taken, in the chosen version (its metadata, finest layer first). */
+function PictureDate({ version, onDate }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!version?.meta) { onDate(''); return undefined; }
+    let t;
+    let live = true;
+    const read = async () => {
+      const c = map.getCenter();
+      for (const layer of [3, 4, 5, 6, 7, 8]) {
+        try {
+          const r = await fetch(`${version.meta}/${layer}/query?geometry=${c.lng},${c.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SRC_DATE2,SRC_RES,NICE_DESC&returnGeometry=false&f=json`).then((x) => x.json());
+          const a = r.features?.[0]?.attributes;
+          if (a?.SRC_DATE2) {
+            if (live) onDate(`Picture here taken on ${fmtDate(a.SRC_DATE2)}${a.SRC_RES ? `, ${a.SRC_RES < 1 ? `${Math.round(a.SRC_RES * 100)} cm` : `${a.SRC_RES} m`} detail` : ''}${a.NICE_DESC ? ` (${a.NICE_DESC})` : ''}.`);
+            return;
+          }
+        } catch { /* the date is a help, not needed */ }
+      }
+      if (live) onDate('');
+    };
+    const later = () => { clearTimeout(t); t = setTimeout(read, 400); };
+    later();
+    map.on('moveend', later);
+    return () => { live = false; clearTimeout(t); map.off('moveend', later); };
+  }, [version, map, onDate]);
+  return null;
+}
+
 function Protected({ on }) {
   const map = useMap();
   const [fc, setFc] = useState(null);
@@ -81,7 +138,7 @@ function Protected({ on }) {
 }
 
 function Facts({ p }) {
-  const [word, tone] = DEFO[p.deforestation] || [p.deforestation || 'Not checked yet', 'text-gray-500'];
+  const [word, tone] = p.skipped ? [p.error || 'Plot error', 'text-red-700'] : DEFO[p.deforestation] ? satWord(p.deforestation, p.reason) : [p.deforestation || 'Not checked yet', 'text-gray-500'];
   const rows = [
     ['Farmer', p.farmer],
     ['Area', p.area_ha != null ? `${num(p.area_ha, 2)} ha` : ''],
@@ -103,7 +160,7 @@ function Facts({ p }) {
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt className="text-gray-500">{k}</dt><dd className="text-right text-gray-900">{v}</dd></div>)}
       </dl>
       <div className="rounded-md bg-gray-50 px-3 py-2 text-sm">
-        <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : p.skipped ? 'Skipped at upload: not checked' : `Stopped at ${p.stopped_at || 'a check'}`}</p>
+        <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : p.skipped ? `${p.error || 'Error'}. Not checked by satellite.` : `Stopped at ${p.stopped_at || 'a check'}`}</p>
         {!p.ready && p.why && <p className="text-gray-600">{p.why}</p>}
       </div>
       {p.confidence?.lowered_by?.length > 0 && (
@@ -123,6 +180,20 @@ export default function PlotsMap({ path, title, onClose }) {
   const [on, setOn] = useState({ forest: true, loss: true, land: false, protected: true, skipped: true });
   const [pick, setPick] = useState(null);
   const [q, setQ] = useState('');
+  const [legend, setLegend] = useState(true);
+  const years = useWaybackYears();
+  const [year, setYear] = useState(null);           // null: today's picture
+  const [playing, setPlaying] = useState(false);
+  const [taken, setTaken] = useState('');
+  const version = years.find((y) => y.year === year) || null;
+  useEffect(() => {
+    if (!playing || !years.length) return undefined;
+    const t = setInterval(() => setYear((y) => {
+      const i = years.findIndex((v) => v.year === y);
+      return i < 0 || i === years.length - 1 ? years[0].year : years[i + 1].year;
+    }), 1800);
+    return () => clearInterval(t);
+  }, [playing, years]);
   useEffect(() => { serviceCall(path, { quiet: true }).then(setFc).catch((e) => setErr(e.message)); }, [path]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -149,7 +220,7 @@ export default function PlotsMap({ path, title, onClose }) {
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold text-gray-900">{title}</p>
-            {fc && <p className="text-sm text-gray-500">{num(fc.total)} plot{fc.total === 1 ? '' : 's'} · {num(fc.area_ha, 1)} ha{fc.skipped ? ` · ${num(fc.skipped)} skipped at upload${fc.skipped_shown < fc.skipped ? ` (${num(fc.skipped - fc.skipped_shown)} with no position to draw)` : ''}` : ''}{fc.shown < fc.total - (fc.skipped || 0) + (fc.skipped_shown || 0) ? ` · the first ${num(fc.shown)} on the map` : ''}</p>}
+            {fc && <p className="text-sm text-gray-500">{num(fc.total)} plot{fc.total === 1 ? '' : 's'} · {num(fc.area_ha, 1)} ha{fc.skipped ? ` · ${num(fc.skipped)} with errors${fc.skipped_shown < fc.skipped ? ` (${num(fc.skipped - fc.skipped_shown)} with no position to draw)` : ''}` : ''}{fc.shown < fc.total - (fc.skipped || 0) + (fc.skipped_shown || 0) ? ` · the first ${num(fc.shown)} on the map` : ''}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
         </div>
@@ -159,7 +230,10 @@ export default function PlotsMap({ path, title, onClose }) {
           <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
             <div className="relative min-h-[50vh] flex-1">
               <MapContainer center={[7, 6]} zoom={6} maxZoom={MAX_ZOOM} className="h-full w-full" scrollWheelZoom preferCanvas>
-                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={MAX_ZOOM} maxNativeZoom={MAX_ZOOM} />
+                {version
+                  ? <TileLayer key={version.release} url={WAYBACK_TILE(version.release)} attribution={`Esri World Imagery Wayback, ${version.date}`} maxZoom={MAX_ZOOM} maxNativeZoom={MAX_ZOOM} />
+                  : <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={MAX_ZOOM} maxNativeZoom={MAX_ZOOM} />}
+                <PictureDate version={version} onDate={setTaken} />
                 {on.land && <WMSTileLayer url="https://services.terrascope.be/wms/v2" layers="WORLDCOVER_2021_MAP" format="image/png" transparent opacity={0.55} attribution="ESA WorldCover" />}
                 {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} maxNativeZoom={16} attribution="JRC GFC2020" />}
                 {on.loss && <TileLayer url="https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2021&tree_cover_density_threshold=30" opacity={0.85} minZoom={8} maxNativeZoom={12} attribution="Hansen/UMD/GFW" />}
@@ -172,29 +246,67 @@ export default function PlotsMap({ path, title, onClose }) {
                   }} />
                 <Fit fc={drawn} pick={pick} />
               </MapContainer>
-              <div className="absolute left-3 top-3 z-[400] w-60 rounded-md bg-white/95 p-3 text-sm shadow-sm">
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Layers</p>
-                {LAYERS.map(([k, label, colour]) => (
-                  <label key={k} className="flex cursor-pointer items-center gap-2 py-0.5 text-gray-800">
-                    <input type="checkbox" className="h-4 w-4 accent-green-700" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />
-                    {colour && <span className="inline-block h-3 w-3 shrink-0" style={k === 'protected' ? { border: `2px dashed ${colour}` } : { background: colour }} aria-hidden="true" />}
-                    {label}
-                  </label>
-                ))}
-                {on.land && (
-                  <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-gray-700">
-                    {LAND.map(([n, c]) => <span key={n} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5" style={{ background: c }} />{n}</span>)}
+              {years.length > 0 && (
+                <div className="absolute left-1/2 top-3 z-[400] w-[min(44rem,calc(100%-7rem))] -translate-x-1/2 rounded-lg bg-white/95 px-3 py-2 text-sm shadow-md">
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => { if (!playing && year === null) setYear(years[0].year); setPlaying(!playing); }}
+                      aria-label={playing ? 'Pause the years' : 'Play the years'} className="rounded-md p-1.5 text-green-800 hover:bg-gray-100">
+                      {playing ? <Pause size={16} /> : <Play size={16} />}
+                    </button>
+                    <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+                      {years.map((y) => (
+                        <button key={y.year} type="button" onClick={() => { setPlaying(false); setYear(y.year); }} aria-pressed={year === y.year}
+                          className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${year === y.year ? 'bg-green-800 text-white' : 'text-gray-700 hover:bg-gray-100'}`}>{y.year}</button>
+                      ))}
+                      <button type="button" onClick={() => { setPlaying(false); setYear(null); }} aria-pressed={year === null}
+                        className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold ${year === null ? 'bg-green-800 text-white' : 'text-gray-700 hover:bg-gray-100'}`}>Today</button>
+                    </div>
+                  </div>
+                  <p className="mt-1 px-1 text-xs text-gray-600">
+                    {version ? `The picture as Esri published it at the end of ${version.year} (version of ${fmtDate(version.date)}). ` : 'Today\'s satellite picture. Choose a year, or press play, to see the plots year by year. '}
+                    {version && (taken || 'Reading when this picture was taken…')}
+                  </p>
+                </div>
+              )}
+              {/* The legend (owner, 18 Dec 2026): larger, in the lower-left corner, the plots' key first, then each layer
+                  with its colour and source; it can be folded away to see the whole map. */}
+              <div className="absolute bottom-6 left-3 z-[400] w-80 max-w-[calc(100%-1.5rem)] rounded-lg bg-white/95 text-sm shadow-md">
+                <button type="button" onClick={() => setLegend(!legend)} aria-expanded={legend}
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left font-semibold text-gray-900">
+                  Legend <span className="text-xs font-semibold text-green-800">{legend ? 'Hide' : 'Show'}</span>
+                </button>
+                {legend && (
+                  <div className="max-h-[55vh] space-y-3 overflow-y-auto border-t border-gray-100 px-4 pb-4 pt-3">
+                    <div>
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Plots</p>
+                      <p className="flex items-center gap-2.5 py-0.5 text-gray-800"><span className="inline-block h-4 w-4 shrink-0 border-2 border-white bg-gray-700" aria-hidden="true" />A checked plot</p>
+                      <p className="flex items-center gap-2.5 py-0.5 text-gray-800"><span className="inline-block h-4 w-4 shrink-0 border-2" style={{ borderColor: SUN }} aria-hidden="true" />The plot you chose</p>
+                      {fc.skipped_shown > 0 && (
+                        <label className="flex cursor-pointer items-center gap-2.5 py-0.5 text-gray-800">
+                          <input type="checkbox" className="h-4 w-4 accent-green-700" checked={on.skipped} onChange={() => { setOn({ ...on, skipped: !on.skipped }); if (pick?.properties.skipped) setPick(null); }} />
+                          <span className="inline-block h-4 w-4 shrink-0" style={{ border: `2px dashed ${SKIP}` }} aria-hidden="true" />
+                          Plots with errors ({num(fc.skipped_shown)})
+                        </label>
+                      )}
+                    </div>
+                    <div>
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Layers</p>
+                      {LAYERS.map(([k, label, colour, source]) => (
+                        <label key={k} className="flex cursor-pointer items-start gap-2.5 py-1 text-gray-800">
+                          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-green-700" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />
+                          <span className="mt-0.5 inline-block h-4 w-4 shrink-0" style={k === 'protected' ? { border: `2px dashed ${colour}` } : colour ? { background: colour } : { background: 'linear-gradient(135deg, #006400 0 33%, #F096FF 33% 66%, #FFBB22 66%)' }} aria-hidden="true" />
+                          <span className="min-w-0"><span className="block">{label}</span><span className="block text-xs text-gray-500">{source}</span></span>
+                        </label>
+                      ))}
+                      {on.land && (
+                        <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 pl-7 text-xs text-gray-700">
+                          {LAND.map(([n, c]) => <span key={n} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3" style={{ background: c }} />{n}</span>)}
+                        </div>
+                      )}
+                    </div>
+                    {(on.forest || on.loss || on.protected) && <p className="text-xs text-gray-500">The forest, loss and protected-area layers appear when you zoom in.</p>}
                   </div>
                 )}
-                {fc.skipped_shown > 0 && (
-                  <label className="flex cursor-pointer items-center gap-2 py-0.5 text-gray-800">
-                    <input type="checkbox" className="h-4 w-4 accent-green-700" checked={on.skipped} onChange={() => { setOn({ ...on, skipped: !on.skipped }); if (pick?.properties.skipped) setPick(null); }} />
-                    <span className="inline-block h-3 w-3 shrink-0" style={{ border: `2px dashed ${SKIP}` }} aria-hidden="true" />
-                    Skipped at upload ({num(fc.skipped_shown)})
-                  </label>
-                )}
-                <p className="mt-2 flex items-center gap-2 text-xs text-gray-600"><span className="inline-block h-3 w-3 border-2 border-white bg-gray-700" />Plot <span className="inline-block h-3 w-3 border-2" style={{ borderColor: SUN }} />Chosen</p>
-                {(on.forest || on.loss || on.protected) && <p className="mt-1 text-xs text-gray-500">Forest, loss and protected areas show when zoomed in.</p>}
               </div>
             </div>
             <aside className="flex max-h-[40vh] w-full shrink-0 flex-col border-t border-gray-200 lg:max-h-none lg:w-96 lg:border-l lg:border-t-0">
@@ -212,7 +324,7 @@ export default function PlotsMap({ path, title, onClose }) {
                   <ul className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto">
                     {list.slice(0, 500).map((f) => {
                       const p = f.properties;
-                      const [word, tone] = DEFO[p.deforestation] || [p.deforestation, 'text-gray-500'];
+                      const [word, tone] = p.skipped ? [p.error || 'Plot error', 'text-red-700'] : DEFO[p.deforestation] ? satWord(p.deforestation, p.reason) : [p.deforestation, 'text-gray-500'];
                       return (
                         <li key={p.n}>
                           <button type="button" onClick={() => setPick(f)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50">

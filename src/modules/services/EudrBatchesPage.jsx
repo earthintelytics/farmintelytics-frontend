@@ -20,7 +20,7 @@ import LongForm from '../forms/LongForm';
 import StepForm from '../forms/StepForm';
 import { typeInfo } from '../forms/fieldTypes';
 import { changedOnly, issuesText, withFiles } from './legalityFormSend';
-import { DEFO, LEGAL, word, naira, num } from './eudrWords';
+import { DEFO, LEGAL, word, satWord, naira, num } from './eudrWords';
 import { FarmersTab, Pager, PdfViewer, ReportIcons, TracesPanel } from './eudrUploadParts';
 import { B, download, live, slug } from './eudrUpload';
 
@@ -839,7 +839,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
           <div>
             <p className="font-display text-lg font-semibold text-gray-900">{farm.farmer || 'Farmer not named'} · {farm.ref}</p>
-            <p className="text-sm text-gray-600">{farm.file}{farm.area_ha ? ` · ${farm.area_ha} ha` : ''} · <span className={word(DEFO, farm.deforestation.status)[1]}>{word(DEFO, farm.deforestation.status)[0]}</span></p>
+            <p className="text-sm text-gray-600">{farm.file}{farm.area_ha ? ` · ${farm.area_ha} ha` : ''} · <span className={satWord(farm.deforestation.status, farm.deforestation.reason)[1]}>{satWord(farm.deforestation.status, farm.deforestation.reason)[0]}</span></p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-gray-100"><X size={18} /></button>
         </div>
@@ -919,7 +919,7 @@ function FarmsTab({ b, setErr, onMap }) {
                   <td className="font-semibold text-gray-900">{r.farmer || '—'}</td>
                   <td className="text-gray-700">{r.ref}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  {defo && <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
+                  {defo && <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
                   {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
                   <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
@@ -1050,7 +1050,7 @@ function GroundTab({ b, setErr }) {
             <tbody>{data.data.map((r) => (
               <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => setPicked(r)}>
                 <td className="font-semibold text-gray-900">{r.farmer ? `${r.farmer} · ` : ''}{r.ref}</td><td className="text-gray-600">{r.file}</td>
-                <td className={word(DEFO, r.deforestation.status)[1]}>{word(DEFO, r.deforestation.status)[0]}</td><td className="text-gray-700">{r.ground || 'To decide'}</td>
+                <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</td><td className="text-gray-700">{r.ground || 'To decide'}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -1171,19 +1171,6 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
-      {/* The plots skipped at upload (owner, 18 Dec 2026): how many, on the map, and the file to fix them in. */}
-      {b.status !== 'draft' && b.summary?.skipped > 0 && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div>
-            <p className="font-semibold text-gray-900">{num(b.summary.skipped)} plot{b.summary.skipped === 1 ? ' was' : 's were'} skipped at upload</p>
-            <p className="text-sm text-gray-600">{b.summary.skipped === 1 ? 'It broke' : 'They broke'} an EU location rule, so {b.summary.skipped === 1 ? 'it was' : 'they were'} not checked and never go to EU TRACES. Download {b.summary.skipped === 1 ? 'it' : 'them'} as sent, with why, fix the file and add it as a new upload.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />See on the map</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/skipped`, `${slug(b.name)}_skipped`)}><Download size={15} />Skipped plots</SecondaryButton>
-          </div>
-        </Card>
-      )}
       {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
       <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">

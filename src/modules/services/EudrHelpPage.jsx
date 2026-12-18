@@ -1,76 +1,93 @@
 /**
  * "Help and FAQ" (EUDR services): one page to read and learn, instead of folded panels on the working pages (owner,
- * 2 Dec 2026). What the check covers and what it does not, how the passport is made, legality and the due diligence
- * report, what "Land since 2020" shows, and every question and answer (shared with the public /eudr page).
- * Keep it in step with pipeline/processing/eudr/plot_check.py and plot_land.py, and monitoring/services/eudr_legality.py.
+ * 2 Dec 2026). Redesigned 18 Dec 2026 ("the FAQ page with the EU passport is not that great"): a soft green header
+ * with one search over the whole page, the steps with large accent numbers, terms and their explanations in clean
+ * rows, and every question as a row that opens. No circles, no outlined boxes (the owner's UI rules).
+ * Keep it in step with pipeline/processing/eudr/plot_check.py and plot_land.py, monitoring/services/eudr_legality.py
+ * and monitoring/services/eudr_confidence.py.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
-import { PageHeader, Card } from '../../components/page/PageKit';
+import { Check, ChevronDown, Minus, Search } from 'lucide-react';
 import { EUDR_QA } from './eudrFaqData';
 
+const STEPS = [
+  ['Start an upload and add your files', 'In EUDR checks, choose New upload and drop one file or many at once: CSVs of GPS points, or GeoJSON of points, polygons or multipolygons, from one plot to tens of thousands. A CSV’s columns are matched once, and files with the same columns reuse the match. Each plot keeps the ID from your file.'],
+  ['Pass the basic topological check', 'Free and immediate: every plot is checked against the EU geolocation rules. A plot that breaks one is marked “Error:” with the reason in two words, such as “Error: Self-intersecting polygon”, and is not checked further. A plot sent twice is kept once.'],
+  ['Choose the checks', 'First choose how your plots are grouped: by farmer, or by the column of your file that names the estate or the farm. Then choose the deforestation check (paid by the hectare actually checked), legality (paid once per farm, and less when the deforestation check is chosen too), or both.'],
+  ['Work through the results', 'The upload opens on Farmers and groups: each group is one row with its ready, flagged and stopped plots, its JSON, and a way to file it to EU TRACES on its own. The PDF, the map, the Excel workbook, the JSON and the EU file of the whole upload are at the top. Flagged plots are confirmed in Ground check.'],
+];
+const FILES = [
+  ['PDF report', 'The upload, or one group, designed for reading: the answer, what needs action, the maps and every plot by its own ID.'],
+  ['Map', 'Every plot on the satellite picture, with the forest of 2020, the loss since, land use and protected areas, and the picture year by year since 2014 to rule out false positives.'],
+  ['Excel workbook', 'Opens on Start here: the answer and what to do first. Then the summary with charts, the groups, the reasons, the plot errors and every plot with its confidence score.'],
+  ['JSON', 'The same facts as the Excel for your own systems: every plot, including those with errors, with its status, reason and confidence.'],
+  ['EU file', 'Only what EU TRACES accepts: the ready plots with the EU properties alone.'],
+];
 const COVERED = [
-  ['Where each plot is', 'Every location is checked by the rules of the EU information system: longitude and latitude in range, six decimals, closed boundaries with no holes or crossing sides, a GPS point only for a plot up to 4 ha. Each plot is placed in its country. This verification is free on its own.'],
+  ['Where each plot is', 'Every location is checked by the rules of the EU information system: longitude and latitude in range, six decimals, closed boundaries with no holes or crossing sides, and a GPS point only for a plot of up to 4 ha. This check is free on its own.'],
   ['Forest at the end of 2020', 'Read from the EU’s own reference map, JRC Global Forest Cover 2020 (10 m). Plantations such as oil palm and rubber are not forest in it.'],
   ['Forest lost since 2021', 'Yearly tree-cover loss from Global Forest Change (Hansen/UMD, 30 m). A plot fails or needs review when the forest lost reaches the limits your administrator set.'],
   ['Protected areas', 'The World Database on Protected Areas and the areas our team uploaded. A plot that touches one needs review.'],
-  ['Land since 2020, and a second forest record', 'What each plot was every year since 2020 (Esri 10 m yearly land cover), natural land such as savanna turned into cropland since, and, in the humid tropics, the EU JRC Tropical Moist Forest record of 2020 forest cleared or degraded since. Shown next to the result; it never changes it.'],
-  ['Legality of production', 'The legality form (our questions plus your own, set in Smallholder farmers, Registration forms) on land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities and tax and trade (Article 2(40)), with documents, review and sign-off by your third-party auditor, and the due diligence report.'],
-  ['What you hand on', 'Reports (PDF), tables (CSV), the file the EU system accepts, and the due diligence report of each plot.'],
+  ['Land since 2020 and a second forest record', 'What each plot was every year since 2020 (Esri 10 m yearly land cover), natural land such as savanna turned into cropland since, and, in the humid tropics, the JRC Tropical Moist Forest record. Shown next to the result; it never changes it.'],
+  ['How far a result can be trusted', 'A confidence score from 0 to 100 for each plot, with what lowers it. The method is in the questions below.'],
+  ['Legality of production', 'Our legality form, plus your own questions, on the eight parts of the law (Article 2(40)), with documents, review and sign-off by your third-party auditor.'],
 ];
 const NOT_COVERED = [
-  ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it: each plot’s result and its due diligence report.'],
-  ['A legal opinion or a certificate', 'FarmIntelytics is a technology and evidence provider, not an auditor or a certifier. Your third-party auditor reviews the documents and signs; the questions are taken from the requirements of the EUDR itself (Article 2(40)).'],
-  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground (in the upload, Ground check).'],
-];
-const PASSPORT = [
-  ['It is built from your register.', 'Every member and farm in Members and parcels is here: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
-  ['What a farm needs is its location.', 'A GPS point is enough for a farm of up to 4 hectares, with its size in hectares (a point without a size is not checked: its size cannot be told from a point). A farm over 4 hectares needs its boundary. A member without a location is on the register but is not checked, and the page says so.'],
-  ['The rules are the EU’s.', 'Every location is checked by the rules of the EU information system before it is saved. A point is checked over a circle of the farm’s size around it.'],
-  ['It uses your wallet, like the API.', 'Before you press Check all parcels the page shows what it will cost (your EUDR price per hectare times the area) and your balance. The cost is held when the check starts; you are charged only for the area really checked, and a check that fails costs nothing.'],
-  ['Then Check all parcels', 'measures, for each farm, the forest at the end of 2020, tree cover lost since, and overlap with protected areas. Each member takes the worst result of their farms. Download for the EU system gives the farms as the file the EU system accepts.'],
-];
-const NOTES = [
-  ['Cocoa grown under shade.', 'The EUDR counts cocoa grown under tree cover as farmland, not forest. A satellite map can still read shade trees as forest, so such a plot can be flagged for review, for example when shade trees are thinned. Confirm every flagged plot on the ground.'],
-  ['Limits of the maps.', 'Clearings smaller than about 0.1 ha can be missed, and the yearly data does not yet show clearing after its latest year.'],
-  ['Rivers, fertilizer and water.', 'These are not part of the EUDR deforestation test; farm practices are asked with the legality questions and never change the legality result.'],
-];
-
-const STEPS = [
-  ['1. Start an upload and add your files', 'In EUDR checks, New upload. Drop one file or many at once: CSVs of GPS points and GeoJSON of points, polygons or multipolygons, from one record to tens of thousands. A CSV’s columns are matched once; files with the same columns reuse it.'],
-  ['2. Check the locations', 'Free: every farm against the EU location rules, with every refused farm and why, and a farm sent twice in two files kept once. Download the verification report.'],
-  ['3. Choose the checks', 'First, how your plots are grouped: by farmer, or by the column of your file that names the estate or the farm (each estate one farm, one report, ready only when all its plots are). Then the deforestation check (paid by the hectare really checked, part by part), legality (paid once per farm, less when the deforestation check is chosen too; prices on the Pricing page), or both. Legality is one form for each farmer or estate of your grouping: answer it before the run, or skip and answer later from the upload, one by one; the form is our questions plus your own. Tick "Treat each estate as one farm" only when all the plots of an estate should be filed together.'],
-  ['4. Work through the farms', "The upload opens on Farmers and groups, grouped as you chose: each farmer or estate is one row with how many of its plots are ready, flagged or stopped. Each has one PDF, one CSV and one JSON, and an Issues CSV naming the plots that hold it back, with what to do. Plots lists every plot with its deforestation, legality and verdict; open one to answer its form. Flagged farms are confirmed in Ground check, and ready ones are filed to EU TRACES from the upload."],
+  ['The due diligence statement itself', 'You file it in the EU information system and stay responsible for it. We give the evidence behind it.'],
+  ['A legal opinion or a certificate', 'FarmIntelytics provides technology and evidence; it is not an auditor or a certifier. Your third-party auditor reviews the documents and signs.'],
+  ['Ground truth', 'Satellite maps are evidence, not proof. A flagged plot is confirmed on the ground, in the upload’s Ground check.'],
 ];
 const LAYERS = [
-  ['Location', 'The plot meets the EU geolocation rules (format, six decimals, valid shapes, points only up to 4 ha and with their size).'],
-  ['Deforestation', 'No forest of 31 December 2020 cleared since, and no overlap with a protected area or forest reserve, or cleared on the ground by a review.'],
-  ['Legality, by section', "Land documents, Environment, Forest rules, Others' rights to the land, Workers, Human rights, Community consent and Tax and trade: every question that applies passes, or is accepted as not applicable."],
+  ['Location', 'The plot passes the basic topological check of the EU geolocation rules.'],
+  ['Deforestation', 'No forest of 31 December 2020 cleared since and no overlap with a protected area, or the plot was cleared on the ground.'],
+  ['Legality', 'Every question that applies passes, or is accepted as not applicable, in all sections of the form.'],
   ['Sign-off', 'Your third-party auditor has checked the documents and signed.'],
 ];
-const DDS = [
-  ['FarmIntelytics checks plots.', 'Each plot: where it is, deforestation since 31 December 2020, legality, the verdict and its due diligence report.'],
-  ['Lots and shipments are traceability.', 'Linking a lot or shipment to its plots, its quantity, and the due diligence statement is done in your traceability system, or by your traceability partner, using our plot results through the API.'],
-  ['The statement is yours.', 'You, or your partner, file the due diligence statement in the EU information system with your EORI and stay responsible for it. Every plot in a lot must have passed: one failed plot stops the whole lot.'],
+const PASSPORT = [
+  ['Built from your register', 'Every member and farm in Members and parcels is included: add them with your registration form, with Import CSV, or by typing a farm’s coordinates in the member’s details. Nothing is kept twice.'],
+  ['A location is what a farm needs', 'A GPS point with the farm’s size is enough for a farm of up to 4 hectares; a larger farm needs its boundary. A member without a location stays on the register but is not checked, and the page says so.'],
+  ['The EU’s rules apply', 'Every location is checked by the rules of the EU information system before it is saved. A point is checked over a circle of the farm’s size around it.'],
+  ['Paid from your wallet', 'Before you press Check all parcels, the page shows the cost and your balance. You are charged only for the area actually checked, and a check that fails costs nothing.'],
+  ['The result', 'For each farm: the forest at the end of 2020, tree cover lost since and any overlap with protected areas. Each member takes the worst result of their farms, and Download for the EU system gives the file the EU accepts.'],
 ];
-const TOC = [['how', 'How it works'], ['covers', 'What is checked, and what is not'], ['verdict', 'How a plot is judged'], ['passport', 'The EUDR passport'],
-  ['dds', 'Lots and the due diligence statement'], ['notes', 'Good to know'], ['faq', 'Questions and answers']];
+const DDS = [
+  ['FarmIntelytics checks plots', 'For each plot: where it is, deforestation since 31 December 2020, legality, the verdict and its due diligence report.'],
+  ['Lots and shipments are traceability', 'Linking a lot or shipment to its plots and quantity is done in your traceability system, or by your traceability partner, using our plot results through the API.'],
+  ['The statement is yours', 'You, or your partner, file the due diligence statement in the EU information system and stay responsible for it. One failed plot stops the whole lot.'],
+];
+const NOTES = [
+  ['Cocoa grown under shade', 'The EUDR counts cocoa grown under tree cover as farmland, not forest. A satellite map can still read shade trees as forest, so such a plot can be flagged for review. Confirm every flagged plot on the ground.'],
+  ['Limits of the maps', 'Clearings smaller than about 0.1 ha can be missed, and the yearly data does not yet show clearing after its latest year.'],
+  ['Rivers, fertiliser and water', 'These are not part of the EUDR deforestation test; farm practices are covered by the legality questions.'],
+];
+const TOC = [['how', 'How it works'], ['files', 'What you receive'], ['covers', 'What is checked'], ['verdict', 'How a plot is judged'],
+  ['passport', 'The EUDR passport'], ['dds', 'Lots and the statement'], ['notes', 'Good to know'], ['faq', 'Questions and answers']];
 
-const Section = ({ id, title, children }) => (
-  <section id={id} className="space-y-4 scroll-mt-24">
-    <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+const Section = ({ id, eyebrow, title, children }) => (
+  <section id={id} className="scroll-mt-24 space-y-5">
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-green-800">{eyebrow}</p>
+      <h2 className="mt-1 font-display text-2xl font-semibold text-gray-900">{title}</h2>
+    </div>
     {children}
   </section>
 );
-const Lines = ({ items }) => (
-  <div className="space-y-3 text-sm leading-relaxed text-gray-700">
-    {items.map(([t, d]) => <p key={t}><span className="font-semibold text-gray-900">{t} </span>{d}</p>)}
-  </div>
+/** Terms and their explanations in clean rows: the term on the left, the text on the right, a hairline between rows. */
+const Rows = ({ items, icon: Icon, tone = 'text-green-800' }) => (
+  <dl className="divide-y divide-gray-200">
+    {items.map(([t, d]) => (
+      <div key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-8">
+        <dt className="flex items-start gap-2 font-semibold text-gray-900">{Icon && <Icon size={17} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden="true" />}{t}</dt>
+        <dd className="text-sm leading-relaxed text-gray-700">{d}</dd>
+      </div>
+    ))}
+  </dl>
 );
 
 export default function EudrHelpPage() {
   const [q, setQ] = useState('');
   const [active, setActive] = useState('how');
+  const [open, setOpen] = useState(() => new Set());
   const go = (id) => { setActive(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   // An (i) on another page opens this page at its section.
   useEffect(() => {
@@ -81,58 +98,100 @@ export default function EudrHelpPage() {
     window.addEventListener('fi:open-help', on);
     return () => window.removeEventListener('fi:open-help', on);
   }, []);
-  const faq = useMemo(() => EUDR_QA.filter(([qq, a]) => !q || `${qq} ${a}`.toLowerCase().includes(q.toLowerCase())), [q]);
+  const needle = q.trim().toLowerCase();
+  const faq = useMemo(() => EUDR_QA.filter(([qq, a]) => !needle || `${qq} ${a}`.toLowerCase().includes(needle)), [needle]);
+  const toggle = (k) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const searching = needle.length > 0;
 
   return (
-    <div className="p-4 sm:p-10">
-      <PageHeader title="Help and FAQ" text="How the EUDR pages work, what is checked and what stays with you, and the questions clients ask most." />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[14rem_1fr]">
-        <nav aria-label="On this page" className="lg:sticky lg:top-6 self-start">
+    <div className="pb-16">
+      <header className="bg-[#F5FAF3] px-4 py-10 sm:px-10">
+        <p className="text-xs font-semibold uppercase tracking-wide text-green-800">EUDR checks</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold text-gray-900">Help and questions</h1>
+        <p className="mt-2 max-w-2xl text-gray-700">How the EUDR pages work, what we check and what stays with you, and the questions clients ask most.</p>
+        <label className="mt-6 flex max-w-xl items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5">
+          <Search size={17} className="text-gray-400" aria-hidden="true" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value) setActive('faq'); }} placeholder="Search the questions, for example “confidence” or “error”"
+            className="w-full text-sm outline-none" aria-label="Search the questions" />
+        </label>
+      </header>
+
+      <div className="mt-10 grid gap-12 px-4 sm:px-10 lg:grid-cols-[13rem_1fr]">
+        <nav aria-label="On this page" className="self-start lg:sticky lg:top-6">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">On this page</p>
-          <ul className="space-y-1 text-sm">
+          <ul className="space-y-0.5 text-sm">
             {TOC.map(([id, t]) => (
               <li key={id}><button type="button" onClick={() => go(id)}
-                className={`w-full rounded-lg px-3 py-1.5 text-left ${active === id ? 'bg-green-50 font-semibold text-green-900' : 'text-gray-600 hover:bg-gray-50'}`}>{t}</button></li>
+                className={`w-full rounded-md px-3 py-1.5 text-left ${active === id ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-600 hover:bg-gray-50'}`}>{t}</button></li>
             ))}
           </ul>
         </nav>
-        <div className="space-y-12 max-w-4xl">
-          <Section id="how" title="How it works">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {STEPS.map(([t, d]) => <Card key={t} className="p-5 space-y-2"><p className="font-semibold text-gray-900">{t}</p><p className="text-sm leading-relaxed text-gray-700">{d}</p></Card>)}
-            </div>
-          </Section>
-          <Section id="covers" title="What is checked, and what is not">
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="p-5 space-y-3"><p className="font-semibold text-green-800">Covered</p><Lines items={COVERED.map(([t, d]) => [`${t}.`, d])} /></Card>
-              <Card className="p-5 space-y-3"><p className="font-semibold text-amber-800">Not covered: these stay with you</p><Lines items={NOT_COVERED.map(([t, d]) => [`${t}.`, d])} /></Card>
-            </div>
-          </Section>
-          <Section id="verdict" title="How a plot is judged">
-            <p className="text-sm leading-relaxed text-gray-700">Each plot goes through four layers in order. It is <span className="font-semibold">ready</span> only when none stops it; otherwise it says where it stops and why, down to the section and the question.</p>
-            <ol className="space-y-3">
-              {LAYERS.map(([t, d], i) => (
-                <li key={t} className="flex gap-4 rounded-xl border border-gray-200 bg-white p-4">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-semibold text-green-900">{i + 1}</span>
-                  <span className="text-sm leading-relaxed text-gray-700"><span className="font-semibold text-gray-900">{t}. </span>{d}</span>
-                </li>
-              ))}
-            </ol>
-          </Section>
-          <Section id="passport" title="The EUDR passport"><Card className="p-5"><Lines items={PASSPORT} /></Card></Section>
-          <Section id="dds" title="Lots and the due diligence statement"><Card className="p-5"><Lines items={DDS} /></Card></Section>
-          <Section id="notes" title="Good to know"><Card className="p-5"><Lines items={NOTES} /></Card></Section>
-          <Section id="faq" title="Questions and answers">
-            <label className="flex max-w-md items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2">
-              <Search size={15} className="text-gray-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions" className="w-full text-sm outline-none" />
-            </label>
-            <div className="space-y-3">
-              {faq.length === 0 && <p className="text-sm text-gray-500">No question matches. Try another word.</p>}
-              {faq.map(([qq, a]) => (
-                <Card key={qq} className="p-5 space-y-2"><p className="text-sm font-semibold text-gray-900">{qq}</p><p className="text-sm leading-relaxed text-gray-700">{a}</p></Card>
-              ))}
-            </div>
+
+        <div className="max-w-4xl space-y-16">
+          {searching ? null : (
+            <>
+              <Section id="how" eyebrow="Four steps" title="How it works">
+                <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+                  {STEPS.map(([t, d], i) => (
+                    <li key={t}>
+                      <p className="font-display text-4xl font-semibold tabular-nums text-[#F2B233]">{String(i + 1).padStart(2, '0')}</p>
+                      <p className="mt-2 font-semibold text-gray-900">{t}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-gray-700">{d}</p>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+
+              <Section id="files" eyebrow="Downloads" title="What you receive"><Rows items={FILES} /></Section>
+
+              <Section id="covers" eyebrow="Scope" title="What is checked, and what stays with you">
+                <div>
+                  <p className="text-sm font-semibold text-gray-500">Checked</p>
+                  <Rows items={COVERED} icon={Check} />
+                </div>
+                <div className="rounded-lg bg-gray-50 px-5 py-2">
+                  <p className="pt-3 text-sm font-semibold text-gray-500">Not covered: these stay with you</p>
+                  <Rows items={NOT_COVERED} icon={Minus} tone="text-gray-500" />
+                </div>
+              </Section>
+
+              <Section id="verdict" eyebrow="The verdict" title="How a plot is judged">
+                <p className="max-w-3xl text-sm leading-relaxed text-gray-700">Each plot goes through four layers in order. It is <span className="font-semibold">ready</span> only when none of them stops it; otherwise it says where it stops and why, down to the section and the question.</p>
+                <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {LAYERS.map(([t, d], i) => (
+                    <li key={t} className="rounded-lg bg-gray-50 p-5">
+                      <p className="font-display text-3xl font-semibold tabular-nums text-[#F2B233]">{String(i + 1).padStart(2, '0')}</p>
+                      <p className="mt-2 font-semibold text-gray-900">{t}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-gray-700">{d}</p>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+
+              <Section id="passport" eyebrow="Smallholder registers" title="The EUDR passport"><Rows items={PASSPORT} /></Section>
+              <Section id="dds" eyebrow="Responsibilities" title="Lots and the due diligence statement"><Rows items={DDS} /></Section>
+              <Section id="notes" eyebrow="Limits" title="Good to know"><Rows items={NOTES} /></Section>
+            </>
+          )}
+
+          <Section id="faq" eyebrow={searching ? `${faq.length} ${faq.length === 1 ? 'answer' : 'answers'} for “${q.trim()}”` : `${EUDR_QA.length} questions`} title="Questions and answers">
+            {faq.length === 0 && <p className="text-sm text-gray-600">No question matches. Try another word, or clear the search.</p>}
+            <ul className="divide-y divide-gray-200 border-y border-gray-200">
+              {faq.map(([qq, a]) => {
+                const shown = searching || open.has(qq);
+                return (
+                  <li key={qq}>
+                    <button type="button" onClick={() => toggle(qq)} aria-expanded={shown}
+                      className="flex w-full items-start justify-between gap-6 py-4 text-left">
+                      <span className="font-semibold text-gray-900">{qq}</span>
+                      <ChevronDown size={18} className={`mt-0.5 shrink-0 text-gray-500 transition-transform ${shown ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </button>
+                    {shown && <p className="max-w-3xl pb-5 text-sm leading-relaxed text-gray-700">{a}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+            {searching && <button type="button" onClick={() => setQ('')} className="text-sm font-semibold text-green-800 hover:underline">Clear the search and show the whole page</button>}
           </Section>
         </div>
       </div>

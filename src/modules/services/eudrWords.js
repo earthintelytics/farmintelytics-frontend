@@ -16,6 +16,19 @@ export const LEGAL = {
   critical: ['Critical', 'text-red-700'],
 };
 export const word = (map, k, fallback = '—') => map[k] || [fallback, 'text-gray-500'];
+/** The satellite result, and for one to review or failed, its reason in a few words (owner, 18 Dec 2026: "Needs review" is
+ *  not an issue in itself, so say why). [words, colour class] */
+export function satWord(status, reason = '') {
+  const [w, tone] = word(DEFO, status);
+  if (status !== 'review' && status !== 'fail') return [w, tone];
+  const r = String(reason || '');
+  const m = /([\d.]+) ha of land that was forest/.exec(r);
+  const why = r.includes('protected areas were not checked') ? 'protected areas not checked'
+    : r.includes('touches a protected area') ? 'touches a protected area'
+      : /built up/i.test(r) ? 'mostly built up'
+        : m ? `${m[1]} ha of 2020 forest lost` : '';
+  return [why ? `${w}: ${why}` : w, tone];
+}
 export const naira = (minor) => `₦${((minor || 0) / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
 export const num = (n) => (n ?? 0).toLocaleString('en-NG');
 // What a ground visit found (the review page and the field app).

@@ -3,12 +3,11 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
-import PlotsMap from './PlotsMap';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
-import { DEFO, word, naira, num } from './eudrWords';
+import { satWord, naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
 
 async function blobUrl(path) {
@@ -86,12 +85,11 @@ const FARMER_CARDS = [
   ['', 'Groups', 'Every group of the upload', 'text-gray-900', 'all'],
   ['ready', 'All plots ready', 'Every plot passes', 'text-[var(--brand-primary-dark)]', 'ready'],
   ['flagged', 'Flagged on the satellite', 'At least one plot', 'text-red-700', 'flagged'],
-  ['issues', 'With issues', 'At least one plot stopped', 'text-amber-800', 'issues'],
+  ['issues', 'With issues', 'At least one plot stopped or with an error', 'text-amber-800', 'issues'],
 ];
 
-function FarmerPlots({ b, farmer, by, setErr }) {
+function FarmerPlots({ b, farmer, by, setErr, skipped }) {
   const [rows, setRows] = useState(null);
-  const [map, setMap] = useState(null);
   useEffect(() => {
     serviceCall(`${B}/${b.id}/farms?size=200&group=${encodeURIComponent(farmer)}&by=${encodeURIComponent(by)}`, { quiet: true })
       .then((r) => setRows(r.data || [])).catch((e) => setErr(e.message));
@@ -102,20 +100,18 @@ function FarmerPlots({ b, farmer, by, setErr }) {
       {rows.map((r) => (
         <li key={r.index} className="flex items-center gap-3 px-4 py-2 text-sm">
           <span className="w-28 shrink-0 truncate font-medium text-gray-900">{r.ref}</span>
-          <span className={`w-44 shrink-0 ${word(DEFO, r.deforestation.status)[1]}`}>{word(DEFO, r.deforestation.status)[0]}</span>
+          <span className={`w-64 shrink-0 ${satWord(r.deforestation.status, r.deforestation.reason)[1]}`}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</span>
           <span className="min-w-0 flex-1"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</span>
-          {/* One plot in the group: the group's own Map already shows it, so no second Map here (owner, 18 Dec 2026). */}
-          {rows.length > 1 && <ReportIcons onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />}
         </li>
       ))}
-      {!rows.length && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
-      {map && <PlotsMap path={map.path} title={map.title} onClose={() => setMap(null)} />}
+      {skipped ? <li className="px-4 py-2 text-sm"><span className="font-semibold text-red-700">{skipped.n === 1 ? 'A plot with an error' : `${num(skipped.n)} plots with errors`}</span><span className="block text-xs text-gray-500">{skipped.why}</span></li> : null}
+      {!rows.length && !skipped && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
     </ul>
   );
 }
 
 /** The upload's farms grouped by farmer: one row each, opening to every plot; one PDF and one CSV per farmer. */
-export function FarmersTab({ b, setErr, onView, reload, onFile }) {
+export function FarmersTab({ b, setErr, reload, onFile }) {
   const [by, setBy] = useState(b.options?.group_by || 'farmer');   // as chosen when the upload was set up
   const whole = b.options?.plot_of_land_by || '';
   const [saving, setSaving] = useState(false);
@@ -127,15 +123,13 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [open, setOpen] = useState('');
-  const [map, setMap] = useState(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/farmers?page=${page}&size=50&q=${encodeURIComponent(q)}&filter=${chip}&by=${encodeURIComponent(by)}`, { quiet: true })
     .then(setData).catch((e) => setErr(e.message)), [b.id, page, q, chip, by, setErr]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 10000); return () => clearInterval(t); }, [b.status, load]);
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
-  const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
-  const xlsx = (g) => download(`${B}/${b.id}/export.xlsx?${qs(g)}`, `${slug(g.farmer)}_eudr.xlsx`).catch((x) => setErr(x.message));
+  const json = (g) => download(`${B}/${b.id}/export.json?${qs(g)}`, `${slug(g.farmer)}_eudr.json`).catch((x) => setErr(x.message));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -179,7 +173,7 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
       </div>
       {data?.data?.some((g) => (g.far || []).some((x) => x.swap_km != null && x.swap_km <= 50)) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm">
-          <p className="text-gray-700">Some plots look to have their latitude and longitude swapped. Download them with the two exchanged back, then add the file as a new upload to check them again.</p>
+          <p className="text-gray-700">Some plots appear to have their latitude and longitude swapped. Download them with the coordinates corrected, then add the file as a new upload to check them again.</p>
           <SecondaryButton onClick={() => download(`${B}/${b.id}/swapped.geojson`, `${slug(b.name)}_swapped_fixed.geojson`).catch((x) => setErr(x.message))}><Download size={15} />Corrected file</SecondaryButton>
         </div>
       )}
@@ -200,27 +194,27 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                     <td className={`fi-num font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{num(g.ready)} of {num(g.plots)}</td>
                     <td className="text-sm">
                       {g.flagged ? <span className="block font-semibold text-red-700">{num(g.flagged)} flagged on the satellite</span> : null}
+                      {g.skipped ? <span className="block text-red-700">{g.skipped === 1 ? g.skipped_why : `${num(g.skipped)} plots with errors, for example: ${g.skipped_why}`}</span> : null}
                       {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k}</span>)}
                       {(g.far || []).map((x) => (
-                        <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the others'}{x.swap_km != null && x.swap_km <= 50
-                          ? `; with latitude and longitude swapped it is ${num(x.swap_km)} km from them, so they are likely swapped in the file`
-                          : ', check its coordinates'}</span>
+                        <span key={x.index} className="block text-amber-800">{x.ref} is {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the other plots of this group'}.{x.swap_km != null && x.swap_km <= 50
+                          ? ` With latitude and longitude swapped back, it is ${num(x.swap_km)} km from them, so the coordinates are probably swapped in the file.`
+                          : ' Check its coordinates.'}</span>
                       ))}
                       {g.checking ? <span className="block text-gray-500">{num(g.checking)} being checked by satellite</span> : null}
                       {!g.issues && !g.checking && !(g.far || []).length && <span className="text-gray-500">None</span>}
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
-                        <button type="button" className={iconBtn} title="Read this group's PDF" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
-                        <button type="button" className={iconBtn} title="See this group's plots on the map" onClick={(e) => { e.stopPropagation(); setMap({ path: `${B}/${b.id}/map?${qs(g)}`, title: `${g.farmer}: map` }); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>
-                        <button type="button" className={iconBtn} title="This group's Excel workbook: summary with charts, reasons, every plot" onClick={(e) => { e.stopPropagation(); xlsx(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">Excel</span></button>
-                        {onFile && (
+                        {/* JSON and TRACES per group (owner, 18 Dec 2026): the PDF, Map and Excel are at the top of the upload. */}
+                        <button type="button" className={iconBtn} title="This group's result as JSON: every plot with its status, reason and confidence" onClick={(e) => { e.stopPropagation(); json(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
+                        {onFile && g.plots > (g.skipped || 0) && (
                           <button type="button" className={iconBtn} title="Can this be filed to EU TRACES? File it on its own" onClick={(e) => { e.stopPropagation(); onFile({ group: g.farmer, by }); }}><Send size={17} /><span className="text-[11px] font-semibold">TRACES</span></button>
                         )}
                       </div>
                     </td>
                   </tr>
-                  {open === g.farmer && <tr><td colSpan={6} className="!p-0 bg-gray-50"><FarmerPlots b={b} farmer={g.farmer} by={by} setErr={setErr} /></td></tr>}
+                  {open === g.farmer && <tr><td colSpan={6} className="!p-0 bg-gray-50"><FarmerPlots b={b} farmer={g.farmer} by={by} setErr={setErr} skipped={g.skipped ? { n: g.skipped, why: g.skipped_why } : null} /></td></tr>}
                 </Fragment>
               ))}
               {!data.data.length && <tr><td colSpan={6} className="py-8 text-center text-gray-500">Nothing here.</td></tr>}
@@ -229,7 +223,6 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
           <Pager page={page} size={50} total={data.total} onPage={setPage} />
         </div>
       )}
-      {map && <PlotsMap path={map.path} title={map.title} onClose={() => setMap(null)} />}
     </div>
   );
 }
@@ -241,12 +234,13 @@ const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'te
 
 /** File the due diligence statement of the upload's ready farms to EU TRACES, check first, then follow the EU's answer. */
 /** "Can I submit this to EU TRACES?" (owner, 11 Dec 2026): each step the EU needs, ticked or with what is left. */
-function Readiness({ r }) {
+function Readiness({ r, onSkipped }) {
   if (!r) return null;
   return (
     <div className={`rounded-xl px-4 py-3 ${r.ready ? ' bg-green-50/60' : ' bg-gray-100'}`}>
-      <p className={`text-sm font-semibold ${r.ready ? 'text-green-900' : 'text-gray-900'}`}>{r.summary}</p>
-      <ul className="mt-2 space-y-1.5">
+      {/* The answer is in the badge beside the title when not ready, so it is not said twice (owner, 18 Dec 2026). */}
+      {r.ready && <p className="mb-2 text-sm font-semibold text-green-900">{r.summary}</p>}
+      <ul className="space-y-1.5">
         {r.steps.map((st) => (
           <li key={st.key} className="flex items-start gap-2.5 text-sm">
             <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${st.ok ? 'bg-green-700 text-white' : 'bg-gray-50 text-amber-900'}`} aria-hidden="true">
@@ -256,6 +250,9 @@ function Readiness({ r }) {
               <span className="text-gray-900">{st.label}</span>
               {st.key !== 'credentials' && st.total > 0 && <span className="ml-2 tabular-nums text-gray-500">{num(st.done)} of {num(st.total)}</span>}
               {st.todo && <span className="block text-gray-600">{st.todo}</span>}
+              {st.key === 'location' && !st.ok && onSkipped && (
+                <button type="button" onClick={onSkipped} className="mt-1 inline-flex items-center gap-1.5 font-semibold text-green-800 hover:underline"><Download size={14} />Download the plots with errors</button>
+              )}
             </span>
           </li>
         ))}
@@ -303,8 +300,8 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
         <div className="min-w-0">
           <p className="font-semibold text-gray-900">EU TRACES{target && <span className="font-normal text-gray-600"> · {target.group}</span>}</p>
           <p className="text-sm text-gray-600">
-            {target ? 'The statement for this farm or estate alone. ' : 'The statement for the ready farms of the upload. '}
-            Filed with your operator's own TRACES account; the operator stays responsible.
+            {target ? 'The due diligence statement for this farm or estate alone. ' : 'The due diligence statement for the ready farms of this upload. '}
+            It is filed with your operator's own TRACES account, and the operator remains responsible for it.
             {target && <button type="button" onClick={() => onTarget(null)} className="ml-2 font-semibold text-green-800 hover:underline">Whole upload instead</button>}
           </p>
         </div>
@@ -312,7 +309,7 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
           ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready farm${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
           : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">{readiness ? readiness.summary : 'Checking…'}</span>)}
       </div>
-      {!open && <Readiness r={readiness} />}
+      {!open && <Readiness r={readiness} onSkipped={() => download(`${B}/${b.id}/skipped`, `${slug(b.name)}_skipped`).catch((x) => setErr(x.message))} />}
       {open && (
         <div className="space-y-3 rounded-xl bg-gray-50 p-4">
           <div className="grid gap-3 sm:grid-cols-3">
