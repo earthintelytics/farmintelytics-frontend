@@ -1070,7 +1070,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
       {legal && (data?.counts?.ready || 0) > 0 && (
         <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
           <span><span className="font-semibold text-gray-900">{num(data.counts.ready)} plot{data.counts.ready === 1 ? ' is' : 's are'} ready for EU TRACES</span>: legality signed and the forest check passed.</span>
-          {onSummary && <button type="button" onClick={onSummary} className="font-semibold text-green-800 hover:underline">Open Summary to file</button>}
+          {onSummary && <button type="button" onClick={onSummary} className="font-semibold text-green-800 hover:underline">File to EU TRACES</button>}
         </p>
       )}
       {legal && (
@@ -1473,7 +1473,8 @@ function TracesChoice({ b, target, onTarget }) {
 
 function Workspace({ b, reload, note, onBack }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
-  const [summary, setSummary] = useState(false);            // the Summary window: figures and EU TRACES
+  const [summary, setSummary] = useState(false);            // the Summary window: where the upload stands
+  const [filing, setFiling] = useState(false);              // the File to EU TRACES window
   const [tab, setTab] = useState('farmers');
   const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
   const [err, setErr] = useState('');
@@ -1525,24 +1526,39 @@ function Workspace({ b, reload, note, onBack }) {
         ))}
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
-        onFile={(t) => { setFileTarget(t); setSummary(true); }} />}
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} onSummary={() => { setFileTarget(null); setSummary(true); }} />}
+        onFile={(t) => { setFileTarget(t); setFiling(true); }} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} onSummary={() => { setFileTarget(null); setFiling(true); }} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} onMap={onMap} />}
-      {/* The summary and EU TRACES in one window over the page (owner, 18 Dec 2026: not a tab). */}
+      {/* Two windows, two jobs (owner, 18 Dec 2026): Summary says where the upload stands; File to EU TRACES files. */}
       {summary && (
         <Modal label="Summary" wide onClose={() => setSummary(false)}>
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Summary</p>
-              <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}{fileTarget ? ` · ${fileTarget.group}` : ''}</p>
+              <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}</p>
             </div>
             <button type="button" onClick={() => setSummary(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
+          <div className="px-6 pb-6 pt-5">
+            <TracesPanel bare mode="summary" key="summary" b={b} setErr={setErr} onFile={() => { setSummary(false); setFileTarget(null); setFiling(true); }} />
+          </div>
+        </Modal>
+      )}
+      {filing && (
+        <Modal label="File to EU TRACES" wide onClose={() => setFiling(false)}>
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-green-800">File to EU TRACES</p>
+              <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}{fileTarget ? ` · ${fileTarget.group}` : ''}</p>
+            </div>
+            <button type="button" onClick={() => setFiling(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+          </div>
           <div className="space-y-6 px-6 pb-6 pt-5">
             <TracesChoice b={b} target={fileTarget} onTarget={setFileTarget} />
-            <TracesPanel bare key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />
+            <TracesPanel bare mode="file" key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget}
+              onSummary={() => { setFiling(false); setSummary(true); }} />
           </div>
         </Modal>
       )}

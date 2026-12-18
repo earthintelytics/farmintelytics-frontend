@@ -287,7 +287,10 @@ function Readiness({ r }) {
   );
 }
 
-export function TracesPanel({ b, setErr, target = null, onTarget = () => {}, bare = false }) {
+/** mode (owner, 18 Dec 2026: Summary and File to EU TRACES must not be alike): "summary" shows where the upload
+ *  stands, step by step, with nothing to file; "file" shows whether it can be filed, the filing and the statements
+ *  filed, without the steps. Without a mode: both, as a card on a page. */
+export function TracesPanel({ b, setErr, target = null, bare = false, mode = '', onSummary = null, onFile = null }) {
   const crop = String(b.crop || b.files?.[0]?.crop || 'cocoa').toLowerCase().replace(' ', '_');
   const [hs, desc] = HS[crop] || ['', ''];
   const legal = (b.options?.legality || 'none') !== 'none';
@@ -336,19 +339,26 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {}, bar
     <Wrap className={bare ? 'space-y-3' : 'p-5 space-y-3'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          {bare && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">EU TRACES</p>}
-          <p className={bare ? 'mt-1 font-display text-lg font-semibold text-gray-900' : 'font-semibold text-gray-900'}>{bare ? (readiness?.ready ? 'Ready to file' : (readiness?.summary || 'Checking…')) : 'EU TRACES'}{target && <span className="font-normal text-gray-600"> · {target.group}</span>}</p>
+          {bare && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{mode === 'summary' ? 'Where the upload stands' : 'EU TRACES'}</p>}
+          <p className={bare ? 'mt-1 font-display text-lg font-semibold text-gray-900' : 'font-semibold text-gray-900'}>
+            {!bare ? 'EU TRACES' : !readiness ? 'Checking…' : mode === 'file' ? (ready > 0 ? `${num(ready)} plot${ready === 1 ? '' : 's'} ready to file` : 'Nothing ready to file yet')
+              : readiness.ready ? 'Ready to file' : readiness.summary}
+            {target && <span className="font-normal text-gray-600"> · {target.group}</span>}
+          </p>
           <p className="text-sm text-gray-600">
-            {target ? 'The due diligence statement for this farm or estate alone. ' : 'The due diligence statement for the ready farms of this upload. '}
-            It is filed with your operator's own TRACES account, and the operator remains responsible for it.
-            {target && <button type="button" onClick={() => onTarget(null)} className="ml-2 font-semibold text-green-800 hover:underline">Whole upload instead</button>}
+            {mode === 'summary' ? 'Each step the EU needs before the plots can be filed, how far each one is, and what is left to do.'
+              : <>{target ? 'The due diligence statement for this farm or estate alone. ' : 'The due diligence statement for the ready farms of this upload. '}
+                It is filed with your operator's own TRACES account, and the operator remains responsible for it.</>}
+            {mode === 'file' && readiness && !readiness.ready && onSummary && (
+              <button type="button" onClick={onSummary} className="ml-2 font-semibold text-green-800 hover:underline">See what is left in Summary</button>)}
           </p>
         </div>
-        {!open && (readiness?.ready
-          ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready farm${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
+        {!open && mode !== 'summary' && (readiness?.ready
+          ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready plot${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
           : !bare && <span className="rounded-md bg-gray-100 px-3 py-2 text-sm text-gray-600">{readiness ? readiness.summary : 'Checking…'}</span>)}
+        {mode === 'summary' && readiness?.ready && onFile && <PrimaryButton onClick={onFile}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
       </div>
-      {!open && <Readiness r={readiness} />}
+      {!open && mode !== 'file' && <Readiness r={readiness} />}
       {sure && check?.ready && (
         <ConfirmPay title="File the statement to EU TRACES?" text={target ? `The statement for ${target.group} alone.` : 'The statement for the ready farms of this upload.'}
           lines={[['Farms', num(check.farms)], ['Where', form.environment === 'production' ? 'EU production' : 'EU test system (no legal value)'],
@@ -384,7 +394,7 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {}, bar
           </div>
         </div>
       )}
-      {(list || []).length > 0 && (
+      {mode !== 'summary' && (list || []).length > 0 && (
         <div className="fi-table-wrap">
           <table className="fi-table">
             <thead><tr><th>Filed</th><th>Where</th><th>Status</th><th>Reference number</th><th>Verification number</th><th className="!text-right">Farms</th></tr></thead>
