@@ -878,7 +878,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   const detail = isReady || unanswered || stop === 'Sign-off' ? '' : (v ? v.summary : farm.why);
   return (
     <Modal label={`Legality of ${farm.ref}`} wide onClose={onClose}>
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Legality</p>
           <p className="font-display text-xl font-semibold text-gray-900">{farm.ref}</p>
@@ -890,7 +890,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100"><X size={18} /></button>
         </span>
       </div>
-      <div className="space-y-5 px-6 pb-6 pt-4">
+      <div className="space-y-5 px-4 pb-6 pt-4 sm:px-6">
         <div>
           <p className="text-sm">
             {v && <span className="font-semibold text-gray-900">Saved. </span>}
@@ -1286,7 +1286,7 @@ function GroundTab({ b, setErr, onMap }) {
                 <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
               </span>
             </div>
-            <div className="px-6 pb-6 pt-5">
+            <div className="px-4 pb-6 pt-5 sm:px-6">
               <GroundDetail bare key={picked.id} row={row(picked)} canDecide onChanged={load}>
                 {picked.geometry ? <YearStrip geometry={picked.geometry} areaHa={picked.area_ha} /> : null}
               </GroundDetail>
@@ -1491,14 +1491,16 @@ function Workspace({ b, reload, note, onBack }) {
   return (
     <div className="space-y-5">
       {/* The upload's header stays at the top while the page scrolls, and is kept short (owner, 18 Dec 2026). */}
-      <div className="sticky top-0 z-30 -mx-4 space-y-2 bg-white px-4 pb-3 pt-2 sm:-mx-10 sm:px-10">
+      {/* On a phone the header scrolls with the page and its buttons sit in one row that slides sideways (owner,
+          18 Dec 2026: mobile friendly); from a tablet up it stays at the top. */}
+      <div className="-mx-4 space-y-2 bg-white px-4 pb-3 pt-2 sm:sticky sm:top-0 sm:z-30 sm:-mx-10 sm:px-10">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>
       <Card className="space-y-2 px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'} <span className="ml-2 text-sm font-normal text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</span></p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="-mx-1 flex w-full gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
             {b.status !== 'draft' && <SecondaryButton onClick={() => { setFileTarget(null); setSummary(true); }}><ListChecks size={15} />Summary</SecondaryButton>}
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
             <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
@@ -1516,7 +1518,7 @@ function Workspace({ b, reload, note, onBack }) {
       </Card>
       </div>
       {(note || err) && <ErrorNote message={note || err} />}
-      <nav className="flex gap-8 border-b border-gray-200">
+      <nav className="flex gap-6 overflow-x-auto whitespace-nowrap border-b border-gray-200 sm:gap-8">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms flagged on the deforestation map.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
@@ -1534,28 +1536,28 @@ function Workspace({ b, reload, note, onBack }) {
       {/* Two windows, two jobs (owner, 18 Dec 2026): Summary says where the upload stands; File to EU TRACES files. */}
       {summary && (
         <Modal label="Summary" wide onClose={() => setSummary(false)}>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Summary</p>
               <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}</p>
             </div>
             <button type="button" onClick={() => setSummary(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
-          <div className="px-6 pb-6 pt-5">
+          <div className="px-4 pb-6 pt-5 sm:px-6">
             <TracesPanel bare mode="summary" key="summary" b={b} setErr={setErr} onFile={() => { setSummary(false); setFileTarget(null); setFiling(true); }} />
           </div>
         </Modal>
       )}
       {filing && (
         <Modal label="File to EU TRACES" wide onClose={() => setFiling(false)}>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-4 py-4 sm:px-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-green-800">File to EU TRACES</p>
               <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}{fileTarget ? ` · ${fileTarget.group}` : ''}</p>
             </div>
             <button type="button" onClick={() => setFiling(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
-          <div className="space-y-6 px-6 pb-6 pt-5">
+          <div className="space-y-6 px-4 pb-6 pt-5 sm:px-6">
             <TracesChoice b={b} target={fileTarget} onTarget={setFileTarget} />
             <TracesPanel bare mode="file" key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget}
               onSummary={() => { setFiling(false); setSummary(true); }} />

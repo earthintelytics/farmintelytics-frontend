@@ -267,7 +267,8 @@ export default function PlotsMap({ path, title, onClose }) {
   const [on, setOn] = useState({ forest: true, loss: true, land: false, protected: true, skipped: true });
   const [pick, setPick] = useState(null);
   const [q, setQ] = useState('');
-  const [legend, setLegend] = useState(true);
+  // Folded on a phone, where the legend would cover most of the map (owner, 18 Dec 2026: mobile friendly).
+  const [legend, setLegend] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640);
   const years = useWaybackYears();
   const [year, setYear] = useState(null);           // null: today's picture
   const [showYears, setShowYears] = useState(false);
@@ -344,7 +345,7 @@ export default function PlotsMap({ path, title, onClose }) {
                 </button>
               )}
               {years.length > 0 && showYears && (
-                <div className="absolute left-1/2 top-3 z-[400] w-[min(44rem,calc(100%-8rem))] -translate-x-1/2 rounded-lg bg-white/95 px-4 py-3 text-sm shadow-md">
+                <div className="absolute left-2 right-14 top-3 z-[400] rounded-lg bg-white/95 px-3 py-2 sm:left-1/2 sm:right-auto sm:w-[min(44rem,calc(100%-8rem))] sm:-translate-x-1/2 sm:px-4 sm:py-3 text-sm shadow-md">
                   {/* A slider from the first year to today (owner, 18 Dec 2026: a better timeline, no scrollbar). */}
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { if (!playing && year === null) setYear(years[0].year); setPlaying(!playing); }}
@@ -360,7 +361,7 @@ export default function PlotsMap({ path, title, onClose }) {
                         <span>Today</span>
                       </div>
                     </div>
-                    <span className="w-16 shrink-0 text-right font-display text-2xl font-semibold tabular-nums text-gray-900">{year ?? 'Today'}</span>
+                    <span className="w-12 shrink-0 text-right font-display text-lg font-semibold tabular-nums text-gray-900 sm:w-16 sm:text-2xl">{year ?? 'Today'}</span>
                     <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Seconds a year while playing" title="Seconds a year while playing"
                       className="shrink-0 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs">
                       {[5, 10, 20].map((n) => <option key={n} value={n}>{n} s a year</option>)}
