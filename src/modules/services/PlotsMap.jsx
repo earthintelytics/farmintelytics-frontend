@@ -271,6 +271,7 @@ export default function PlotsMap({ path, title, onClose }) {
   const years = useWaybackYears();
   const [year, setYear] = useState(null);           // null: today's picture
   const [showYears, setShowYears] = useState(false);
+  const [speed, setSpeed] = useState(5);            // seconds a year while playing (owner, 18 Dec 2026: 5, 10 or 20)
   const [playing, setPlaying] = useState(false);
   const [taken, setTaken] = useState('');
   const version = years.find((y) => y.year === year) || null;
@@ -279,9 +280,9 @@ export default function PlotsMap({ path, title, onClose }) {
     const t = setInterval(() => setYear((y) => {
       const i = years.findIndex((v) => v.year === y);
       return i < 0 || i === years.length - 1 ? years[0].year : years[i + 1].year;
-    }), 1800);
+    }), speed * 1000);
     return () => clearInterval(t);
-  }, [playing, years]);
+  }, [playing, years, speed]);
   useEffect(() => { serviceCall(path, { quiet: true }).then(setFc).catch((e) => setErr(e.message)); }, [path]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -337,12 +338,13 @@ export default function PlotsMap({ path, title, onClose }) {
               {/* The timeline opens from a button and closes again (owner, 18 Dec 2026: not always on screen). */}
               {years.length > 0 && (
                 <button type="button" onClick={() => { if (showYears) { setPlaying(false); setYear(null); } setShowYears(!showYears); }} aria-expanded={showYears}
-                  className="absolute right-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-md bg-white/95 px-3 py-2 text-sm font-semibold text-gray-800 shadow-md hover:bg-white">
-                  <CalendarClock size={16} aria-hidden="true" />{showYears ? 'Close the timeline' : 'Timeline'}
+                  title={showYears ? 'Close the timeline' : 'The satellite picture year by year'} aria-label={showYears ? 'Close the timeline' : 'Timeline'}
+                  className={`absolute right-3 top-3 z-[400] flex h-10 w-10 items-center justify-center rounded-md shadow-md ${showYears ? 'bg-green-800 text-white' : 'bg-white/95 text-gray-800 hover:bg-white'}`}>
+                  <CalendarClock size={19} aria-hidden="true" />
                 </button>
               )}
               {years.length > 0 && showYears && (
-                <div className="absolute left-1/2 top-3 z-[400] w-[min(40rem,calc(100%-16rem))] -translate-x-1/2 rounded-lg bg-white/95 px-4 py-3 text-sm shadow-md">
+                <div className="absolute left-1/2 top-3 z-[400] w-[min(44rem,calc(100%-8rem))] -translate-x-1/2 rounded-lg bg-white/95 px-4 py-3 text-sm shadow-md">
                   {/* A slider from the first year to today (owner, 18 Dec 2026: a better timeline, no scrollbar). */}
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { if (!playing && year === null) setYear(years[0].year); setPlaying(!playing); }}
@@ -359,6 +361,10 @@ export default function PlotsMap({ path, title, onClose }) {
                       </div>
                     </div>
                     <span className="w-16 shrink-0 text-right font-display text-2xl font-semibold tabular-nums text-gray-900">{year ?? 'Today'}</span>
+                    <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Seconds a year while playing" title="Seconds a year while playing"
+                      className="shrink-0 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs">
+                      {[5, 10, 20].map((n) => <option key={n} value={n}>{n} s a year</option>)}
+                    </select>
                   </div>
                   <p className="mt-1 px-1 text-xs text-gray-600">
                     {version ? `The picture as Esri published it at the end of ${version.year} (version of ${fmtDate(version.date)}). ` : 'Today\'s satellite picture. Choose a year, or press play, to see the plots year by year. '}
