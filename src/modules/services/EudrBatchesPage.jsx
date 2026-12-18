@@ -79,7 +79,9 @@ const saveBlob = (name, text, type) => {
 function Progress({ b }) {
   const p = b.progress || {};
   const items = [
-    ['Locations', b.status === 'draft' ? '—' : b.status === 'checking' ? 'checking…' : `${num(p.farms)} farms`],
+    // Every plot sent, not only those that passed (owner, 18 Dec 2026).
+    ['Plots', b.status === 'draft' ? '—' : b.status === 'checking' ? 'checking…'
+      : b.plots?.with_errors ? `${num(b.plots.all)}: ${num(b.plots.checked)} checked, ${num(b.plots.with_errors)} with errors` : `${num(b.plots?.all ?? p.farms)}`],
     ...(b.options?.deforestation ? [['Deforestation', p.parts ? `${p.parts_done} of ${p.parts} part${p.parts === 1 ? '' : 's'}${p.parts_failed ? `, ${p.parts_failed} failed` : ''}` : '—']] : []),
     ...(b.options?.legality && b.options.legality !== 'none' ? [['Legality', `${num(p.legality_answered)} of ${num(p.legality)} answered`], ['Signed', num(p.signed)]] : []),
   ];
@@ -124,7 +126,7 @@ function WhatYouCanDo() {
           </div>
         ))}
       </div>
-      <p className="text-sm text-gray-600">Choose one or both for each upload. Every plot gets its own number, and every farmer, estate or state gets one report with a map, a result per check and an Excel workbook, so nothing needs analysing again.</p>
+      <p className="text-sm text-gray-600">Choose one or both for each upload. Every plot keeps its own ID from your file, and every farmer, estate or state gets one report with a map, a result per check and an Excel workbook, so nothing needs analysing again.</p>
     </section>
   );
 }
@@ -190,14 +192,15 @@ function Home({ onOpen }) {
           <table className="fi-table">
             <thead><tr><th className="w-8"><input type="checkbox" aria-label="Select every upload" className="h-4 w-4 accent-green-700"
               checked={rows.length > 0 && picked.size === rows.length} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map(keyOf)) : new Set())} /></th>
-              <th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Farms</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
+              <th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Plots</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={`${r.kind}:${r.id}`} className={`cursor-pointer ${picked.has(keyOf(r)) ? 'bg-red-50/40' : ''}`} onClick={() => onOpen({ kind: r.kind, id: r.id })}>
                   <td onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name || 'upload'}`} className="h-4 w-4 accent-green-700" checked={picked.has(keyOf(r))} onChange={() => toggle(r)} /></td>
                   <td className="font-semibold text-gray-900">{r.name || <span className="font-normal italic text-gray-500">No name</span>}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
-                  <td className="fi-num">{num(r.kind === 'batch' ? r.progress?.farms : r.plots)}</td>
+                  <td className="fi-num">{num(r.kind === 'batch' ? (r.plots?.all ?? r.progress?.farms) : r.plots)}
+                    {r.kind === 'batch' && r.plots?.with_errors ? <span className="block text-xs font-normal text-red-700">{num(r.plots.with_errors)} with errors</span> : null}</td>
                   <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
                     {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500">
                       {r.options?.deforestation !== false ? ` · deforestation ${r.progress.parts_done}/${r.progress.parts}` : ''}
@@ -913,8 +916,8 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
       <div className={`grid grid-cols-2 gap-3 ${{ 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-[#EEF6EC]' : 'bg-gray-50 hover:bg-gray-100'}`}>
-            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[id || 'all']) : '—'}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
           </button>
@@ -932,7 +935,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
                   <td className="text-gray-600">{r.file}</td>
                   <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (legal ? 'Not started: choose the plot to fill it' : 'Not part of this upload')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
-                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
+                  <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} onLegality={legal ? () => setFarm(r) : undefined} /></td>
                 </tr>
               ))}
               {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No plot matches. Choose another card or clear the search.</td></tr>}
@@ -1048,29 +1051,36 @@ const GROUND_CARDS = [
   ['excluded', 'Excluded', 'Kept out of EU shipments', 'text-gray-900', 'excluded'],
 ];
 
-/** Ground check (owner, 18 Dec 2026): its own figures first; the plot you choose opens at the top of the tab, full
- *  width, not in a side column; then every flagged plot to choose from. */
-function GroundTab({ b, setErr }) {
+/** Ground check (owner, 18 Dec 2026): its own figures first, then every flagged plot; the plot you choose opens in a
+ *  window over the page, with its satellite figures, its evidence and the decision. */
+function GroundTab({ b, setErr, onMap }) {
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(25);
   const [chip, setChip] = useState('');
   const [picked, setPicked] = useState(null);
-  const top = useRef(null);
   const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=${size}&filter=${chip}`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, size, chip, setErr]);
   useEffect(() => { load(); }, [load]);
-  const pick = (r) => { setPicked(r); setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
+  const pick = (r) => setPicked(r);
+  useEffect(() => {
+    if (!picked) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setPicked(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picked]);
   if (!data) return <PageLoader />;
   if (!data.counts?.all && !data.total) return <EmptyState title="Nothing flagged" text="When the satellite flags a plot, you check it on the ground here." />;
-  const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha });
+  const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha,
+    reason: r.deforestation.reason, forest_2020_pct: r.forest_2020_pct, loss_after_cutoff_ha: r.loss_after_cutoff_ha, loss_year: r.loss_year,
+    protected_overlap: r.protected_overlap, checked_at: r.checked_at });
   const c = data.counts || { all: data.total, open: data.open };
   return (
-    <div ref={top} className="scroll-mt-24 space-y-4">
+    <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {GROUND_CARDS.map(([id, label, hint, tone, key]) => (
           <button key={id} type="button" onClick={() => { setChip(id); setPage(1); }} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-[#EEF6EC]' : 'bg-gray-50 hover:bg-gray-100'}`}>
-            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{num(c[key])}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
           </button>
@@ -1082,15 +1092,19 @@ function GroundTab({ b, setErr }) {
         </div>
       </div>
       <p className="text-sm text-gray-700">The satellite can be wrong, mostly under shade trees. Add what you found at the plot; an admin then clears it or keeps it out of EU shipments.</p>
-      {picked && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-display text-lg font-semibold text-gray-900">{picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
-            <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
+      {picked && createPortal(
+        <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={`Ground check: ${picked.ref}`} onClick={() => setPicked(null)}>
+          <div className="w-full max-w-4xl rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-3">
+              <p className="font-display text-lg font-semibold text-gray-900">Ground check · {picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
+              <span className="flex gap-2">
+                {onMap && <button type="button" onClick={() => onMap(`${B}/${b.id}/map?plot=${picked.index}`, `${picked.ref}: map`)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><MapIcon size={14} />See on the map</button>}
+                <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
+              </span>
+            </div>
+            <div className="p-2 sm:p-4"><GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} /></div>
           </div>
-          <GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} />
-        </div>
-      )}
+        </div>, document.body)}
       <div className="fi-table-wrap">
         <table className="fi-table">
           <thead><tr><th>Plot ID</th><th>Farmer</th><th>File</th><th>Satellite</th><th>Ground</th></tr></thead>
@@ -1106,9 +1120,17 @@ function GroundTab({ b, setErr }) {
         </table>
         <Pager page={page} size={size} total={data.total} onPage={setPage} onSize={(n) => { setSize(n); setPage(1); }} />
       </div>
-      {!picked && <p className="text-sm text-gray-500">Choose a plot to see why it was flagged, add evidence and decide. It opens here at the top.</p>}
+      <p className="text-sm text-gray-500">Choose a plot to see why it was flagged, add evidence and decide. It opens in a window over the page.</p>
     </div>
   );
+}
+
+/** A window over the page (owner, 18 Dec 2026): the legality confirmation and form. */
+function Modal({ label, wide, children, onClose }) {
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <div className={`w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} rounded-lg bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>{children}</div>
+    </div>, document.body);
 }
 
 /**
@@ -1122,6 +1144,7 @@ function AddLegality({ b, reload, setErr }) {
   const [answers, setAnswers] = useState({});
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [confirm, setConfirm] = useState(false);
   const done = b.status === 'done' || b.status === 'running';
   useEffect(() => {
     if (!done) return;
@@ -1135,6 +1158,7 @@ function AddLegality({ b, reload, setErr }) {
     try {
       const r = await serviceCall(`${B}/${b.id}/legality/add`, { method: 'POST', quiet: true });
       setNote(`Legality added for ${num(r.added)} farm${r.added === 1 ? '' : 's'}.`);
+      setConfirm(false);
       setFields(await legalFields());
       setStep('form');
       reload();
@@ -1151,35 +1175,57 @@ function AddLegality({ b, reload, setErr }) {
     } catch (e) { setErr(e.message); }
     setBusy(false);
   };
-  if (step === 'done') return <p className="text-sm text-green-800">{note}</p>;
+  if (step === 'done') return <span className="self-center text-sm text-green-800">{note}</span>;
   if (step === 'form') {
     return (
-      <Card className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <Modal label="Legality form" wide onClose={() => setStep('done')}>
+        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-4">
           <div>
-            <p className="font-semibold text-gray-900">Legality: one form for these farms</p>
-            <p className="text-sm text-gray-600 max-w-2xl">{note} Answer once for all of them, or later plot by plot in the Legality tab. Yes opens the proof to attach.</p>
+            <p className="font-display text-lg font-semibold text-gray-900">Legality: one form for these farms</p>
+            <p className="max-w-2xl text-sm text-gray-600">{note} Answer once for all of them, or later plot by plot in the Legality tab. A “Yes” opens the proof to attach.</p>
           </div>
           <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
         </div>
-        {!fields ? <PageLoader label="Loading the form…" /> : (
-          <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
-        )}
-      </Card>
+        <div className="p-5">
+          {!fields ? <PageLoader label="Loading the form…" /> : (
+            <StepForm wide onExplain={explainLegality} fields={fields} answers={answers} onChange={setAnswers} onSubmit={send} submitting={busy} submitLabel="Save for these farms" />
+          )}
+        </div>
+      </Modal>
     );
   }
+  // At the top of the upload (owner, 18 Dec 2026): one green button; the amount and a confirmation in a window first.
+  const farms = offer.farms;
+  const after = q ? q.balance_minor - q.cost_minor : null;
   return (
-    <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
-      <div className="min-w-0">
-        <p className="font-semibold text-gray-900">Add legality to the {num(offer.farms)} farm{offer.farms === 1 ? '' : 's'} that passed the forest check</p>
-        <p className="text-sm text-gray-600">
-          {q ? <>{naira(q.per_farm_with_deforestation_minor)} a farm, {naira(q.cost_minor)} in all · balance {naira(q.balance_minor)}. </> : null}
-          Then one form answers them all. Farms the satellite flagged are left out: add one in the Legality tab once it is cleared on the ground.
-        </p>
-        {short && <p className="text-sm text-amber-900">Top up the wallet first: {naira(q.cost_minor - q.balance_minor)} more is needed.</p>}
-      </div>
-      <PrimaryButton onClick={add} disabled={busy || short}>{busy ? 'Adding…' : `Add legality for ${num(offer.farms)} farm${offer.farms === 1 ? '' : 's'}`}</PrimaryButton>
-    </Card>
+    <>
+      <PrimaryButton onClick={() => setConfirm(true)}><Check size={15} />Add legality</PrimaryButton>
+      {confirm && (
+        <Modal label="Add legality" onClose={() => !busy && setConfirm(false)}>
+          <div className="space-y-4 p-6">
+            <div>
+              <p className="font-display text-xl font-semibold text-gray-900">Add legality to {num(farms)} farm{farms === 1 ? '' : 's'}?</p>
+              <p className="mt-1 text-sm text-gray-600">The farms that passed the forest check. Farms the satellite flagged are left out; add one later in the Legality tab once it is cleared on the ground.</p>
+            </div>
+            {q && (
+              <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+                {[['Farms', num(farms)], ['Price a farm', naira(q.per_farm_with_deforestation_minor)], ['Total', naira(q.cost_minor)],
+                  ['Your wallet balance', naira(q.balance_minor)], ['Balance after', after >= 0 ? naira(after) : '—']].map(([k, v]) => (
+                  <div key={k} className="flex justify-between py-2.5"><dt className="text-gray-600">{k}</dt><dd className={`tabular-nums ${k === 'Total' ? 'font-semibold text-gray-900' : 'text-gray-900'}`}>{v}</dd></div>
+                ))}
+              </dl>
+            )}
+            {short
+              ? <p className="text-sm text-gray-800">Your wallet is short by <span className="font-semibold">{naira(q.cost_minor - q.balance_minor)}</span>. Top it up first, then add legality.</p>
+              : <p className="text-sm text-gray-700">Are you sure? {q ? <><span className="font-semibold">{naira(q.cost_minor)}</span> is taken from your wallet when you confirm. </> : ''}Then one form answers all {num(farms)} farm{farms === 1 ? '' : 's'}.</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              <SecondaryButton onClick={() => setConfirm(false)} disabled={busy}>Cancel</SecondaryButton>
+              <PrimaryButton onClick={add} disabled={busy || short}>{busy ? 'Adding…' : `Yes, add legality${q ? ` for ${naira(q.cost_minor)}` : ''}`}</PrimaryButton>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -1205,7 +1251,7 @@ function Workspace({ b, reload, note }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}</p>
-            <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.progress?.farms)} farms · {b.status_word}</p>
+            <p className="text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
@@ -1214,6 +1260,7 @@ function Workspace({ b, reload, note }) {
             {/* JSON in place of the CSV (owner, 18 Dec 2026): every plot with why, the skipped ones too; the EU file holds only what EU TRACES accepts. */}
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.json`, `eudr_${slug(b.name)}.json`)}><FileText size={15} />JSON</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
+            {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
           </div>
         </div>
         <Progress b={b} />
@@ -1221,7 +1268,6 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
-      {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
       <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
@@ -1237,7 +1283,7 @@ function Workspace({ b, reload, note }) {
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
-      {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
+      {tab === 'ground' && <GroundTab b={b} setErr={setErr} onMap={onMap} />}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
       {mapping && <PlotsMap {...mapping} onClose={() => setMapping(null)} />}
     </div>

@@ -94,10 +94,11 @@ const iconBtn = 'inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 
 
 /** A plot has its Map (owner, 16 Dec 2026): results are read by farmer, estate or state, in the group's PDF and Excel
  *  workbook; the API gives each plot's JSON. No CSV or JSON for every plot. */
-export function ReportIcons({ onMap }) {
+export function ReportIcons({ onMap, onLegality }) {
   return (
     <div className="flex justify-end gap-0.5">
       {onMap && <button type="button" title="See the plot on the map" aria-label="Map" className={iconBtn} onClick={(e) => { e.stopPropagation(); onMap(); }}><MapIcon size={17} /><span className="text-[11px] font-semibold">Map</span></button>}
+      {onLegality && <button type="button" title="Fill the plot's legality form" aria-label="Legality" className={iconBtn} onClick={(e) => { e.stopPropagation(); onLegality(); }}><ClipboardCheck size={17} /><span className="text-[11px] font-semibold">Legality</span></button>}
     </div>
   );
 }
@@ -105,12 +106,12 @@ export function ReportIcons({ onMap }) {
 // ── Farmers ────────────────────────────────────────────────────────────────────────────────────────────────────
 const FARMER_CARDS = [
   ['', 'Groups', 'Every group of the upload', 'text-gray-900', 'all'],
-  ['ready', 'All plots ready', 'Every plot passes', 'text-[var(--brand-primary-dark)]', 'ready'],
+  ['ready', 'All plots passed', 'Location and forest checks', 'text-[var(--brand-primary-dark)]', 'ready'],
   ['flagged', 'Flagged on the satellite', 'At least one plot', 'text-red-700', 'flagged'],
   ['issues', 'With issues', 'At least one plot stopped or with an error', 'text-amber-800', 'issues'],
   ['errors', 'With plot errors', 'Failed the basic topological check', 'text-red-700', 'errors'],
 ];
-const FILTERS = [['', 'All groups'], ['not_ready', 'Not ready'], ['ready', 'All plots ready'], ['flagged', 'Flagged on the satellite'],
+const FILTERS = [['', 'All groups'], ['not_ready', 'Not ready'], ['ready', 'All plots passed'], ['flagged', 'Flagged on the satellite'],
   ['issues', 'With issues'], ['errors', 'With plot errors']];
 const SORTS = [['name', 'Name'], ['work', 'Most work first'], ['area', 'Largest area'], ['plots', 'Most plots']];
 /** The upload's plots by group (farmer, estate, the plot's own ID...): one row each, with filters, sorting and pages
@@ -136,7 +137,6 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
   const json = (g) => download(`${B}/${b.id}/export.json?${qs(g)}`, `${slug(g.farmer)}_eudr.json`).catch((x) => setErr(x.message));
   const pdf = (g) => onView?.(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
-  const legalOn = (b.options?.legality || 'none') !== 'none';
   // An issue links to where it is fixed (owner, 18 Dec 2026: "find ways to link things").
   const link = 'text-left underline decoration-dotted underline-offset-2 hover:decoration-solid';
   return (
@@ -183,8 +183,8 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {FARMER_CARDS.map(([id, label, hint, tone, key]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-[#EEF6EC]' : 'bg-gray-50 hover:bg-gray-100'}`}>
-            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[key]) : '—'}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
           </button>
@@ -199,7 +199,7 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
       {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right">Ready</th><th>Issues</th><th className="!text-right">Report</th></tr></thead>
+            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right" title="Passed the basic topological check and the forest check">Passed</th><th>Issues</th><th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((g) => (
                 <Fragment key={g.farmer}>
@@ -214,9 +214,7 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
                     <td className="text-sm">
                       {g.flagged ? <button type="button" onClick={() => onGo?.('ground')} title="Open Ground check" className={`block font-semibold text-red-700 ${link}`}>{num(g.flagged)} flagged on the satellite: check on the ground</button> : null}
                       {g.skipped ? <span className="block text-red-700">{g.skipped === 1 ? g.skipped_why : `${num(g.skipped)} plots with errors. For example: ${g.skipped_why}`}</span> : null}
-                      {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => (k === 'Legality' || k === 'Sign-off'
-                        ? <button key={k} type="button" onClick={() => onGo?.('farms', { group: g.farmer, by })} title="Open its legality" className={`block text-amber-800 ${link}`}>{num(n)} stopped at {k.toLowerCase()}: open the legality</button>
-                        : <span key={k} className="block text-amber-800">{num(n)} stopped at {k.toLowerCase()}</span>))}
+                      {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k.toLowerCase()}</span>)}
                       {(g.far || []).map((x) => (
                         <span key={x.index} className="block text-amber-800">{x.ref} is {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the other plots of this group'}.{x.swap_km != null && x.swap_km <= 50
                           ? ` With latitude and longitude swapped back, it is ${num(x.swap_km)} km from them, so the coordinates are probably swapped in the file.`
@@ -227,12 +225,9 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
-                        {/* PDF, JSON, Fill legality and TRACES per group (owner, 18 Dec 2026). */}
+                        {/* PDF, JSON and TRACES per group; legality is filled in the Legality tab (owner, 18 Dec 2026). */}
                         <button type="button" className={iconBtn} title="This group's report (PDF)" onClick={(e) => { e.stopPropagation(); pdf(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">PDF</span></button>
                         <button type="button" className={iconBtn} title="This group's result as JSON: every plot with its status, reason and confidence" onClick={(e) => { e.stopPropagation(); json(g); }}><FileText size={17} /><span className="text-[11px] font-semibold">JSON</span></button>
-                        {legalOn && g.plots > (g.skipped || 0)
-                          ? <button type="button" className={iconBtn} title="Fill this group's legality form" onClick={(e) => { e.stopPropagation(); onGo?.('farms', { group: g.farmer, by }); }}><ClipboardCheck size={17} /><span className="text-[11px] font-semibold">Legality</span></button>
-                          : legalOn && <span className={`${iconBtn} invisible`} aria-hidden="true"><ClipboardCheck size={17} /><span className="text-[11px] font-semibold">Legality</span></span>}
                         {/* TRACES keeps its place on every row, so the buttons line up; a group of plot errors alone has nothing to file. */}
                         {onFile && g.plots > (g.skipped || 0)
                           ? <button type="button" className={iconBtn} title="Can this be filed to EU TRACES? File it on its own" onClick={(e) => { e.stopPropagation(); onFile({ group: g.farmer, by }); }}><Send size={17} /><span className="text-[11px] font-semibold">TRACES</span></button>

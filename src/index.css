@@ -213,6 +213,9 @@ button:active {
    numbers aligned in the figures font. In the components layer, so a utility class on a cell still wins. */
 @layer components {
   .fi-table-wrap { overflow-x: auto; background: #fff; border-radius: 0.5rem; }   /* no outline: rows have their dividers */
+  /* On a phone, a table that is not in a .fi-table-wrap scrolls sideways in its own box instead of widening the page
+     (owner, 18 Dec 2026: the mobile design of every service). */
+  @media (max-width: 640px) { table:not(.fi-table) { display: block; max-width: 100%; overflow-x: auto; } }
   .fi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
   .fi-table thead th { background: #F5FAF3; color: #374151; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.25rem;
     border-bottom: 1px solid #E3EFDF; white-space: nowrap; }
