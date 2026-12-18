@@ -842,6 +842,8 @@ function Setup({ b, setB, onRan }) {
 const CARDS = [
   ['', 'Plots', 'Passed the location and forest checks', 'text-gray-900'],
   ['legal_not_started', 'Not started', 'No answers yet', 'text-gray-900'],
+  ['legal_answered', 'Answered', 'At least one answer given', 'text-gray-900'],
+  ['legal_shared', 'Answered with others', 'One form shared by several plots', 'text-gray-900'],
   ['legal_to_fix', 'To answer or fix', 'Questions or documents missing', 'text-amber-800'],
   ['for_review', 'For the reviewer', 'Documents to check and sign', 'text-gray-900'],
   ['legal_signed', 'Signed', 'Signed by your reviewer', 'text-[var(--brand-primary-dark)]'],
@@ -896,6 +898,10 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
             <span className={`font-semibold ${isReady ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{nextStep}</span>
           </p>
           {detail && <p className="mt-1 text-sm text-gray-600">{detail}</p>}
+          {/* One form shared by several plots (owner, 18 Dec 2026: how to show answers linked to many plots). */}
+          {farm.shared_with > 0 && (
+            <p className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">These answers were given once for {num(farm.shared_with + 1)} plots. Saving here changes this plot only; to change them all, use Fill legality for the same plots.</p>
+          )}
         </div>
         {err && <ErrorNote message={err} />}
         {!form ? (!err && <PageLoader label="Loading the form…" />) : (
@@ -1042,7 +1048,9 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
   const reset = (fn) => (v) => { fn(v); setPage(1); };
   const legal = (b.options?.legality || 'none') !== 'none';
   // Only the cards that hold plots (owner, 18 Dec 2026: a card with nothing in it is not needed); Plots always.
-  const cards = legal ? CARDS.filter(([id]) => !id || (data?.counts?.[id] || 0) > 0 || chip === id) : CARDS.slice(0, 1);
+  // Plots, Not started, Answered and Signed always; the others when they hold plots (owner, 18 Dec 2026).
+  const always = ['', 'legal_not_started', 'legal_answered', 'legal_signed'];
+  const cards = legal ? CARDS.filter(([id]) => always.includes(id) || (data?.counts?.[id] || 0) > 0 || chip === id) : CARDS.slice(0, 1);
   const [picking, setPicking] = useState(false);
   const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Next step'];
   // What the plot needs next for its legality (owner, 18 Dec 2026: the Legality tab is about legality, not the forest).
@@ -1089,7 +1097,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
           </select>
         )}
       </div>
-      <div className={`grid grid-cols-2 gap-3 ${{ 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
+      <div className={`grid grid-cols-2 gap-3 ${{ 7: 'lg:grid-cols-4', 6: 'lg:grid-cols-3 xl:grid-cols-6', 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
             className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
@@ -1109,7 +1117,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
                   <td className="font-semibold text-gray-900">{r.ref}</td>
                   <td className="text-gray-700">{r.farmer || '—'}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  <td className={r.legality && r.legality.answered !== false ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality && r.legality.answered === false && r.legality.status !== 'signed' ? 'Not answered yet' : r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
+                  <td className={r.legality && r.legality.answered !== false ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality && r.legality.answered === false && r.legality.status !== 'signed' ? 'Not answered yet' : r.legality ? <>{`${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}`}{r.shared_with > 0 && <span className="block text-xs font-normal text-gray-500">Same answers as {num(r.shared_with)} other plot{r.shared_with === 1 ? '' : 's'}</span>}</> : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${next(r)[1]}`}>{next(r)[0]}</span>{next(r)[2] && <span className="block text-xs text-gray-500">{next(r)[2]}</span>}</td>
                   <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
