@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check, ClipboardCheck, Download, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
 import PlotsMap, { YearStrip } from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
@@ -1397,8 +1397,32 @@ function AddLegality({ b, reload, setErr }) {
   );
 }
 
+/** The upload in figures, at the top of the Summary window (owner, 18 Dec 2026). */
+function SummaryFigures({ b }) {
+  const p = b.progress || {};
+  const legalOn = b.options?.legality && b.options.legality !== 'none';
+  const figs = [
+    ['Plots sent', num(b.plots?.all ?? p.farms), 'text-gray-900'],
+    ['Passed the topological check', num(b.plots?.checked ?? p.farms), 'text-[var(--brand-primary-dark)]'],
+    ['Plot errors', num(b.plots?.with_errors || 0), b.plots?.with_errors ? 'text-red-700' : 'text-gray-900'],
+    ...(b.options?.deforestation ? [['Satellite check', p.parts ? `${num(p.parts_done)} of ${num(p.parts)} part${p.parts === 1 ? '' : 's'}` : '—', 'text-gray-900']] : []),
+    ...(legalOn ? [['Legality answered', `${num(p.legality_answered)} of ${num(p.legality)}`, 'text-gray-900'], ['Signed', num(p.signed), 'text-gray-900']] : []),
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {figs.map(([k, v, tone]) => (
+        <div key={k} className="rounded-lg bg-gray-50 px-4 py-3">
+          <p className="text-sm text-gray-600">{k}</p>
+          <p className={`font-display text-2xl font-semibold tabular-nums ${tone}`}>{v}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Workspace({ b, reload, note, onBack }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
+  const [summary, setSummary] = useState(false);            // the Summary window: figures and EU TRACES
   const [tab, setTab] = useState('farmers');
   const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
   const [err, setErr] = useState('');
@@ -1423,6 +1447,7 @@ function Workspace({ b, reload, note, onBack }) {
             <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'} <span className="ml-2 text-sm font-normal text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</span></p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {b.status !== 'draft' && <SecondaryButton onClick={() => { setFileTarget(null); setSummary(true); }}><ListChecks size={15} />Summary</SecondaryButton>}
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
             <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`)}><FileSpreadsheet size={15} />Excel</SecondaryButton>
@@ -1444,19 +1469,32 @@ function Workspace({ b, reload, note, onBack }) {
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
-          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : []),
-          // EU TRACES brings the three together, so it is a tab of its own after them (owner, 18 Dec 2026).
-          ...(b.status !== 'draft' ? [['traces', 'EU TRACES']] : [])].map(([id, label]) => (
+          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
       {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
-        onFile={(t) => { setFileTarget(t); setTab('traces'); }} />}
+        onFile={(t) => { setFileTarget(t); setSummary(true); }} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} onMap={onMap} />}
-      {tab === 'traces' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}
+      {/* The summary and EU TRACES in one window over the page (owner, 18 Dec 2026: not a tab). */}
+      {summary && (
+        <Modal label="Summary" wide onClose={() => setSummary(false)}>
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-6 py-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-green-800">Summary</p>
+              <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'}{fileTarget ? ` · ${fileTarget.group}` : ''}</p>
+            </div>
+            <button type="button" onClick={() => setSummary(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+          </div>
+          <div className="space-y-6 p-6">
+            {!fileTarget && <SummaryFigures b={b} />}
+            <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />
+          </div>
+        </Modal>
+      )}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
       {mapping && <PlotsMap {...mapping} onClose={() => setMapping(null)} />}
     </div>
