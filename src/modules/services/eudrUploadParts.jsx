@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import PlotsMap from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
@@ -104,7 +104,8 @@ function FarmerPlots({ b, farmer, by, setErr }) {
           <span className="w-28 shrink-0 truncate font-medium text-gray-900">{r.ref}</span>
           <span className={`w-44 shrink-0 ${word(DEFO, r.deforestation.status)[1]}`}>{word(DEFO, r.deforestation.status)[0]}</span>
           <span className="min-w-0 flex-1"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</span>
-          <ReportIcons onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />
+          {/* One plot in the group: the group's own Map already shows it, so no second Map here (owner, 18 Dec 2026). */}
+          {rows.length > 1 && <ReportIcons onMap={() => setMap({ path: `${B}/${b.id}/map?plot=${r.index}`, title: `${r.ref}: map` })} />}
         </li>
       ))}
       {!rows.length && <li className="px-4 py-3 text-sm text-gray-500">No plot found.</li>}
@@ -135,7 +136,6 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
   const qs = (g) => `group=${encodeURIComponent(g.farmer)}&by=${encodeURIComponent(by)}`;
   const pdf = (g) => onView(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
   const xlsx = (g) => download(`${B}/${b.id}/export.xlsx?${qs(g)}`, `${slug(g.farmer)}_eudr.xlsx`).catch((x) => setErr(x.message));
-  const issuesCsv = (g) => download(`${B}/${b.id}/export.csv?${qs(g)}&issues=true`, `${slug(g.farmer)}_eudr_issues.csv`).catch((x) => setErr(x.message));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -177,6 +177,12 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
           </button>
         ))}
       </div>
+      {data?.data?.some((g) => (g.far || []).some((x) => x.swap_km != null && x.swap_km <= 50)) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm">
+          <p className="text-gray-700">Some plots look to have their latitude and longitude swapped. Download them with the two exchanged back, then add the file as a new upload to check them again.</p>
+          <SecondaryButton onClick={() => download(`${B}/${b.id}/swapped.geojson`, `${slug(b.name)}_swapped_fixed.geojson`).catch((x) => setErr(x.message))}><Download size={15} />Corrected file</SecondaryButton>
+        </div>
+      )}
       {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
@@ -195,7 +201,11 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                     <td className="text-sm">
                       {g.flagged ? <span className="block font-semibold text-red-700">{num(g.flagged)} flagged on the satellite</span> : null}
                       {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k}</span>)}
-                      {(g.far || []).map((x) => <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the others'}, check its coordinates</span>)}
+                      {(g.far || []).map((x) => (
+                        <span key={x.index} className="block text-amber-800">{x.ref}: {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the others'}{x.swap_km != null && x.swap_km <= 50
+                          ? `; with latitude and longitude swapped it is ${num(x.swap_km)} km from them, so they are likely swapped in the file`
+                          : ', check its coordinates'}</span>
+                      ))}
                       {g.checking ? <span className="block text-gray-500">{num(g.checking)} being checked by satellite</span> : null}
                       {!g.issues && !g.checking && !(g.far || []).length && <span className="text-gray-500">None</span>}
                     </td>
@@ -206,9 +216,6 @@ export function FarmersTab({ b, setErr, onView, reload, onFile }) {
                         <button type="button" className={iconBtn} title="This group's Excel workbook: summary with charts, reasons, every plot" onClick={(e) => { e.stopPropagation(); xlsx(g); }}><FileSpreadsheet size={17} /><span className="text-[11px] font-semibold">Excel</span></button>
                         {onFile && (
                           <button type="button" className={iconBtn} title="Can this be filed to EU TRACES? File it on its own" onClick={(e) => { e.stopPropagation(); onFile({ group: g.farmer, by }); }}><Send size={17} /><span className="text-[11px] font-semibold">TRACES</span></button>
-                        )}
-                        {g.issues > 0 && (
-                          <button type="button" className={`${iconBtn} !text-amber-800`} title="The plots that cause the issues, with why" onClick={(e) => { e.stopPropagation(); issuesCsv(g); }}><AlertTriangle size={17} /><span className="text-[11px] font-semibold">Issues</span></button>
                         )}
                       </div>
                     </td>

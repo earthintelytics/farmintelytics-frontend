@@ -2,7 +2,8 @@
  * The map view of an upload's plots (owner, 15 Dec 2026: "a Map beside CSV, JSON and TRACES, a popup screen of a map
  * loading and showing them"): a group's plots, one plot, or the whole upload, on the satellite picture, outlined in
  * white like a printed map (never filled red or green), with the forest of 2020, tree cover lost since 2021, land use
- * and protected areas as layers, a legend, and each plot's data beside the map.
+ * and protected areas as layers, a legend, and each plot's data beside the map. The plots skipped at upload (refused by
+ * the EU location rules) show too, where the file put them, dashed, with why (owner, 18 Dec 2026).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,7 +15,9 @@ import { serviceCall } from '../../services/serviceClient';
 import { PageLoader } from '../../components/page/PageKit';
 
 const DEFO = { pass: ['No deforestation', 'text-[var(--brand-primary-dark)]'], review: ['Needs review', 'text-amber-800'], fail: ['Deforestation found', 'text-red-700'],
-  waiting: ['Not checked yet', 'text-gray-500'], not_checked: ['Not checked yet', 'text-gray-500'], not_requested: ['Not chosen', 'text-gray-500'], failed: ['Check failed', 'text-gray-500'] };
+  waiting: ['Not checked yet', 'text-gray-500'], not_checked: ['Not checked yet', 'text-gray-500'], not_requested: ['Not chosen', 'text-gray-500'], failed: ['Check failed', 'text-gray-500'],
+  skipped: ['Skipped at upload', 'text-red-700'] };
+const SKIP = '#E53935';
 const LAYERS = [
   ['forest', 'Forest on 31 Dec 2020', '#1B5E20', 'JRC Global Forest Cover 2020'],
   ['loss', 'Tree cover lost since 2021', '#D32F2F', 'Hansen/UMD, Global Forest Watch'],
@@ -88,7 +91,8 @@ function Facts({ p }) {
     ['Natural land turned to farm', p.converted_natural_ha != null ? `${num(p.converted_natural_ha, 2)} ha` : ''],
     ['In a protected area', p.protected_overlap ? 'Yes' : 'No'],
     ['Built up', p.built_up_pct != null ? `${num(p.built_up_pct)}% of the plot` : ''],
-  ].filter(([, v]) => v);
+    ['Confidence of the result', p.confidence ? `${p.confidence.score} of 100, ${p.confidence.level}` : ''],
+  ].filter(([k, v]) => v && !(p.skipped && k !== 'Farmer' && k !== 'Area'));
   return (
     <div className="space-y-3">
       <div>
@@ -99,9 +103,15 @@ function Facts({ p }) {
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt className="text-gray-500">{k}</dt><dd className="text-right text-gray-900">{v}</dd></div>)}
       </dl>
       <div className="rounded-md bg-gray-50 px-3 py-2 text-sm">
-        <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : `Stopped at ${p.stopped_at || 'a check'}`}</p>
+        <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : p.skipped ? 'Skipped at upload: not checked' : `Stopped at ${p.stopped_at || 'a check'}`}</p>
         {!p.ready && p.why && <p className="text-gray-600">{p.why}</p>}
       </div>
+      {p.confidence?.lowered_by?.length > 0 && (
+        <div className="text-xs text-gray-600">
+          <p className="font-semibold text-gray-700">What lowers the confidence</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">{p.confidence.lowered_by.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -110,7 +120,7 @@ function Facts({ p }) {
 export default function PlotsMap({ path, title, onClose }) {
   const [fc, setFc] = useState(null);
   const [err, setErr] = useState('');
-  const [on, setOn] = useState({ forest: true, loss: true, land: false, protected: true });
+  const [on, setOn] = useState({ forest: true, loss: true, land: false, protected: true, skipped: true });
   const [pick, setPick] = useState(null);
   const [q, setQ] = useState('');
   useEffect(() => { serviceCall(path, { quiet: true }).then(setFc).catch((e) => setErr(e.message)); }, [path]);
@@ -121,10 +131,13 @@ export default function PlotsMap({ path, title, onClose }) {
   }, [onClose]);
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return (fc?.features || []).filter((f) => !needle || `${f.properties.ref} ${f.properties.farmer}`.toLowerCase().includes(needle));
-  }, [fc, q]);
+    return (fc?.features || []).filter((f) => (on.skipped || !f.properties.skipped) && (!needle || `${f.properties.ref} ${f.properties.farmer}`.toLowerCase().includes(needle)));
+  }, [fc, q, on.skipped]);
+  // What is drawn: the skipped plots only when their layer is on (the plots are told apart by their number: a skipped one has no index).
+  const drawn = useMemo(() => (fc ? { ...fc, features: fc.features.filter((f) => on.skipped || !f.properties.skipped) } : fc), [fc, on.skipped]);
   const style = (f) => {
-    const me = pick && pick.properties.index === f.properties.index;
+    const me = pick && pick.properties.n === f.properties.n;
+    if (f.properties.skipped) return { color: me ? SUN : SKIP, weight: me ? 3.5 : 2.5, dashArray: '6 5', fillColor: SKIP, fillOpacity: me ? 0.12 : 0.05 };
     return { color: me ? SUN : '#FFFFFF', weight: me ? 3.5 : 2, fillColor: '#FFFFFF', fillOpacity: me ? 0.12 : 0.04 };
   };
   const one = fc?.features?.length === 1;
@@ -136,7 +149,7 @@ export default function PlotsMap({ path, title, onClose }) {
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold text-gray-900">{title}</p>
-            {fc && <p className="text-sm text-gray-500">{num(fc.total)} plot{fc.total === 1 ? '' : 's'} · {num(fc.area_ha, 1)} ha{fc.shown < fc.total ? ` · the first ${num(fc.shown)} on the map` : ''}</p>}
+            {fc && <p className="text-sm text-gray-500">{num(fc.total)} plot{fc.total === 1 ? '' : 's'} · {num(fc.area_ha, 1)} ha{fc.skipped ? ` · ${num(fc.skipped)} skipped at upload${fc.skipped_shown < fc.skipped ? ` (${num(fc.skipped - fc.skipped_shown)} with no position to draw)` : ''}` : ''}{fc.shown < fc.total - (fc.skipped || 0) + (fc.skipped_shown || 0) ? ` · the first ${num(fc.shown)} on the map` : ''}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
         </div>
@@ -151,13 +164,13 @@ export default function PlotsMap({ path, title, onClose }) {
                 {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} maxNativeZoom={16} attribution="JRC GFC2020" />}
                 {on.loss && <TileLayer url="https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2021&tree_cover_density_threshold=30" opacity={0.85} minZoom={8} maxNativeZoom={12} attribution="Hansen/UMD/GFW" />}
                 <Protected on={on.protected} />
-                <GeoJSON key={`${fc.features.length}-${pick?.properties.index ?? ''}`} data={fc} style={style}
+                <GeoJSON key={`${drawn.features.length}-${pick?.properties.n ?? ''}`} data={drawn} style={style}
                   pointToLayer={(f, latlng) => L.circle(latlng, { radius: Math.sqrt(((Number(f.properties.area_ha) > 0 ? Number(f.properties.area_ha) : 4) * 10000) / Math.PI) })}
                   onEachFeature={(f, layer) => {
                     layer.bindTooltip(String(f.properties.ref || ''), { sticky: true });
                     layer.on('click', () => setPick(f));
                   }} />
-                <Fit fc={fc} pick={pick} />
+                <Fit fc={drawn} pick={pick} />
               </MapContainer>
               <div className="absolute left-3 top-3 z-[400] w-60 rounded-md bg-white/95 p-3 text-sm shadow-sm">
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Layers</p>
@@ -172,6 +185,13 @@ export default function PlotsMap({ path, title, onClose }) {
                   <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-gray-700">
                     {LAND.map(([n, c]) => <span key={n} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5" style={{ background: c }} />{n}</span>)}
                   </div>
+                )}
+                {fc.skipped_shown > 0 && (
+                  <label className="flex cursor-pointer items-center gap-2 py-0.5 text-gray-800">
+                    <input type="checkbox" className="h-4 w-4 accent-green-700" checked={on.skipped} onChange={() => { setOn({ ...on, skipped: !on.skipped }); if (pick?.properties.skipped) setPick(null); }} />
+                    <span className="inline-block h-3 w-3 shrink-0" style={{ border: `2px dashed ${SKIP}` }} aria-hidden="true" />
+                    Skipped at upload ({num(fc.skipped_shown)})
+                  </label>
                 )}
                 <p className="mt-2 flex items-center gap-2 text-xs text-gray-600"><span className="inline-block h-3 w-3 border-2 border-white bg-gray-700" />Plot <span className="inline-block h-3 w-3 border-2" style={{ borderColor: SUN }} />Chosen</p>
                 {(on.forest || on.loss || on.protected) && <p className="mt-1 text-xs text-gray-500">Forest, loss and protected areas show when zoomed in.</p>}
@@ -194,9 +214,8 @@ export default function PlotsMap({ path, title, onClose }) {
                       const p = f.properties;
                       const [word, tone] = DEFO[p.deforestation] || [p.deforestation, 'text-gray-500'];
                       return (
-                        <li key={p.index}>
+                        <li key={p.n}>
                           <button type="button" onClick={() => setPick(f)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50">
-                            <span className="w-7 shrink-0 font-display text-sm font-semibold tabular-nums text-gray-400">{String(p.n).padStart(2, '0')}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-gray-900">{p.ref}</span>
                               <span className="block truncate text-xs text-gray-500">{[p.farmer, p.area_ha != null ? `${num(p.area_ha, 2)} ha` : ''].filter(Boolean).join(' · ')}</span>

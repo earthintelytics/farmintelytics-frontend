@@ -11,8 +11,10 @@ export const authed = (path) => fetch(`${API_BASE}${path}`, { headers: { Authori
 export async function download(path, name) {
   const res = await authed(path);
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Error ${res.status}`);
+  // The server's own file name when it gives one (a skipped-plots file is a CSV, a GeoJSON or a zip of both).
+  const given = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1];
   const url = URL.createObjectURL(await res.blob());
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  Object.assign(document.createElement('a'), { href: url, download: given || name }).click();
   URL.revokeObjectURL(url);
 }
 

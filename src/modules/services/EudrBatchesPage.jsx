@@ -1161,7 +1161,8 @@ function Workspace({ b, reload, note }) {
             <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
             <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`)}><FileSpreadsheet size={15} />Excel</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.csv`, `eudr_verdicts_${slug(b.name)}.csv`)}><FileText size={15} />CSV</SecondaryButton>
+            {/* JSON in place of the CSV (owner, 18 Dec 2026): every plot with why, the skipped ones too; the EU file holds only what EU TRACES accepts. */}
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.json`, `eudr_${slug(b.name)}.json`)}><FileText size={15} />JSON</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
           </div>
         </div>
@@ -1170,6 +1171,19 @@ function Workspace({ b, reload, note }) {
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
       </Card>
       {(note || err) && <ErrorNote message={note || err} />}
+      {/* The plots skipped at upload (owner, 18 Dec 2026): how many, on the map, and the file to fix them in. */}
+      {b.status !== 'draft' && b.summary?.skipped > 0 && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <p className="font-semibold text-gray-900">{num(b.summary.skipped)} plot{b.summary.skipped === 1 ? ' was' : 's were'} skipped at upload</p>
+            <p className="text-sm text-gray-600">{b.summary.skipped === 1 ? 'It broke' : 'They broke'} an EU location rule, so {b.summary.skipped === 1 ? 'it was' : 'they were'} not checked and never go to EU TRACES. Download {b.summary.skipped === 1 ? 'it' : 'them'} as sent, with why, fix the file and add it as a new upload.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />See on the map</SecondaryButton>
+            <SecondaryButton onClick={() => dl(`${B}/${b.id}/skipped`, `${slug(b.name)}_skipped`)}><Download size={15} />Skipped plots</SecondaryButton>
+          </div>
+        </Card>
+      )}
       {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
       <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">
