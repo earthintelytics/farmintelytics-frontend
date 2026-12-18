@@ -1043,7 +1043,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
     if (r.ready) return ['Ready for EU TRACES', 'text-[var(--brand-primary-dark)]', ''];
     if (stop(r) === 'Deforestation') return ['After the ground check', 'text-gray-500', 'Legality opens once Ground check clears the plot.'];
     if (stop(r) === 'Plot of land') return ['Held by its group', 'text-gray-700', r.why];
-    if (!r.legality) return ['Fill the legality form', 'text-amber-800', ''];
+    if (!r.legality || r.legality.answered === false) return ['Fill the legality form', 'text-amber-800', ''];
     if (stop(r) === 'Sign-off') return ['Waiting for your reviewer to sign', 'text-amber-800', ''];
     return ['Answer or fix', 'text-amber-800', r.why];
   };
@@ -1094,7 +1094,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget }) {
                   <td className="font-semibold text-gray-900">{r.ref}</td>
                   <td className="text-gray-700">{r.farmer || '—'}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
+                  <td className={r.legality && r.legality.answered !== false ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality && r.legality.answered === false && r.legality.status !== 'signed' ? 'Not answered yet' : r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${next(r)[1]}`}>{next(r)[0]}</span>{next(r)[2] && <span className="block text-xs text-gray-500">{next(r)[2]}</span>}</td>
                   <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
