@@ -1041,33 +1041,72 @@ function GroupLegalityTab({ b, setErr, reload }) {
   );
 }
 
+const GROUND_CARDS = [
+  ['', 'Flagged', 'By the satellite', 'text-red-700', 'all'],
+  ['open', 'To decide', 'Evidence to add and a decision', 'text-amber-800', 'open'],
+  ['cleared', 'Cleared', 'Confirmed on the ground', 'text-[var(--brand-primary-dark)]', 'cleared'],
+  ['excluded', 'Excluded', 'Kept out of EU shipments', 'text-gray-900', 'excluded'],
+];
+
+/** Ground check (owner, 18 Dec 2026): its own figures first; the plot you choose opens at the top of the tab, full
+ *  width, not in a side column; then every flagged plot to choose from. */
 function GroundTab({ b, setErr }) {
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(25);
+  const [chip, setChip] = useState('');
   const [picked, setPicked] = useState(null);
-  const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=50`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, setErr]);
+  const top = useRef(null);
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/flagged?page=${page}&size=${size}&filter=${chip}`, { quiet: true }).then(setData).catch((e) => setErr(e.message)), [b.id, page, size, chip, setErr]);
   useEffect(() => { load(); }, [load]);
+  const pick = (r) => { setPicked(r); setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
   if (!data) return <PageLoader />;
-  if (!data.total) return <EmptyState title="Nothing flagged" text="When the satellite flags a farm, you check it on the ground here." />;
+  if (!data.counts?.all && !data.total) return <EmptyState title="Nothing flagged" text="When the satellite flags a plot, you check it on the ground here." />;
   const row = (r) => ({ subject: 'upload', subject_id: r.id, label: `${r.farmer ? `${r.farmer} · ` : ''}${r.ref}`, group: r.file, status: r.deforestation.status, area_ha: r.area_ha });
+  const c = data.counts || { all: data.total, open: data.open };
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-gray-700">The satellite can be wrong, mostly under shade trees. Add what you found at the farm; an admin then clears the farm or keeps it out of EU shipments. <span className="font-semibold">{num(data.open)} of {num(data.total)}</span> still to decide.</p>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
-        <div className="fi-table-wrap">
-          <table className="fi-table">
-            <thead><tr><th>Farm</th><th>File</th><th>Satellite</th><th>Ground</th></tr></thead>
-            <tbody>{data.data.map((r) => (
-              <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => setPicked(r)}>
-                <td className="font-semibold text-gray-900">{r.farmer ? `${r.farmer} · ` : ''}{r.ref}</td><td className="text-gray-600">{r.file}</td>
-                <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</td><td className="text-gray-700">{r.ground || 'To decide'}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-          <Pager page={page} size={50} total={data.total} onPage={setPage} />
+    <div ref={top} className="scroll-mt-24 space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {GROUND_CARDS.map(([id, label, hint, tone, key]) => (
+          <button key={id} type="button" onClick={() => { setChip(id); setPage(1); }} aria-pressed={chip === id}
+            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-[#EEF6EC]' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            <span className="block text-sm font-semibold text-gray-700">{label}</span>
+            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{num(c[key])}</span>
+            <span className="block text-xs text-gray-500">{hint}</span>
+          </button>
+        ))}
+        <div className="rounded-lg bg-gray-50 px-4 py-3">
+          <span className="block text-sm font-semibold text-gray-700">Area flagged</span>
+          <span className="block font-display text-2xl font-semibold tabular-nums text-gray-900">{c.area_ha != null ? `${Number(c.area_ha).toLocaleString('en-GB', { maximumFractionDigits: 1 })} ha` : '—'}</span>
+          <span className="block text-xs text-gray-500">Of the plots flagged</span>
         </div>
-        {picked ? <GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} /> : <Card className="p-6 text-sm text-gray-500">Choose a farm to see why it was flagged, add evidence and decide.</Card>}
       </div>
+      <p className="text-sm text-gray-700">The satellite can be wrong, mostly under shade trees. Add what you found at the plot; an admin then clears it or keeps it out of EU shipments.</p>
+      {picked && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-display text-lg font-semibold text-gray-900">{picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
+            <button type="button" onClick={() => setPicked(null)} className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-200"><X size={14} />Close</button>
+          </div>
+          <GroundDetail key={picked.id} row={row(picked)} canDecide onChanged={load} />
+        </div>
+      )}
+      <div className="fi-table-wrap">
+        <table className="fi-table">
+          <thead><tr><th>Plot ID</th><th>Farmer</th><th>File</th><th>Satellite</th><th>Ground</th></tr></thead>
+          <tbody>{data.data.map((r) => (
+            <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => pick(r)}>
+              <td className="font-semibold text-gray-900">{r.ref}</td><td className="text-gray-700">{r.farmer || '—'}</td><td className="text-gray-600">{r.file}</td>
+              <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</td>
+              <td className="text-gray-700">{r.ground ? r.ground[0].toUpperCase() + r.ground.slice(1) : 'To decide'}</td>
+            </tr>
+          ))}
+          {!data.data.length && <tr><td colSpan={5} className="py-8 text-center text-gray-500">No plot here. Choose another card.</td></tr>}
+          </tbody>
+        </table>
+        <Pager page={page} size={size} total={data.total} onPage={setPage} onSize={(n) => { setSize(n); setPage(1); }} />
+      </div>
+      {!picked && <p className="text-sm text-gray-500">Choose a plot to see why it was flagged, add evidence and decide. It opens here at the top.</p>}
     </div>
   );
 }
