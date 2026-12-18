@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, ClipboardCheck, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
@@ -34,7 +34,7 @@ export function PdfViewer({ path, name, title, wait, onClose }) {
   }, [onClose]);
   // Drawn on the page itself (owner, 9 Dec 2026): inside the scrolling area the top bar covered Download and the X.
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/40 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <p className="min-w-0 truncate font-semibold text-gray-900">{title}</p>
@@ -256,29 +256,36 @@ const DDS_TONE = { AVAILABLE: 'text-[var(--brand-primary-dark)]', SUBMITTED: 'te
 /** "Can I submit this to EU TRACES?" (owner, 11 Dec 2026): each step the EU needs, ticked or with what is left. */
 function Readiness({ r }) {
   if (!r) return null;
+  // Each step a row: a tick or a mark, what it is and what to do, and how far it is (owner, 18 Dec 2026: the Summary
+  // window designed well; no boxes inside boxes, no outlines).
   return (
-    <div className={`rounded-xl px-4 py-3 ${r.ready ? ' bg-green-50/60' : ' bg-gray-100'}`}>
-      {/* The answer is in the badge beside the title when not ready, so it is not said twice (owner, 18 Dec 2026). */}
-      {r.ready && <p className="mb-2 text-sm font-semibold text-green-900">{r.summary}</p>}
-      <ul className="space-y-1.5">
-        {r.steps.map((st) => (
-          <li key={st.key} className="flex items-start gap-2.5 text-sm">
-            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${st.ok ? 'bg-green-700 text-white' : 'bg-gray-50 text-amber-900'}`} aria-hidden="true">
-              {st.ok ? <Check size={12} /> : <span className="text-[11px] font-bold">!</span>}
-            </span>
-            <span className="min-w-0">
-              <span className="text-gray-900">{st.label}</span>
-              {st.key !== 'credentials' && st.total > 0 && <span className="ml-2 tabular-nums text-gray-500">{num(st.done)} of {num(st.total)}</span>}
-              {st.todo && <span className="block text-gray-600">{st.todo}</span>}
-            </span>
+    <ul className="divide-y divide-gray-100">
+      {r.steps.map((st) => {
+        const share = st.total ? Math.min(1, st.done / st.total) : 0;
+        return (
+          <li key={st.key} className="flex items-start gap-3 py-3">
+            {st.ok ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-green-700" aria-label="Done" />
+              : <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-label="Left to do" />}
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-gray-900">{st.label}</p>
+              {st.todo && <p className="mt-0.5 text-sm text-gray-600">{st.todo}</p>}
+            </div>
+            {st.key !== 'credentials' && st.total > 0 && (
+              <div className="w-28 shrink-0 text-right">
+                <p className="text-sm tabular-nums text-gray-700">{num(st.done)} of {num(st.total)}</p>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-sm bg-gray-200">
+                  <div className={`h-full ${st.ok ? 'bg-green-700' : 'bg-[#F2B233]'}`} style={{ width: `${Math.round(share * 100)}%` }} />
+                </div>
+              </div>
+            )}
           </li>
-        ))}
-      </ul>
-    </div>
+        );
+      })}
+    </ul>
   );
 }
 
-export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
+export function TracesPanel({ b, setErr, target = null, onTarget = () => {}, bare = false }) {
   const crop = String(b.crop || b.files?.[0]?.crop || 'cocoa').toLowerCase().replace(' ', '_');
   const [hs, desc] = HS[crop] || ['', ''];
   const legal = (b.options?.legality || 'none') !== 'none';
@@ -322,11 +329,13 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
       }
     } catch (e) { setSure(false); setErr(e.message); } finally { setBusy(''); }
   };
+  const Wrap = bare ? 'section' : Card;
   return (
-    <Card className="p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <Wrap className={bare ? 'space-y-3' : 'p-5 space-y-3'}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900">EU TRACES{target && <span className="font-normal text-gray-600"> · {target.group}</span>}</p>
+          {bare && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">EU TRACES</p>}
+          <p className={bare ? 'mt-1 font-display text-lg font-semibold text-gray-900' : 'font-semibold text-gray-900'}>{bare ? (readiness?.ready ? 'Ready to file' : (readiness?.summary || 'Checking…')) : 'EU TRACES'}{target && <span className="font-normal text-gray-600"> · {target.group}</span>}</p>
           <p className="text-sm text-gray-600">
             {target ? 'The due diligence statement for this farm or estate alone. ' : 'The due diligence statement for the ready farms of this upload. '}
             It is filed with your operator's own TRACES account, and the operator remains responsible for it.
@@ -335,7 +344,7 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
         </div>
         {!open && (readiness?.ready
           ? <PrimaryButton onClick={() => setOpen(true)}><FileUp size={15} />{target ? `File ${target.group} to EU TRACES` : `File ${num(ready)} ready farm${ready === 1 ? '' : 's'} to EU TRACES`}</PrimaryButton>
-          : <span className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">{readiness ? readiness.summary : 'Checking…'}</span>)}
+          : !bare && <span className="rounded-md bg-gray-100 px-3 py-2 text-sm text-gray-600">{readiness ? readiness.summary : 'Checking…'}</span>)}
       </div>
       {!open && <Readiness r={readiness} />}
       {sure && check?.ready && (
@@ -391,6 +400,6 @@ export function TracesPanel({ b, setErr, target = null, onTarget = () => {} }) {
           </table>
         </div>
       )}
-    </Card>
+    </Wrap>
   );
 }

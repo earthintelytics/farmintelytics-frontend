@@ -607,7 +607,7 @@ function GroupsPreview({ preview, unit, onClose }) {
   const all = [...(preview.all || [])].sort((x, y) => y.plots - x.plots || x.name.localeCompare(y.name));
   const shown = all.filter((g) => g.name.toLowerCase().includes(q.trim().toLowerCase()));
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Groups" onClick={onClose}>
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Groups" onClick={onClose}>
       <div className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 px-5 py-4">
           <div>
@@ -868,7 +868,7 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   };
   const v = saved?.verdict;
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/20" onClick={onClose}>
+    <div className="fixed inset-0 z-[1100] flex justify-end bg-black/20" onClick={onClose}>
       <aside className="h-full w-full max-w-3xl overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
           <div>
@@ -1254,7 +1254,7 @@ function GroundTab({ b, setErr, onMap }) {
       </div>
       <p className="text-sm text-gray-700">The satellite can be wrong, mostly under shade trees. Add what you found at the plot; an admin then clears it or keeps it out of EU shipments.</p>
       {picked && createPortal(
-        <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={`Ground check: ${picked.ref}`} onClick={() => setPicked(null)}>
+        <div className="fixed inset-0 z-[1100] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={`Ground check: ${picked.ref}`} onClick={() => setPicked(null)}>
           <div className="w-full max-w-4xl rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-lg border-b border-gray-100 bg-white px-5 py-3">
               <p className="font-display text-lg font-semibold text-gray-900">Ground check · {picked.farmer ? `${picked.farmer} · ` : ''}{picked.ref}</p>
@@ -1290,7 +1290,7 @@ function GroundTab({ b, setErr, onMap }) {
 /** A window over the page (owner, 18 Dec 2026): the legality confirmation and form. */
 function Modal({ label, wide, children, onClose }) {
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+    <div className="fixed inset-0 z-[1100] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
       <div className={`w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} rounded-lg bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>, document.body);
 }
@@ -1397,29 +1397,6 @@ function AddLegality({ b, reload, setErr }) {
   );
 }
 
-/** The upload in figures, at the top of the Summary window (owner, 18 Dec 2026). */
-function SummaryFigures({ b }) {
-  const p = b.progress || {};
-  const legalOn = b.options?.legality && b.options.legality !== 'none';
-  const figs = [
-    ['Plots sent', num(b.plots?.all ?? p.farms), 'text-gray-900'],
-    ['Passed the topological check', num(b.plots?.checked ?? p.farms), 'text-[var(--brand-primary-dark)]'],
-    ['Plot errors', num(b.plots?.with_errors || 0), b.plots?.with_errors ? 'text-red-700' : 'text-gray-900'],
-    ...(b.options?.deforestation ? [['Satellite check', p.parts ? `${num(p.parts_done)} of ${num(p.parts)} part${p.parts === 1 ? '' : 's'}` : '—', 'text-gray-900']] : []),
-    ...(legalOn ? [['Legality answered', `${num(p.legality_answered)} of ${num(p.legality)}`, 'text-gray-900'], ['Signed', num(p.signed), 'text-gray-900']] : []),
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {figs.map(([k, v, tone]) => (
-        <div key={k} className="rounded-lg bg-gray-50 px-4 py-3">
-          <p className="text-sm text-gray-600">{k}</p>
-          <p className={`font-display text-2xl font-semibold tabular-nums ${tone}`}>{v}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function Workspace({ b, reload, note, onBack }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const [summary, setSummary] = useState(false);            // the Summary window: figures and EU TRACES
@@ -1489,9 +1466,8 @@ function Workspace({ b, reload, note, onBack }) {
             </div>
             <button type="button" onClick={() => setSummary(false)} aria-label="Close" className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><X size={18} /></button>
           </div>
-          <div className="space-y-6 p-6">
-            {!fileTarget && <SummaryFigures b={b} />}
-            <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />
+          <div className="space-y-6 px-6 pb-6 pt-5">
+            <TracesPanel bare key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />
           </div>
         </Modal>
       )}
