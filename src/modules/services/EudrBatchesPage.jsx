@@ -804,13 +804,14 @@ function Setup({ b, setB, onRan }) {
 // ── A batch at work ───────────────────────────────────────────────────────────────────────────────────────────
 
 // The cards are the filters: one place shows the numbers and narrows the list.
+// The Legality tab's cards are about legality only (owner, 18 Dec 2026). The reviewer (lawyer or auditor) reviews only
+// accepted plots, with their documents, and signs (owner, 7 Dec 2026).
 const CARDS = [
-  ['', 'Farms', 'Every farm of the upload', 'text-gray-900'],
-  ['ready', 'Ready', 'Every layer passes', 'text-[var(--brand-primary-dark)]'],
-  ['flagged', 'Flagged', 'Check on the ground', 'text-red-700'],
-  ['needs_legality', 'Needs legality', 'Questions to answer or fix', 'text-amber-800'],
-  // The reviewer (lawyer or auditor) reviews only accepted farms, with their documents, and signs (owner, 7 Dec 2026).
-  ['for_review', 'For the reviewer', 'Accepted: documents to check and sign', 'text-sky-800'],
+  ['', 'Plots', 'Every plot checked', 'text-gray-900'],
+  ['legal_not_started', 'Not started', 'No answers yet', 'text-gray-900'],
+  ['legal_to_fix', 'To answer or fix', 'Questions or documents missing', 'text-amber-800'],
+  ['for_review', 'For the reviewer', 'Documents to check and sign', 'text-gray-900'],
+  ['legal_signed', 'Signed', 'Signed by your reviewer', 'text-[var(--brand-primary-dark)]'],
 ];
 
 function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
@@ -869,29 +870,39 @@ function FarmPanel({ b, farm, onClose, onSaved, onMap }) {
   );
 }
 
-function FarmsTab({ b, setErr, onMap }) {
+/** Legality (owner, 18 Dec 2026: the tab beside Plots is about legality): every plot with its legality and verdict; a
+ *  plot opens its form. Opened from a group's "Fill legality", it shows that group's plots. */
+function FarmsTab({ b, setErr, onMap, target, onTarget }) {
   const [q, setQ] = useState('');
+  const [size, setSize] = useState(25);
+  const group = target?.group || '';
+  const by = target?.by || '';
   const [fileId, setFileId] = useState('');
   const [chip, setChip] = useState('');
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [farm, setFarm] = useState(null);
-  const load = useCallback(() => serviceCall(`${B}/${b.id}/farms?page=${page}&size=50&q=${encodeURIComponent(q)}&file_id=${fileId}&filter=${chip}`, { quiet: true })
-    .then(setData).catch((e) => setErr(e.message)), [b.id, page, q, fileId, chip, setErr]);
+  const load = useCallback(() => serviceCall(`${B}/${b.id}/farms?page=${page}&size=${size}&q=${encodeURIComponent(q)}&file_id=${fileId}&filter=${chip}&group=${encodeURIComponent(group)}&by=${encodeURIComponent(by)}`, { quiet: true })
+    .then(setData).catch((e) => setErr(e.message)), [b.id, page, size, q, fileId, chip, group, by, setErr]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (!live(b.status)) return undefined; const t = setInterval(load, 8000); return () => clearInterval(t); }, [b.status, load]);
   const reset = (fn) => (v) => { fn(v); setPage(1); };
-  // Only what the batch was sent for: the deforestation check, legality, or both.
-  const defo = b.options?.deforestation !== false;
   const legal = (b.options?.legality || 'none') !== 'none';
-  const cards = CARDS.filter(([id]) => (id !== 'flagged' || defo) && (!['needs_legality', 'for_review'].includes(id) || legal));
-  const heads = ['Farmer', 'Plot', 'File', ...(defo ? ['Deforestation'] : []), ...(legal ? ['Legality'] : []), 'Verdict'];
+  const cards = legal ? CARDS : CARDS.slice(0, 1);
+  const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Verdict'];
   return (
     <div className="space-y-4">
+      {!legal && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
+      {group && (
+        <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          Showing the plots of <span className="font-semibold text-gray-900">{group}</span>. Choose a plot to fill its legality form.
+          <button type="button" onClick={() => { onTarget(null); setPage(1); }} className="font-semibold text-green-800 hover:underline">Show every plot</button>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative flex-1 min-w-[16rem] max-w-md">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Farmer or plot" />
+          <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Find a plot or farmer" aria-label="Find a plot or farmer" />
         </label>
         {(b.files || []).length > 1 && (
           <select className={`${inputCls} w-auto`} value={fileId} onChange={(e) => reset(setFileId)(e.target.value)}>
@@ -902,7 +913,7 @@ function FarmsTab({ b, setErr, onMap }) {
       <div className={`grid grid-cols-2 gap-3 ${{ 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-lg border px-4 py-3 text-left ${chip === id ? 'border-gray-300 bg-green-50' : 'border-gray-200 hover:border-gray-300'}`}>
+            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-[#EEF6EC]' : 'bg-gray-50 hover:bg-gray-100'}`}>
             <span className="block text-sm font-semibold text-gray-700">{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[id || 'all']) : '—'}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
@@ -916,19 +927,18 @@ function FarmsTab({ b, setErr, onMap }) {
             <tbody>
               {data.data.map((r) => (
                 <tr key={r.index} className="cursor-pointer align-top" onClick={() => setFarm(r)}>
-                  <td className="font-semibold text-gray-900">{r.farmer || '—'}</td>
-                  <td className="text-gray-700">{r.ref}</td>
+                  <td className="font-semibold text-gray-900">{r.ref}</td>
+                  <td className="text-gray-700">{r.farmer || '—'}</td>
                   <td className="text-gray-600">{r.file}</td>
-                  {defo && <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}{r.ground ? <span className="block text-xs text-gray-500">Ground: {r.ground}</span> : null}</td>}
-                  {legal && <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : 'Not started'}</td>}
+                  <td className={r.legality ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality ? `${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}` : (legal ? 'Not started: choose the plot to fill it' : 'Not part of this upload')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${r.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{r.ready ? 'Ready' : `Stopped: ${r.stopped_at}`}</span>{!r.ready && <span className="block text-xs text-gray-500">{r.why}</span>}</td>
                   <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
                 </tr>
               ))}
-              {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No farm here.</td></tr>}
+              {!data.data.length && <tr><td colSpan={heads.length + 1} className="text-center text-gray-500 py-8">No plot matches. Choose another card or clear the search.</td></tr>}
             </tbody>
           </table>
-          <Pager page={page} size={50} total={data.total} onPage={setPage} />
+          <Pager page={page} size={size} total={data.total} onPage={setPage} onSize={(n) => { setSize(n); setPage(1); }} />
         </div>
       )}
       {farm && <FarmPanel b={b} farm={farm} onClose={() => setFarm(null)} onSaved={load} onMap={onMap} />}
@@ -1109,7 +1119,7 @@ function AddLegality({ b, reload, setErr }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-semibold text-gray-900">Legality: one form for these farms</p>
-            <p className="text-sm text-gray-600 max-w-2xl">{note} Answer once for all of them, or later farm by farm in Plots. Yes opens the proof to attach.</p>
+            <p className="text-sm text-gray-600 max-w-2xl">{note} Answer once for all of them, or later plot by plot in the Legality tab. Yes opens the proof to attach.</p>
           </div>
           <SecondaryButton onClick={() => setStep('done')}>Answer later</SecondaryButton>
         </div>
@@ -1125,7 +1135,7 @@ function AddLegality({ b, reload, setErr }) {
         <p className="font-semibold text-gray-900">Add legality to the {num(offer.farms)} farm{offer.farms === 1 ? '' : 's'} that passed the forest check</p>
         <p className="text-sm text-gray-600">
           {q ? <>{naira(q.per_farm_with_deforestation_minor)} a farm, {naira(q.cost_minor)} in all · balance {naira(q.balance_minor)}. </> : null}
-          Then one form answers them all. Farms the satellite flagged are left out: add one in Plots once it is cleared on the ground.
+          Then one form answers them all. Farms the satellite flagged are left out: add one in the Legality tab once it is cleared on the ground.
         </p>
         {short && <p className="text-sm text-amber-900">Top up the wallet first: {naira(q.cost_minor - q.balance_minor)} more is needed.</p>}
       </div>
@@ -1138,6 +1148,7 @@ function Workspace({ b, reload, note }) {
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const tracesRef = useRef(null);
   const [tab, setTab] = useState('farmers');
+  const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
   const [mapping, setMapping] = useState(null);   // plots on the map (a popup)
@@ -1174,7 +1185,7 @@ function Workspace({ b, reload, note }) {
       {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
       <div ref={tracesRef} className="scroll-mt-24">{b.status !== 'draft' && <TracesPanel key={fileTarget ? `${fileTarget.by}:${fileTarget.group}` : 'all'} b={b} setErr={setErr} target={fileTarget} onTarget={setFileTarget} />}</div>
       <nav className="flex gap-8 border-b border-gray-200">
-        {[['farmers', 'Farmers and groups'], ['farms', 'Plots'],
+        {[['farmers', 'Plots'], ['farms', 'Legality'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms the satellite flagged.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
@@ -1182,8 +1193,9 @@ function Workspace({ b, reload, note }) {
           <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
         ))}
       </nav>
-      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
-      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} />}
+      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
+        onFile={(t) => { setFileTarget(t); tracesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
+      {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'ground' && <GroundTab b={b} setErr={setErr} />}
