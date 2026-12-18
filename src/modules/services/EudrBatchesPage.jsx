@@ -199,8 +199,7 @@ function Home({ onOpen }) {
                   <td onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name || 'upload'}`} className="h-4 w-4 accent-green-700" checked={picked.has(keyOf(r))} onChange={() => toggle(r)} /></td>
                   <td className="font-semibold text-gray-900">{r.name || <span className="font-normal italic text-gray-500">No name</span>}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
-                  <td className="fi-num">{num(r.kind === 'batch' ? (r.plots?.all ?? r.progress?.farms) : r.plots)}
-                    {r.kind === 'batch' && r.plots?.with_errors ? <span className="block text-xs font-normal text-red-700">{num(r.plots.with_errors)} with errors</span> : null}</td>
+                  <td className="fi-num">{num(r.kind === 'batch' ? (r.plots?.all ?? r.progress?.farms) : r.plots)}</td>
                   <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
                     {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500">
                       {r.options?.deforestation !== false ? ` · deforestation ${r.progress.parts_done}/${r.progress.parts}` : ''}
