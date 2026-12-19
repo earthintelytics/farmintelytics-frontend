@@ -989,7 +989,7 @@ function LegalityPicker({ b, setErr, onClose, onSaved }) {
   );
   return (
     <Modal label="Fill legality" onClose={onClose}>
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-4 sm:p-6">
         <div>
           <p className="font-display text-xl font-semibold text-gray-900">Fill legality</p>
           <p className="mt-1 text-sm text-gray-600">Choose the plots first; one form then answers them all. Only plots that passed the location and forest checks are here.</p>
@@ -1052,7 +1052,8 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
   const always = ['', 'legal_not_started', 'legal_answered', 'legal_signed'];
   const cards = legal ? CARDS.filter(([id]) => always.includes(id) || (data?.counts?.[id] || 0) > 0 || chip === id) : CARDS.slice(0, 1);
   const [picking, setPicking] = useState(false);
-  const heads = ['Plot ID', 'Farmer', 'File', 'Legality', 'Next step'];
+  // On a phone: the plot, its legality, the next step and its map (owner, 18 Dec 2026: mobile friendly).
+  const heads = [['Plot ID', ''], ['Farmer', 'hidden sm:table-cell'], ['File', 'hidden sm:table-cell'], ['Legality', ''], ['Next step', '']];
   // What the plot needs next for its legality (owner, 18 Dec 2026: the Legality tab is about legality, not the forest).
   const stop = (r) => (r.stopped_at || '').split(' › ')[0];
   const next = (r) => {
@@ -1087,7 +1088,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <label className="relative flex-1 min-w-[16rem] max-w-md">
+        <label className="relative w-full sm:w-auto sm:min-w-[16rem] sm:max-w-md sm:flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Find a plot or farmer" aria-label="Find a plot or farmer" />
         </label>
@@ -1110,13 +1111,13 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
       {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr>{heads.map((x) => <th key={x}>{x}</th>)}<th className="!text-right">Report</th></tr></thead>
+            <thead><tr>{heads.map(([x, cls]) => <th key={x} className={cls}>{x}</th>)}<th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((r) => (
                 <tr key={r.index} className={`align-top ${legal && stop(r) !== 'Deforestation' ? 'cursor-pointer' : ''}`} onClick={() => { if (legal && stop(r) !== 'Deforestation') setFarm(r); }}>
                   <td className="font-semibold text-gray-900">{r.ref}</td>
-                  <td className="text-gray-700">{r.farmer || '—'}</td>
-                  <td className="text-gray-600">{r.file}</td>
+                  <td className="hidden text-gray-700 sm:table-cell">{r.farmer || '—'}</td>
+                  <td className="hidden text-gray-600 sm:table-cell">{r.file}</td>
                   <td className={r.legality && r.legality.answered !== false ? word(LEGAL, r.legality.result, 'Started')[1] : 'text-gray-500'}>{r.legality && r.legality.answered === false && r.legality.status !== 'signed' ? 'Not answered yet' : r.legality ? <>{`${r.legality.status === 'signed' ? 'Signed · ' : ''}${word(LEGAL, r.legality.result, 'Started')[0]}`}{r.shared_with > 0 && <span className="block text-xs font-normal text-gray-500">Same answers as {num(r.shared_with)} other plot{r.shared_with === 1 ? '' : 's'}</span>}</> : (!legal ? 'Not part of this upload' : stop(r) === 'Deforestation' ? 'Not yet' : 'Not started')}</td>
                   <td className="max-w-xs"><span className={`font-semibold ${next(r)[1]}`}>{next(r)[0]}</span>{next(r)[2] && <span className="block text-xs text-gray-500">{next(r)[2]}</span>}</td>
                   <td className="!py-1"><ReportIcons onMap={() => onMap(`${B}/${b.id}/map?plot=${r.index}`, `${r.ref}: map`)} /></td>
