@@ -10,6 +10,7 @@ import { inputCls, inlineInputCls } from '../../components/page/useLoader';
 import { naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
 import BuyerPackages from './EudrBuyerPackage';
+import RecheckNote from './EudrRecheck';
 
 async function blobUrl(path) {
   const res = await authed(path);
@@ -288,7 +289,7 @@ function Readiness({ r }) {
         const share = st.total ? Math.min(1, st.done / st.total) : 0;
         return (
           <li key={st.key} className="flex items-start gap-3 py-3">
-            {st.info ? <Info size={20} className="mt-0.5 shrink-0 text-gray-500" aria-label="For your information" />
+            {st.info || (st.advice && !st.ok) ? <Info size={20} className={`mt-0.5 shrink-0 ${st.advice ? 'text-amber-600' : 'text-gray-500'}`} aria-label="For your information" />
               : st.ok ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-green-700" aria-label="Done" />
                 : <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-label="Left to do" />}
             <div className="min-w-0 flex-1">
@@ -385,6 +386,8 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
           : !bare && <span className="rounded-md bg-gray-100 px-3 py-2 text-sm text-gray-600">{readiness ? readiness.summary : 'Checking…'}</span>)}
         {mode === 'summary' && readiness?.ready && onFile && <PrimaryButton onClick={onFile}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
       </div>
+      {/* Re-check before shipping (owner, 24 Dec 2026): a deforestation result older than the admin's limit. */}
+      <RecheckNote b={b} step={(readiness?.steps || []).find((s) => s.key === 'fresh')} setErr={setErr} onStarted={() => serviceCall(`${B}/${b.id}/readiness${q}`, { quiet: true }).then(setReadiness).catch(() => {})} />
       {!open && mode !== 'file' && <Readiness r={readiness} />}
       {/* Most EU importers file the statement themselves: send them the evidence instead (owner, 24 Dec 2026). */}
       {mode === 'file' && <BuyerPackages b={b} setErr={setErr} target={target} />}
