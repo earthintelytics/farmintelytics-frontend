@@ -34,7 +34,7 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 function Secret({ label, value }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
+    <div className="rounded-lg bg-gray-50 p-4 space-y-2">
       <p className="text-sm font-semibold text-amber-900">{label}: copy it now, it is shown only once.</p>
       <div className="flex items-center gap-2">
         <code className="flex-1 min-w-0 break-all rounded-lg bg-white border border-gray-200 px-3 py-2 text-xs">{value}</code>
@@ -46,12 +46,10 @@ function Secret({ label, value }) {
 
 // One figure of the money band.
 function Figure({ label, value, sub, tip, tone, children }) {
-  const tones = {
-    main: 'bg-[#0F5132] border-[#0F5132] text-white', green: 'bg-[#F1F8EC] border-[#CFE6BF]', amber: 'bg-[#FFF8EB] border-[#F6D9A0]', sky: 'bg-[#EEF6FD] border-[#BFDDF6]',
-  };
+  // The balance on the dark brand panel; the other figures on soft grey (owner: no coloured washes or borders on boxes).
   const dark = tone === 'main';
   return (
-    <div className={`rounded-2xl border p-5 ${tones[tone]}`}>
+    <div className={`rounded-lg p-5 ${dark ? 'bg-[#0F5132] text-white' : 'bg-gray-50'}`}>
       <p className={`text-xs font-semibold flex items-center gap-1.5 ${dark ? 'text-[#CFE9D8]' : 'text-gray-600'}`}>{label} <InfoTip text={tip} side="bottom" /></p>
       <p className={`font-display text-2xl sm:text-3xl font-semibold mt-1 tabular-nums ${dark ? 'text-white' : 'text-gray-900'}`}>{value}</p>
       {sub && <p className={`text-xs mt-1 ${dark ? 'text-[#CFE9D8]' : 'text-gray-500'}`}>{sub}</p>}
@@ -61,7 +59,7 @@ function Figure({ label, value, sub, tip, tone, children }) {
 }
 
 function Statement({ entries }) {
-  if (!entries?.length) return <p className="text-sm text-gray-500 py-6 text-center border border-dashed border-gray-300 rounded-xl">Nothing in this month.</p>;
+  if (!entries?.length) return <p className="text-sm text-gray-500 py-6 text-center rounded-lg bg-gray-50">Nothing in this month.</p>;
   return (
     <div className="fi-table-wrap">
       <table className="fi-table min-w-[620px]">
@@ -137,7 +135,7 @@ function TracesSection({ isAdmin }) {
   if (!data) return loader.error ? <Note tone="info">{loader.error}</Note> : <PageLoader />;
   const current = saved(form.environment);
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-5">
+    <section className="py-2 space-y-5">
       <div>
         <h2 className="font-display text-lg font-semibold flex items-center gap-2">EU TRACES <InfoTip text="File due diligence statements to the EU system through the API (POST /eudr/dds) with the operator's own TRACES web-service credentials. The operator stays responsible for the statement; FarmIntelytics delivers it." /></h2>
         <p className="mt-1 text-sm text-gray-600">Use the credentials of a named person of the operator. Test on the EU acceptance system first: statements there have no legal value.</p>
@@ -148,7 +146,7 @@ function TracesSection({ isAdmin }) {
         {['acceptance', 'production'].map((env) => {
           const a = saved(env);
           return (
-            <div key={env} className="rounded-xl border border-gray-200 p-4 text-sm">
+            <div key={env} className="rounded-lg bg-gray-50 p-4 text-sm">
               <p className="font-semibold text-gray-900 capitalize">{env}</p>
               {a ? (
                 <>
@@ -290,13 +288,13 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
         {hasApi && <Figure tone="amber" label="Free tests used" value={product ? `${used.requests} of ${product.test_max_requests}` : '—'}
           sub={product ? `${Number(used.hectares).toFixed(2)} of ${product.test_units_per_day} ha, up to ${product.test_max_ha_per_request} ha a request` : ''}
           tip="Test keys run the same real check, free, up to your plan's allowance in total (not per day). After that, use a live key.">
-          {product && <div className="mt-3 h-2 rounded-sm bg-white/70 border border-[#F6D9A0] overflow-hidden"><div className="h-full bg-[#D97706]" style={{ width: `${testPct}%` }} /></div>}
+          {product && <div className="mt-3 h-2 rounded-sm bg-gray-200 overflow-hidden"><div className="h-full bg-[#F2B233]" style={{ width: `${testPct}%` }} /></div>}
         </Figure>}
       </div>
 
       <div className={`grid grid-cols-1 gap-6 items-start ${embedded ? '' : 'lg:grid-cols-[220px_1fr]'}`}>
         {/* Sub-pages */}
-        {!embedded && <nav className="lg:sticky lg:top-20 rounded-2xl border border-gray-200 bg-white p-2" aria-label="Account pages">
+        {!embedded && <nav className="lg:sticky lg:top-20" aria-label="Account pages">
           {subpages.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => setPage(id)}
               className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-left ${page === id ? 'bg-[var(--brand-primary)] text-white font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}>
@@ -308,17 +306,17 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
         <div className="space-y-6 min-w-0">
           {page === 'overview' && (
             <>
-              <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+              <section className="py-2 space-y-4">
                 <h2 className="font-display text-lg font-semibold flex items-center gap-2">Your products and prices <InfoTip text="What your plan lets you call, its price per hectare and its limits. Prices are set by FarmIntelytics in your plan." /></h2>
                 {data.products.map((p) => (
-                  <div key={p.code} className="rounded-xl border border-gray-200 p-4 grid gap-3 sm:grid-cols-3 text-sm">
+                  <div key={p.code} className="rounded-lg bg-gray-50 p-4 grid gap-3 sm:grid-cols-3 text-sm">
                     <div><p className="text-xs text-gray-500">Product</p><p className="font-semibold">{p.name}</p></div>
                     <div><p className="text-xs text-gray-500 flex items-center gap-1">Price <InfoTip text={H.price || 'Price per hectare of the plots checked.'} /></p><p className="font-semibold">{naira(p.price_per_unit_minor, p.currency)} per hectare</p></div>
                     <div><p className="text-xs text-gray-500 flex items-center gap-1">Plots per request <InfoTip text="The most plots one request may hold. Larger files are refused before anything is charged." /></p><p className="font-semibold">Up to {p.max_units_per_request}</p></div>
                   </div>
                 ))}
               </section>
-              <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
+              <section className="py-2 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-display text-lg font-semibold">Latest transactions</h2>
                   <button type="button" onClick={() => setPage('transactions')} className="text-sm font-semibold text-green-800 hover:underline">All transactions</button>
@@ -329,7 +327,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
           )}
 
           {page === 'transactions' && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+            <section className="py-2 space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <h2 className="font-display text-lg font-semibold flex items-center gap-2">Transactions <InfoTip text="Every top-up, hold, release and charge of the month, newest first, with the balance after each." /></h2>
                 <label className="text-sm text-gray-700">Month <input type="month" value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value || thisMonth())} className="ml-2 px-3 py-2 rounded-xl border border-gray-300" /></label>
@@ -338,7 +336,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                   {[['Live checks', statement.usage.eudr_checks?.checks ?? 0], ['Hectares checked', (statement.usage.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })],
                     ['Spent', naira(statement.usage.spend_minor)], ['Topped up', naira(statement.usage.topups_minor)]].map(([k, v]) => (
-                    <div key={k} className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="font-semibold tabular-nums">{v}</p></div>
+                    <div key={k} className="rounded-lg bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="font-semibold tabular-nums">{v}</p></div>
                   ))}
                 </div>
               )}
@@ -347,10 +345,10 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
           )}
 
           {page === 'keys' && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+            <section className="py-2 space-y-4">
               <h2 className="font-display text-lg font-semibold flex items-center gap-2">API keys <InfoTip text="Test keys (fi_test_…) run the same real checks free, within your plan's test allowance. Live keys (fi_live_…) are charged from your wallet. A key is shown in full only once, when it is made." /></h2>
               {shown && <Secret label={shown.label} value={shown.value} />}
-              <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+              <div className="divide-y divide-gray-100 rounded-lg bg-gray-50">
                 {data.keys.length === 0 && <p className="text-sm text-gray-500 p-4">No keys yet.</p>}
                 {data.keys.map((k) => (
                   <div key={k.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
@@ -380,7 +378,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
           )}
 
           {page === 'callback' && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+            <section className="py-2 space-y-4">
               <h2 className="font-display text-lg font-semibold flex items-center gap-2">Callback <InfoTip text="We POST the result to this https address when a check finishes, signed with your secret in the FI-Signature header. If your server does not answer 2xx we try 5 more times over about 7 hours." /></h2>
               {shown && <Secret label={shown.label} value={shown.value} />}
               <div className="flex flex-wrap items-end gap-3">
@@ -394,19 +392,19 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
           {page === 'traces' && <TracesSection isAdmin={isAdmin} />}
 
           {page === 'start' && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4 text-sm text-gray-700">
+            <section className="py-2 space-y-4 text-sm text-gray-700">
               <h2 className="font-display text-lg font-semibold text-gray-900 flex items-center gap-2">Get started <InfoTip text={`Base address ${base}. The full reference, with every field and error, is on the API reference page.`} /></h2>
               <ol className="grid gap-3 sm:grid-cols-2">
                 {[['Make a test key', 'Under API keys. Free, within your plan’s test allowance.'],
                   ['Check your plots, free', 'POST /eudr/validate answers at once, plot by plot, with the EU information system’s rules.'],
                   ['Send them for the check', 'POST /eudr/checks answers 202 with a check id. Send an Idempotency-Key so a retry is never charged twice.'],
                   ['Read the result', 'GET /eudr/checks/{id}, or wait for your callback; then download the EU file with /geojson.']].map(([t, d], i) => (
-                  <li key={t} className="rounded-xl border border-gray-200 p-4"><p className="text-xs font-semibold text-gray-500">Step {i + 1}</p><p className="font-semibold text-gray-900 mt-1">{t}</p><p className="mt-1">{d}</p></li>
+                  <li key={t} className="rounded-lg bg-gray-50 p-4"><p className="text-xs font-semibold text-gray-500">Step {i + 1}</p><p className="font-semibold text-gray-900 mt-1">{t}</p><p className="mt-1">{d}</p></li>
                 ))}
               </ol>
               <div>
                 <p className="font-semibold text-gray-900 mb-2 flex items-center gap-2"><Coins size={15} /> A first request (a 1.2 ha plot as a polygon)</p>
-                <pre className="overflow-x-auto rounded-xl bg-gray-50 border border-gray-200 p-4 text-xs leading-relaxed">{curl}</pre>
+                <pre className="overflow-x-auto rounded-lg bg-gray-50 p-4 text-xs leading-relaxed">{curl}</pre>
               </div>
             </section>
           )}

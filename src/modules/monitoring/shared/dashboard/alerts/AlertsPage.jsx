@@ -36,7 +36,7 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
 
   return (
     <div className="h-full overflow-y-auto bg-white">
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+      <div className="px-6 py-8 sm:px-10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-semibold text-gray-900">Alerts</h2>
@@ -60,17 +60,17 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <span className="sr-only">Search</span>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${plural(catalog.unit, 2)}`}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 bg-white text-sm outline-none focus:border-green-600" />
+                  className="w-full pl-9 pr-3 py-2 rounded-md border border-gray-300 bg-white text-sm outline-none focus:border-green-600" />
               </label>
             </div>
 
             {alerts.length === 0 ? (
-              <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center">
+              <div className="rounded-lg bg-gray-50 p-10 text-center">
                 <p className="text-sm font-semibold text-gray-800">No alerts yet</p>
                 <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">Alerts appear here after monitoring has run and found something on one of your {plural(catalog.unit, 2)} that needs attention.</p>
               </div>
             ) : shown.length === 0 ? (
-              <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center text-sm text-gray-600">
+              <div className="rounded-lg bg-gray-50 p-10 text-center text-sm text-gray-600">
                 {status === 'open' && !query && severity === 'all' ? 'Nothing open: every alert has been acknowledged.' : 'No alerts match these filters.'}
               </div>
             ) : (
@@ -79,7 +79,8 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                   const s = sev(a);
                   const done = a.status === 'Acknowledged';
                   return (
-                    <li key={a.id} className={`bg-white border rounded-2xl p-5 ${done ? 'border-gray-200 opacity-75' : s.tone === 'critical' ? 'border-l-4 border-l-status-critical border-gray-200' : s.tone === 'warning' ? 'border-l-4 border-l-status-warning border-gray-200' : 'border-gray-200'}`}>
+                    // The level is said by its tag, never by a coloured edge on the card (owner, 25 Nov 2026).
+                    <li key={a.id} className={`rounded-lg bg-gray-50 p-5 ${done ? 'opacity-75' : ''}`}>
                       <div className="flex flex-wrap items-center gap-2">
                         <Pill tone={done ? 'neutral' : s.tone}>{done ? 'Acknowledged' : s.label}</Pill>
                         <span className="text-sm font-semibold text-gray-900">{nameOf(a.plot)}</span>
@@ -88,8 +89,8 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                       </div>
                       <p className="text-sm text-gray-700 mt-2 leading-relaxed">{a.desc}</p>
                       <div className="flex flex-wrap gap-2 mt-4">
-                        {a.plot && <button type="button" onClick={() => onLocate(a.plot)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50"><MapPin size={13} />Show on map</button>}
-                        {!done && <button type="button" onClick={() => onAcknowledge(a.id)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-green-700 hover:bg-green-800"><Check size={13} />Acknowledge</button>}
+                        {a.plot && <button type="button" onClick={() => onLocate(a.plot)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100"><MapPin size={13} />Show on map</button>}
+                        {!done && <button type="button" onClick={() => onAcknowledge(a.id)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-green-700 hover:bg-green-800"><Check size={13} />Acknowledge</button>}
                       </div>
                     </li>
                   );
@@ -103,10 +104,10 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
             )}
           </div>
 
-          <aside className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
+          <aside className="rounded-lg bg-gray-50 p-5 space-y-4">
             <div>
               <h3 className="font-display text-base font-semibold text-gray-900">What raises an alert</h3>
-              <p className="text-xs text-gray-500 mt-1">Checked after every monitoring run.</p>
+              <p className="text-xs text-gray-500 mt-1">Checked after each monitoring run.</p>
             </div>
             {catalog.watches.length ? (
               <ul className="space-y-3">
@@ -118,7 +119,7 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                 ))}
               </ul>
             ) : <p className="text-sm text-gray-500">This service has no automatic alerts.</p>}
-            {catalog.note && <p className="text-xs text-gray-500 border-t border-gray-100 pt-3">{catalog.note}</p>}
+            {catalog.note && <p className="text-xs text-gray-500 border-t border-gray-200 pt-3">{catalog.note}</p>}
           </aside>
         </div>
       </div>

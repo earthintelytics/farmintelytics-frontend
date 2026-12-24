@@ -120,7 +120,7 @@ const EmailLog = () => {
         ))}
 
         <select
-          className={`${inputCls} w-auto ml-auto text-sm`}
+          className={`${inputCls.replace('w-full ', '')} w-auto ml-auto text-sm`}
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           aria-label="Filter by organisation"

@@ -81,17 +81,18 @@ export const Toggle = ({ on, onChange, label, disabled = false }) => (
   </button>
 );
 
+// Tags and filter buttons without outlines (owner, 16 Dec 2026): they stand on a soft ground, square-cornered.
 const PILL = {
-  good: 'bg-green-50 text-green-800 border-gray-200',
-  warning: 'bg-gray-50 text-amber-800 border-gray-200',
-  critical: 'bg-red-50 text-red-700 border-gray-200',
-  info: 'bg-sky-50 text-sky-800 border-gray-200',
-  neutral: 'bg-white text-gray-700 border-gray-200',
+  good: 'bg-green-50 text-green-800',
+  warning: 'bg-gray-100 text-amber-800',
+  critical: 'bg-red-50 text-red-700',
+  info: 'bg-sky-50 text-sky-800',
+  neutral: 'bg-gray-100 text-gray-700',
 };
-export const Pill = ({ tone = 'neutral', children }) => <span className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-md border ${PILL[tone] || PILL.neutral}`}>{children}</span>;
+export const Pill = ({ tone = 'neutral', children }) => <span className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-md ${PILL[tone] || PILL.neutral}`}>{children}</span>;
 
 export const Chip = ({ on, children, ...rest }) => (
-  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${on ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
+  <button type="button" aria-pressed={!!on} {...rest} className={`px-3 py-1.5 rounded-md text-xs font-semibold ${on ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{children}</button>
 );
 
 export const Tabs = ({ tabs, value, onChange }) => (

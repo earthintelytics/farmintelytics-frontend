@@ -7,8 +7,10 @@ import { installTokenRefresh } from './services/tokenRefresh'
 import { watchForNewVersion } from './services/updateWatch'
 import ScrollToTop from './components/ScrollToTop'
 import { LoadingProvider } from './hooks/useLoading'
+import { installEscapeCloses } from './services/escapeCloses'
 
 watchForNewVersion();   // an open tab is told when a newer version is live
+installEscapeCloses();   // Escape closes the window on top, as clicking beside it does
 installTokenRefresh();   // a session that ends is renewed, not shown as "Invalid or expired token"
 
 createRoot(document.getElementById('root')).render(

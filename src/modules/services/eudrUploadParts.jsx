@@ -6,7 +6,7 @@ import { Fragment, useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
-import { inputCls } from '../../components/page/useLoader';
+import { inputCls, inlineInputCls } from '../../components/page/useLoader';
 import { naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
 
@@ -148,18 +148,18 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
         </label>
         {options.length > 1 && (
           <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Group by
-            <select className={`${inputCls} w-auto`} value={by} onChange={(e) => reset(setBy)(e.target.value)}>
+            <select className={`${inlineInputCls}`} value={by} onChange={(e) => reset(setBy)(e.target.value)}>
               {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
           </label>
         )}
         <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Show
-          <select className={`${inputCls} w-auto`} value={chip} onChange={(e) => reset(setChip)(e.target.value)}>
+          <select className={`${inlineInputCls}`} value={chip} onChange={(e) => reset(setChip)(e.target.value)}>
             {FILTERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Sort by
-          <select className={`${inputCls} w-auto`} value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
+          <select className={`${inlineInputCls}`} value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
             {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>

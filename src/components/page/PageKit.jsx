@@ -1,7 +1,6 @@
 /**
- * Building blocks for pages inside the portal layout (service page kinds),
- * matching the Register / Check / Log pages: white cards, gray borders,
- * sentence case, status colours from tokens, no glows.
+ * Building blocks for pages inside the portal layout (service page kinds): soft grey cards without outlines,
+ * square-cornered buttons and tags, sentence case, status colours from tokens, no glows (owner, 16 Dec 2026).
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -113,7 +112,7 @@ export const ConfirmPay = ({ title, text, lines = [], question, confirmLabel, bu
 );
 
 /** What was done and what it cost, in a window once a paid action succeeds (a receipt on the screen). */
-export const DoneNote = ({ title, text, lines = [], onClose }) => createPortal(
+export const DoneNote = ({ title, text, lines = [], onClose, action }) => createPortal(
   <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
     <div className="w-full max-w-md space-y-4 rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-start gap-3">
@@ -128,7 +127,10 @@ export const DoneNote = ({ title, text, lines = [], onClose }) => createPortal(
           {lines.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className="text-right tabular-nums text-gray-900">{v}</dd></div>)}
         </dl>
       )}
-      <div className="flex justify-end"><button type="button" onClick={onClose} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button></div>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onClose} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
+        {action && <button type="button" onClick={action.onClick} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">{action.label}</button>}
+      </div>
     </div>
   </div>,
   document.body,
@@ -172,8 +174,8 @@ export const Field = ({ label, hint, error, required = false, children }) => (
 export const Modal = ({ title, children, onClose, footer, wide = false, help }) => {
   const { button, panel } = useModalHelp(help);
   return (
-    <div className="fixed inset-0 z-[1100] bg-gray-900/30 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-gray-200 shadow-xl p-7 space-y-5`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[1100] bg-gray-900/30 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={onClose}>
+      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl p-7 space-y-5`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2.5">
           <h3 className="font-display text-xl font-semibold text-gray-900">{title}</h3>
           {button}

@@ -3,6 +3,9 @@ import { ArrowRight, Plus, Sparkles, X } from 'lucide-react';
 import { SCENARIOS } from './scenarioTemplates';
 import { scopeKeys } from '../data/datasetDefinitions';
 
+// Services whose questions are about plots and forest, not crops and water (their examples say so).
+const EUDR_SERVICES = ['eudr-check', 'smallholder-eudr'];
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ALL = 'all estates';
 const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white text-gray-900 focus:border-green-700 focus:outline-none';
@@ -142,7 +145,9 @@ const ScenarioBuilder = ({ cropType, serviceId, estates = [], onRun, onFormOpen 
           <label className="block space-y-1.5">
             <span className="text-sm font-semibold text-gray-800">Your question</span>
             <textarea rows={4} required className={`${inputCls} resize-none`} value={custom.question} onChange={(e) => setCustom({ ...custom, question: e.target.value })}
-              placeholder="e.g. What if we replant 150 ha of the oldest palms next year? What happens to water use, production and costs over 4 years?" />
+              placeholder={EUDR_SERVICES.includes(serviceId)
+                ? 'e.g. What if 300 more member farms join next season? How many would likely need a ground check before we ship?'
+                : 'e.g. What if we replant 150 ha of the oldest palms next year? What happens to water use, production and costs over 4 years?'} />
           </label>
           <FieldNotes value={notes} onChange={setNotes} placeholder="e.g. Seedlings cost 4.50 dollars each; last harvest was 14 t/ha." />
           <div className="flex justify-end gap-3">
@@ -159,26 +164,24 @@ const ScenarioBuilder = ({ cropType, serviceId, estates = [], onRun, onFormOpen 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-semibold text-gray-900 tracking-tight">Ask, or try a what-if</h2>
-          <p className="text-sm text-gray-500 mt-1 max-w-2xl">Type a question below, or pick a what-if: one click asks it for the whole farm this month.</p>
+          <p className="text-sm text-gray-500 mt-1 max-w-2xl">{scenarios.length ? 'Type a question below, or pick a what-if: one click asks it for the whole farm this month.' : 'Type a question below, or describe a what-if of your own.'}</p>
         </div>
         <button type="button" onClick={() => { setNotes(''); setCustom({ title: '', question: '', estate: estates[0] || ALL }); }} className={`${btnSecondary} inline-flex items-center gap-1.5 shrink-0`}>
           <Plus size={15} className="text-green-700" />Describe your own
         </button>
       </div>
-      {scenarios.length === 0 ? (
-        <p className="text-sm text-gray-500 border border-dashed border-gray-300 rounded-2xl p-6 text-center">No ready-made what-ifs for this service yet. Describe your own, or type a question below.</p>
-      ) : (
+      {scenarios.length === 0 ? null : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {scenarios.map((s) => (
-            <div key={s.id} className="min-w-0 p-5 bg-white border border-gray-200 hover:border-green-600 rounded-2xl flex flex-col gap-3 group">
+            <div key={s.id} className="min-w-0 p-5 bg-gray-50 hover:bg-gray-100 rounded-lg flex flex-col gap-3 group">
               <button type="button" onClick={() => askNow(s)} className="text-left flex flex-col gap-3">
                 <span className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center text-green-700 shrink-0"><Sparkles size={16} /></span>
+                  <Sparkles size={16} className="text-green-700 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-semibold text-gray-900">{s.title}</span>
                 </span>
                 <span className="text-sm text-gray-600 leading-relaxed">{s.desc}</span>
               </button>
-              <span className="w-full min-w-0 mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-3 text-xs">
+              <span className="w-full min-w-0 mt-auto pt-3 border-t border-gray-200 flex items-center justify-between gap-3 text-xs">
                 {s.params?.length > 0
                   ? <button type="button" onClick={() => open(s)} className="text-gray-500 hover:text-gray-800 font-medium">Change the numbers</button>
                   : <span />}

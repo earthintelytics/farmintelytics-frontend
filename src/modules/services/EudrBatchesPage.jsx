@@ -8,12 +8,14 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, UserPlus, X } from 'lucide-react';
+import JourneyRail from '../../components/page/JourneyRail';
+import { FromUpload } from '../smallholder/pages/EudrPassportPage';
 import PlotsMap, { YearStrip } from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageHeader, Card, ConfirmPay, DoneNote, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
-import { inputCls } from '../../components/page/useLoader';
+import { inputCls, inlineInputCls } from '../../components/page/useLoader';
 import { parseCsv, suggestMapping } from '../data/tabular';
 import { fetchLegalityForm } from '../../services/formsApi';
 import LongForm from '../forms/LongForm';
@@ -131,7 +133,7 @@ function WhatYouCanDo() {
   );
 }
 
-function Home({ onOpen }) {
+function Home({ onOpen, forMembers = false }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -172,8 +174,10 @@ function Home({ onOpen }) {
   };
   return (
     <div className="p-4 sm:p-10 space-y-6">
-      <PageHeader title="EUDR checks"
-        text="Upload your farms: one file or many, CSV or GeoJSON, from one farm to tens of thousands. We check the locations, then deforestation and legality, and each farm gets a verdict and a report."
+      <PageHeader title={forMembers ? 'EUDR checks (files)' : 'EUDR checks'}
+        text={forMembers
+          ? 'Check your members’ plots from a file: CSV or GeoJSON, one file or many. Open a finished upload and choose Add to members to keep its farmers and results in your register and passport.'
+          : 'Upload your farms: one file or many, CSV or GeoJSON, from one farm to tens of thousands. We check the locations, then deforestation and legality, and each farm gets a verdict and a report.'}
         actions={<PrimaryButton onClick={create} disabled={busy}><Plus size={15} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>} />
       {err && <ErrorNote message={err} />}
       <WhatYouCanDo />
@@ -747,7 +751,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <select className={`${inputCls} w-auto min-w-[16rem]`} value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label={`The ${unit} to answer`}>
+          <select className={`${inlineInputCls} min-w-[16rem]`} value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label={`The ${unit} to answer`}>
             {groups.map((g) => <option key={g.name} value={g.name}>{filled(g.name) ? '✓ ' : ''}{g.name} ({num(g.plots)} plots)</option>)}
           </select>
           <span className="text-sm text-gray-600">{num(doneGroups)} of {num(groups.length)} answered</span>
@@ -1093,7 +1097,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
           <input className={`${inputCls} pl-9`} value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Find a plot or farmer" aria-label="Find a plot or farmer" />
         </label>
         {(b.files || []).length > 1 && (
-          <select className={`${inputCls} w-auto`} value={fileId} onChange={(e) => reset(setFileId)(e.target.value)}>
+          <select className={`${inlineInputCls}`} value={fileId} onChange={(e) => reset(setFileId)(e.target.value)}>
             <option value="">All files</option>{b.files.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
         )}
@@ -1475,7 +1479,26 @@ function TracesChoice({ b, target, onTarget }) {
   );
 }
 
-function Workspace({ b, reload, note, onBack }) {
+// The upload's steps in one line at its top (owner, 23 Dec 2026: show the flow, not only in the Summary window).
+const RAIL = { location: 'Locations', forest: 'Forest check', legality: 'Legality', signoff: 'Signed', credentials: 'EU TRACES' };
+function UploadRail({ b, onStep }) {
+  const [r, setR] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/readiness`, { quiet: true }).then(setR).catch(() => setR(null));
+  }, [b.id, b.status, b.progress?.parts_done]);
+  if (!r?.steps?.length) return null;
+  const steps = r.steps.map((st, i, all) => {
+    const before = all.slice(0, i).every((x) => x.ok);
+    return { label: RAIL[st.key] || st.label, value: st.key === 'credentials' ? null : `${num(st.done)} of ${num(st.total)}`,
+      text: st.key === 'credentials' ? (st.ok ? 'Saved and tested' : 'Add them under Account') : st.ok ? 'Done' : null,
+      state: st.ok ? 'done' : before ? 'now' : 'todo', onClick: onStep };
+  });
+  return <JourneyRail steps={steps} label="Where the upload stands" />;
+}
+
+function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage }) {
+  const [bringing, setBringing] = useState(false);          // Add this upload's farmers to the member register
+  const [brought, setBrought] = useState(null);
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const [summary, setSummary] = useState(false);            // the Summary window: where the upload stands
   const [filing, setFiling] = useState(false);              // the File to EU TRACES window
@@ -1513,6 +1536,8 @@ function Workspace({ b, reload, note, onBack }) {
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.json`, `eudr_${slug(b.name)}.json`)}><FileText size={15} />JSON</SecondaryButton>
             <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
             {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
+            {/* The EUDR passport's uploads feed the member register (owner, 23 Dec 2026: the two must be connected). */}
+            {forMembers && (b.plots?.checked || 0) > 0 && <SecondaryButton onClick={() => setBringing(true)}><UserPlus size={15} />Add to members</SecondaryButton>}
           </div>
         </div>
         {/* The figures line only while checks run: then it is the progress (owner, 18 Dec 2026). */}
@@ -1522,6 +1547,7 @@ function Workspace({ b, reload, note, onBack }) {
       </Card>
       </div>
       {(note || err) && <ErrorNote message={note || err} />}
+      <UploadRail b={b} onStep={() => { setFileTarget(null); setSummary(true); }} />
       <nav className="flex gap-6 overflow-x-auto whitespace-nowrap border-b border-gray-200 sm:gap-8">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms flagged on the deforestation map.
@@ -1570,11 +1596,17 @@ function Workspace({ b, reload, note, onBack }) {
       )}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
       {mapping && <PlotsMap {...mapping} onClose={() => setMapping(null)} />}
+      {bringing && <FromUpload batchId={b.id} onClose={() => setBringing(false)} onDone={(r) => { setBringing(false); setBrought(r); }} />}
+      {brought && (
+        <DoneNote title="Added to your members"
+          text={`${num(brought.members_new)} new member${brought.members_new === 1 ? '' : 's'} and ${num(brought.parcels_new)} parcel${brought.parcels_new === 1 ? '' : 's'} are in your register, each with the result of its check. Nothing was charged. The EUDR passport shows them by member.`}
+          onClose={() => setBrought(null)} action={onOpenPage ? { label: 'Open the passport', onClick: () => { setBrought(null); onOpenPage('eudr-passport'); } } : undefined} />
+      )}
     </div>
   );
 }
 
-function Batch({ id, onBack }) {
+function Batch({ id, onBack, forMembers, onOpenPage }) {
   const [b, setB] = useState(null);
   const [err, setErr] = useState('');
   const [receipt, setReceipt] = useState(null);   // what a paid action did and cost, in a window
@@ -1592,15 +1624,18 @@ function Batch({ id, onBack }) {
           <PageHeader title={b.name || 'New upload'} text="Add your files, check the locations, choose the checks, and fill the legality form once if many farms share it." />
           <Setup b={b} setB={setB} onRan={(n, rc) => { setNote(n); setReceipt(rc || null); load(); }} />
         </>
-      ) : <Workspace b={b} reload={load} note={note} onBack={onBack} />}
+      ) : <Workspace b={b} reload={load} note={note} onBack={onBack} forMembers={forMembers} onOpenPage={onOpenPage} />}
       {receipt && <DoneNote {...receipt} onClose={() => setReceipt(null)} />}
     </div>
   );
 }
 
-export default function EudrBatchesPage() {
+// service: in the EUDR passport ('smallholder-eudr') an upload can be added to the member register; onOpen opens
+// another page of the service (the passport, after adding).
+export default function EudrBatchesPage({ service, onOpen: onOpenPage }) {
   const [open, setOpen] = useState(null);
+  const forMembers = service === 'smallholder-eudr';
   if (open?.kind === 'upload') return <ScreeningReport id={open.id} onBack={() => setOpen(null)} />;
-  if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} />;
-  return <Home onOpen={setOpen} />;
+  if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} forMembers={forMembers} onOpenPage={onOpenPage} />;
+  return <Home onOpen={setOpen} forMembers={forMembers} />;
 }

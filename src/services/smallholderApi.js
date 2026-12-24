@@ -22,3 +22,6 @@ export const checkParcelsEudr = (parcelIds) => serviceCall('/smallholder/eudr/ch
 export const fetchEudrSummary = () => serviceCall('/smallholder/eudr/summary');
 export const fetchEudrQuote = () => serviceCall('/smallholder/eudr/quote');
 export const fetchEudrFileForEu = () => serviceCall('/smallholder/eudr/export');
+// An EUDR upload's farmers and plots into the register, with their results (free): a dry run first says what comes in.
+export const membersFromUpload = (batchId, dryRun = true) => serviceCall('/smallholder/eudr/from-upload', { method: 'POST', body: { batch_id: batchId, dry_run: dryRun }, quiet: true });
+export const fetchEudrUploads = () => serviceCall('/eudr/batches', { quiet: true });

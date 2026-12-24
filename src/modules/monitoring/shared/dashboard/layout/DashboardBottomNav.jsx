@@ -40,14 +40,14 @@ export default function DashboardBottomNav({ ctx }) {
                 </button>
               ))}
             </div>
-            <div className="space-y-0.5">
+            {nav.tools.length > 0 && <div className="space-y-0.5">
               <p className="px-3 text-[11px] font-bold text-gray-500">Map tools</p>
               {nav.tools.map((item) => (
                 <button key={item.id} type="button" onClick={() => { item.toggle(); setMore(false); }} className={row(item.active)}>
                   {item.icon}<span className="flex-1 text-left">{item.label}</span>{item.active && <span className="text-xs text-green-700">On</span>}
                 </button>
               ))}
-            </div>
+            </div>}
             <div className="space-y-0.5">
               <p className="px-3 text-[11px] font-bold text-gray-500">Settings</p>
               {nav.settings.map((item) => (

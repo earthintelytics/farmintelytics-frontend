@@ -240,11 +240,13 @@ export const SERVICE_CATALOG = {
     subtitle: 'Smallholder',
     overviewTitle: 'Member parcels',
     overviewText: 'Member parcels and forest-cover change since 31 December 2020.',
-    // EUDR checks first: it is where the service opens (owner, 8 Dec 2026).
+    // The passport first (23 Dec 2026): this service is about members, and opening on file uploads made it look like
+    // the EUDR check (it opened on EUDR checks from 8 Dec). Uploads stay one click away and can be brought into the
+    // register from the passport or from the upload itself.
     sidebar: [
-      { id: 'screen', label: 'EUDR checks' },
       { id: 'eudr-passport', label: 'EUDR passport' },
       { id: 'members', label: 'Members and parcels' },
+      { id: 'screen', label: 'EUDR checks (files)' },
       { id: 'eudr-help', label: 'Help and FAQ' },
       { id: 'alerts', label: 'Deforestation alerts' },
     ],

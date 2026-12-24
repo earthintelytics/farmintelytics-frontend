@@ -30,3 +30,5 @@ export function useLoader(load) {
 export const stateFromError = (e) => (e?.name === 'NotConnectedError' ? 'not_connected' : 'error');
 
 export const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 focus:border-green-600 focus:outline-none';
+// The same field sized to its content (a filter beside others): inputCls carries w-full, which beats a w-auto added after it.
+export const inlineInputCls = inputCls.replace('w-full ', 'w-auto ');

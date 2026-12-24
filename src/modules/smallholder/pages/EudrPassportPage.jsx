@@ -1,176 +1,283 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Search, ShieldCheck } from 'lucide-react';
-import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary, fetchMembers, fetchParcels } from '../../../services/smallholderApi';
-import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, SecondaryButton, PrimaryButton } from '../../../components/page/PageKit';
+import { Download, FileInput, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary, fetchEudrUploads, fetchMembers, fetchParcels, membersFromUpload } from '../../../services/smallholderApi';
+import { PageHeader, Card, NotConnectedNote, ErrorNote, StatusPill, SecondaryButton, PrimaryButton, ConfirmPay, DoneNote, Modal } from '../../../components/page/PageKit';
+import JourneyRail from '../../../components/page/JourneyRail';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
 import { serviceCall } from '../../../services/serviceClient';
-import InfoTip from '../../services/InfoTip';
-
-const loadLegality = () => serviceCall('/eudr/legality/summary?subject=parcel');
 
 /**
- * EUDR passport: per member, the geolocation and deforestation-check result a
- * buyer asks for. A result is shown only after a real check has run (G29);
- * the export carries the check result as recorded, never an assumed one.
- * "Check all parcels" runs the smallholder EUDR check (points over their area,
- * polygons as drawn); "Download for the EU system" gives the members' plots as
- * GeoJSON by the EU information system's rules, with what it had to leave out.
+ * EUDR passport (owner, 23 Dec 2026): the EUDR check for a co-operative's MEMBERS, where the EUDR check service is for
+ * plots sent as files. One line shows where the members stand (members, locations, forest check, legality, EU file);
+ * below it, each member with their result. Members come from the register, or from an EUDR upload brought in here
+ * with its results (nothing checked or charged twice). A result is shown only after a real check (G29). Every charge
+ * opens a pay window first and a receipt after (owner, 18 Dec 2026).
  */
 const loadMembers = () => fetchMembers({ page_size: 500 });
+const loadLegality = () => serviceCall('/eudr/legality/summary?subject=parcel');
 const RUNNING = ['queued', 'running'];
+const naira = (minor) => `₦${(Number(minor || 0) / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+const num = (n) => Number(n || 0).toLocaleString('en-GB');
+const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 const download = (data, name) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/geo+json' }));
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   URL.revokeObjectURL(url);
 };
 
-const EudrPassportPage = () => {
+/** Choose an upload (or open with one: batchId), see what it brings, then bring it in. Used here and on an upload. */
+export function FromUpload({ batchId = '', onClose, onDone }) {
+  const [uploads, setUploads] = useState(batchId ? [] : null);
+  const [picked, setPicked] = useState(batchId);
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const choose = async (id) => {
+    setPicked(id); setPreview(null); setErr('');
+    try { setPreview(await membersFromUpload(id, true)); } catch (e) { setErr(e.message); }
+  };
+  useEffect(() => {
+    let on = true;
+    if (batchId) {
+      membersFromUpload(batchId, true).then((r) => on && setPreview(r)).catch((e) => on && setErr(e.message));
+    } else {
+      fetchEudrUploads().then((r) => on && setUploads((r?.data || []).filter((u) => u.kind === 'batch' && (u.plots?.checked || 0) > 0)))
+        .catch((e) => { if (on) { setUploads([]); setErr(e.message); } });
+    }
+    return () => { on = false; };
+  }, [batchId]);
+  const bring = async () => {
+    setBusy(true); setErr('');
+    try { onDone(await membersFromUpload(picked, false)); } catch (e) { setErr(e.message); setBusy(false); }
+  };
+  const p = preview;
+  return (
+    <Modal title={batchId ? 'Add this upload to your members' : 'Bring in an EUDR upload'} onClose={busy ? () => {} : onClose} wide
+      footer={<>
+        <SecondaryButton onClick={onClose} disabled={busy}>Cancel</SecondaryButton>
+        <PrimaryButton onClick={bring} disabled={busy || !p || !p.parcels_new}>{busy ? 'Adding…' : p?.parcels_new ? `Add ${plural(p.parcels_new, 'plot')} to the register` : 'Add to the register'}</PrimaryButton>
+      </>}>
+      <p className="text-sm text-gray-600">The farmers of an upload you have already checked become members, and their plots become parcels with the result they already have. Nothing is checked again and nothing is charged.</p>
+      {err && <ErrorNote message={err} />}
+      {batchId ? null : uploads === null ? <p className="text-sm text-gray-500">Loading your uploads…</p> : uploads.length === 0 ? (
+        <p className="text-sm text-gray-600">You have no checked uploads yet. Send a file under EUDR checks first.</p>
+      ) : (
+        <ul className="max-h-72 divide-y divide-gray-100 overflow-y-auto">
+          {uploads.map((u) => (
+            <li key={u.id}>
+              <button type="button" onClick={() => choose(u.id)} aria-pressed={picked === u.id}
+                className={`flex w-full items-center justify-between gap-4 px-3 py-3 text-left text-sm ${picked === u.id ? 'bg-green-50' : 'hover:bg-gray-50'}`}>
+                <span className="min-w-0"><span className="block truncate font-semibold text-gray-900">{u.name || 'Upload'}</span>
+                  <span className="block text-xs text-gray-500">{new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {u.status_word}</span></span>
+                <span className="shrink-0 font-mono text-gray-700">{plural(u.plots?.checked || 0, 'plot')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {picked && !p && !err && <p className="text-sm text-gray-500">Reading the upload…</p>}
+      {p && (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-4">
+          {[['New members', p.members_new], ['Members found', p.members_found], ['New parcels', p.parcels_new], ['With a result', p.checked]].map(([k, v]) => (
+            <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-xl font-semibold text-gray-900">{num(v)}</dd></div>
+          ))}
+          {(p.parcels_known > 0 || p.without_farmer > 0) && (
+            <p className="col-span-full text-xs text-gray-600">
+              {p.parcels_known > 0 && `${plural(p.parcels_known, 'plot is', 'plots are')} already in the register and will not be added twice. `}
+              {p.without_farmer > 0 && `${plural(p.without_farmer, 'plot has', 'plots have')} no farmer name or ID in the file and will be left out.`}
+            </p>
+          )}
+        </dl>
+      )}
+    </Modal>
+  );
+}
+
+const EudrPassportPage = ({ onOpen }) => {
   const { data, state, error: loadError, reload } = useLoader(loadMembers);
   const rows = useMemo(() => data?.rows || [], [data]);
-  const [exportError, setError] = useState('');
-  const error = exportError || loadError;
-  const [q, setQ] = useState('');
   const summaryLoader = useLoader(fetchEudrSummary);
   const quoteLoader = useLoader(fetchEudrQuote);
-  const quote = quoteLoader.data?.quote;
-  const naira = (minor) => `₦${(minor / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
-  const short = quote && quote.balance_minor < quote.cost_minor;
-  const summary = summaryLoader.data;
-  const reloadSummary = summaryLoader.reload;
-  const [note, setNote] = useState('');
-  // Legality of the members' parcels next to their deforestation result (one passport, owner 3 Dec 2026).
   const legal = useLoader(loadLegality);
-  const startLegality = async () => {
-    setError(''); setNote('');
-    try {
-      const r = await serviceCall('/eudr/legality/start-all', { method: 'POST', body: { subject: 'parcel' }, quiet: true });
-      setNote(r.started ? `Legality started for ${r.started} parcel${r.started === 1 ? '' : 's'}: answer them in EUDR checks, Legality check, Registered plots and parcels (one by one, or many by CSV).` : 'Every parcel already has its legality assessment.');
-      legal.reload();
-    } catch (e) { setError(e.message); }
-  };
+  const [err, setErr] = useState('');
+  const [q, setQ] = useState('');
+  const [pay, setPay] = useState(null);          // 'check' | 'legality'
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const [bringing, setBringing] = useState(false);
+  const summary = summaryLoader.data;
+  const quote = quoteLoader.data?.quote;
+  const reloadSummary = summaryLoader.reload;
   const checking = RUNNING.includes(summary?.last_check?.status);
-  // While a check runs, look again every 15 seconds; when it ends, the members' statuses are reloaded.
+  const error = err || loadError;
+
+  // While a check runs, look again every 15 seconds; when it ends, the members' results are reloaded.
   useEffect(() => {
     if (!checking) return undefined;
     const t = setInterval(() => { reloadSummary(); reload(); }, 15000);
     return () => clearInterval(t);
   }, [checking, reloadSummary, reload]);
 
+  const reloadAll = () => { reload(); reloadSummary(); quoteLoader.reload(); legal.reload(); };
+  const shown = useMemo(() => rows.filter((r) => !q || `${r.name} ${r.code} ${r.group_name || ''}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
+
+  // ── Paying: a window with the amounts first, a receipt after ─────────────────────────────────────────────
   const checkAll = async () => {
-    setError(''); setNote('');
+    setBusy(true); setErr('');
     try {
       const r = await checkParcelsEudr();
-      setNote(r.job_id ? `Checking ${r.parcels} parcel${r.parcels === 1 ? '' : 's'}${r.without_location?.length ? ` (${r.without_location.length} without a location are left out)` : ''}${r.need_boundary?.length ? `. ${r.need_boundary.length} parcel${r.need_boundary.length === 1 ? ' is a point' : 's are points'} with no area or over 4 ha: map ${r.need_boundary.length === 1 ? 'its' : 'their'} boundary (or, up to 4 ha, record ${r.need_boundary.length === 1 ? 'its' : 'their'} area) to check ${r.need_boundary.length === 1 ? 'it' : 'them'}` : ''}. Results appear here when it finishes.` : r.message);
-      reloadSummary(); quoteLoader.reload();
-    } catch (e) { setError(e.message); }
+      setPay(null);
+      if (!r.job_id) { setErr(r.message || 'No parcel could be checked.'); return; }
+      const left = [r.without_location?.length ? `${plural(r.without_location.length, 'parcel')} without a location ${r.without_location.length === 1 ? 'was' : 'were'} left out.` : '',
+        r.need_boundary?.length ? `${plural(r.need_boundary.length, 'parcel is a point', 'parcels are points')} with no size or over 4 ha: map the boundary, or record a size of up to 4 ha, to check ${r.need_boundary.length === 1 ? 'it' : 'them'}.` : ''].filter(Boolean).join(' ');
+      setDone({ title: 'The check has started', text: `${plural(r.parcels, 'parcel is', 'parcels are')} being checked. The results appear on this page when it finishes. ${left}`.trim(),
+        lines: quote ? [['Area to check', `${quote.area_ha} ha`], ['Charged', `about ${naira(quote.cost_minor)}`], ['Wallet balance before', naira(quote.balance_minor)]] : [] });
+      reloadAll();
+    } catch (e) { setPay(null); setErr(e.message); } finally { setBusy(false); }
+  };
+  const startLegality = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await serviceCall('/eudr/legality/start-all', { method: 'POST', body: { subject: 'parcel' }, quiet: true });
+      const sq = legal.data?.start_quote;
+      setPay(null);
+      setDone({ title: r.started ? 'Legality has started' : 'Nothing to start', text: r.started
+        ? `Legality was started for ${plural(r.started, 'parcel')}. Answer the questions under EUDR checks, in the Legality tab, one by one or for many parcels at once with a CSV file.`
+        : 'Every parcel already has its legality assessment.',
+      lines: sq && r.started ? [['Charged', naira(sq.cost_minor)], ['Wallet balance before', naira(sq.balance_minor)]] : [] });
+      legal.reload();
+    } catch (e) { setPay(null); setErr(e.message); } finally { setBusy(false); }
   };
   const downloadForEu = async () => {
-    setError(''); setNote('');
+    setErr('');
     try {
       const fc = await fetchEudrFileForEu();
       download({ type: fc.type, features: fc.features }, 'eudr-plots-for-eu.geojson');
-      if (fc.excluded?.length) setNote(`${fc.features.length} plots in the file. ${fc.excluded.length} left out because the EU system would refuse them: ${fc.excluded.slice(0, 3).map((x) => x.message).join(' ')}`);
-    } catch (e) { setError(e.message); }
+      if (fc.excluded?.length) setDone({ title: 'The EU file is downloaded', text: `${plural(fc.features.length, 'plot is', 'plots are')} in the file. ${plural(fc.excluded.length, 'plot was', 'plots were')} left out because the EU system would refuse ${fc.excluded.length === 1 ? 'it' : 'them'}: ${fc.excluded.slice(0, 3).map((x) => x.message).join(' ')}` });
+    } catch (e) { setErr(e.message); }
   };
-
-  const shown = useMemo(() => rows.filter((r) => !q || `${r.name} ${r.code} ${r.group_name || ''}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
-  const counts = useMemo(() => rows.reduce((c, r) => ({ ...c, [r.eudr_status || 'not_checked']: (c[r.eudr_status || 'not_checked'] || 0) + 1 }), {}), [rows]);
-
-  // GeoJSON of all parcels with the recorded check, for the buyer's due-diligence system.
   const exportGeojson = async () => {
-    try {
-      const fc = await fetchParcels({});
-      download(fc, 'eudr-parcels.geojson');
-    } catch (e) {
-      setError(e.message);
-    }
+    try { download(await fetchParcels({}), 'eudr-parcels.geojson'); } catch (e) { setErr(e.message); }
   };
+
+  // ── Where the members stand ──────────────────────────────────────────────────────────────────────────
+  const parcels = summary?.parcels || {};
+  const withLocation = rows.filter((m) => (m.parcels_count || 0) > 0).length;
+  const checked = (parcels.pass || 0) + (parcels.review || 0) + (parcels.fail || 0);
+  const ld = legal.data;
+  const steps = [
+    { label: 'Members', value: num(rows.length), text: rows.length ? 'In your register' : 'Add or bring in your farmers', state: rows.length ? 'done' : 'now', onClick: onOpen ? () => onOpen('members') : undefined },
+    { label: 'Farm locations', value: num(parcels.total || 0), text: rows.length ? `${num(withLocation)} of ${num(rows.length)} members have a farm on the map` : 'Parcels with a boundary or a point', state: !rows.length ? 'todo' : withLocation === rows.length && rows.length ? 'done' : 'now' },
+    { label: 'Forest check', value: `${num(checked)} of ${num(parcels.total || 0)}`, text: checking ? 'Checking now…' : checked ? `${num(parcels.pass || 0)} clear, ${num(parcels.review || 0)} to review, ${num(parcels.fail || 0)} with forest loss` : 'Not checked yet', state: !parcels.total ? 'todo' : checked >= parcels.total ? 'done' : 'now' },
+    { label: 'Legality', value: ld ? `${num(ld.signed)} of ${num(ld.total)}` : '—', text: ld?.started ? `${num(ld.started)} started, ${num(ld.signed)} signed by your auditor` : 'Land, labour, consent and tax', state: !ld?.total || !checked ? 'todo' : ld.signed >= ld.total ? 'done' : 'now' },
+    { label: 'EU file', value: null, text: (parcels.pass || 0) > 0 ? 'Ready to download for the EU system' : 'Available once parcels are clear', state: (parcels.pass || 0) > 0 ? 'done' : 'todo', onClick: (parcels.pass || 0) > 0 ? downloadForEu : undefined },
+  ];
+
+  const short = quote && quote.balance_minor < quote.cost_minor;
+  const sq = ld?.start_quote;
 
   return (
-    <div className="p-10 space-y-8">
+    <div className="space-y-10 p-6 sm:p-10">
       <PageHeader
         title="EUDR passport"
-        text="For each member: where each farm is and whether forest was cleared on it after 31 December 2020, with the legality of each parcel below. The EU importer of your members’ crop must have this before selling it (EUDR Articles 3 and 9). A satellite flag is checked on the ground before any decision."
-        actions={(
-          <div className="flex flex-wrap gap-2">
-            <PrimaryButton onClick={checkAll} disabled={!rows.length || checking || short}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
-            <SecondaryButton onClick={downloadForEu} disabled={!rows.length}><Download size={15} />Download for the EU system</SecondaryButton>
-            <SecondaryButton onClick={exportGeojson} disabled={!rows.length}><Download size={15} />Parcels with results</SecondaryButton>
-          </div>
-        )}
+        text="Your members’ farms, checked for forest loss after 31 December 2020, with their legality. The EU buyer of your members’ crop asks for this."
+        actions={<>
+          <SecondaryButton onClick={() => setBringing(true)}><FileInput size={15} />Bring in an upload</SecondaryButton>
+          <PrimaryButton onClick={() => setPay('check')} disabled={!parcels.total || checking}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
+        </>}
       />
-      {note && <p className="text-sm text-gray-700 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">{note}</p>}
-      {legal.data && legal.data.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-          <p className="text-sm text-gray-700"><span className="font-semibold text-gray-900">Legality</span> <InfoTip section="passport" text="Each member's parcels get the legality questions; your third-party auditor checks the documents and signs. Paid once per parcel, from the wallet." />:{' '}
-            {legal.data.started ? `${legal.data.started} of ${legal.data.total} parcels started, ${legal.data.signed} signed by your third-party auditor${legal.data.critical ? `, ${legal.data.critical} critical` : ''}.`
-              : `not started: land rights, labour, consent and tax for each parcel (EUDR Article 2(40)), paid once per parcel from the wallet.`}</p>
-          {legal.data.can_answer && legal.data.started < legal.data.total && (
-            <SecondaryButton onClick={startLegality}>{legal.data.started ? 'Start for the other parcels' : 'Start legality for all parcels'}</SecondaryButton>
-          )}
-        </div>
-      )}
-      {quote && (
-        <p className={`text-sm rounded-xl border px-4 py-3 ${short ? 'border-gray-200 text-amber-900' : 'border-gray-200 text-gray-700'}`}>
-          Checking {quoteLoader.data.parcels} farm{quoteLoader.data.parcels === 1 ? '' : 's'} ({quote.area_ha} ha) costs <span className="font-semibold">{naira(quote.cost_minor)}</span> at {naira(quote.price_per_ha_minor)} a hectare, from your wallet (balance {naira(quote.balance_minor)}).
-          {short ? ' The balance is not enough: top up your wallet by bank transfer, quoting the payment reference shown under Account.' : ' You are charged only for the area really checked.'}
-        </p>
-      )}
-      {summary?.last_check && (
-        <p className="text-sm text-gray-600">
-          Last check: {new Date(summary.last_check.created_at).toLocaleString()}, {summary.last_check.parcels} parcels, {summary.last_check.status === 'done' ? 'finished' : summary.last_check.status}.
-          {' '}{summary.parcels.total} parcels in all: {summary.parcels.pass} pass, {summary.parcels.review} to review, {summary.parcels.fail} fail.
-        </p>
-      )}
 
+      {(state === 'error' || err) && <ErrorNote message={error} onRetry={reloadAll} />}
       {state === 'not_connected' && <NotConnectedNote what="The member register" />}
-      {(state === 'error' || exportError) && <ErrorNote message={error} onRetry={reload} />}
 
-      {rows.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {Object.entries(EUDR_STATUS).map(([k, [label, tone]]) => (
-            <Card key={k} className="p-5">
-              <StatusPill tone={tone}>{label}</StatusPill>
-              <p className="font-mono text-2xl text-gray-900 mt-3">{counts[k] || 0}</p>
-            </Card>
-          ))}
-        </div>
+      <JourneyRail steps={steps} label="Where your members stand" />
+
+      {state === 'ready' && rows.length === 0 && (
+        <section aria-label="Two ways to start" className="grid gap-6 md:grid-cols-2">
+          <Card className="p-6">
+            <FileInput size={20} className="text-[var(--brand-primary)]" aria-hidden="true" />
+            <h3 className="mt-3 font-display text-lg font-semibold text-gray-900">Bring in an upload you have checked</h3>
+            <p className="mt-1 text-sm text-gray-600">The farmers and plots of a file you sent under EUDR checks, with their results. Nothing is checked or charged again.</p>
+            <PrimaryButton className="mt-5" onClick={() => setBringing(true)}>Choose an upload</PrimaryButton>
+          </Card>
+          <Card className="p-6">
+            <UserPlus size={20} className="text-[var(--brand-primary)]" aria-hidden="true" />
+            <h3 className="mt-3 font-display text-lg font-semibold text-gray-900">Add your members</h3>
+            <p className="mt-1 text-sm text-gray-600">One by one, from a CSV list, or with your registration form sent to farmers’ phones.</p>
+            <SecondaryButton className="mt-5" onClick={() => onOpen?.('members')}>Open members and parcels</SecondaryButton>
+          </Card>
+        </section>
       )}
 
-      {state === 'ready' && rows.length === 0 && <EmptyState title="No members yet" text="Add members and their parcel boundaries under Members and parcels." />}
-
       {rows.length > 0 && (
-        <>
-          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white w-fit">
-            <Search size={15} className="text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" className="text-sm outline-none w-52" />
-          </label>
-          <Card className="overflow-hidden">
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex w-full max-w-xs items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2">
+              <Search size={15} className="text-gray-400" aria-hidden="true" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full text-sm outline-none" />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {ld?.can_answer && ld.total > 0 && ld.started < ld.total && (
+                <SecondaryButton onClick={() => setPay('legality')}>{ld.started ? 'Start legality for the other parcels' : 'Start legality for all parcels'}</SecondaryButton>
+              )}
+              <SecondaryButton onClick={downloadForEu} disabled={!parcels.pass}><Download size={15} />EU file</SecondaryButton>
+              <SecondaryButton onClick={exportGeojson}><Download size={15} />All parcels</SecondaryButton>
+            </div>
+          </div>
+          <Card className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-white text-left text-xs font-semibold text-gray-600">
-                <tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Group</th><th className="px-5 py-3">Parcels</th><th className="px-5 py-3">Area</th><th className="px-5 py-3">Check result</th></tr>
+              <thead className="text-left text-xs font-semibold text-gray-600">
+                <tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Group</th><th className="px-5 py-3 text-right">Parcels</th><th className="px-5 py-3 text-right">Area</th><th className="px-5 py-3">Forest check</th></tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 bg-white">
                 {shown.map((m) => {
                   const [label, tone] = EUDR_STATUS[m.eudr_status] || EUDR_STATUS.not_checked;
                   return (
                     <tr key={m.id}>
-                      <td className="px-5 py-3"><p className="font-semibold text-gray-900">{m.name}</p><p className="text-xs text-gray-500">{m.code}</p></td>
+                      <td className="px-5 py-3"><p className="font-semibold text-gray-900">{m.name}</p>{m.code && <p className="text-xs text-gray-500">{m.code}</p>}</td>
                       <td className="px-5 py-3 text-gray-700">{m.group_name || '—'}</td>
-                      <td className="px-5 py-3 font-mono text-gray-700">{m.parcels_count ?? 0}</td>
-                      <td className="px-5 py-3 font-mono text-gray-700">{m.area_ha != null ? `${Number(m.area_ha).toFixed(2)} ha` : '—'}</td>
+                      <td className="px-5 py-3 text-right font-mono text-gray-700">{m.parcels_count ?? 0}</td>
+                      <td className="px-5 py-3 text-right font-mono text-gray-700">{m.area_ha != null ? `${Number(m.area_ha).toFixed(2)} ha` : '—'}</td>
                       <td className="px-5 py-3">
-                        <StatusPill tone={tone}>{label}</StatusPill>
-                        {!(m.parcels_count > 0) && <p className="mt-1 text-xs text-gray-600">No location yet: add the farm in Members and parcels.</p>}
+                        {m.parcels_count > 0 ? <StatusPill tone={tone}>{label}</StatusPill> : <span className="text-xs text-gray-500">No farm on the map yet</span>}
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+            {shown.length === 0 && <p className="px-5 py-8 text-center text-sm text-gray-500">No member matches “{q}”.</p>}
           </Card>
-        </>
+          {summary?.last_check && (
+            <p className="text-xs text-gray-500">Last check {new Date(summary.last_check.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}, {plural(summary.last_check.parcels, 'parcel')}, {summary.last_check.status === 'done' ? 'finished' : summary.last_check.status}.</p>
+          )}
+        </section>
+      )}
+
+      {pay === 'check' && (
+        <ConfirmPay title="Check all parcels?" text={`The forest check of ${plural(quoteLoader.data?.parcels || 0, 'parcel')} with a location.`}
+          lines={quote ? [[`${quote.area_ha} ha at ${naira(quote.price_per_ha_minor)} a hectare`, `about ${naira(quote.cost_minor)}`], ['Total', `about ${naira(quote.cost_minor)}`, true],
+            ['Your wallet balance', naira(quote.balance_minor)], ['Balance after', `about ${naira(Math.max(0, quote.balance_minor - quote.cost_minor))}`]] : [['Cost', 'No charge for your organisation']]}
+          short={short ? `Your wallet is short by ${naira(quote.cost_minor - quote.balance_minor)}. Top it up by bank transfer, quoting the payment reference under Account, then check the parcels.` : ''}
+          question="Are you sure? You are charged only for the area actually checked." confirmLabel="Yes, check the parcels" busy={busy} onConfirm={checkAll} onCancel={() => setPay(null)} />
+      )}
+      {pay === 'legality' && (
+        <ConfirmPay title="Start legality?" text={`The legality questions for ${plural(sq?.farms ?? Math.max(0, (ld?.total || 0) - (ld?.started || 0)), 'parcel')}: land rights, labour, consent and tax. Your third-party auditor checks the documents and signs.`}
+          lines={sq ? [
+            ...(sq.with_check ? [[`${plural(sq.with_check, 'parcel')} with the forest check, at ${naira(sq.per_farm_with_check_minor)}`, naira(sq.per_farm_with_check_minor * sq.with_check)]] : []),
+            ...(sq.farms - sq.with_check ? [[`${plural(sq.farms - sq.with_check, 'parcel')} without it, at ${naira(sq.per_farm_minor)}`, naira(sq.per_farm_minor * (sq.farms - sq.with_check))]] : []),
+            ['Total', naira(sq.cost_minor), true], ['Your wallet balance', naira(sq.balance_minor)], ['Balance after', naira(Math.max(0, sq.balance_minor - sq.cost_minor))]] : [['Cost', 'No charge for your organisation']]}
+          short={sq && sq.balance_minor < sq.cost_minor ? `Your wallet is short by ${naira(sq.cost_minor - sq.balance_minor)}. Top it up first, then start legality.` : ''}
+          question="Are you sure? Each parcel is paid once; answering, the auditor’s review and the reports are included." confirmLabel="Yes, start legality" busy={busy} onConfirm={startLegality} onCancel={() => setPay(null)} />
+      )}
+      {done && <DoneNote title={done.title} text={done.text} lines={done.lines} onClose={() => setDone(null)} />}
+      {bringing && (
+        <FromUpload onClose={() => setBringing(false)} onDone={(r) => {
+          setBringing(false);
+          setDone({ title: 'The upload is in your register', text: `${plural(r.members_new, 'new member')} and ${plural(r.parcels_new, 'parcel')} were added${r.members_found ? `, and ${plural(r.members_found, 'member')} already in the register received their plots` : ''}. Each parcel keeps the result of its check. Nothing was charged.` });
+          reloadAll();
+        }} />
       )}
     </div>
   );

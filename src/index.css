@@ -36,6 +36,8 @@
   --accent-sun: #F4B740;         /* the sunny accent, used sparingly */
   --band-grey-soft: #F7F9F7;
   --band-green-mid: #A9CFA0;
+  --surface-page: #FFFFFF;
+  --brand-forest-panel: #034321; /* the dark brand panel of the story style; stays dark in the dark theme */       /* the page itself: a curved edge drawn in the colour of the band after it */
   /* Pages are white (product owner's rule). --bg-subtle is only for hover, pressed and inset areas. */
   --bg-main: #ffffff;
   --bg-subtle: #f8fafc;
@@ -188,6 +190,17 @@ button:active {
 
 /* Front page: the plain line joining the four "How it works" steps. */
 .fi-flow-line { background: var(--brand-primary); opacity: 0.25; }
+
+/* The story style on public pages (pages/public/story.jsx): a block rises into place once seen, and a journey's wave
+   draws itself. The individual `translate` property is used so Tailwind's own transforms still apply. */
+.fi-reveal { opacity: 0; translate: 0 18px; transition: opacity 0.7s ease, translate 0.7s ease; }
+.fi-reveal.fi-in, .fi-in .fi-reveal { opacity: 1; translate: 0 0; }
+.fi-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s ease-in-out; }
+.fi-in .fi-draw { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fi-reveal { opacity: 1; translate: none; transition: none; }
+  .fi-draw { stroke-dashoffset: 0; transition: none; }
+}
 
 /* Front page: the photo strip under the hero, moving slowly from right to left (still for reduced motion). */
 .fi-strip { animation: fi-strip 70s linear infinite; }

@@ -126,7 +126,7 @@ export default function PricingPage() {
       points: ['Every field watched from space, every few days', 'Crop health, water and weather advice', 'Alerts, reports and the field team app'] },
     { key: 'eudr', img: '/crops/hero/eudr.webp', title: 'EUDR deforestation check', price: PRICE_PER_HA, unit: 'per hectare checked', who: 'In the app and by API',
       points: ['Boundaries, or GPS points for plots up to 4 ha', 'Forest in 2020, loss since, protected areas', 'Pass, review or fail, plus the EU GeoJSON file'] },
-    { key: 'legal', img: '/crops/cocoa.webp', title: 'EUDR legality', price: LEGAL_PER_FARM, perFarm: true,
+    { key: 'legal', img: '/crops/group_carbon.webp', title: 'EUDR legality', price: LEGAL_PER_FARM, perFarm: true,
       unit: LEGAL_BUNDLE && LEGAL_BUNDLE !== LEGAL_PER_FARM ? `per farm (${naira(LEGAL_BUNDLE)} with the deforestation check)` : 'per farm', who: 'In the app, the field app and by API',
       points: ['Land rights, workers, consent, tax and your own questions', 'Documents kept 5 years; your auditor reviews and signs', 'The final verdict and the due diligence report (PDF)'] },
     { key: 'suit', img: '/crops/millet.webp', title: 'Crop suitability', price: SUIT_PER_HA, unit: 'per hectare checked', who: 'In the app and by API, before you plant',

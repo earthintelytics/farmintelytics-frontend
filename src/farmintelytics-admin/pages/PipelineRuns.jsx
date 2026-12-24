@@ -265,7 +265,7 @@ const PipelineRuns = () => {
               ))}
 
               <select
-                className={`${inputCls} w-auto ml-auto`}
+                className={`${inputCls.replace('w-full ', '')} w-auto ml-auto`}
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 aria-label="Filter organisation"

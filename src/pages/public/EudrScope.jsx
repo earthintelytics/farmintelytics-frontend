@@ -52,7 +52,7 @@ const EUDR_FAQS = [
 function H2({ id, kicker, children, text }) {
   return (
     <div id={id} className="scroll-mt-24">
-      {kicker && <p className="font-mono text-xs font-semibold text-[var(--brand-primary)]">{kicker}</p>}
+      {kicker && <p className="text-sm font-medium text-[var(--brand-primary)]">{kicker}</p>}
       <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-gray-900">{children}</h2>
       {text && <p className="mt-2 text-[15px] text-gray-600 leading-relaxed max-w-3xl">{text}</p>}
     </div>
@@ -64,8 +64,8 @@ export default function EudrScope() {
     <section className="space-y-8">
       <H2
         id="eudr-scope"
-        kicker="EUDR Responsibility Matrix"
-        text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. For legal production we collect the answers and documents, your third-party auditor reviews and signs them, and the due diligence report carries it all. Filing the due diligence statement stays with you; we give you its draft."
+        kicker="Who does what"
+        text="We check every plot's location against the EU's rules, against the EU's own 2020 forest map and yearly tree-loss data since 2021, and against protected areas. For legal production we collect the answers and documents, your third-party auditor reviews and signs them, and the due diligence report carries it all. The due diligence statement stays yours: we can file it to EU TRACES with your own credentials once every farm in it is ready."
       >
         What FarmIntelytics covers, and what stays with you
       </H2>

@@ -13,7 +13,7 @@ const SMALLHOLDER_CARDS = [
   { id: 'smallholder-members', title: 'Members and parcels', text: 'Design your registration form, send it to farmers or fill it yourself, and keep one register of members and their land.', photo: '/crops/smallholder.webp' },
   { id: 'group-monitoring', title: 'Farm monitoring', text: 'How each member farm is doing, from satellite, and which need a visit.', photo: '/crops/advisor.webp' },
   { id: 'carbon-groups', title: 'Group carbon', text: 'Carbon estimated for each member farm, added up per group, all in one table.', photo: '/crops/group_carbon.webp' },
-  { id: 'smallholder-eudr', title: 'EUDR passport', text: 'The deforestation check for each member farm, managed for the whole group in one place.', photo: '/crops/eudr.webp' },
+  { id: 'smallholder-eudr', title: 'EUDR passport', text: 'Each member’s farms checked for forest loss after 2020, with their legality: from your register or an upload you already checked.', photo: '/crops/eudr.webp' },
 ];
 
 
@@ -42,7 +42,7 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
               {orgName && <p className="text-xs text-[var(--text-muted)]">{orgName}</p>}
             </div>
           </div>
-          {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-[10px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}
+          {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}
         </div>
       </header>
 
@@ -54,11 +54,11 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
         </section>
 
         {cards.length === 0 ? (
-          <p className="text-sm text-gray-600 bg-white border border-dashed border-gray-300 rounded-2xl px-6 py-10 text-center">No smallholder services are enabled for your organisation yet. Contact your administrator.</p>
+          <p className="text-sm text-gray-600 bg-gray-50 rounded-lg px-6 py-10 text-center">No smallholder services are enabled for your organisation yet. Contact your administrator.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {cards.map((c) => (
-              <button key={c.id} onClick={() => open(c.id)} className="group flex flex-col text-left bg-white rounded-2xl border border-gray-200 overflow-hidden hover:border-gray-300 transition-colors">
+              <button key={c.id} onClick={() => open(c.id)} className="group flex flex-col text-left bg-gray-50 rounded-lg overflow-hidden hover:bg-gray-100 transition-colors">
                 <div className="relative h-36 w-full overflow-hidden bg-gray-100 bg-cover bg-center" style={HERO_PLACEHOLDERS[c.photo] ? { backgroundImage: `url(${HERO_PLACEHOLDERS[c.photo]})` } : undefined}>
                   <img src={c.photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover saturate-[0.9] transition-transform duration-500 group-hover:scale-[1.03]" />
                 </div>

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Plus, Search, Download } from 'lucide-react';
 import { fetchGroups, fetchMembers } from '../../../services/smallholderApi';
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, PrimaryButton, SecondaryButton } from '../../../components/page/PageKit';
-import { inputCls, useLoader } from '../../../components/page/useLoader';
+import { inlineInputCls, useLoader } from '../../../components/page/useLoader';
 import MemberDrawer from './MemberDrawer';
 import AddMemberEntry from './AddMemberEntry';
 import ImportMembers from './ImportMembers';
@@ -63,19 +63,19 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
 
       {connected && (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
+          <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white">
             <Search size={15} className="text-gray-400" />
             <input value={filters.q} onChange={(e) => setFilter('q', e.target.value)} placeholder="Name, code or phone" className="text-sm outline-none w-52" />
           </label>
-          <select value={filters.group} onChange={(e) => setFilter('group', e.target.value)} className={`${inputCls} w-auto`}>
+          <select value={filters.group} onChange={(e) => setFilter('group', e.target.value)} className={`${inlineInputCls}`}>
             <option value="all">All groups</option>
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
-          <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={`${inputCls} w-auto`}>
+          <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={`${inlineInputCls}`}>
             <option value="all">Any status</option>
             {Object.entries(MEMBER_STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
           </select>
-          <select value={filters.eudr} onChange={(e) => setFilter('eudr', e.target.value)} className={`${inputCls} w-auto`}>
+          <select value={filters.eudr} onChange={(e) => setFilter('eudr', e.target.value)} className={`${inlineInputCls}`}>
             <option value="all">Any EUDR result</option>
             {Object.entries(EUDR_STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
           </select>

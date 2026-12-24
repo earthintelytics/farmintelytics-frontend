@@ -201,7 +201,11 @@ export function dashboardNav(ctx) {
                   const lastMap = all.map(x => x.id).filter(id => MAPS.includes(id)).pop();
                   // EUDR services have no Block summary (owner, 4 Dec 2026).
                   return item.id === lastMap && !all.some(x => x.id === 'eudr-help') ? [item, { id: 'block-summary', label: 'Block summary', icon: <BarChart3 size={17} /> }] : [item];});
-  const tools = [
+  // The map tools only where there is a map to use them on (owner, 23 Dec 2026): an EUDR or farm-check service has
+  // none, and the three buttons did nothing there.
+  const MAP_PAGES = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];
+  const hasMaps = main.some((x) => MAP_PAGES.includes(x.id));
+  const tools = !hasMaps ? [] : [
                   { id: 'calendar-tool', label: 'Calendar',     icon: <CalendarIcon size={17} />, active: showCalendarTool, toggle: () => setShowCalendarTool(!showCalendarTool) },
                   { id: 'slider-tool',   label: 'Time slider',  icon: <SlidersHorizontal size={17} />, active: showTimeSliderTool, toggle: () => setShowTimeSliderTool(!showTimeSliderTool) },
                   { id: 'compare-tool',  label: 'Split comparison', icon: <Columns size={17} />, active: isCompareMode, toggle: () => {
@@ -265,7 +269,7 @@ export function renderDashboardSidebar(ctx) {
               </div>
 
               {/* TOOLS */}
-              <div className="space-y-1">
+              {nav.tools.length > 0 && <div className="space-y-1">
                 <div className="hidden md:block text-[11px] font-bold text-gray-600 px-3 mb-3">Tools</div>
                 {nav.tools.map(item => (
                   <button
@@ -317,7 +321,7 @@ export function renderDashboardSidebar(ctx) {
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
 
               {/* SETTINGS */}
               <div className="space-y-1">

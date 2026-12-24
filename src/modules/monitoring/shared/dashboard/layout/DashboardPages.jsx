@@ -455,7 +455,7 @@ export function renderDashboardPages(ctx) {
                 groups={advisorSuggestions?.groups}
                 suggestions={advisorSuggestions?.suggestions}
                 about={[tenantDisplayName, service?.title || (cropLabel ? `${cropLabel} monitoring` : '')].filter(Boolean).join(' · ')}
-                placeholder="Ask about your farm, e.g. Which blocks are short of water this month?"
+                placeholder={['eudr-check', 'smallholder-eudr'].includes(service?.id) ? 'Ask about your plots, e.g. Which plots need a ground check?' : 'Ask about your farm, e.g. Which blocks are short of water this month?'}
                 hideInput={scenarioFormOpen && chatMessages.length === 1}
                 extra={(
                   <ScenarioBuilder
@@ -481,8 +481,8 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'forms' && <FormsPage onOpenAnswers={(id) => { setAnswersForm(id); setActiveSidebarItem('submissions'); }} />}
           {activeSidebarItem === 'submissions' && <SubmissionsPage key={answersForm || 'all'} formId={answersForm} />}
           {activeSidebarItem === 'group-carbon' && <GroupCarbonPage />}
-          {activeSidebarItem === 'eudr-passport' && <EudrPassportPage />}
-          {activeSidebarItem === 'screen' && <EudrBatchesPage />}
+          {activeSidebarItem === 'eudr-passport' && <EudrPassportPage onOpen={(page) => handleSidebarClick(page)} />}
+          {activeSidebarItem === 'screen' && <EudrBatchesPage service={service?.id} onOpen={(page) => handleSidebarClick(page)} />}
           {activeSidebarItem === 'farm-risk' && <FarmRiskPage />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}

@@ -18,6 +18,8 @@ const OrgServicesPage = ({ profile }) => {
   const tabs = SERVICE_TABS
     .map((t) => ({ ...t, count: t.id === 'all' ? total : services.filter((s) => s.group === t.id).length }))
     .filter((t) => t.id === 'all' || t.count > 0);
+  // Tabs only when the services fall in two groups or more: one group's tab would repeat "All".
+  const showTabs = tabs.length > 2;
   const shown = tab === 'all' ? services : services.filter((s) => s.group === tab);
   // Licensed crops with no estate blocks yet are marked, so nobody opens an empty dashboard expecting data.
   const [withBlocks, setWithBlocks] = useState(null);
@@ -36,24 +38,18 @@ const OrgServicesPage = ({ profile }) => {
 
   return (
     <>
-      {/* A light welcome band: who you are, what you have, today's date. */}
-      <div className="rounded-2xl border border-gray-200 bg-white px-6 py-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div>
-          <p className="text-sm font-medium text-green-800">{profile.name}</p>
-          <h1 className="font-display text-3xl font-semibold text-gray-900 tracking-tight mt-1">{first ? `Welcome, ${first}` : 'Your services'}</h1>
-          <p className="text-sm text-gray-500 mt-2">Open a service to see your farms, results and reports.</p>
-        </div>
-        <dl className="flex gap-3">
-          {[['Services', total], ['Crops', (profile.crops || []).length], ['Today', new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })]].map(([k, v]) => (
-            <div key={k} className="min-w-[88px] rounded-xl bg-white border border-gray-200 px-4 py-3">
-              <dt className="text-xs text-gray-500">{k}</dt>
-              <dd className="font-display text-xl font-semibold text-gray-900 mt-0.5">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      {/* The welcome (owner, 23 Dec 2026): no outlined box and no filler figures ("Crops 0", today's date), a soft
+          green band whose lower edge curves, as on the public pages. */}
+      <section className="relative overflow-hidden rounded-lg bg-[#F5FAF3] px-6 pb-14 pt-8 sm:px-10">
+        <p className="text-sm font-medium text-green-800">{profile.name}</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">{first ? `Welcome, ${first}` : 'Your services'}</h1>
+        <p className="mt-2 text-sm text-gray-600">{total === 1 ? 'Your service is below.' : `Your ${total} services are below.`} Open one to see your farms, results and reports.</p>
+        <svg aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-8 w-full text-white">
+          <path d="M0 60 L0 38 C 260 0 520 0 760 26 C 930 44 1080 48 1200 30 L1200 60 Z" fill="currentColor" />
+        </svg>
+      </section>
 
-      {tabs.length > 1 && (
+      {showTabs && (
         <div role="tablist" className="flex flex-wrap gap-x-1 border-b border-gray-200">
           {tabs.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)}
@@ -70,7 +66,7 @@ const OrgServicesPage = ({ profile }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {shown.map((s) => (
             <button key={s.id} type="button" onClick={() => open(s.id)}
-              className="group w-full text-left flex flex-col items-stretch bg-white border border-gray-200 hover:border-gray-400 rounded-2xl overflow-hidden">
+              className="group w-full text-left flex flex-col items-stretch bg-gray-50 hover:bg-gray-100 rounded-lg overflow-hidden transition-colors">
               <div className="w-full h-40 bg-gray-100 overflow-hidden">
                 {s.photo && <img src={s.photo} alt="" loading="lazy" className="block w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />}
               </div>

@@ -21,8 +21,8 @@ export default function QuestionsICanAnswer({ groups, questions, onAsk, disabled
         <div role="tablist" aria-label="Topics" className="flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5 [scrollbar-width:none]">
           {topics.map((g, i) => (
             <button key={g.title} type="button" role="tab" aria-selected={g === current} onClick={() => setTopic(i)}
-              className={`shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-1.5 rounded-full border ${
-                g === current ? 'bg-green-700 border-green-700 text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+              className={`shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-1.5 rounded-md ${
+                g === current ? 'bg-green-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
               {g.title}
             </button>
           ))}
@@ -31,7 +31,7 @@ export default function QuestionsICanAnswer({ groups, questions, onAsk, disabled
       <div className="grid gap-2 sm:grid-cols-2">
         {current.questions.map((q) => (
           <button key={q} type="button" disabled={disabled} onClick={() => { setOpen(false); onAsk(q); }}
-            className="min-w-0 text-left text-sm leading-snug px-4 py-3 rounded-xl border border-gray-200 bg-white hover:border-green-600 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 break-words">
+            className="min-w-0 text-left text-sm leading-snug px-4 py-3 rounded-lg bg-gray-50 text-gray-800 hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 break-words">
             {q}
           </button>
         ))}

@@ -3,7 +3,7 @@ import { FileText } from 'lucide-react';
 import { API_BASE } from '../../services/apiBase';
 import { fetchForms, fetchSubmissions, reviewSubmission } from '../../services/formsApi';
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, Modal, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
-import { inputCls, useLoader } from '../../components/page/useLoader';
+import { inputCls, inlineInputCls, useLoader } from '../../components/page/useLoader';
 import { typeInfo } from './fieldTypes';
 import { geometryAreaHa, lineLengthM, toServerGeometry } from './geo';
 import GeometryPreview from './inputs/GeometryPreview';
@@ -92,10 +92,10 @@ const SubmissionsPage = ({ formId: initialFormId }) => {
 
       {forms.length > 0 && (
         <div className="flex flex-wrap gap-3">
-          <select className={`${inputCls} w-auto`} value={formId} onChange={(e) => setFormId(e.target.value)}>
+          <select className={`${inlineInputCls}`} value={formId} onChange={(e) => setFormId(e.target.value)}>
             {forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
           </select>
-          <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className={`${inlineInputCls}`} value={status} onChange={(e) => setStatus(e.target.value)}>
             {Object.entries(STATUS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
             <option value="all">All answers</option>
           </select>
