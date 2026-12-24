@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileInput, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { ClipboardCheck, Download, FileInput, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary, fetchEudrUploads, fetchMembers, fetchParcels, membersFromUpload } from '../../../services/smallholderApi';
-import { PageHeader, Card, NotConnectedNote, ErrorNote, StatusPill, SecondaryButton, PrimaryButton, ConfirmPay, DoneNote, Modal } from '../../../components/page/PageKit';
+import { PageHeader, Card, NotConnectedNote, ErrorNote, SecondaryButton, PrimaryButton, ConfirmPay, DoneNote, Modal } from '../../../components/page/PageKit';
+import MenuButton from '../../../components/page/MenuButton';
 import JourneyRail from '../../../components/page/JourneyRail';
 import { useLoader } from '../../../components/page/useLoader';
 import { EUDR_STATUS } from '../smallholderLabels';
@@ -17,6 +18,12 @@ import { serviceCall } from '../../../services/serviceClient';
 const loadMembers = () => fetchMembers({ page_size: 500 });
 const loadLegality = () => serviceCall('/eudr/legality/summary?subject=parcel');
 const RUNNING = ['queued', 'running'];
+// The result of a member as a coloured word (deep green, amber, red), never a pill.
+const TONE = { good: 'text-[var(--brand-primary-dark)]', warning: 'text-amber-800', critical: 'text-red-700', neutral: 'text-gray-600' };
+// [filter, label]: one row of filters with their counts, in place of tiles.
+const FILTERS = [['all', 'All members'], ['pass', 'No deforestation found'], ['review', 'Needs review'], ['fail', 'Deforestation found'],
+  ['not_checked', 'Not checked'], ['no_farm', 'No farm on the map']];
+const filterOf = (m) => (!(m.parcels_count > 0) ? 'no_farm' : (m.eudr_status in EUDR_STATUS ? m.eudr_status : 'not_checked'));
 const naira = (minor) => `₦${(Number(minor || 0) / 100).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
 const num = (n) => Number(n || 0).toLocaleString('en-GB');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
@@ -67,7 +74,7 @@ export function FromUpload({ batchId = '', onClose, onDone }) {
           {uploads.map((u) => (
             <li key={u.id}>
               <button type="button" onClick={() => choose(u.id)} aria-pressed={picked === u.id}
-                className={`flex w-full items-center justify-between gap-4 px-3 py-3 text-left text-sm ${picked === u.id ? 'bg-green-50' : 'hover:bg-gray-50'}`}>
+                className={`flex w-full items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-sm ${picked === u.id ? 'bg-[var(--brand-primary-dark)] text-white [&_*]:!text-white' : 'hover:bg-gray-50'}`}>
                 <span className="min-w-0"><span className="block truncate font-semibold text-gray-900">{u.name || 'Upload'}</span>
                   <span className="block text-xs text-gray-500">{new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {u.status_word}</span></span>
                 <span className="shrink-0 font-mono text-gray-700">{plural(u.plots?.checked || 0, 'plot')}</span>
@@ -103,6 +110,7 @@ const EudrPassportPage = ({ onOpen }) => {
   const legal = useLoader(loadLegality);
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
+  const [show, setShow] = useState('all');
   const [pay, setPay] = useState(null);          // 'check' | 'legality'
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -121,7 +129,9 @@ const EudrPassportPage = ({ onOpen }) => {
   }, [checking, reloadSummary, reload]);
 
   const reloadAll = () => { reload(); reloadSummary(); quoteLoader.reload(); legal.reload(); };
-  const shown = useMemo(() => rows.filter((r) => !q || `${r.name} ${r.code} ${r.group_name || ''}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
+  const shown = useMemo(() => rows.filter((r) => (show === 'all' || filterOf(r) === show)
+    && (!q || `${r.name} ${r.code} ${r.group_name || ''}`.toLowerCase().includes(q.toLowerCase()))), [rows, q, show]);
+  const counts = useMemo(() => rows.reduce((c, r) => ({ ...c, [filterOf(r)]: (c[filterOf(r)] || 0) + 1 }), { all: rows.length }), [rows]);
 
   // ── Paying: a window with the amounts first, a receipt after ─────────────────────────────────────────────
   const checkAll = async () => {
@@ -177,6 +187,17 @@ const EudrPassportPage = ({ onOpen }) => {
 
   const short = quote && quote.balance_minor < quote.cost_minor;
   const sq = ld?.start_quote;
+  const canStartLegality = Boolean(ld?.can_answer && ld.total > 0 && ld.started < ld.total);
+  // The header's one main button: the next step the co-operative can take (service layout, 24 Dec 2026).
+  const nextStep = state !== 'ready' ? null
+    : !rows.length ? <PrimaryButton onClick={() => setBringing(true)}><FileInput size={15} />Bring in an upload</PrimaryButton>
+    : !parcels.total ? <PrimaryButton onClick={() => onOpen?.('members')}><MapPin size={15} />Add farm locations</PrimaryButton>
+    : checking ? <PrimaryButton disabled><ShieldCheck size={15} />Checking…</PrimaryButton>
+    : checked < parcels.total ? <PrimaryButton onClick={() => setPay('check')}><ShieldCheck size={15} />Check all parcels</PrimaryButton>
+    : canStartLegality ? <PrimaryButton onClick={() => setPay('legality')}><ClipboardCheck size={15} />Start legality</PrimaryButton>
+    : ld && ld.total > 0 && ld.signed < ld.total ? <span className="text-sm text-gray-600">Waiting for the answers and your auditor's signature</span>
+    : parcels.pass ? <PrimaryButton onClick={downloadForEu}><Download size={15} />Download the EU file</PrimaryButton>
+    : null;
 
   return (
     <div className="space-y-10 p-6 sm:p-10">
@@ -184,8 +205,17 @@ const EudrPassportPage = ({ onOpen }) => {
         title="EUDR passport"
         text="Your members’ farms, checked for forest loss after 31 December 2020, with their legality. The EU buyer of your members’ crop asks for this."
         actions={<>
-          <SecondaryButton onClick={() => setBringing(true)}><FileInput size={15} />Bring in an upload</SecondaryButton>
-          <PrimaryButton onClick={() => setPay('check')} disabled={!parcels.total || checking}><ShieldCheck size={15} />{checking ? 'Checking…' : 'Check all parcels'}</PrimaryButton>
+          <MenuButton label="More" width="w-72" items={[
+            rows.length > 0 && { label: 'Bring in an upload', hint: 'The farmers and plots of a file you checked', icon: <FileInput size={16} />, onClick: () => setBringing(true) },
+            onOpen && { label: 'Members and parcels', hint: 'Add members, their farms and forms', icon: <UserPlus size={16} />, onClick: () => onOpen('members') },
+            parcels.total > 0 && checked >= parcels.total && !checking && { label: 'Check all parcels again', hint: 'Charged for the area checked', icon: <ShieldCheck size={16} />, onClick: () => setPay('check') },
+            canStartLegality && checked < parcels.total && { label: 'Start legality', hint: 'Land, labour, consent and tax', icon: <ClipboardCheck size={16} />, onClick: () => setPay('legality') },
+          ]} />
+          {rows.length > 0 && <MenuButton label="Download" icon={<Download size={15} />} items={[
+            parcels.pass > 0 && { label: 'EU file (GeoJSON)', hint: 'The clear plots, as the EU system takes them', icon: <Download size={16} />, onClick: downloadForEu },
+            { label: 'All parcels (GeoJSON)', hint: 'Every parcel of your members', icon: <Download size={16} />, onClick: exportGeojson },
+          ]} />}
+          {nextStep}
         </>}
       />
 
@@ -197,13 +227,13 @@ const EudrPassportPage = ({ onOpen }) => {
       {state === 'ready' && rows.length === 0 && (
         <section aria-label="Two ways to start" className="grid gap-6 md:grid-cols-2">
           <Card className="p-6">
-            <FileInput size={20} className="text-[var(--brand-primary)]" aria-hidden="true" />
+            <FileInput size={20} className="text-[var(--brand-primary-dark)]" aria-hidden="true" />
             <h3 className="mt-3 font-display text-lg font-semibold text-gray-900">Bring in an upload you have checked</h3>
             <p className="mt-1 text-sm text-gray-600">The farmers and plots of a file you sent under EUDR checks, with their results. Nothing is checked or charged again.</p>
             <PrimaryButton className="mt-5" onClick={() => setBringing(true)}>Choose an upload</PrimaryButton>
           </Card>
           <Card className="p-6">
-            <UserPlus size={20} className="text-[var(--brand-primary)]" aria-hidden="true" />
+            <UserPlus size={20} className="text-[var(--brand-primary-dark)]" aria-hidden="true" />
             <h3 className="mt-3 font-display text-lg font-semibold text-gray-900">Add your members</h3>
             <p className="mt-1 text-sm text-gray-600">One by one, from a CSV list, or with your registration form sent to farmers’ phones.</p>
             <SecondaryButton className="mt-5" onClick={() => onOpen?.('members')}>Open members and parcels</SecondaryButton>
@@ -213,45 +243,41 @@ const EudrPassportPage = ({ onOpen }) => {
 
       {rows.length > 0 && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex w-full max-w-xs items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2">
-              <Search size={15} className="text-gray-400" aria-hidden="true" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full text-sm outline-none" />
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {ld?.can_answer && ld.total > 0 && ld.started < ld.total && (
-                <SecondaryButton onClick={() => setPay('legality')}>{ld.started ? 'Start legality for the other parcels' : 'Start legality for all parcels'}</SecondaryButton>
-              )}
-              <SecondaryButton onClick={downloadForEu} disabled={!parcels.pass}><Download size={15} />EU file</SecondaryButton>
-              <SecondaryButton onClick={exportGeojson}><Download size={15} />All parcels</SecondaryButton>
-            </div>
+          <label className="flex w-full max-w-sm items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 min-h-[40px]">
+            <Search size={15} className="text-gray-500" aria-hidden="true" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full text-sm outline-none" />
+          </label>
+          <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+            {FILTERS.map(([id, label]) => (
+              <button key={id} type="button" onClick={() => setShow(id)} aria-pressed={show === id}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${show === id
+                  ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
+                {label}<span className={`font-mono text-xs tabular-nums ${show === id ? 'text-white' : 'text-gray-600'}`}>{num(counts[id] || 0)}</span>
+              </button>
+            ))}
           </div>
-          <Card className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs font-semibold text-gray-600">
-                <tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Group</th><th className="px-5 py-3 text-right">Parcels</th><th className="px-5 py-3 text-right">Area</th><th className="px-5 py-3">Forest check</th></tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
+          <div className="fi-table-wrap">
+            <table className="fi-table">
+              <thead><tr><th>Member</th><th>Group</th><th className="!text-right">Parcels</th><th className="!text-right">Area</th><th>Forest check</th></tr></thead>
+              <tbody>
                 {shown.map((m) => {
                   const [label, tone] = EUDR_STATUS[m.eudr_status] || EUDR_STATUS.not_checked;
                   return (
                     <tr key={m.id}>
-                      <td className="px-5 py-3"><p className="font-semibold text-gray-900">{m.name}</p>{m.code && <p className="text-xs text-gray-500">{m.code}</p>}</td>
-                      <td className="px-5 py-3 text-gray-700">{m.group_name || '—'}</td>
-                      <td className="px-5 py-3 text-right font-mono text-gray-700">{m.parcels_count ?? 0}</td>
-                      <td className="px-5 py-3 text-right font-mono text-gray-700">{m.area_ha != null ? `${Number(m.area_ha).toFixed(2)} ha` : '—'}</td>
-                      <td className="px-5 py-3">
-                        {m.parcels_count > 0 ? <StatusPill tone={tone}>{label}</StatusPill> : <span className="text-xs text-gray-500">No farm on the map yet</span>}
-                      </td>
+                      <td><p className="font-semibold text-gray-900">{m.name}</p>{m.code && <p className="text-xs text-gray-600">{m.code}</p>}</td>
+                      <td className="text-gray-700">{m.group_name || '—'}</td>
+                      <td className="fi-num">{m.parcels_count ?? 0}</td>
+                      <td className="fi-num">{m.area_ha != null ? `${Number(m.area_ha).toFixed(2)} ha` : '—'}</td>
+                      <td>{m.parcels_count > 0 ? <span className={`text-sm font-semibold ${TONE[tone] || TONE.neutral}`}>{label}</span> : <span className="text-sm text-gray-600">No farm on the map yet</span>}</td>
                     </tr>
                   );
                 })}
+                {shown.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-gray-600">{q ? `No member matches “${q}”.` : 'No member in this filter.'}</td></tr>}
               </tbody>
             </table>
-            {shown.length === 0 && <p className="px-5 py-8 text-center text-sm text-gray-500">No member matches “{q}”.</p>}
-          </Card>
+          </div>
           {summary?.last_check && (
-            <p className="text-xs text-gray-500">Last check {new Date(summary.last_check.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}, {plural(summary.last_check.parcels, 'parcel')}, {summary.last_check.status === 'done' ? 'finished' : summary.last_check.status}.</p>
+            <p className="text-xs text-gray-600">Last check {new Date(summary.last_check.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}, {plural(summary.last_check.parcels, 'parcel')}, {summary.last_check.status === 'done' ? 'finished' : summary.last_check.status}.</p>
           )}
         </section>
       )}

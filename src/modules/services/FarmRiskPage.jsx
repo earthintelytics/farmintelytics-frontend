@@ -14,15 +14,16 @@ import { useSearchParams } from 'react-router-dom';
 import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowLeft, FileJson, FileText, Plus, Upload, X } from 'lucide-react';
+import { ArrowLeft, Download, FileJson, FileText, Plus, Upload, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ConfirmPay, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { naira } from '../../utils/money';
 import { PdfViewer } from './eudrUploadParts';
+import MenuButton from '../../components/page/MenuButton';
 
 const B = '/farm-risk/checks';
-const LEVEL = { low: ['Low risk', '#3F8432'], medium: ['Some risk', '#B45309'], high: ['High risk', '#B91C1C'] };
+const LEVEL = { low: ['Low risk', '#2D6A2C'], medium: ['Some risk', '#B45309'], high: ['High risk', '#B91C1C'] };
 const IRR = { irrigated: 'Irrigated', likely_irrigated: 'Likely irrigated', rainfed: 'Rain-fed', unclear: 'Unclear' };
 const FIT = { good: 'Good', possible: 'Possible', poor: 'Poor', needs_ground_check: 'Needs a ground check' };
 const HZ = { low: 'Low', medium: 'Some', high: 'High', unknown: 'Not measured', not_checked: 'Not checked' };
@@ -81,7 +82,7 @@ function Trail({ items }) {
         <span key={label} className="inline-flex items-center gap-2">
           {i > 0 && <span className="text-gray-300" aria-hidden="true">/</span>}
           {onClick ? (
-            <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-primary)] hover:underline">
+            <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-primary-dark)] hover:underline">
               {i === 0 && <ArrowLeft size={15} />}{label}
             </button>
           ) : <span className="text-gray-600">{label}</span>}
@@ -93,7 +94,7 @@ function Trail({ items }) {
 
 function Level({ level }) {
   const [label, color] = LEVEL[level] || ['Not rated', '#6B7280'];
-  return <span className="inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap" style={{ color }}><span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} />{label}</span>;
+  return <span className="text-sm font-semibold whitespace-nowrap" style={{ color }}>{label}</span>;
 }
 
 function Fit({ data }) {
@@ -129,17 +130,6 @@ function Rows({ rows, one = false }) {
         <div key={k} className="flex justify-between gap-4 border-b border-gray-100 py-2"><dt className="text-gray-500">{k}</dt><dd className="text-gray-900 text-right">{v}</dd></div>
       ))}
     </dl>
-  );
-}
-
-/** A figure with its label: the number large, the words under it. */
-function Figure({ label, value, note }) {
-  return (
-    <div className="rounded-lg bg-gray-50 px-5 py-4">
-      <p className="font-display text-3xl font-semibold text-gray-900 tabular-nums">{value}</p>
-      <p className="mt-1 text-sm text-gray-600">{label}</p>
-      {note && <p className="mt-0.5 text-xs text-gray-500">{note}</p>}
-    </div>
   );
 }
 
@@ -227,6 +217,7 @@ function CheckView({ id, farmRef, onList, onFarm }) {
   const [chk, setChk] = useState(null);
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // the PDF, read on the page
+  const [show, setShow] = useState('all');         // the filter of the farms' table
   const load = useCallback(() => serviceCall(`${B}/${id}`).then(setChk).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!chk || !live(chk.status)) return undefined; const t = setInterval(load, 10000); return () => clearInterval(t); }, [chk, load]);
@@ -242,49 +233,60 @@ function CheckView({ id, farmRef, onList, onFarm }) {
   };
   const s = chk.summary?.by_risk || {};
   const visit = farms.filter((f) => score(f) >= 20).length;
+  // One row of filters with their counts, in place of four figures (service layout, 24 Dec 2026).
+  const FILTERS = [['all', 'All farms', farms.length], ['high', 'High risk', s.high || 0], ['medium', 'Some risk', s.medium || 0],
+    ['low', 'Low risk', s.low || 0], ['visit', 'To visit', visit]];
+  const shown = [...farms].sort((a, b) => score(b) - score(a))
+    .filter((f) => show === 'all' || (show === 'visit' ? score(f) >= 20 : f.risk?.level === show));
   return (
     <div className="space-y-6">
       <Trail items={[['Farm checks', onList], [chk.reference || 'Farm check']]} />
       <PageHeader title={chk.reference || 'Farm check'}
         text={`Sent on ${when(chk.created_at)} · ${plural(chk.plots?.valid || 0, 'farm')} · ${ha(chk.area_ha?.valid)}${chk.validation?.merged ? ` · ${chk.validation.merged.parcels} parcels joined into ${plural(chk.validation.merged.farms, 'whole farm')}` : ''}`}
         actions={chk.status === 'done' && <>
-          <PrimaryButton onClick={() => setViewing(pdfOf(chk))}><FileText size={16} />Report (PDF)</PrimaryButton>
-          <SecondaryButton onClick={json}><FileJson size={16} />Data (JSON)</SecondaryButton>
+          <MenuButton label="Download" icon={<Download size={15} />} items={[
+            { label: 'Report (PDF)', hint: 'For a credit committee or a funder, with the map', icon: <FileText size={16} />, onClick: () => setViewing(pdfOf(chk)) },
+            { label: 'Data (JSON)', hint: 'Every farm with its figures and reasons', icon: <FileJson size={16} />, onClick: json },
+          ]} />
+          <PrimaryButton onClick={() => setViewing(pdfOf(chk))}><FileText size={16} />Open the report</PrimaryButton>
         </>} />
       {live(chk.status) && (
         <Card className="p-6 flex items-center gap-4">
-          <span aria-hidden="true" className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-gray-200 border-t-green-700" />
+          <span aria-hidden="true" className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-gray-200 border-t-[var(--brand-primary-dark)]" />
           <p className="text-sm text-gray-700">The farms are being read from satellite. This page updates by itself; most checks take a few minutes, and you can leave it and come back.</p>
         </Card>
       )}
       {chk.status === 'failed' && <Card className="p-6"><p className="text-sm text-gray-800">{chk.error?.message || 'The check could not be done.'} Nothing was charged.</p></Card>}
       {chk.status === 'done' && <>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Figure label="High risk" value={(s.high || 0).toLocaleString()} />
-          <Figure label="Some risk" value={(s.medium || 0).toLocaleString()} />
-          <Figure label="Low risk" value={(s.low || 0).toLocaleString()} />
-          <Figure label="To visit" value={visit.toLocaleString()} note="A score of 20 or more" />
-        </div>
         <FarmsMap shapes={chk.shapes} onPick={(ref) => onFarm(String(ref))} />
-        <Card className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-gray-500 border-b border-gray-200">
-              <th className="px-5 py-3 font-medium">Farm</th><th className="px-5 py-3 font-medium text-right">Area</th><th className="px-5 py-3 font-medium">Crop seen</th>
-              <th className="px-5 py-3 font-medium">Irrigation</th><th className="px-5 py-3 font-medium text-right">Score</th><th className="px-5 py-3 font-medium">Risk</th><th className="px-5 py-3 font-medium">Main reason</th><th className="px-5 py-3" />
+        <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+          {FILTERS.map(([id2, label, n]) => (
+            <button key={id2} type="button" onClick={() => setShow(id2)} aria-pressed={show === id2}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${show === id2
+                ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
+              {label}<span className={`font-mono text-xs tabular-nums ${show === id2 ? 'text-white' : 'text-gray-600'}`}>{n.toLocaleString()}</span>
+            </button>
+          ))}
+        </div>
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr>
+              <th>Farm</th><th className="!text-right">Area</th><th>Crop seen</th><th>Irrigation</th><th className="!text-right" title="0 to 100, higher is riskier; a farm scoring 20 or more is visited">Score</th><th>Risk</th><th>Main reason</th>
             </tr></thead>
             <tbody>
-              {[...farms].sort((a, b) => score(b) - score(a)).map((f) => (
-                <tr key={f.ref} className="border-b border-gray-100 last:border-0 align-top">
-                  <td className="px-5 py-3.5 font-medium text-gray-900 whitespace-nowrap">{f.ref}</td><td className="px-5 py-3.5 text-right tabular-nums whitespace-nowrap">{ha(f.area_ha, 2)}</td>
-                  <td className="px-5 py-3.5">{f.crop?.group_name || ''}</td><td className="px-5 py-3.5">{IRR[f.irrigation?.status] || ''}</td>
-                  <td className="px-5 py-3.5 text-right font-display font-semibold tabular-nums">{score(f)}</td><td className="px-5 py-3.5"><Level level={f.risk?.level} /></td>
-                  <td className="px-5 py-3.5 text-gray-600 min-w-[16rem]">{f.risk?.reasons?.[0] || 'None'}</td>
-                  <td className="px-5 py-3.5 text-right"><SecondaryButton className="!py-1.5 !px-3" onClick={() => onFarm(String(f.ref))}>Details</SecondaryButton></td>
+              {shown.map((f) => (
+                <tr key={f.ref}>
+                  <td className="whitespace-nowrap"><button type="button" onClick={() => onFarm(String(f.ref))} className="font-semibold text-gray-900 hover:text-[var(--brand-primary-dark)] hover:underline">{f.ref}</button></td>
+                  <td className="fi-num">{ha(f.area_ha, 2)}</td>
+                  <td>{f.crop?.group_name || ''}</td><td>{IRR[f.irrigation?.status] || ''}</td>
+                  <td className="fi-num font-semibold text-gray-900">{score(f)}</td><td><Level level={f.risk?.level} /></td>
+                  <td className="min-w-[16rem] text-gray-700">{f.risk?.reasons?.[0] || 'None'}</td>
                 </tr>
               ))}
+              {!shown.length && <tr><td colSpan={7} className="py-8 text-center text-gray-600">No farm in this filter.</td></tr>}
             </tbody>
           </table>
-        </Card>
+        </div>
       </>}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
@@ -316,7 +318,7 @@ function FilePick({ file, onFile }) {
     <button type="button" onClick={() => input.current?.click()}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
-      className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg px-6 py-10 text-center transition-colors ${over ? 'bg-green-50' : 'bg-white hover:bg-gray-100'} ring-1 ring-gray-200`}>
+      className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg px-6 py-10 text-center transition-colors ${over ? 'bg-gray-100' : 'bg-white hover:bg-gray-100'} ring-1 ring-gray-200`}>
       <Upload size={22} className="text-[var(--brand-primary)]" aria-hidden="true" />
       <span className="font-semibold text-gray-900">Choose a file, or drop it here</span>
       <span className="text-xs text-gray-500">GeoJSON, KML, zipped shapefile, CSV or Excel, with each farm's boundary or position</span>
@@ -372,7 +374,7 @@ function NewCheck({ onList, onSent }) {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-8 items-start">
         <div className="space-y-6">
           <Card className="p-6 space-y-5">
-            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary)] mr-2 tabular-nums">1</span>Your farms</h3>
+            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">1</span>Your farms</h3>
             <FilePick file={file} onFile={(f) => { setFile(f); setQuote(null); }} />
             <Field label="Column that names the farm (optional)" hint="A farm is checked as a whole: boundaries that share a farm name or ID are joined into one farm. We look for farm, farm_id, farmer and owner; type your own column if it is called something else.">
               <input className={inputCls} value={v.farm_by} onChange={set('farm_by')} placeholder="For example farm_id" />
@@ -398,7 +400,7 @@ function NewCheck({ onList, onSent }) {
           </Card>
 
           <Card className="p-6 space-y-5">
-            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary)] mr-2 tabular-nums">2</span>About the money</h3>
+            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">2</span>About the money</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Field label="Name of this check" hint="For example the loan batch or the scheme."><input className={inputCls} value={v.reference} onChange={set('reference')} /></Field>
               <Field label="Crop the farmers grow" hint="For example tomato, rice or maize. A crop column in the file wins."><input className={inputCls} value={v.crop} onChange={set('crop')} /></Field>
@@ -411,7 +413,7 @@ function NewCheck({ onList, onSent }) {
           <Card className="p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary)] mr-2 tabular-nums">3</span>Harvest follow-up</h3>
+                <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">3</span>Harvest follow-up</h3>
                 <p className="mt-1 text-sm text-gray-500">Optional. When inputs are repaid in produce, we compare what each farm could have grown with what came back.</p>
               </div>
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-800">
@@ -503,7 +505,9 @@ export default function FarmRiskPage() {
   const high = done.reduce((a, c) => a + (c.summary?.by_risk?.high || 0), 0);
   return wrap(
     <div className="space-y-6">
-      <PageHeader title="Farm checks" text="Each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security, the harvest follow-up, and what a visit must confirm."
+      <PageHeader title="Farm checks"
+        text={items?.length ? `${plural(items.length, 'check')} · ${plural(farms, 'farm')} checked · ${plural(high, 'farm')} at high risk`
+          : 'Each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security, the harvest follow-up, and what a visit must confirm.'}
         actions={<PrimaryButton onClick={() => go({ isNew: true })}><Plus size={16} />New check</PrimaryButton>} />
       {err && <ErrorNote message={err} onRetry={load} />}
       {!err && items === null && <PageLoader />}
@@ -511,36 +515,27 @@ export default function FarmRiskPage() {
         <EmptyState title="No farm checks yet" text="Send a file of farms to see each one's risk, with a PDF report and the data." action={<PrimaryButton onClick={() => go({ isNew: true })}><Plus size={16} />New check</PrimaryButton>} />
       )}
       {items && items.length > 0 && <>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Figure label="Checks" value={items.length.toLocaleString()} />
-          <Figure label="Farms checked" value={farms.toLocaleString()} />
-          <Figure label="Farms at high risk" value={high.toLocaleString()} />
-        </div>
-        <Card className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-gray-500 border-b border-gray-200">
-              <th className="px-5 py-3 font-medium">Check</th><th className="px-5 py-3 font-medium">Sent</th><th className="px-5 py-3 font-medium text-right">Farms</th>
-              <th className="px-5 py-3 font-medium text-right">Area</th><th className="px-5 py-3 font-medium">Result</th><th className="px-5 py-3" />
+        <div className="fi-table-wrap">
+          <table className="fi-table">
+            <thead><tr>
+              <th>Check</th><th>Sent</th><th className="!text-right">Farms</th><th className="!text-right">Area</th><th>Result</th><th className="!text-right">Report</th>
             </tr></thead>
             <tbody>
               {items.map((c) => (
-                <tr key={c.id} className="border-b border-gray-100 last:border-0">
-                  <td className="px-5 py-3.5"><button type="button" onClick={() => go({ check: c.id })} className="font-semibold text-gray-900 hover:text-[var(--brand-primary)] text-left">{c.reference || 'Farm check'}</button></td>
-                  <td className="px-5 py-3.5 text-gray-600 whitespace-nowrap">{when(c.created_at)}</td>
-                  <td className="px-5 py-3.5 text-right tabular-nums">{(c.plots?.valid || 0).toLocaleString()}</td>
-                  <td className="px-5 py-3.5 text-right tabular-nums whitespace-nowrap">{ha(c.area_ha?.valid)}</td>
-                  <td className="px-5 py-3.5">{result(c)}</td>
-                  <td className="px-5 py-3.5">
-                    <div className="flex justify-end gap-2">
-                      {c.status === 'done' && <SecondaryButton className="!py-1.5 !px-3" onClick={() => setViewing(pdfOf(c))}><FileText size={15} />PDF</SecondaryButton>}
-                      <SecondaryButton className="!py-1.5 !px-3" onClick={() => go({ check: c.id })}>Open</SecondaryButton>
-                    </div>
+                <tr key={c.id}>
+                  <td><button type="button" onClick={() => go({ check: c.id })} className="text-left font-semibold text-gray-900 hover:text-[var(--brand-primary-dark)] hover:underline">{c.reference || 'Farm check'}</button></td>
+                  <td className="whitespace-nowrap text-gray-700">{when(c.created_at)}</td>
+                  <td className="fi-num">{(c.plots?.valid || 0).toLocaleString()}</td>
+                  <td className="fi-num">{ha(c.area_ha?.valid)}</td>
+                  <td>{result(c)}</td>
+                  <td className="text-right">
+                    {c.status === 'done' && <button type="button" onClick={() => setViewing(pdfOf(c))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary-dark)] hover:underline"><FileText size={15} />PDF</button>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
       </>}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>,
