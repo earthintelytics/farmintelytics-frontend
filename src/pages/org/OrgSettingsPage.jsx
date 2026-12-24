@@ -16,7 +16,8 @@ import OrgDeveloperPage, { ACCOUNT_SUBPAGES } from './OrgDeveloperPage';
  * server refuses them too (/team). The old /settings and /developer addresses open here.
  */
 const WALLET = ['overview', 'transactions'];
-const API = ['keys', 'callback', 'traces', 'start'];
+// The callback is on the API keys page; the first request is on the API side (/developers), not here (owner, 24 Dec 2026).
+const API = ['keys', 'traces'];
 const sub = (id, label) => ({ ...ACCOUNT_SUBPAGES.find((s) => s.id === id), ...(label ? { label } : {}) });
 
 const OrgAccountPage = ({ profile, onProfile }) => {
@@ -40,7 +41,8 @@ const OrgAccountPage = ({ profile, onProfile }) => {
   ].filter(Boolean);
   const all = groups.flatMap((g) => g.items);
   // Old links: ?section=account was the profile.
-  const asked = params.get('section') === 'account' ? 'profile' : params.get('section');
+  const OLD = { account: 'profile', callback: 'keys', start: 'keys' };
+  const asked = OLD[params.get('section')] || params.get('section');
   const current = all.find((s) => s.id === asked) || all[0];
   const open = (id) => setParams(id === all[0].id ? {} : { section: id }, { replace: true });
   const money = WALLET.includes(current.id) || API.includes(current.id);

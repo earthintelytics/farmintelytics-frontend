@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowUpRight, BookOpen, Check, Coins, Copy, FileCheck2, KeyRound, LayoutDashboard, ReceiptText, RefreshCw, Rocket, Terminal, Trash2, Webhook,
+  ArrowUpRight, BookOpen, Check, Copy, FileCheck2, KeyRound, LayoutDashboard, ReceiptText, RefreshCw, Terminal, Trash2,
 } from 'lucide-react';
 import { useLoader } from '../../components/page/useLoader';
 import InfoTip from '../../components/page/InfoTip';
@@ -17,7 +17,7 @@ import { Card, CardHeader, Figure } from './settings/AccountKit';
  * The wallet and API part of the Account page (/org/<tenant>/account, OrgSettingsPage), which picks the sub-page;
  * it can still stand on its own with its own menu. The money is always at the top: balance, spent this month, hectares checked and free tests used. Sub-pages
  * on the side: Overview (prices, how to pay, the latest transactions), Transactions (the statement month by month),
- * Keys, Callback and Get started. Every figure has an (i) that says what it means. Admins of the organisation make
+ * API keys (with the callback) and EU TRACES; the first request is on the API side (/developers). Every figure has an (i) that says what it means. Admins of the organisation make
  * and revoke keys and set the callback; everyone else can see.
  */
 const inputCls = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-green-700 outline-none';
@@ -25,9 +25,7 @@ const SUBPAGES = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'transactions', label: 'Transactions', icon: ReceiptText },
   { id: 'keys', label: 'API keys', icon: KeyRound },
-  { id: 'callback', label: 'Callback', icon: Webhook },
   { id: 'traces', label: 'EU TRACES', icon: FileCheck2 },
-  { id: 'start', label: 'Get started', icon: Rocket },
 ];
 const KIND = { topup: 'Top-up', hold: 'Held for a check', release: 'Released', charge: 'Charged', refund: 'Refund', adjustment: 'Adjustment' };
 const thisMonth = () => new Date().toISOString().slice(0, 7);
@@ -239,14 +237,6 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
   const product = data.products?.[0];
   const used = product?.test_used || { requests: 0, hectares: 0 };
   const testPct = product?.test_max_requests ? Math.min(100, (used.requests / product.test_max_requests) * 100) : 0;
-  const base = `${window.location.origin}${data.base_url}`;
-  const curl = `curl -X POST ${base}/eudr/checks \\
-  -H "Authorization: Bearer <your test key>" \\
-  -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: order-1001" \\
-  -d '{"commodity":"cocoa","reference":"PO-1001","geojson":{"type":"FeatureCollection","features":[
-       {"type":"Feature","properties":{"ref":"farm-1","ProducerName":"Ada Obi","ProducerCountry":"NG"},
-        "geometry":{"type":"Polygon","coordinates":[[[8.330000,7.880000],[8.330800,7.880000],[8.330800,7.880800],[8.330000,7.880800],[8.330000,7.880000]]]}}]}}'`;
 
   // The reference is closed to everyone who is not a customer: a signed link opens it in a new tab.
   const openReference = (which) => {
@@ -343,6 +333,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
           {page === 'keys' && (
             <Card className="space-y-5">
               <CardHeader title="API keys" text="Test keys (fi_test_…) run the real checks free, within your test allowance. Live keys (fi_live_…) are charged from your wallet. A key is shown in full only once, when it is made." actions={reference} />
+              <p className="text-sm text-gray-700">Your first request, step by step, is in the <a href="/developers" target="_blank" rel="noreferrer" className="font-semibold text-[var(--brand-primary-dark)] hover:underline">developer guide</a> and at the top of the API reference.</p>
               {shown && <Secret label={shown.label} value={shown.value} />}
               <div className="divide-y divide-gray-200 border-y border-gray-200">
                 {data.keys.length === 0 && <p className="py-4 text-sm text-gray-600">No keys yet.</p>}
@@ -373,10 +364,9 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
             </Card>
           )}
 
-          {page === 'callback' && (
+          {page === 'keys' && (
             <Card className="space-y-5">
-              <CardHeader title="Callback" text="When a check ends, we send its result to this https address, signed with your secret in the FI-Signature header. If your server does not answer with a 2xx, we try 5 more times over about 7 hours." actions={reference} />
-              {shown && <Secret label={shown.label} value={shown.value} />}
+              <CardHeader title="Callback" text="When a check ends, we send its result to this https address, signed with your secret in the FI-Signature header. If your server does not answer with a 2xx, we try 5 more times over about 7 hours." />
               <div className="flex flex-wrap items-end gap-3">
                 <Field label="Callback URL" help={H.callback} className="flex-1 min-w-[240px]"><input className={inputCls} value={hook} disabled={!isAdmin} onChange={(e) => setHook(e.target.value)} placeholder="https://your-system.example/eudr-webhook" /></Field>
                 {isAdmin && <Button disabled={!!busy} onClick={() => act('hook', async () => { const r = await saveWebhook(hook); if (r.webhook_secret) setShown({ label: 'Your webhook signing secret', value: r.webhook_secret }); })}>Save</Button>}
@@ -387,23 +377,6 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
 
           {page === 'traces' && <TracesSection isAdmin={isAdmin} />}
 
-          {page === 'start' && (
-            <Card className="space-y-5 text-sm text-gray-700">
-              <CardHeader title="Get started" text={`Four calls from a test key to a result. Every path starts with ${base}.`} actions={reference} />
-              <ol className="grid gap-3 sm:grid-cols-2">
-                {[['Make a test key', 'Under API keys. Free, within your plan’s test allowance.'],
-                  ['Check your plots, free', 'POST /eudr/validate answers at once, plot by plot, with the EU information system’s rules.'],
-                  ['Send them for the check', 'POST /eudr/checks answers 202 with a check id. Send an Idempotency-Key so a retry is never charged twice.'],
-                  ['Read the result', 'GET /eudr/checks/{id}, or wait for your callback; then download the EU file with /geojson.']].map(([t, d], i) => (
-                  <li key={t} className="rounded-lg bg-gray-50 p-4"><p className="text-xs font-semibold text-gray-600">Step {i + 1}</p><p className="font-semibold text-gray-900 mt-1">{t}</p><p className="mt-1">{d}</p></li>
-                ))}
-              </ol>
-              <div>
-                <p className="font-semibold text-gray-900 mb-2 flex items-center gap-2"><Coins size={15} /> A first request (a plot of about 0.8 ha, within a test key's limit)</p>
-                <pre className="overflow-x-auto rounded-lg bg-gray-50 p-4 text-xs leading-relaxed">{curl}</pre>
-              </div>
-            </Card>
-          )}
         </div>
       </div>
     </div>
