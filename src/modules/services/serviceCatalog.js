@@ -232,8 +232,10 @@ export const SERVICE_CATALOG = {
     // The passport first (23 Dec 2026): this service is about members, and opening on file uploads made it look like
     // the EUDR check (it opened on EUDR checks from 8 Dec). Uploads stay one click away and can be brought into the
     // register from the passport or from the upload itself.
+    // The passport stays first (23 Dec 2026); its overview of members and parcels follows (owner, 24 Dec 2026).
     sidebar: [
       { id: 'eudr-passport', label: 'EUDR passport' },
+      { id: 'analytics', label: 'Overview' },
       { id: 'members', label: 'Members and parcels' },
       { id: 'screen', label: 'EUDR checks (files)' },
       { id: 'eudr-help', label: 'Help and FAQ' },

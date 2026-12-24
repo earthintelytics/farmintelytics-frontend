@@ -7,9 +7,10 @@
  * Backend: GET /eudr/overview (monitoring/router/eudr_batches.py), read from the saved results.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ErrorNote, PrimaryButton, SecondaryButton, PageLoader } from '../../components/page/PageKit';
+import { UploadsMore } from './EudrOverviewMore';
 
 const STEPS = [
   ['Upload your plots', 'A CSV of points or a GeoJSON of boundaries, one file or many. Each plot keeps the ID from your file.'],
@@ -19,7 +20,6 @@ const STEPS = [
   ['File to EU TRACES', 'Only the ready plots, with your own EU credentials. Excel, JSON and PDF for the rest.'],
 ];
 const num = (v) => Number(v || 0).toLocaleString();
-const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 function Figure({ value, label, note }) {
   return (
@@ -83,7 +83,8 @@ export default function EudrOverview({ onOpen }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!d?.running) return undefined; const t = setInterval(load, 15000); return () => clearInterval(t); }, [d, load]);
 
-  const openUpload = (id) => { sessionStorage.setItem('fi_eudr_open', id); onOpen?.('screen'); };
+  // tab: the upload's tab to open on (plots, ground, legality, or file for the File to EU TRACES window).
+  const openUpload = (id, tab = 'plots') => { sessionStorage.setItem('fi_eudr_open', id); sessionStorage.setItem('fi_eudr_open_tab', tab); onOpen?.('screen'); };
   const startNew = async () => {
     setBusy(true);
     try { const b = await serviceCall('/eudr/batches', { method: 'POST', body: { name: '' }, quiet: true }); openUpload(b.id); } catch (e) { setErr(e.message); }
@@ -120,33 +121,9 @@ export default function EudrOverview({ onOpen }) {
           <Figure value={num(t.checked)} label="Checked by satellite" />
         </div>
         <StandBar t={t} />
-        <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-6 items-start">
-          <Card className="overflow-x-auto">
-            <div className="flex items-center justify-between px-6 pt-5 pb-3">
-              <h3 className="font-display text-lg font-semibold text-gray-900">Latest uploads</h3>
-              <button type="button" onClick={() => onOpen?.('screen')} className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] hover:underline">All uploads<ArrowRight size={15} /></button>
-            </div>
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-gray-500 border-y border-gray-200">
-                <th className="px-6 py-2.5 font-medium">Upload</th><th className="px-3 py-2.5 font-medium text-right">Plots</th>
-                <th className="px-3 py-2.5 font-medium text-right">Ready</th><th className="px-3 py-2.5 font-medium text-right">Flagged</th><th className="px-6 py-2.5 font-medium">Stands</th>
-              </tr></thead>
-              <tbody>
-                {d.latest.map((u) => (
-                  <tr key={u.id} className="border-b border-gray-100 last:border-0">
-                    <td className="px-6 py-3"><button type="button" onClick={() => openUpload(u.id)} className="text-left font-semibold text-gray-900 hover:text-[var(--brand-primary)]">{u.name}</button>
-                      <span className="block text-xs text-gray-500">{when(u.created_at)}</span></td>
-                    <td className="px-3 py-3 text-right tabular-nums">{num(u.plots)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{num(u.ready)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{num(u.flagged)}</td>
-                    <td className="px-6 py-3 text-gray-600 whitespace-nowrap">{u.status_word}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-          <Steps />
-        </div>
+        {/* What was run, added up (owner, 24 Dec 2026): next steps, each step's count, months, groupings, every upload. */}
+        <UploadsMore data={d} onOpen={onOpen} openUpload={openUpload} />
+        <Steps />
       </>}
     </div>
   );

@@ -1506,13 +1506,15 @@ function UploadRail({ b, onStep }) {
   return <JourneyRail steps={steps} label="Where the upload stands" />;
 }
 
-function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage }) {
+// startTab: the tab the EUDR overview sent the person to: plots, ground, legality, or file (the filing window).
+const START_TAB = { plots: 'farmers', ground: 'ground', legality: 'farms', file: 'farmers' };
+function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, startTab = '' }) {
   const [bringing, setBringing] = useState(false);          // Add this upload's farmers to the member register
   const [brought, setBrought] = useState(null);
   const [fileTarget, setFileTarget] = useState(null);       // one farm or estate to file on its own
   const [summary, setSummary] = useState(false);            // the Summary window: where the upload stands
-  const [filing, setFiling] = useState(false);              // the File to EU TRACES window
-  const [tab, setTab] = useState('farmers');
+  const [filing, setFiling] = useState(startTab === 'file');  // the File to EU TRACES window
+  const [tab, setTab] = useState(START_TAB[startTab] || 'farmers');
   const [legalTarget, setLegalTarget] = useState(null);   // the group whose plots the Legality tab shows ("Fill legality")
   const [err, setErr] = useState('');
   const [viewing, setViewing] = useState(null);   // a PDF read on the page
@@ -1616,7 +1618,7 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage }) 
   );
 }
 
-function Batch({ id, onBack, forMembers, onOpenPage }) {
+function Batch({ id, onBack, forMembers, onOpenPage, startTab = '' }) {
   const [b, setB] = useState(null);
   const [err, setErr] = useState('');
   const [receipt, setReceipt] = useState(null);   // what a paid action did and cost, in a window
@@ -1634,7 +1636,7 @@ function Batch({ id, onBack, forMembers, onOpenPage }) {
           <PageHeader title={b.name || 'New upload'} text="Add your files, check the locations, choose the checks, and fill the legality form once if many farms share it." />
           <Setup b={b} setB={setB} onRan={(n, rc) => { setNote(n); setReceipt(rc || null); load(); }} />
         </>
-      ) : <Workspace b={b} reload={load} note={note} onBack={onBack} forMembers={forMembers} onOpenPage={onOpenPage} />}
+      ) : <Workspace b={b} reload={load} note={note} onBack={onBack} forMembers={forMembers} onOpenPage={onOpenPage} startTab={startTab} />}
       {receipt && <DoneNote {...receipt} onClose={() => setReceipt(null)} />}
     </div>
   );
@@ -1646,12 +1648,14 @@ export default function EudrBatchesPage({ service, onOpen: onOpenPage }) {
   // An upload chosen or started on the EUDR overview opens here directly (EudrOverview hands its id over).
   const [open, setOpen] = useState(() => {
     const id = sessionStorage.getItem('fi_eudr_open');
+    const tab = sessionStorage.getItem('fi_eudr_open_tab') || '';
+    sessionStorage.removeItem('fi_eudr_open_tab');
     if (!id) return null;
     sessionStorage.removeItem('fi_eudr_open');
-    return { kind: 'batch', id };
+    return { kind: 'batch', id, tab };
   });
   const forMembers = service === 'smallholder-eudr';
   if (open?.kind === 'upload') return <ScreeningReport id={open.id} onBack={() => setOpen(null)} />;
-  if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} forMembers={forMembers} onOpenPage={onOpenPage} />;
+  if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} forMembers={forMembers} onOpenPage={onOpenPage} startTab={open.tab || ''} />;
   return <Home onOpen={setOpen} forMembers={forMembers} />;
 }

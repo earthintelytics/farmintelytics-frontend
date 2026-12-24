@@ -28,6 +28,7 @@ import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrBatchesPage from '../../../../services/EudrBatchesPage';
 import EudrOverview from '../../../../services/EudrOverview';
+import PassportOverview from '../../../../services/EudrOverviewMore';
 import FarmRiskPage from '../../../../services/FarmRiskPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
@@ -57,7 +58,9 @@ export function renderDashboardPages(ctx) {
           ══════════════════════════════════════════════════════════════ */}
           {/* The EUDR check's overview comes from its uploads alone, never from registered plots (owner, 24 Dec 2026). */}
           {activeSidebarItem === 'analytics' && activeTab === 'monitor' && service?.id === 'eudr-check' && <EudrOverview onOpen={(page) => handleSidebarClick(page)} />}
-          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && service?.id !== 'eudr-check' && (() => {
+          {/* The passport's overview: its members and parcels added up (owner, 24 Dec 2026). */}
+          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && service?.id === 'smallholder-eudr' && <PassportOverview onOpen={(page) => handleSidebarClick(page)} />}
+          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && !['eudr-check', 'smallholder-eudr'].includes(service?.id) && (() => {
             const ANALYTICS_SUBPAGES = pick([
               { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={15} /> },
               { id: 'vigor-health', label: 'Vigor & phenology', icon: <TrendingUp size={15} /> },
