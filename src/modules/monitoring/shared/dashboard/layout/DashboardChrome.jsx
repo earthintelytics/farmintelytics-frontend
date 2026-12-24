@@ -93,6 +93,8 @@ export function dashboardNav(ctx) {
                     { id: 'group-carbon', label: 'Group carbon', icon: <CarbonIcon size={17} /> }, { id: 'eudr-passport', label: 'EUDR passport', icon: <PassportIcon size={17} /> }, { id: 'screen', label: 'EUDR checks', icon: <PassportIcon size={17} /> },
                     // EUDR pages: they were missing here, so pick() dropped them from the menu although the service lists them.
                     { id: 'review', label: 'Plots to review', icon: <ReviewIcon size={17} /> }, { id: 'legality', label: 'Legality', icon: <LegalityIcon size={17} /> },
+                    // Farm credit & risk's own page: missing here, so its menu showed an empty "Main" (24 Dec 2026).
+                    { id: 'farm-risk', label: 'Farm checks', icon: <CheckIcon size={17} /> },
                     { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
@@ -165,7 +167,7 @@ export function renderDashboardPageBar(ctx) {
   return (
     <nav aria-label="Pages" className="hidden md:flex shrink-0 items-center gap-1 overflow-x-auto border-b border-gray-200 bg-white px-4 py-2 sm:px-6 lg:px-8 2xl:px-10">
       {nav.main.map((item) => btn(item, () => handleSidebarClick(item.id)))}
-      {nav.work.length > 0 && <span className="mx-2 h-6 w-px shrink-0 bg-gray-200" aria-hidden="true" />}
+      {nav.main.length > 0 && nav.work.length > 0 && <span className="mx-2 h-6 w-px shrink-0 bg-gray-200" aria-hidden="true" />}
       {nav.work.map((item) => btn(item, item.onClick))}
       <span className="ml-auto" />
       {nav.settings.map((item) => btn(item, () => handleSidebarClick(item.id)))}

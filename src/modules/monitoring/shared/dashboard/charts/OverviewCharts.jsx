@@ -395,13 +395,20 @@ const OverviewCharts = ({ charts: all, trends, plots, classify, valueOf, primary
     if (!row) { row = { title: g, items: [] }; groups.push(row); }
     row.items.push(c);
   });
-  if (groups.length < 2) return <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{charts.map(render)}</div>;
+  // A wide card spans both columns; so does the last card of a group with an odd number, so no half row stays empty.
+  const WIDE = ['greenness', 'history', 'landcover', 'carbon', 'eudr'];
+  const place = (items) => {
+    const narrow = items.filter((c) => !WIDE.includes(c.id));
+    const lastNarrow = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null;
+    return items.map((c) => <div key={c.id} className={`min-w-0 ${WIDE.includes(c.id) || c === lastNarrow ? 'xl:col-span-2' : ''} [&>*]:h-full`}>{render(c)}</div>);
+  };
+  if (groups.length < 2) return <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{place(charts)}</div>;
   return (
     <div className="space-y-8">
       {groups.map((g) => (
         <section key={g.title} className="space-y-3">
           <h3 className="font-display text-lg font-semibold text-gray-900">{g.title}</h3>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{g.items.map(render)}</div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{place(g.items)}</div>
         </section>
       ))}
     </div>

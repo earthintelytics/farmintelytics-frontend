@@ -102,8 +102,8 @@ export default function EudrOverview({ onOpen }) {
             </ChartCard>
             <ChartCard title="Plots by month" legend={[['Plots', months.reduce((a, m) => a + (m.plots || 0), 0), C.blue], ['Ready', months.reduce((a, m) => a + (m.ready || 0), 0), C.ready]]}>
               <Bar data={{ labels: months.map((m) => mLabel(m.month)), datasets: [
-                { label: 'Plots', data: months.map((m) => m.plots), backgroundColor: C.blue, borderRadius: 8, maxBarThickness: 44 },
-                { label: 'Ready', data: months.map((m) => m.ready), backgroundColor: C.ready, borderRadius: 8, maxBarThickness: 44 }] }}
+                { label: 'Plots', data: months.map((m) => m.plots), backgroundColor: C.blue, borderRadius: 8, maxBarThickness: 44, categoryPercentage: 0.5, barPercentage: 0.9 },
+                { label: 'Ready', data: months.map((m) => m.ready), backgroundColor: C.ready, borderRadius: 8, maxBarThickness: 44, categoryPercentage: 0.5, barPercentage: 0.9 }] }}
                 options={{ ...bare, scales: { x: { ...axis, grid: { display: false } }, y: axis } }} />
             </ChartCard>
           </div>
