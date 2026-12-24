@@ -46,7 +46,7 @@ const PRODUCTS = [
     code: 'farm-risk', icon: Landmark, name: 'Farm credit & risk', path: '/farm-risk', more: '/credit-risk', data: 'farm-credit-risk',
     short: 'Before a loan or grant: is the farm real and farmed, its crop, irrigation, hazards and security, and what to confirm on the ground.',
     text: 'For banks, guarantee schemes such as NIRSAL, grant givers and insurers. Send farm polygons with the declared crop and what the money is for. Each farm gets its risk level with every reason: farmed or not, crop group against the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, reported violence nearby, and the list of what a field visit must confirm.',
-    facts: ['Three years of satellite history per farm (Sentinel-2, Sentinel-1 radar)', 'Rice, vegetables, field crops and tree crops; okra and tomato confirmed on the ground', 'Irrigation from dry-season greenness; water, slope, flooding and soil for irrigation loans', 'Flood, fire, drought and reported violence (ACLED) near each farm', 'Farms the satellite could not see are not charged'],
+    facts: ['Three years of satellite history per farm (Sentinel-2, Sentinel-1 radar)', 'Rice, vegetables, field crops and tree crops; okra and tomato confirmed on the ground', 'Irrigation from dry-season greenness; water, slope, flooding and soil for irrigation loans', 'Flood, fire, drought and recorded violence with deaths (UCDP) near each farm', 'Farms the satellite could not see are not charged'],
   },
 ];
 

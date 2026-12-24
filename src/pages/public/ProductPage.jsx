@@ -152,7 +152,7 @@ const PAGES = {
     steps: [
       ['Send the farms', 'Boundaries walked with the FarmIntelytics app or uploaded from your own list, with what the farmer says they grow and what the money is for: inputs, a pump, a borehole, drip lines.'],
       ['The farm’s past, from satellite', 'Several past seasons are read for each farm: was it farmed, what kind of crop, how many crop cycles a year, and was it green in the dry season, which means it is irrigated.'],
-      ['Water, land and safety', 'Water sources and dry-season water, soil, slope and flooding, then the safety of the area: reported attacks, farmer and herder clashes, theft and vandalism nearby, fires and floods.'],
+      ['Water, land and safety', 'Water sources and dry-season water, soil, slope and flooding, then the safety of the area: recorded attacks and clashes with deaths, fires and floods.'],
       ['Ground check and report', 'Where something is uncertain or risky, a field agent visits or the farmer sends geotagged photos. Each farm gets a report with its risk, the reasons and the evidence. You make the decision.'],
     ],
     covers: [
@@ -171,12 +171,13 @@ const PAGES = {
       ['JRC Global Surface Water', 'Nearest river or lake, seasonal water and flooding history'],
       ['Copernicus DEM GLO-30, iSDAsoil Africa', 'Slope and soil pH'],
       ['NASA FIRMS, MODIS burnt area', 'Fires and burnt land near the farm'],
-      ['ACLED incident records and field teams', 'Reported violence, clashes and unrest within 25 km in the last 12 months, confirmed locally'],
+      ['UCDP (Uppsala University), CC BY 4.0', 'Organised violence with deaths within 25 km: the last 12 months, and the 10 years before'],
+      ['Local field teams', 'Theft, vandalism and the situation today, which no data set records'],
     ],
     faqs: [
       ['Can the satellite tell okra from tomato?', 'Not reliably on a small plot. Rice is easy to see, and vegetables can be told apart from cereals, but small mixed plots need the farmer’s own word and a photo or a visit.'],
       ['How do you know a farm is irrigated?', 'A field that is green between November and March, when there is little or no rain, is being watered. Several crop cycles a year and a water source nearby point the same way.'],
-      ['How do you check the farm is safe?', 'We look at reported attacks, clashes, theft and vandalism around the farm, and at fire and flood risk. Where the area is risky, a local field team confirms the situation before the report is final.'],
+      ['How do you check the farm is safe?', 'We look at recorded violence with deaths near the farm (UCDP), and at fire and flood risk. Theft and vandalism are not in those records, so a local field team confirms them where the area is risky.'],
       ['Does this decide who gets the loan?', 'No. We give the evidence and the risk for each farm, and the lender or grant giver decides.'],
       ['Farmers repay our inputs in produce. Can you see if they sell it elsewhere?', 'In part. Send what each farmer owes and has delivered, and we compare it with when the farm was harvested and what it could have grown. A farm that does not fit is flagged for a visit, because where the produce went is confirmed on the ground.'],
       ['Does it keep checking the farm by itself?', 'No. You run the check again when you want to follow up, for example after planting, and compare the results.'],

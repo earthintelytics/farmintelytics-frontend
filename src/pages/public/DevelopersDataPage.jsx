@@ -145,7 +145,7 @@ const PRODUCTS = [
       ['Copernicus DEM GLO-30', 'Slope', '30 m'],
       ['iSDAsoil Africa', 'Soil pH, 0 to 20 cm', '30 m'],
       ['NASA FIRMS and MODIS burnt area', 'Fires and burnt land near the farm', 'Daily and monthly'],
-      ['UCDP (Uppsala University)', 'Organised violence with deaths near the farm in past years', 'Refreshed monthly'],
+      ['UCDP (Uppsala University)', 'Organised violence with deaths within 25 km of the farm: the last 12 months, and the 10 years before', 'Refreshed monthly'],
     ],
     method: [
       'The crop group comes from the pattern of greenness over three years: how many growing seasons a year, how long each lasts, and whether the field floods. It is compared with the crop the farmer declared. Irrigation is read from a crop that stays green through the dry season.',
