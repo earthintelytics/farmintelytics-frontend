@@ -85,7 +85,7 @@ export function FromUpload({ batchId = '', onClose, onDone }) {
       )}
       {picked && !p && !err && <p className="text-sm text-gray-500">Reading the upload…</p>}
       {p && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-gray-50 p-4 text-sm sm:grid-cols-4">
           {[['New members', p.members_new], ['Members found', p.members_found], ['New parcels', p.parcels_new], ['With a result', p.checked], ...(p.legality ? [['With legality', p.legality]] : [])].map(([k, v]) => (
             <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-xl font-semibold text-gray-900">{num(v)}</dd></div>
           ))}
@@ -178,11 +178,11 @@ const EudrPassportPage = ({ onOpen }) => {
   const checked = (parcels.pass || 0) + (parcels.review || 0) + (parcels.fail || 0);
   const ld = legal.data;
   const steps = [
-    { label: 'Members', value: num(rows.length), text: rows.length ? 'In your register' : 'Add or bring in your farmers', state: rows.length ? 'done' : 'now', onClick: onOpen ? () => onOpen('members') : undefined },
-    { label: 'Farm locations', value: num(parcels.total || 0), text: rows.length ? `${num(withLocation)} of ${num(rows.length)} members have a farm on the map` : 'Parcels with a boundary or a point', state: !rows.length ? 'todo' : withLocation === rows.length && rows.length ? 'done' : 'now' },
-    { label: 'Forest check', value: `${num(checked)} of ${num(parcels.total || 0)}`, text: checking ? 'Checking now…' : checked ? `${num(parcels.pass || 0)} clear, ${num(parcels.review || 0)} to review, ${num(parcels.fail || 0)} with forest loss` : 'Not checked yet', state: !parcels.total ? 'todo' : checked >= parcels.total ? 'done' : 'now' },
-    { label: 'Legality', value: ld ? `${num(ld.signed)} of ${num(ld.total)}` : '—', text: ld?.started ? `${num(ld.started)} started, ${num(ld.signed)} signed by your auditor` : 'Land, labour, consent and tax', state: !ld?.total || !checked ? 'todo' : ld.signed >= ld.total ? 'done' : 'now' },
-    { label: 'EU file', value: null, text: (parcels.pass || 0) > 0 ? 'Ready to download for the EU system' : 'Available once parcels are clear', state: (parcels.pass || 0) > 0 ? 'done' : 'todo', onClick: (parcels.pass || 0) > 0 ? downloadForEu : undefined },
+    { label: 'Members', text: rows.length ? `${num(rows.length)} in your register` : 'Add or bring in your farmers', state: rows.length ? 'done' : 'now', onClick: onOpen ? () => onOpen('members') : undefined },
+    { label: 'Farm locations', done: withLocation, total: rows.length, text: rows.length ? `${num(withLocation)} members on the map, ${num(rows.length - withLocation)} without a farm yet` : 'Parcels with a boundary or a point', state: !rows.length ? 'todo' : withLocation === rows.length && rows.length ? 'done' : 'now' },
+    { label: 'Forest check', done: checked, total: parcels.total || 0, text: checking ? 'Checking now…' : checked ? `${num(parcels.pass || 0)} clear, ${num(parcels.review || 0)} to review, ${num(parcels.fail || 0)} with forest loss` : 'Not checked yet', state: !parcels.total ? 'todo' : checked >= parcels.total ? 'done' : 'now' },
+    { label: 'Legality', done: ld?.signed || 0, total: ld?.total || 0, text: ld?.started ? `${num(ld.started)} started, ${num(ld.signed)} signed by your auditor` : 'Land, labour, consent and tax', state: !ld?.total || !checked ? 'todo' : ld.signed >= ld.total ? 'done' : 'now' },
+    { label: 'EU file', text: (parcels.pass || 0) > 0 ? 'Ready to download for the EU system' : 'Available once parcels are clear', state: (parcels.pass || 0) > 0 ? 'done' : 'todo', onClick: (parcels.pass || 0) > 0 ? downloadForEu : undefined },
   ];
 
   const short = quote && quote.balance_minor < quote.cost_minor;

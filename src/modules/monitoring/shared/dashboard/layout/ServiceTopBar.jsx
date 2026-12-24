@@ -8,6 +8,7 @@ import { ArrowLeft, Bell, Check, ChevronDown, LogOut, Moon, Settings2, Sun } fro
 import useFiTheme from '../../../../../hooks/useFiTheme';
 import { canonicalModuleId, resolveModule } from '../../../../registry';
 import { paths } from '../../../../../routes/paths';
+import { ORG_SERVICES, SERVICE_TABS } from '../../../../../pages/org/orgProfile';
 
 /** The organisation's services (licensed at onboarding, stored at sign-in), by name: the service switcher's list. A
  *  Smallholder licence lists its licensed services directly, so a switch never passes through the hub's cards. */
@@ -37,17 +38,23 @@ export function ServiceSwitcher({ tenant, current, title }) {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const services = orgServices(current);
+  // Only the services of the same group as on the home page (owner, 24 Dec 2026: the whole list made no sense);
+  // a group of one shows the name alone, and the back arrow goes home for anything else.
+  const groupOf = (id) => ORG_SERVICES.find((s) => s.id === id)?.group || (/^(smallholder|group-|carbon-groups)/.test(id || '') ? 'advisory' : '');
+  const group = groupOf(current);
+  const services = orgServices(current).filter((s) => !group || groupOf(s.id) === group);
+  const groupName = SERVICE_TABS.find((t) => t.id === group)?.label || 'Your services';
+  if (services.length <= 1) return <p className="min-w-0 max-w-[18rem] truncate text-sm font-semibold text-gray-900">{title}</p>;
   return (
     <div className="relative min-w-0" ref={ref}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
-        className="flex min-h-[40px] max-w-[16rem] items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50">
+        className="flex min-h-[40px] max-w-[16rem] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50">
         <span className="truncate">{title}</span>
         <ChevronDown size={16} className="shrink-0 text-gray-500" />
       </button>
       {open && (
         <div role="menu" className="absolute left-0 top-full z-[500] mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
-          <p className="px-3 pb-1 pt-2 text-xs font-semibold text-gray-600">Your services</p>
+          <p className="px-3 pb-1 pt-2 text-xs font-semibold text-gray-600">{groupName}</p>
           {services.map((s) => (
             <Link key={s.id} role="menuitem" to={`${paths.orgHub(tenant)}/${s.id}`} onClick={() => setOpen(false)}
               aria-current={s.id === current ? 'page' : undefined}

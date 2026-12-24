@@ -21,6 +21,10 @@ import { inputCls } from '../../components/page/useLoader';
 import { naira } from '../../utils/money';
 import { PdfViewer } from './eudrUploadParts';
 import MenuButton from '../../components/page/MenuButton';
+import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
+
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const B = '/farm-risk/checks';
 const LEVEL = { low: ['Low risk', '#2D6A2C'], medium: ['Some risk', '#B45309'], high: ['High risk', '#B91C1C'] };
@@ -549,11 +553,14 @@ export default function FarmRiskPage() {
   const done = (items || []).filter((c) => c.status === 'done');
   const farms = done.reduce((a, c) => a + (c.plots?.valid || 0), 0);
   const high = done.reduce((a, c) => a + (c.summary?.by_risk?.high || 0), 0);
+  const sumRisk = (k) => done.reduce((a, c) => a + (c.summary?.by_risk?.[k] || 0), 0);
+  const area = done.reduce((a, c) => a + (Number(c.area_ha?.valid) || 0), 0);
+  const risks = ['high', 'medium', 'low'].map((k) => [LEVEL[k][0], sumRisk(k), LEVEL[k][1]]);
+  const recent = done.slice(0, 8).reverse();
   return wrap(
     <div className="space-y-6">
       <PageHeader title="Farm checks"
-        text={items?.length ? `${plural(items.length, 'check')} · ${plural(farms, 'farm')} checked · ${plural(high, 'farm')} at high risk`
-          : 'Each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security, the harvest follow-up, and what a visit must confirm.'}
+        text={items?.length ? '' : 'Each farm behind a loan or grant: real and farmed, crop, irrigation, flood, fire, drought and security, and what a visit must confirm.'}
         actions={<PrimaryButton onClick={() => go({ isNew: true })}><Plus size={16} />New check</PrimaryButton>} />
       {err && <ErrorNote message={err} onRetry={load} />}
       {!err && items === null && <PageLoader />}
@@ -561,6 +568,34 @@ export default function FarmRiskPage() {
         <EmptyState title="No farm checks yet" text="Send a file of farms to see each one's risk, with a PDF report and the data." action={<PrimaryButton onClick={() => go({ isNew: true })}><Plus size={16} />New check</PrimaryButton>} />
       )}
       {items && items.length > 0 && <>
+        {/* The portfolio at a glance (owner, 24 Dec 2026: use the page, draw it): four figures and two charts, then the checks. */}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          {[['Checks', items.length.toLocaleString(), '#475569', `${done.length.toLocaleString()} finished`],
+            ['Farms checked', farms.toLocaleString(), '#2D6A2C', ''],
+            ['Hectares', Math.round(area).toLocaleString(), '#2563EB', ''],
+            ['At high risk', high.toLocaleString(), LEVEL.high[1], farms ? `${Math.round((100 * high) / farms)}% of the farms` : '']].map(([l, v, c, n]) => (
+            <div key={l} className="rounded-2xl bg-gray-50 p-5">
+              <p className="text-sm font-semibold" style={{ color: c }}>{l}</p>
+              <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-gray-900 tabular-nums">{v}</p>
+              {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
+            </div>
+          ))}
+        </div>
+        {done.length > 0 && (
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-5">
+            <Card className="!rounded-2xl p-5 space-y-3">
+              <h3 className="font-display text-base font-semibold text-gray-900">All farms by risk</h3>
+              <div className="relative h-60"><Doughnut data={{ labels: risks.map((x) => x[0]), datasets: [{ data: risks.map((x) => x[1]), backgroundColor: risks.map((x) => x[2]), borderWidth: 0 }] }}
+                options={{ responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }} /></div>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-gray-700">{risks.map(([l, n, c]) => <li key={l} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c }} />{l} <span className="font-semibold text-gray-900 tabular-nums">{n.toLocaleString()}</span></li>)}</ul>
+            </Card>
+            <Card className="!rounded-2xl p-5 space-y-3">
+              <h3 className="font-display text-base font-semibold text-gray-900">Risk in each check</h3>
+              <div className="relative h-72"><Bar data={{ labels: recent.map((c) => c.reference || when(c.created_at)), datasets: ['high', 'medium', 'low'].map((k) => ({ label: LEVEL[k][0], data: recent.map((c) => c.summary?.by_risk?.[k] || 0), backgroundColor: LEVEL[k][1], borderRadius: 6, maxBarThickness: 48 })) }}
+                options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11 } } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { precision: 0 }, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false } } } }} /></div>
+            </Card>
+          </div>
+        )}
         <div className="fi-table-wrap">
           <table className="fi-table">
             <thead><tr>

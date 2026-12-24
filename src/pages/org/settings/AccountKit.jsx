@@ -32,7 +32,7 @@ const valueSize = (v) => {
   return n > 16 ? 'text-base' : n > 12 ? 'text-xl' : 'text-2xl';
 };
 export const Figure = ({ label, value, sub, tip, main = false, children }) => (
-  <div className={`min-w-0 rounded-lg p-5 ${main ? 'bg-[var(--brand-forest)] text-white' : 'bg-gray-50'}`}>
+  <div className={`min-w-0 rounded-2xl p-5 ${main ? 'bg-[var(--brand-forest)] text-white' : 'bg-gray-50'}`}>
     <p className={`flex items-center gap-1.5 text-xs font-semibold ${main ? 'text-white/80' : 'text-gray-600'}`}>{label}{tip}</p>
     <p className={`mt-1 whitespace-nowrap font-display ${valueSize(value)} font-semibold leading-tight tabular-nums ${main ? 'text-white' : 'text-gray-900'}`}>{value}</p>
     {sub && <p className={`mt-1 text-xs leading-snug ${main ? 'text-white/80' : 'text-gray-600'}`}>{sub}</p>}

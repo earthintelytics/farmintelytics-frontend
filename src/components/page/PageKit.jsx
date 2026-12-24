@@ -27,7 +27,7 @@ export const PageHeader = ({ title, text, actions }) => (
 );
 
 export const Card = ({ children, className = '' }) => (
-  <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>
+  <div className={`bg-gray-50 rounded-2xl ${className}`}>{children}</div>
 );
 
 /** Shown when the backend endpoint for a page does not exist yet. */
@@ -137,7 +137,7 @@ export const DoneNote = ({ title, text, lines = [], onClose, action }) => create
 );
 
 export const EmptyState = ({ title, text, action }) => (
-  <div className="rounded-lg bg-gray-50 px-6 py-12 text-center">
+  <div className="rounded-2xl bg-gray-50 px-6 py-12 text-center">
     <p className="font-semibold text-gray-900">{title}</p>
     {text && <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">{text}</p>}
     {action && <div className="mt-5">{action}</div>}

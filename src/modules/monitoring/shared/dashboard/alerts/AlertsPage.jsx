@@ -80,7 +80,7 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                   const done = a.status === 'Acknowledged';
                   return (
                     // The level is said by its tag, never by a coloured edge on the card (owner, 25 Nov 2026).
-                    <li key={a.id} className={`rounded-lg bg-gray-50 p-5 ${done ? 'opacity-75' : ''}`}>
+                    <li key={a.id} className={`rounded-2xl bg-gray-50 p-5 ${done ? 'opacity-75' : ''}`}>
                       <div className="flex flex-wrap items-center gap-2">
                         <Pill tone={done ? 'neutral' : s.tone}>{done ? 'Acknowledged' : s.label}</Pill>
                         <span className="text-sm font-semibold text-gray-900">{nameOf(a.plot)}</span>

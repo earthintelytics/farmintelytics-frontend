@@ -1,76 +1,40 @@
 /**
- * The EUDR check's overview (owner, 24 Dec 2026): built from the organisation's uploads alone. The EUDR check stands on
- * its own: it never takes registered plots, and a plot is checked only when it is uploaded on purpose. (Only the
- * smallholder service, the EUDR passport, takes its registered members' plots.)
- *
- * The figures across every upload, where the plots stand, the latest uploads, and the steps of a check.
+ * The EUDR check's overview (owner, 24 Dec 2026): the company's figures across every upload, in four figures and four
+ * charts, and nothing else. The uploads, their steps and what to do next are inside "EUDR checks"; this page only
+ * adds everything up. Built from the organisation's uploads alone, never from registered plots.
  * Backend: GET /eudr/overview (monitoring/router/eudr_batches.py), read from the saved results.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
 import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ErrorNote, PrimaryButton, SecondaryButton, PageLoader } from '../../components/page/PageKit';
-import { UploadsMore } from './EudrOverviewMore';
 
-const STEPS = [
-  ['Upload your plots', 'A CSV of points or a GeoJSON of boundaries, one file or many. Each plot keeps the ID from your file.'],
-  ['Basic topological check', 'Every plot against the EU location rules, free. A plot with an error says what to fix.'],
-  ['Deforestation and protected areas', 'Forest at the end of 2020, tree cover lost since, protected areas, and land use year by year.'],
-  ['Legality and sign-off', 'One form for many plots when they share it; a third-party auditor reviews and signs.'],
-  ['File to EU TRACES', 'Only the ready plots, with your own EU credentials. Excel, JSON and PDF for the rest.'],
-];
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+
 const num = (v) => Number(v || 0).toLocaleString();
+const C = { ready: '#2D6A2C', pass: '#3F8432', review: '#D97706', fail: '#B91C1C', error: '#B91C1C', wait: '#94A3B8', other: '#CBD5E1', blue: '#2563EB' };
+const axis = { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, precision: 0 }, border: { display: false } };
+const bare = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
 
-function Figure({ value, label, note }) {
+function Figure({ value, label, note, tone }) {
   return (
-    <div className="rounded-lg bg-gray-50 px-5 py-5">
-      <p className="font-display text-4xl font-semibold tracking-tight text-gray-900 tabular-nums">{value}</p>
-      <p className="mt-1.5 text-sm text-gray-600">{label}</p>
-      {note && <p className="mt-0.5 text-xs text-gray-500">{note}</p>}
+    <div className="rounded-2xl bg-gray-50 p-5">
+      <p className="text-sm font-semibold" style={{ color: tone }}>{label}</p>
+      <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-gray-900 tabular-nums">{value}</p>
+      {note && <p className="mt-1 text-xs text-gray-600">{note}</p>}
     </div>
   );
 }
 
-/** Where the plots stand, as one bar: ready, flagged, with errors, and the rest still on their way. */
-function StandBar({ t }) {
-  const parts = [
-    ['ready for EU TRACES', t.ready, 'var(--brand-primary)'],
-    ['flagged on the deforestation map', t.flagged, '#B45309'],
-    ['with errors in the basic topological check', t.with_errors, '#B91C1C'],
-    ['still on their way', Math.max(0, t.plots - t.ready - t.flagged - t.with_errors), '#D1D5DB'],
-  ].filter(([, n]) => n > 0);
-  if (!t.plots) return null;
+function ChartCard({ title, children, legend }) {
   return (
-    <Card className="p-6 space-y-4">
-      <h3 className="font-display text-lg font-semibold text-gray-900">Where your plots stand</h3>
-      <div className="flex h-4 w-full overflow-hidden rounded-sm bg-gray-200" role="img" aria-label="Where your plots stand">
-        {parts.map(([label, n, colour]) => <div key={label} style={{ width: `${(100 * n) / t.plots}%`, background: colour }} title={`${label}: ${num(n)}`} />)}
-      </div>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-        {parts.map(([label, n, colour]) => (
-          <li key={label} className="flex items-start gap-2.5">
-            <span className="mt-1 h-3 w-3 shrink-0 rounded-sm" style={{ background: colour }} aria-hidden="true" />
-            <span><span className="font-semibold text-gray-900 tabular-nums">{num(n)}</span> <span className="text-gray-600">{label}</span>
-              <span className="text-gray-400"> · {Math.round((100 * n) / t.plots)}%</span></span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-function Steps() {
-  return (
-    <Card className="p-6">
-      <h3 className="font-display text-lg font-semibold text-gray-900">How a check works</h3>
-      <ol className="mt-4 space-y-4">
-        {STEPS.map(([title, text], i) => (
-          <li key={title} className="grid grid-cols-[2.25rem_1fr] gap-2">
-            <span className="font-display text-2xl font-semibold leading-none text-[var(--brand-primary)] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-            <span><span className="block text-sm font-semibold text-gray-900">{title}</span><span className="block text-sm text-gray-600">{text}</span></span>
-          </li>
-        ))}
-      </ol>
+    <Card className="!rounded-2xl p-5 space-y-3">
+      <h3 className="font-display text-base font-semibold text-gray-900">{title}</h3>
+      <div className="relative h-64">{children}</div>
+      {legend && <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-gray-700">{legend.map(([l, n, c]) => (
+        <li key={l} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c }} />{l} <span className="font-semibold tabular-nums text-gray-900">{num(n)}</span></li>))}</ul>}
     </Card>
   );
 }
@@ -99,32 +63,52 @@ export default function EudrOverview({ onOpen }) {
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-8">
       {err && <ErrorNote message={err} />}
       <PageHeader title="EUDR overview"
-        text="Your uploads at a glance. The EUDR check works only on the plots you upload to it: nothing is taken from a register or from another service."
-        actions={<>{d.uploads > 0 && <SecondaryButton onClick={() => onOpen?.('screen')}>All uploads</SecondaryButton>}{newButton}</>} />
+        actions={<>{d.uploads > 0 && <SecondaryButton onClick={() => onOpen?.('screen')}>Open the uploads</SecondaryButton>}{newButton}</>} />
 
       {d.uploads === 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 items-start">
-          <Card className="p-8 space-y-4">
-            <p className="font-display text-2xl font-semibold text-gray-900">Start with a file of your plots</p>
-            <p className="text-sm text-gray-600">Upload a CSV of GPS points with each plot's size, or a GeoJSON of boundaries. The location check is free, and you see what every check costs before it starts.</p>
-            {newButton}
-          </Card>
-          <Steps />
-        </div>
-      ) : <>
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          <Figure value={num(t.plots)} label="Plots" note={`in ${num(d.uploads)} upload${d.uploads === 1 ? '' : 's'}`} />
-          <Figure value={num(Math.round(t.area_ha))} label="Hectares" />
-          <Figure value={num(t.ready)} label="Ready for EU TRACES" />
-          <Figure value={num(t.flagged)} label="Flagged" note="Checked on the ground next" />
-          <Figure value={num(t.with_errors)} label="With errors" note="Fixed in the file" />
-          <Figure value={num(t.checked)} label="Checked by satellite" />
-        </div>
-        <StandBar t={t} />
-        {/* What was run, added up (owner, 24 Dec 2026): next steps, each step's count, months, groupings, every upload. */}
-        <UploadsMore data={d} onOpen={onOpen} openUpload={openUpload} />
-        <Steps />
-      </>}
+        <Card className="!rounded-2xl p-8 space-y-4 max-w-2xl">
+          <p className="font-display text-2xl font-semibold text-gray-900">Start with a file of your plots</p>
+          <p className="text-sm text-gray-600">A CSV of GPS points or a GeoJSON of boundaries. The location check is free.</p>
+          {newButton}
+        </Card>
+      ) : (() => {
+        const rest = Math.max(0, t.plots - t.ready - t.flagged - t.with_errors);
+        const stand = [['Ready for EU TRACES', t.ready, C.ready], ['Flagged', t.flagged, C.review], ['With errors', t.with_errors, C.error], ['On their way', rest, C.other]].filter((x) => x[1] > 0);
+        const df = t.deforestation || {};
+        const defo = [['No deforestation', df.pass, C.pass], ['To review', df.review, C.review], ['Deforestation found', df.fail, C.fail], ['Could not be checked', df.failed, C.wait], ['Waiting', df.waiting, C.other]].filter((x) => x[1] > 0);
+        const ORDER = ['Location', 'Deforestation', 'Ground check', 'Legality', 'Filing', 'Ready'];
+        const stops = Object.entries(t.stopped_at || {}).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+        const months = d.by_month || [];
+        const mLabel = (m) => new Date(`${m}-01`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+        return <>
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            <Figure tone={C.ready} value={num(t.plots)} label="Plots" note={`in ${num(d.uploads)} upload${d.uploads === 1 ? '' : 's'}`} />
+            <Figure tone="#475569" value={num(Math.round(t.area_ha))} label="Hectares" />
+            <Figure tone={C.pass} value={num(t.ready)} label="Ready for EU TRACES" note={t.plots ? `${Math.round((100 * t.ready) / t.plots)}% of the plots` : ''} />
+            <Figure tone={C.review} value={num(t.flagged + t.with_errors)} label="Need attention" note={`${num(t.flagged)} flagged, ${num(t.with_errors)} with errors`} />
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <ChartCard title="Where all plots stand" legend={stand}>
+              <Doughnut data={{ labels: stand.map((x) => x[0]), datasets: [{ data: stand.map((x) => x[1]), backgroundColor: stand.map((x) => x[2]), borderWidth: 0 }] }}
+                options={{ ...bare, cutout: '68%' }} />
+            </ChartCard>
+            <ChartCard title="Deforestation check results" legend={defo}>
+              <Doughnut data={{ labels: defo.map((x) => x[0]), datasets: [{ data: defo.map((x) => x[1]), backgroundColor: defo.map((x) => x[2]), borderWidth: 0 }] }}
+                options={{ ...bare, cutout: '68%' }} />
+            </ChartCard>
+            <ChartCard title="Where the plots have reached">
+              <Bar data={{ labels: stops.map((x) => x[0]), datasets: [{ data: stops.map((x) => x[1]), backgroundColor: stops.map((x) => (x[0] === 'Ready' ? C.ready : C.blue)), borderRadius: 8, maxBarThickness: 40 }] }}
+                options={{ ...bare, indexAxis: 'y', scales: { x: axis, y: { ...axis, grid: { display: false } } } }} />
+            </ChartCard>
+            <ChartCard title="Plots by month" legend={[['Plots', months.reduce((a, m) => a + (m.plots || 0), 0), C.blue], ['Ready', months.reduce((a, m) => a + (m.ready || 0), 0), C.ready]]}>
+              <Bar data={{ labels: months.map((m) => mLabel(m.month)), datasets: [
+                { label: 'Plots', data: months.map((m) => m.plots), backgroundColor: C.blue, borderRadius: 8, maxBarThickness: 44 },
+                { label: 'Ready', data: months.map((m) => m.ready), backgroundColor: C.ready, borderRadius: 8, maxBarThickness: 44 }] }}
+                options={{ ...bare, scales: { x: { ...axis, grid: { display: false } }, y: axis } }} />
+            </ChartCard>
+          </div>
+        </>;
+      })()}
     </div>
   );
 }

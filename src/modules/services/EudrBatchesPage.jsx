@@ -121,7 +121,7 @@ const HOW = [
   { label: 'Reports and EU file', text: 'A report per farmer or estate, the Excel workbook and the EU file.' },
 ];
 function WhatYouCanDo() {
-  return <JourneyRail steps={HOW.map((h) => ({ ...h, state: 'now' }))} label="How an upload goes" />;
+  return <JourneyRail steps={HOW.map((h) => ({ ...h, state: 'info' }))} label="How an upload goes" />;
 }
 
 // Where an upload stands, as a short bar of its steps (files, locations, forest, legality when chosen) and one line.
@@ -528,7 +528,7 @@ const unitOf = (by) => (!by || by === 'farmer' ? 'farmer' : by === 'place' ? 'pr
 /** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
 function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) {
   return (
-    <div className={`flex flex-col rounded-lg border border-gray-200 p-5 transition-colors ${on ? 'bg-gray-50' : 'bg-white'}`}>
+    <div className={`flex flex-col rounded-2xl border border-gray-200 p-5 transition-colors ${on ? 'bg-gray-50' : 'bg-white'}`}>
       <label className="flex cursor-pointer items-start gap-3">
         <input type="checkbox" className="mt-1 h-4 w-4 rounded-sm accent-green-700" checked={on} onChange={(e) => onToggle(e.target.checked)} />
         <span className="min-w-0 flex-1">
@@ -578,7 +578,7 @@ function GroupingCard({ b, setB }) {
   const describe = (o) => (o.one_per_plot ? 'one group per plot' : `${num(o.groups)} group${o.groups === 1 ? '' : 's'}`)
     + (o.filled < o.plots ? `, ${num(o.plots - o.filled)} plot${o.plots - o.filled === 1 ? '' : 's'} without a value` : '');
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
       <div>
         <p className="font-semibold text-gray-900">1. How are your plots grouped? <span className="text-red-700">*</span></p>
         <p className="mt-0.5 text-sm text-gray-600">Choose the column of your file that names the farmer, estate or farm. Each group gets one report.</p>
@@ -1492,7 +1492,7 @@ function TracesChoice({ b, target, onTarget }) {
 }
 
 // The upload's steps in one line at its top (owner, 23 Dec 2026: show the flow, not only in the Summary window).
-const RAIL = { location: 'Locations', forest: 'Forest check', legality: 'Legality', signoff: 'Signed', credentials: 'EU TRACES' };
+const RAIL = { location: 'Locations', forest: 'Forest check', fresh: 'Up to date', legality: 'Legality', signoff: 'Signed', credentials: 'EU TRACES' };
 // The checks set the first two steps; a plot they refused is fixed by a new upload, not here. So the next step, the one the
 // header's main button does, is the first of the others that is not done (live check, 24 Dec 2026: with one plot refused,
 // "Locations" stayed the next step for ever and the button never showed).
@@ -1504,8 +1504,13 @@ function UploadRail({ r, onStep }) {
   const steps = r.steps.map((st) => {
     const now = st.key === next;
     const refused = CHECKED.includes(st.key) && !st.ok && st.total > st.done ? `${num(st.total - st.done)} not accepted` : null;
-    return { label: RAIL[st.key] || st.label, value: st.key === 'credentials' ? null : `${num(st.done)} of ${num(st.total)}`,
-      text: st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account') : st.ok ? 'Done' : refused || (now ? 'Next step' : null),
+    // No "8 of 15": a bar shows how far the step has got, and one line says it in words.
+    const words = st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account')
+      : st.ok ? (st.total ? `All ${num(st.total)} plots done` : 'Done')
+      : refused ? `${num(st.done)} accepted, ${refused}`
+      : st.total ? `${num(st.done)} done, ${num(st.total - st.done)} to go` : (now ? 'Next step' : 'Not started');
+    return { label: RAIL[st.key] || st.label, done: st.key === 'credentials' ? null : st.done, total: st.key === 'credentials' ? null : st.total,
+      text: words,
       state: st.ok || refused ? 'done' : now ? 'now' : 'todo', onClick: onStep };
   });
   return <JourneyRail steps={steps} label="Where the upload stands" />;

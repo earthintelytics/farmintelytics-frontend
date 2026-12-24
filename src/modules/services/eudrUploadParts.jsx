@@ -229,7 +229,13 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
                     </td>
                     <td className="fi-num">{num(g.plots)}</td>
                     <td className="fi-num">{g.area_ha}</td>
-                    <td className={`fi-num font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{num(g.ready)} of {num(g.plots)}</td>
+                    <td className="fi-num">
+                      {/* A small bar and the count passed, not "3 of 5" (owner, 24 Dec 2026) */}
+                      <span className="inline-flex items-center justify-end gap-2" title={`${num(g.ready)} of ${num(g.plots)} plots passed`}>
+                        <span className="h-1.5 w-14 overflow-hidden rounded-full bg-gray-200" aria-hidden="true"><span className="block h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${g.plots ? (100 * g.ready) / g.plots : 0}%` }} /></span>
+                        <span className={`font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{g.ready === g.plots ? 'All' : num(g.ready)}</span>
+                      </span>
+                    </td>
                     <td className="text-sm">
                       {resultLabels(g).map(([text, tone]) => <span key={text} className={`block font-semibold ${tone}`}>{text}</span>)}
                     </td>

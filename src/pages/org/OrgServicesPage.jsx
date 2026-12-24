@@ -38,12 +38,11 @@ const OrgServicesPage = ({ profile }) => {
 
   return (
     <>
-      {/* The welcome (owner, 23 Dec 2026): no outlined box and no filler figures ("Crops 0", today's date), a soft
-          green band whose lower edge curves, as on the public pages. */}
-      <section className="relative overflow-hidden rounded-lg bg-gray-50 px-6 pb-14 pt-8 sm:px-10">
-        <p className="text-sm font-medium text-green-800">{profile.name}</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">{first ? `Welcome, ${first}` : 'Your services'}</h1>
-        <p className="mt-2 text-sm text-gray-600">{total === 1 ? 'Your service is below.' : `Your ${total} services are below.`} Open one to see your farms, results and reports.</p>
+      {/* The welcome (owner, 24 Dec 2026): a bold band in our deep forest green, not a faint wash. */}
+      <section className="relative overflow-hidden rounded-2xl bg-[var(--brand-forest)] px-6 pb-14 pt-9 sm:px-10">
+        <p className="text-sm font-semibold text-[#9FDC7F]">{profile.name}</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{first ? `Welcome, ${first}` : 'Your services'}</h1>
+        <p className="mt-2 text-sm text-white/80">{total === 1 ? 'Your service is below.' : `Your ${total} services are below.`} Open one to see your farms, results and reports.</p>
         <svg aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-8 w-full text-white">
           <path d="M0 60 L0 38 C 260 0 520 0 760 26 C 930 44 1080 48 1200 30 L1200 60 Z" fill="currentColor" />
         </svg>

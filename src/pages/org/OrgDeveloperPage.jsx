@@ -299,7 +299,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
               <Card className="space-y-4">
                 <CardHeader title="Your products and prices" text="What your plan lets you use, its price and its limits. FarmIntelytics sets the prices in your plan." />
                 {data.products.map((p) => (
-                  <div key={p.code} className="grid gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
+                  <div key={p.code} className="grid gap-3 rounded-2xl bg-gray-50 p-4 text-sm sm:grid-cols-3">
                     <div className="min-w-0"><p className="text-xs text-gray-600">Product</p><p className="font-semibold text-gray-900">{p.name}</p></div>
                     <div className="min-w-0"><p className="flex items-center gap-1 text-xs text-gray-600">Price <InfoTip text={H.price || 'Price per hectare of the plots checked.'} /></p><p className="font-semibold text-gray-900">{naira(p.price_per_unit_minor, p.currency)} per hectare</p></div>
                     <div className="min-w-0"><p className="flex items-center gap-1 text-xs text-gray-600">Plots per request <InfoTip text="The most plots one request may hold. Larger files are refused before anything is charged." /></p><p className="font-semibold text-gray-900">Up to {p.max_units_per_request}</p></div>

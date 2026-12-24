@@ -192,7 +192,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
     <div className="space-y-6">
       <StepBar step={step} />
       {step === 1 && (
-        <label className="block rounded-lg bg-gray-50 hover:bg-gray-50 p-10 text-center cursor-pointer transition-colors">
+        <label className="block rounded-2xl bg-gray-50 hover:bg-gray-50 p-10 text-center cursor-pointer transition-colors">
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
           <FileSpreadsheet className="mx-auto text-gray-400" size={36} />
           <div className="text-base font-semibold text-gray-900 mt-3">Choose a CSV file</div>

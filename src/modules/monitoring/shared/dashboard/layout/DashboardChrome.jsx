@@ -145,6 +145,34 @@ export function dashboardNav(ctx) {
   };
 }
 
+/** A service with three main pages or fewer has no side menu (owner, 24 Dec 2026: two or three items in a sidebar
+ *  wastes the page): its pages sit in one bar under the top bar, and the content takes the whole width. */
+export function isCompactNav(ctx) {
+  const nav = dashboardNav(ctx);
+  return nav.main.length <= 3 && nav.tools.length === 0;
+}
+
+export function renderDashboardPageBar(ctx) {
+  const { handleSidebarClick } = ctx;
+  const nav = dashboardNav(ctx);
+  const btn = (item, onClick) => (
+    <button key={item.id} type="button" onClick={onClick} aria-current={item.active ? 'page' : undefined}
+      className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm transition-colors ${item.active ? 'bg-[var(--brand-primary-dark)] font-semibold text-white' : 'font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}>
+      <span className={item.active ? 'text-white' : 'text-gray-500'}>{item.icon}</span>{item.label}
+      {item.badge > 0 && <span className={`rounded-md px-1.5 text-xs font-semibold ${item.active ? 'bg-white text-[var(--brand-forest)]' : 'bg-gray-100 text-gray-700'}`}>{item.badge}</span>}
+    </button>
+  );
+  return (
+    <nav aria-label="Pages" className="hidden md:flex shrink-0 items-center gap-1 overflow-x-auto border-b border-gray-200 bg-white px-4 py-2 sm:px-6 lg:px-8 2xl:px-10">
+      {nav.main.map((item) => btn(item, () => handleSidebarClick(item.id)))}
+      {nav.work.length > 0 && <span className="mx-2 h-6 w-px shrink-0 bg-gray-200" aria-hidden="true" />}
+      {nav.work.map((item) => btn(item, item.onClick))}
+      <span className="ml-auto" />
+      {nav.settings.map((item) => btn(item, () => handleSidebarClick(item.id)))}
+    </nav>
+  );
+}
+
 export function renderDashboardSidebar(ctx) {
   const { activeDateSlot, activeSidebarItem, handleSidebarClick, isCompareMode, setActiveDateSlot, sidebarWidth, startSidebarResize } = ctx;
   const nav = dashboardNav(ctx);

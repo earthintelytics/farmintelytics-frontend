@@ -288,19 +288,19 @@ export function renderDashboardPages(ctx) {
                         <>
                           {/* KPI cards */}
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div className="rounded-lg p-4 bg-gray-50">
+                            <div className="rounded-2xl p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Average crop water use</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {avgEtc != null ? `${avgEtc.toFixed(2)}` : '—'} <span className="text-xs font-semibold text-gray-600">mm/day</span>
                               </div>
                             </div>
-                            <div className="rounded-lg p-4 bg-gray-50">
+                            <div className="rounded-2xl p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Cumulative rainfall</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {farm.cumulative_rainfall_mm != null ? farm.cumulative_rainfall_mm.toFixed(1) : '—'} <span className="text-xs font-semibold text-gray-600">mm</span>
                               </div>
                             </div>
-                            <div className="rounded-lg p-4 bg-gray-50">
+                            <div className="rounded-2xl p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Rain against crop water use</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {farm.irrigation_efficiency != null ? `${(farm.irrigation_efficiency * 100).toFixed(0)}%` : '—'}

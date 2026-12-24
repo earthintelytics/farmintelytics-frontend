@@ -58,7 +58,7 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
       {/* Before the first run (owner, 23 Dec 2026: no blank pages): monitoring never starts by itself (no automatic
           runs, 1 Dec 2026), so say who starts it and what can be done meanwhile. */}
       {!data.made_on && !error && (
-        <div className="rounded-lg bg-gray-50 p-6">
+        <div className="rounded-2xl bg-gray-50 p-6">
           <p className="font-display text-lg font-semibold text-gray-900">Your first advice comes after the first monitoring run</p>
           <p className="mt-1 max-w-xl text-sm text-gray-600">Monitoring starts when your FarmIntelytics team switches it on for your fields, once their boundaries are in. Ask them to start it. Meanwhile, you can ask the advisor about your farm and the weather.</p>
           {onAsk && <button type="button" onClick={() => onAsk('What can you tell me about my fields and this week\'s weather?')} className="mt-4 rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Ask the advisor</button>}

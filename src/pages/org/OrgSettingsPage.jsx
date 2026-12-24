@@ -63,7 +63,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
                 <p className="hidden lg:block px-3 pb-1 text-xs font-semibold text-gray-600">{g.label}</p>
                 {g.items.map(({ id, label, icon: Icon }) => (
                   <button key={id} type="button" onClick={() => open(id)} aria-current={current.id === id ? 'page' : undefined}
-                    className={`shrink-0 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-left whitespace-nowrap ${current.id === id ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'}`}>
+                    className={`shrink-0 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-left whitespace-nowrap ${current.id === id ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'}`}>
                     <Icon size={16} />{label}
                   </button>
                 ))}
@@ -71,7 +71,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
             ))}
           </div>
         </nav>
-        <div className="flex-1 min-w-0 w-full max-w-4xl space-y-8">
+        <div className="flex-1 min-w-0 w-full space-y-8">
           {money && <OrgDeveloperPage profile={profile} section={current.id} onSection={open} />}
           {current.id === 'profile' && <PasswordCard profile={profile} services={services} />}
           {current.id === 'organisation' && <OrganisationCard profile={profile} services={services} canEdit={isAdmin} onLogo={(logoVersion) => onProfile({ ...profile, logoVersion })} />}

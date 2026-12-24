@@ -225,7 +225,7 @@ button:active {
 /* The one table: spending, registers, admin lists and comparison tables. White, a soft green head, thin rules,
    numbers aligned in the figures font. In the components layer, so a utility class on a cell still wins. */
 @layer components {
-  .fi-table-wrap { overflow-x: auto; background: #fff; border-radius: 0.5rem; }   /* no outline: rows have their dividers */
+  .fi-table-wrap { overflow-x: auto; background: #fff; border-radius: 1rem; }   /* no outline: rows have their dividers */
   /* On a phone, a table that is not in a .fi-table-wrap scrolls sideways in its own box instead of widening the page
      (owner, 18 Dec 2026: the mobile design of every service). */
   @media (max-width: 640px) { table:not(.fi-table) { display: block; max-width: 100%; overflow-x: auto; } }

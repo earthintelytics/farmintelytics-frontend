@@ -55,13 +55,13 @@ const OrganisationCard = ({ profile, services, canEdit, onLogo }) => {
         {error && <Note tone="warning">{error}</Note>}
 
         <dl className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4">
-          <div className="rounded-lg bg-gray-50 p-4">
+          <div className="rounded-2xl bg-gray-50 p-4">
             <dt className="text-sm text-gray-500">Crops</dt>
             <dd className="mt-2 flex flex-wrap gap-1.5">
               {profile.crops.length ? profile.crops.map((c) => <span key={c} className="text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">{CROP_LABELS[c] || c}</span>) : <span className="text-sm text-gray-500">None</span>}
             </dd>
           </div>
-          <div className="rounded-lg bg-gray-50 p-4">
+          <div className="rounded-2xl bg-gray-50 p-4">
             <dt className="text-sm text-gray-500">Services</dt>
             <dd className="mt-2 flex flex-wrap gap-1.5">
               {services.length ? services.filter((s) => s.group !== 'crops').map((s) => <span key={s.id} className="text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">{s.title}</span>) : <span className="text-sm text-gray-500">None</span>}

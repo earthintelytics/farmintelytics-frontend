@@ -1,31 +1,38 @@
+import { ArrowRightCircle, CheckCircle2, Circle } from 'lucide-react';
+
 /**
- * Where a piece of work stands, as one line of numbered steps joined by a track that fills as the steps are done
- * (owner, 23 Dec 2026: pages should flow like the approved story style, not stand as boxes). No boxes, no pills:
- * a number, a word, a figure and the track. Each step: { label, value, text, state: 'done' | 'now' | 'todo', onClick }.
+ * Where a piece of work stands, as a row of rounded step tiles (owner, 24 Dec 2026: modern, no "8 of 15").
+ * Each step: { label, text, done?, total? (a bar), state: 'done' | 'now' | 'todo' | 'info', onClick }.
  */
 export default function JourneyRail({ steps, label = 'Where it stands' }) {
-  // The track fills over the steps done in a row from the first: a later step done early does not skip one left to do.
-  const firstOpen = steps.findIndex((s) => s.state !== 'done');
-  const doneUpTo = firstOpen === -1 ? steps.length : firstOpen;
-  const fill = steps.length > 1 ? Math.min(100, (Math.max(0, doneUpTo - 0.5) / (steps.length - 1)) * 100) : 0;
+  // A modern stepper (owner, 24 Dec 2026: no "8 of 15" lines): each step a rounded tile with its name, a status word
+  // and, where it counts plots, a thin bar of how far it has got. The step to do now is solid deep green.
   return (
-    <nav aria-label={label} className="relative">
-      {/* The track behind the numbers, filled up to the last step done. */}
-      <div aria-hidden="true" className="absolute left-0 right-0 top-[11px] hidden h-[3px] rounded bg-gray-100 md:block" />
-      <div aria-hidden="true" className="absolute left-0 top-[11px] hidden h-[3px] rounded bg-[var(--brand-primary)] transition-[width] duration-700 ease-out md:block" style={{ width: `${fill}%` }} />
-      <ol className="relative grid grid-cols-2 gap-x-6 gap-y-5 md:gap-y-0 md:[grid-template-columns:repeat(var(--steps),minmax(0,1fr))]" style={{ '--steps': steps.length }}>
+    <nav aria-label={label}>
+      <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:[grid-template-columns:repeat(var(--steps),minmax(0,1fr))]" style={{ '--steps': steps.length }}>
         {steps.map((s, i) => {
           const Tag = s.onClick ? 'button' : 'div';
+          // One step is "now": the first one; a state 'info' is a plain explainer step (no check, no bar).
+          const now = s.state === 'now' && i === steps.findIndex((x) => x.state === 'now'), done = s.state === 'done', info = s.state === 'info';
+          const pct = s.total ? Math.round((100 * (s.done || 0)) / s.total) : null;
           return (
             <li key={s.label} className="min-w-0">
-              <Tag type={s.onClick ? 'button' : undefined} onClick={s.onClick} aria-current={s.state === 'now' ? 'step' : undefined}
-                className={`group block w-full min-w-0 text-left ${s.onClick ? 'cursor-pointer' : ''}`}>
-                <span className={`relative inline-flex h-6 items-center bg-white pr-2 font-mono text-xs font-semibold ${s.state === 'todo' ? 'text-gray-400' : 'text-[var(--brand-primary-dark)]'}`}>
-                  {String(i + 1).padStart(2, '0')}
+              <Tag type={s.onClick ? 'button' : undefined} onClick={s.onClick} aria-current={now ? 'step' : undefined}
+                className={`flex h-full w-full min-w-0 flex-col gap-2 rounded-2xl px-4 py-3.5 text-left transition-colors ${now ? 'bg-[var(--brand-primary-dark)] text-white' : 'bg-gray-50 hover:bg-gray-100'} ${s.onClick ? 'cursor-pointer' : ''}`}>
+                <span className="flex items-center gap-2">
+                  {info ? <span className="font-mono text-xs font-semibold text-[var(--brand-primary-dark)]">{String(i + 1).padStart(2, '0')}</span>
+                    : done ? <CheckCircle2 size={18} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                    : now ? <ArrowRightCircle size={18} className="shrink-0 text-white" aria-hidden="true" />
+                    : <Circle size={18} className="shrink-0 text-gray-300" aria-hidden="true" />}
+                  <span className={`truncate text-sm font-semibold ${now ? 'text-white' : s.state === 'todo' ? 'text-gray-500' : 'text-gray-900'}`}>{s.label}</span>
+                  {!info && <span className={`ml-auto text-[11px] font-mono ${now ? 'text-white/80' : 'text-gray-400'}`}>{i + 1}/{steps.length}</span>}
                 </span>
-                <span className={`mt-2 block text-sm font-semibold ${s.state === 'todo' ? 'text-gray-500' : 'text-gray-900'} ${s.onClick ? 'group-hover:text-[var(--brand-primary-dark)]' : ''}`}>{s.label}</span>
-                {s.value != null && <span className="mt-0.5 block font-display text-2xl font-semibold tabular-nums text-gray-900">{s.value}</span>}
-                {s.text && <span className="mt-0.5 block text-xs leading-snug text-gray-500">{s.text}</span>}
+                {pct != null && (
+                  <span className={`block h-1.5 w-full overflow-hidden rounded-full ${now ? 'bg-white/25' : 'bg-gray-200'}`} aria-hidden="true">
+                    <span className={`block h-full rounded-full ${now ? 'bg-white' : 'bg-[var(--brand-primary)]'}`} style={{ width: `${pct}%` }} />
+                  </span>
+                )}
+                {s.text && <span className={`block text-xs leading-snug ${now ? 'text-white/90' : 'text-gray-600'}`}>{s.text}</span>}
               </Tag>
             </li>
           );
