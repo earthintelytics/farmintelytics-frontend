@@ -8,8 +8,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Send, Trash2, UserPlus, X } from 'lucide-react';
 import JourneyRail from '../../components/page/JourneyRail';
+import MenuButton from '../../components/page/MenuButton';
+import { paths } from '../../routes/paths';
 import { FromUpload } from '../smallholder/pages/EudrPassportPage';
 import PlotsMap, { YearStrip } from './PlotsMap';
 import { serviceCall } from '../../services/serviceClient';
@@ -1491,17 +1493,14 @@ function TracesChoice({ b, target, onTarget }) {
 
 // The upload's steps in one line at its top (owner, 23 Dec 2026: show the flow, not only in the Summary window).
 const RAIL = { location: 'Locations', forest: 'Forest check', legality: 'Legality', signoff: 'Signed', credentials: 'EU TRACES' };
-function UploadRail({ b, onStep }) {
-  const [r, setR] = useState(null);
-  useEffect(() => {
-    serviceCall(`${B}/${b.id}/readiness`, { quiet: true }).then(setR).catch(() => setR(null));
-  }, [b.id, b.status, b.progress?.parts_done]);
+function UploadRail({ r, onStep }) {
   if (!r?.steps?.length) return null;
   const steps = r.steps.map((st, i, all) => {
     const before = all.slice(0, i).every((x) => x.ok);
+    const now = !st.ok && before;
     return { label: RAIL[st.key] || st.label, value: st.key === 'credentials' ? null : `${num(st.done)} of ${num(st.total)}`,
-      text: st.key === 'credentials' ? (st.ok ? 'Saved and tested' : 'Add them under Account') : st.ok ? 'Done' : null,
-      state: st.ok ? 'done' : before ? 'now' : 'todo', onClick: onStep };
+      text: st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account') : st.ok ? 'Done' : now ? 'Next step' : null,
+      state: st.ok ? 'done' : now ? 'now' : 'todo', onClick: onStep };
   });
   return <JourneyRail steps={steps} label="Where the upload stands" />;
 }
@@ -1527,50 +1526,69 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, st
   }, [b.id, b.status, b.options?.deforestation, b.progress?.parts_done]);
   const onView = useCallback((path, name, title) => setViewing({ path, name, title: title || name }), []);
   const dl = (path, name) => download(path, name).catch((e) => setErr(e.message));
+  // Where the upload stands: the step line, and the header's one main button, the next step (layout approved 24 Dec 2026).
+  const [ready, setReady] = useState(null);
+  useEffect(() => {
+    serviceCall(`${B}/${b.id}/readiness`, { quiet: true }).then(setReady).catch(() => setReady(null));
+  }, [b.id, b.status, b.progress?.parts_done]);
+  const next = (ready?.steps || []).find((st) => !st.ok)?.key || (ready?.steps?.length ? 'file' : '');
+  const legalityOn = Boolean(b.options?.legality && b.options.legality !== 'none');
+  const openFiling = () => { setFileTarget(null); setFiling(true); };
+  const tenant = localStorage.getItem('fi_tenant') || '';
+  const nextStep = live(b.status) || b.status === 'draft' ? null
+    : next === 'legality' && legalityOn ? <PrimaryButton onClick={() => setTab('farms')}><ClipboardCheck size={15} />Answer legality</PrimaryButton>
+    : next === 'signoff' ? <span className="text-sm text-gray-600">Waiting for your auditor to sign</span>
+    : next === 'credentials' && tenant ? <a href={paths.orgAccount(tenant)} className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-forest)]">Add your TRACES login</a>
+    : next === 'file' ? <PrimaryButton onClick={openFiling}><Send size={15} />File to EU TRACES</PrimaryButton>
+    : null;
+  const name = b.name || 'Upload';
   return (
     <div className="space-y-5">
-      {/* The upload's header stays at the top while the page scrolls, and is kept short (owner, 18 Dec 2026). */}
-      {/* On a phone the header scrolls with the page and its buttons sit in one row that slides sideways (owner,
-          18 Dec 2026: mobile friendly); from a tablet up it stays at the top. */}
-      <div className="-mx-4 space-y-2 bg-white px-4 pb-3 pt-2 sm:sticky sm:top-0 sm:z-30 sm:-mx-10 sm:px-10">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:underline"><ArrowLeft size={15} />All uploads</button>
-      <Card className="space-y-2 px-5 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* The service layout's page header (approved 24 Dec 2026): the way back, the name, one line of figures, then
+          More, Download and one main button, the upload's next step. It stays at the top from a tablet up. */}
+      <div className="-mx-4 space-y-3 border-b border-gray-100 bg-white px-4 pb-4 pt-2 sm:sticky sm:top-0 sm:z-30 sm:-mx-10 sm:px-10">
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary-dark)] hover:underline"><ArrowLeft size={15} />Uploads</button>
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-display text-xl font-semibold text-gray-900">{b.name || 'Upload'} <span className="ml-2 text-sm font-normal text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</span></p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-gray-900">{name}</h1>
+            <p className="mt-1 text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</p>
           </div>
-          <div className="-mx-1 flex w-full gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
-            {b.status !== 'draft' && <SecondaryButton onClick={() => { setFileTarget(null); setSummary(true); }}><ListChecks size={15} />Summary</SecondaryButton>}
-            <SecondaryButton onClick={() => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${b.name || 'Upload'}: summary`)}><FileText size={15} />PDF</SecondaryButton>
-            <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${b.name || 'Upload'}: map`)}><MapIcon size={15} />Map</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`)}><FileSpreadsheet size={15} />Excel</SecondaryButton>
-            {/* JSON in place of the CSV (owner, 18 Dec 2026): every plot with why, the skipped ones too; the EU file holds only what EU TRACES accepts. */}
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.json`, `eudr_${slug(b.name)}.json`)}><FileText size={15} />JSON</SecondaryButton>
-            <SecondaryButton onClick={() => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`)}><Download size={15} />EU file</SecondaryButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <MenuButton label="More" width="w-64" items={[
+              b.status !== 'draft' && { label: 'Summary', hint: 'Where the upload stands', icon: <ListChecks size={16} />, onClick: () => { setFileTarget(null); setSummary(true); } },
+              { label: 'Open the map', hint: 'Every plot, coloured by its result', icon: <MapIcon size={16} />, onClick: () => onMap(`${B}/${b.id}/map`, `${name}: map`) },
+              // The EUDR passport's uploads feed the member register (owner, 23 Dec 2026: the two must be connected).
+              forMembers && (b.plots?.checked || 0) > 0 && { label: 'Add to members', hint: 'Its farmers and plots go into your register', icon: <UserPlus size={16} />, onClick: () => setBringing(true) },
+              b.status !== 'draft' && next !== 'file' && { label: 'File to EU TRACES', hint: 'The whole upload or one group', icon: <Send size={16} />, onClick: openFiling },
+            ]} />
+            <MenuButton label="Download" icon={<Download size={15} />} items={[
+              { label: 'Report (PDF)', hint: 'The upload, with its map', icon: <FileText size={16} />, onClick: () => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${name}: summary`) },
+              { label: 'Workbook (Excel)', hint: 'Every plot and its reasons', icon: <FileSpreadsheet size={16} />, onClick: () => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`) },
+              // JSON in place of the CSV (owner, 18 Dec 2026): every plot with why, the skipped ones too.
+              { label: 'Data (JSON)', hint: 'Every plot with its status and reason', icon: <FileJson size={16} />, onClick: () => dl(`${B}/${b.id}/export.json`, `eudr_${slug(b.name)}.json`) },
+              { label: 'EU file (GeoJSON)', hint: 'Only the plots EU TRACES accepts', icon: <Download size={16} />, onClick: () => dl(`${B}/${b.id}/export.geojson`, `eudr_plots_${slug(b.name)}.geojson`) },
+            ]} />
             {b.status !== 'draft' && <AddLegality b={b} reload={reload} setErr={setErr} />}
-            {/* The EUDR passport's uploads feed the member register (owner, 23 Dec 2026: the two must be connected). */}
-            {forMembers && (b.plots?.checked || 0) > 0 && <SecondaryButton onClick={() => setBringing(true)}><UserPlus size={15} />Add to members</SecondaryButton>}
+            {nextStep}
           </div>
         </div>
         {/* The figures line only while checks run: then it is the progress (owner, 18 Dec 2026). */}
         {live(b.status) && <Progress b={b} />}
         {b.status === 'waiting_funds' && <p className="text-sm text-gray-800">{b.note || 'The other farms start after you top up.'}</p>}
         {b.status !== 'waiting_funds' && b.note && <p className="text-sm text-gray-700">{b.note}</p>}
-      </Card>
       </div>
       {(note || err) && <ErrorNote message={note || err} />}
-      <UploadRail b={b} onStep={() => { setFileTarget(null); setSummary(true); }} />
+      <UploadRail r={ready} onStep={() => { setFileTarget(null); setSummary(true); }} />
       <nav className="flex gap-6 overflow-x-auto whitespace-nowrap border-b border-gray-200 sm:gap-8">
         {[['farmers', 'Plots'], ['farms', 'Legality'],
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms flagged on the deforestation map.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
           ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setTab(id)} className={`-mb-px pb-3 border-b-2 text-sm font-semibold ${tab === id ? 'border-green-700 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{label}</button>
+          <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`-mb-px min-h-[40px] border-b-2 pb-2 text-sm font-semibold ${tab === id ? 'border-[var(--brand-primary-dark)] text-[var(--brand-forest)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>{label}</button>
         ))}
       </nav>
-      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }}
-        onFile={(t) => { setFileTarget(t); setFiling(true); }} />}
+      {tab === 'farmers' && <FarmersTab b={b} setErr={setErr} onView={onView} reload={reload} onGo={(id, t) => { setLegalTarget(t || null); setTab(id); }} />}
       {tab === 'farms' && <FarmsTab b={b} setErr={setErr} onMap={onMap} target={legalTarget} onTarget={setLegalTarget} onSummary={() => { setFileTarget(null); setFiling(true); }} />}
       {tab === 'files' && <FilesTab b={b} setErr={setErr} reload={reload} />}
       {tab === 'glegal' && <GroupLegalityTab b={b} setErr={setErr} reload={reload} />}

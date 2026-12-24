@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ServiceBar } from '../monitoring/shared/dashboard/layout/ServiceTopBar';
 import { HERO_PLACEHOLDERS } from '../../constants/heroPlaceholders';
 import { SMALLHOLDER_SERVICES } from '../registry';
 import { serviceUrl } from '../../routes/paths';
@@ -24,7 +25,6 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
   let allowed = [];
   try { allowed = JSON.parse(localStorage.getItem('fi_allowed_modules') || '[]') || []; } catch { allowed = []; }
   const cards = SMALLHOLDER_CARDS.filter((c) => SMALLHOLDER_SERVICES.includes(c.id) && (team || allowed.includes(c.id)));
-  const orgName = localStorage.getItem('fi_display_name') || '';
 
   const open = (id) => {
     sessionStorage.setItem('fi_smallholder_hub', '1');
@@ -33,18 +33,8 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {onBack && <button onClick={onBack} aria-label="Back" className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"><ArrowLeft size={18} /></button>}
-            <div className="leading-tight">
-              <p className="font-display text-base font-semibold">Smallholder</p>
-              {orgName && <p className="text-xs text-[var(--text-muted)]">{orgName}</p>}
-            </div>
-          </div>
-          {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}
-        </div>
-      </header>
+      {/* The top bar every service shares (layout approved 24 Dec 2026). */}
+      <ServiceBar title="Smallholder" moduleId="smallholder-hub" onBack={onBack} onSignOut={onSignOut} />
 
       <main className="max-w-6xl mx-auto px-6 lg:px-10 py-14 space-y-10">
         <section className="max-w-2xl">

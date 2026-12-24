@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Info, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Info, Map as MapIcon, Search, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls, inlineInputCls } from '../../components/page/useLoader';
@@ -104,19 +104,37 @@ export function ReportIcons({ onMap, onLegality }) {
 }
 
 // ── Farmers ────────────────────────────────────────────────────────────────────────────────────────────────────
-const FARMER_CARDS = [
-  ['', 'Groups', 'Every group of the upload', 'text-gray-900', 'all'],
-  ['ready', 'All plots passed', 'Location and forest checks', 'text-[var(--brand-primary-dark)]', 'ready'],
-  ['issues', 'With issues', 'At least one plot stopped or with an error', 'text-amber-800', 'issues'],
-  ['flagged', 'Flagged on the deforestation map', 'At least one plot', 'text-red-700', 'flagged'],
-  ['errors', 'With plot errors', 'Failed the basic topological check', 'text-red-700', 'errors'],
+// One row of filters with their counts (layout approved 24 Dec 2026), in place of five tiles and a "Show" list.
+// [filter, label, key of its count in data.counts, explanation]
+const FARMER_FILTERS = [
+  ['', 'All groups', 'all', 'Every group of the upload'],
+  ['not_ready', 'Not ready', 'not_ready', 'At least one plot is not ready yet'],
+  ['ready', 'All plots passed', 'ready', 'Passed the location and forest checks'],
+  ['issues', 'With issues', 'issues', 'At least one plot stopped or with an error'],
+  ['flagged', 'Flagged on the map', 'flagged', 'At least one plot flagged on the deforestation map'],
+  ['errors', 'Plot errors', 'errors', 'At least one plot failed the basic topological check'],
 ];
-const FILTERS = [['', 'All groups'], ['not_ready', 'Not ready'], ['ready', 'All plots passed'], ['flagged', 'Flagged on the deforestation map'],
-  ['issues', 'With issues'], ['errors', 'With plot errors']];
+/** A plot problem in a few words for the table; the full sentence opens with the group. */
+const shortWhy = (why) => {
+  const t = String(why || '').replace(/^(Error|Warning):\s*/i, '').split(/[.:(]/)[0].trim();
+  return t ? t.charAt(0).toLowerCase() + t.slice(1) : 'an error';
+};
+/** The short labels of a group's result, most serious first, each with its colour. */
+function resultLabels(g) {
+  const out = [];
+  if (g.flagged) out.push([`${num(g.flagged)} flagged on the map`, 'text-red-700']);
+  if (g.skipped) out.push([`${num(g.skipped)} refused: ${shortWhy(g.skipped_why)}`, 'text-red-700']);
+  Object.entries(g.stopped_at || {}).filter(([k]) => k !== 'Deforestation' || !g.flagged)
+    .forEach(([k, n]) => out.push([`${num(n)} stopped at ${k.toLowerCase()}`, 'text-amber-800']));
+  if ((g.far || []).length) out.push([`${num(g.far.length)} far from the others`, 'text-amber-800']);
+  if (g.checking) out.push([`${num(g.checking)} being checked`, 'text-gray-600']);
+  if (!out.length) out.push(['All passed', 'text-[var(--brand-primary-dark)]']);
+  return out;
+}
 const SORTS = [['name', 'Name'], ['work', 'Most work first'], ['area', 'Largest area'], ['plots', 'Most plots']];
 /** The upload's plots by group (farmer, estate, the plot's own ID...): one row each, with filters, sorting and pages
  *  (owner, 18 Dec 2026); a group's plots are read in its JSON and on the map. */
-export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
+export function FarmersTab({ b, setErr, reload, onView, onGo }) {
   const [by, setBy] = useState(b.options?.group_by || 'farmer');   // as chosen when the upload was set up
   const whole = b.options?.plot_of_land_by || '';
   const [saving, setSaving] = useState(false);
@@ -129,6 +147,7 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
   const [size, setSize] = useState(25);
   const [sort, setSort] = useState('name');
   const [data, setData] = useState(null);
+  const [open, setOpen] = useState('');     // the group whose details (the full sentences) are open
   const load = useCallback(() => serviceCall(`${B}/${b.id}/farmers?page=${page}&size=${size}&q=${encodeURIComponent(q)}&filter=${chip}&by=${encodeURIComponent(by)}&sort=${sort}`, { quiet: true })
     .then(setData).catch((e) => setErr(e.message)), [b.id, page, size, q, chip, by, sort, setErr]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
@@ -153,11 +172,6 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
             </select>
           </label>
         )}
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Show
-          <select className={`${inlineInputCls}`} value={chip} onChange={(e) => reset(setChip)(e.target.value)}>
-            {FILTERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        </label>
         <label className="flex items-center gap-2 whitespace-nowrap text-sm text-gray-700">Sort by
           <select className={`${inlineInputCls}`} value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
             {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -177,22 +191,15 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
           </label>
         )}
       </div>
-      {onFile && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-gray-600">Each group's PDF and JSON are on its row. Filing to EU TRACES lets you choose the whole upload or one group.</p>
-          <PrimaryButton onClick={() => onFile(null)}><Send size={15} />File to EU TRACES</PrimaryButton>
-        </div>
-      )}
       {whole && whole !== by && (
         <p className="text-xs text-gray-600">Set for this upload: each {(options.find((o) => o.id === whole)?.label || 'group').toLowerCase()} is one farm, ready only when all its plots are.</p>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {FARMER_CARDS.map(([id, label, hint, tone, key]) => (
-          <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
-            <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
-            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[key]) : '—'}</span>
-            <span className="block text-xs text-gray-500">{hint}</span>
+      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+        {FARMER_FILTERS.map(([id, label, key, hint]) => (
+          <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id} title={hint}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${chip === id
+              ? 'border-[var(--brand-primary)] bg-[var(--band-green)] text-[var(--brand-forest)]' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
+            {label}{data?.counts?.[key] != null && <span className="font-mono text-xs tabular-nums text-gray-600">{num(data.counts[key])}</span>}
           </button>
         ))}
       </div>
@@ -205,29 +212,24 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
       {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right" title="Passed the basic topological check and the forest check">Passed</th><th>Issues</th><th className="!text-right">Report</th></tr></thead>
+            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right" title="Passed the basic topological check and the forest check">Passed</th><th>Result</th><th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((g) => (
                 <Fragment key={g.farmer}>
                   <tr className="align-top">
                     <td className="font-semibold text-gray-900">
-                      {g.farmer}
-                      {g.files.length > 1 && <span className="block text-xs font-normal text-gray-500">{g.files.length} files</span>}
+                      {/* The group's name opens its details: every problem in full, with where it is fixed. */}
+                      <button type="button" onClick={() => setOpen(open === g.farmer ? '' : g.farmer)} aria-expanded={open === g.farmer}
+                        className="inline-flex items-start gap-1.5 text-left font-semibold text-gray-900 hover:text-[var(--brand-primary-dark)]">
+                        <ChevronRight size={15} className={`mt-0.5 shrink-0 text-gray-500 transition-transform ${open === g.farmer ? 'rotate-90' : ''}`} />{g.farmer}
+                      </button>
+                      {g.files.length > 1 && <span className="block pl-5 text-xs font-normal text-gray-600">{g.files.length} files</span>}
                     </td>
                     <td className="fi-num">{num(g.plots)}</td>
                     <td className="fi-num">{g.area_ha}</td>
                     <td className={`fi-num font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{num(g.ready)} of {num(g.plots)}</td>
                     <td className="text-sm">
-                      {g.flagged ? <button type="button" onClick={() => onGo?.('ground')} title="Open Ground check" className={`block font-semibold text-red-700 ${link}`}>{num(g.flagged)} flagged on the deforestation map: check on the ground</button> : null}
-                      {g.skipped ? <span className="block text-red-700">{g.skipped === 1 ? g.skipped_why : `${num(g.skipped)} plots with errors. For example: ${g.skipped_why}`}</span> : null}
-                      {Object.entries(g.stopped_at).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <span key={k} className="block text-amber-800">{num(n)} stopped at {k.toLowerCase()}</span>)}
-                      {(g.far || []).map((x) => (
-                        <span key={x.index} className="block text-amber-800">{x.ref} is {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the other plots of this group'}.{x.swap_km != null && x.swap_km <= 50
-                          ? ` With latitude and longitude swapped back, it is ${num(x.swap_km)} km from them, so the coordinates are probably swapped in the file.`
-                          : ' Check its coordinates.'}</span>
-                      ))}
-                      {g.checking ? <span className="block text-gray-500">{num(g.checking)} being checked by satellite</span> : null}
-                      {!g.issues && !g.checking && !(g.far || []).length && <span className="text-gray-500">None</span>}
+                      {resultLabels(g).map(([text, tone]) => <span key={text} className={`block font-semibold ${tone}`}>{text}</span>)}
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
@@ -237,6 +239,25 @@ export function FarmersTab({ b, setErr, reload, onFile, onView, onGo }) {
                       </div>
                     </td>
                   </tr>
+                  {open === g.farmer && (
+                    <tr className="bg-[var(--band-grey-soft)]">
+                      <td colSpan={6} className="text-sm">
+                        <div className="max-w-3xl space-y-1.5 py-1 pl-5">
+                          {g.flagged ? <button type="button" onClick={() => onGo?.('ground')} className={`block font-semibold text-red-700 ${link}`}>{num(g.flagged)} flagged on the deforestation map: open Ground check to confirm them on the ground.</button> : null}
+                          {g.skipped ? <p className="text-red-700">{g.skipped === 1 ? g.skipped_why : `${num(g.skipped)} plots with errors. For example: ${g.skipped_why}`}</p> : null}
+                          {Object.entries(g.stopped_at || {}).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <p key={k} className="text-amber-800">{num(n)} plot{n === 1 ? '' : 's'} stopped at {k.toLowerCase()}.</p>)}
+                          {(g.far || []).map((x) => (
+                            <p key={x.index} className="text-amber-800">{x.ref} is {num(x.km)} km from {x.from === 'upload' ? 'the other plots of the upload' : 'the other plots of this group'}.{x.swap_km != null && x.swap_km <= 50
+                              ? ` With latitude and longitude swapped back, it is ${num(x.swap_km)} km from them, so the coordinates are probably swapped in the file.`
+                              : ' Check its coordinates.'}</p>
+                          ))}
+                          {g.checking ? <p className="text-gray-600">{num(g.checking)} being checked by satellite.</p> : null}
+                          {!g.issues && !g.checking && !(g.far || []).length && <p className="text-gray-700">Every plot of this group passed the location and forest checks.</p>}
+                          <p className="text-gray-600">Each plot's result is in this group's JSON and report, and on the map.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                 </Fragment>
               ))}
               {!data.data.length && <tr><td colSpan={6} className="py-8 text-center text-gray-500">No group matches. Choose another filter or clear the search.</td></tr>}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Bell, CalendarCheck, FileText, MessageSquare, Download, LogOut, RefreshCw } from 'lucide-react';
+import { Bell, CalendarCheck, FileText, MessageSquare, Download, RefreshCw } from 'lucide-react';
+import { ServiceBar } from '../monitoring/shared/dashboard/layout/ServiceTopBar';
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
 import { tenantKey } from '../../services/session';
@@ -28,22 +29,8 @@ export default function AdvisorApp({ onBack, onSignOut }) {
   const [prefill, setPrefill] = useState('');
   return (
     <div className="h-[100dvh] flex flex-col bg-white text-gray-900">
-      <header className="shrink-0 border-b border-gray-200">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
-          <button type="button" onClick={onBack} aria-label="Back to your services" className="p-2 -ml-2 rounded-lg text-gray-600 hover:bg-gray-100"><ArrowLeft size={20} /></button>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-base font-semibold leading-tight">Farm advisor</h1>
-            <p className="text-xs text-gray-500 truncate">Answers from {localStorage.getItem('fi_display_name') || 'your'}{localStorage.getItem('fi_display_name') ? '’s' : ''} farm data only</p>
-          </div>
-          <nav className="hidden sm:flex gap-1" aria-label="Advisor sections">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" onClick={() => setTab(t.id)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === t.id ? 'bg-green-50 text-green-800' : 'text-gray-600 hover:bg-gray-100'}`}>{t.label}</button>
-            ))}
-          </nav>
-          <button type="button" onClick={onSignOut} aria-label="Sign out" className="p-2 rounded-lg text-gray-500 hover:bg-gray-100"><LogOut size={18} /></button>
-        </div>
-      </header>
+      {/* The top bar every service shares (layout approved 24 Dec 2026); the advisor's sections are its tabs. */}
+      <ServiceBar title="Farm advisor" moduleId="advisor" tabs={TABS} activeTab={tab} onTab={setTab} onBack={onBack} onSignOut={onSignOut} />
 
       <main className="flex-1 min-h-0">
         {tab === 'week' && (
