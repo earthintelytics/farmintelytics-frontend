@@ -9,6 +9,7 @@ import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, Secondary
 import { inputCls, inlineInputCls } from '../../components/page/useLoader';
 import { naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
+import BuyerPackages from './EudrBuyerPackage';
 
 async function blobUrl(path) {
   const res = await authed(path);
@@ -385,6 +386,8 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
         {mode === 'summary' && readiness?.ready && onFile && <PrimaryButton onClick={onFile}><FileUp size={15} />File to EU TRACES</PrimaryButton>}
       </div>
       {!open && mode !== 'file' && <Readiness r={readiness} />}
+      {/* Most EU importers file the statement themselves: send them the evidence instead (owner, 24 Dec 2026). */}
+      {mode === 'file' && <BuyerPackages b={b} setErr={setErr} target={target} />}
       {sure && check?.ready && (
         <ConfirmPay title="File the statement to EU TRACES?" text={target ? `The statement for ${target.group} alone.` : 'The statement for the ready farms of this upload.'}
           lines={[['Farms', num(check.farms)], ['Where', form.environment === 'production' ? 'EU production' : 'EU test system (no legal value)'],

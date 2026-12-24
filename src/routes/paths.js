@@ -10,6 +10,7 @@
  *   /org/<tenant>/<service>    a service, e.g. /org/olam/rs-cocoa
  *   /login?module=<service>    sign-in from a service link (organisation not known yet)
  *   /f/<token>                 public form link (no account)
+ *   /b/<token>                 EUDR evidence sent to an EU buyer (no account)
  *
  * Old URLs (/tenant/hub, /portal/<id>, /login?tenant=) redirect to these.
  */
