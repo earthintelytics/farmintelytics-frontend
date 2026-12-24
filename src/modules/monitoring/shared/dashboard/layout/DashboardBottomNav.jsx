@@ -13,10 +13,10 @@ const IN_BAR = 4;   // pages in the bar; the rest are under More
 
 export default function DashboardBottomNav({ ctx }) {
   const [more, setMore] = useState(false);
-  const { activeSidebarItem, handleSidebarClick } = ctx;
+  const { handleSidebarClick } = ctx;
   const nav = dashboardNav(ctx);
   const inBar = nav.main.slice(0, IN_BAR);
-  const moreActive = !inBar.some((i) => i.id === activeSidebarItem);
+  const moreActive = !inBar.some((i) => i.active);
   const go = (id) => { setMore(false); handleSidebarClick(id); };
 
   const tab = (active) => `relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold ${active ? 'text-green-700' : 'text-gray-500'}`;
@@ -34,12 +34,20 @@ export default function DashboardBottomNav({ ctx }) {
             </div>
             <div className="space-y-0.5">
               {nav.main.map((item) => (
-                <button key={item.id} type="button" onClick={() => go(item.id)} className={row(activeSidebarItem === item.id)}>
+                <button key={item.id} type="button" onClick={() => go(item.id)} className={row(item.active)}>
                   {item.icon}<span className="flex-1 text-left">{item.label}</span>
                   {item.badge > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-gray-100 text-green-700">{item.badge}</span>}
                 </button>
               ))}
             </div>
+            {nav.work.length > 0 && <div className="space-y-0.5">
+              <p className="px-3 text-[11px] font-bold text-gray-500">Work</p>
+              {nav.work.map((item) => (
+                <button key={item.id} type="button" onClick={() => { item.onClick(); setMore(false); }} className={row(item.active)}>
+                  {item.icon}<span className="flex-1 text-left">{item.label}</span>
+                </button>
+              ))}
+            </div>}
             {nav.tools.length > 0 && <div className="space-y-0.5">
               <p className="px-3 text-[11px] font-bold text-gray-500">Map tools</p>
               {nav.tools.map((item) => (
@@ -51,7 +59,7 @@ export default function DashboardBottomNav({ ctx }) {
             <div className="space-y-0.5">
               <p className="px-3 text-[11px] font-bold text-gray-500">Settings</p>
               {nav.settings.map((item) => (
-                <button key={item.id} type="button" onClick={() => go(item.id)} className={row(activeSidebarItem === item.id)}>
+                <button key={item.id} type="button" onClick={() => go(item.id)} className={row(item.active)}>
                   {item.icon}<span className="flex-1 text-left">{item.label}</span>
                 </button>
               ))}
@@ -61,7 +69,7 @@ export default function DashboardBottomNav({ ctx }) {
       )}
       <nav className="md:hidden shrink-0 border-t border-gray-200 bg-white grid grid-cols-5 pb-[env(safe-area-inset-bottom)] z-[60]" aria-label="Dashboard pages">
         {inBar.map((item) => (
-          <button key={item.id} type="button" onClick={() => go(item.id)} className={tab(activeSidebarItem === item.id)} aria-current={activeSidebarItem === item.id ? 'page' : undefined}>
+          <button key={item.id} type="button" onClick={() => go(item.id)} className={tab(item.active)} aria-current={item.active ? 'page' : undefined}>
             {item.icon}
             <span className="max-w-full truncate px-1">{item.label}</span>
             {item.badge > 0 && <span className="absolute top-1 right-[22%] w-2 h-2 rounded-full bg-red-500" />}

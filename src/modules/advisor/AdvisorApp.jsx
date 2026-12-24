@@ -29,10 +29,23 @@ export default function AdvisorApp({ onBack, onSignOut }) {
   const [prefill, setPrefill] = useState('');
   return (
     <div className="h-[100dvh] flex flex-col bg-white text-gray-900">
-      {/* The top bar every service shares (layout approved 24 Dec 2026); the advisor's sections are its tabs. */}
-      <ServiceBar title="Farm advisor" moduleId="advisor" tabs={TABS} activeTab={tab} onTab={setTab} onBack={onBack} onSignOut={onSignOut} />
+      {/* The top bar every service shares; the advisor's sections are pages of its side menu, like every other service
+          (owner, 24 Dec 2026: no tabs in the middle of the top bar). */}
+      <ServiceBar title="Farm advisor" moduleId="advisor" onBack={onBack} onSignOut={onSignOut} />
 
-      <main className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0 flex">
+      <aside className="hidden sm:flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white px-3 py-5" aria-label="Advisor pages">
+        <p className="px-3 mb-2 text-xs font-semibold text-gray-600">Advisor</p>
+        <div className="space-y-1">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}
+              className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${tab === id ? 'bg-[var(--brand-primary-dark)] font-semibold text-white' : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+              <Icon size={17} className={tab === id ? 'text-white' : 'text-gray-500'} />{label}
+            </button>
+          ))}
+        </div>
+      </aside>
+      <main className="flex-1 min-h-0 min-w-0">
         {tab === 'week' && (
           <div className="h-full overflow-y-auto"><div className="max-w-[1400px] mx-auto px-4 py-6 lg:px-8">
             <WeeklyAdvice onAsk={(q) => { setPrefill(q); setTab('ask'); }} />
@@ -42,12 +55,13 @@ export default function AdvisorApp({ onBack, onSignOut }) {
         {tab === 'advisories' && <AdvisoriesTab onAsk={(q) => { setPrefill(q); setTab('ask'); }} />}
         {tab === 'reports' && <ReportsTab onAsk={(q) => { setPrefill(q); setTab('ask'); }} />}
       </main>
+      </div>
 
       {/* Phone: tabs at the bottom, within thumb reach */}
-      <nav className="sm:hidden shrink-0 border-t border-gray-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)]" aria-label="Advisor sections">
+      <nav className="sm:hidden shrink-0 border-t border-gray-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]" aria-label="Advisor sections">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" onClick={() => setTab(id)}
-            className={`py-2.5 flex flex-col items-center gap-0.5 text-xs font-medium ${tab === id ? 'text-green-800' : 'text-gray-500'}`}>
+            className={`py-2.5 flex flex-col items-center gap-0.5 text-xs font-medium ${tab === id ? 'text-[var(--brand-primary-dark)] font-semibold' : 'text-gray-500'}`}>
             <Icon size={20} />{label}
           </button>
         ))}

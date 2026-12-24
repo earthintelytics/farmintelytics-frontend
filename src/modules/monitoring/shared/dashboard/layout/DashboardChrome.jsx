@@ -7,24 +7,18 @@ import { Satellite, Map as MapIcon, Activity, Droplets, ArrowLeft, LogOut, Trend
 import { Upload as UploadIcon, MapPin as EstateIcon } from 'lucide-react';
 import { ShieldCheck as CheckIcon, Lightbulb as AdviceIcon } from 'lucide-react';
 import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon } from 'lucide-react';
-import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, LifeBuoy as HelpIcon } from 'lucide-react';
+import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, LifeBuoy as HelpIcon, FileBarChart as ReportsIcon, Sparkles as AssistantIcon, ListChecks as TasksIcon, ShieldCheck as VerifyIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { NotificationsButton, ServiceSwitcher, ThemeButton } from './ServiceTopBar';
 import OrgLogo from '../../../../../components/OrgLogo';
 import { paths } from '../../../../../routes/paths';
 
-/** The top bar every service shares (design approved 24 Dec 2026): the organisation, a service switcher, the header
- *  tabs (Monitor, Reports, Assistant, Tasks: as the service lists them), notifications, Account and Sign out. */
+/** The top bar every service shares (design approved 24 Dec 2026): the organisation, a service switcher, light or dark,
+ *  notifications, Account and Sign out. Reports, Assistant and Tasks are pages of the side menu (owner, 24 Dec 2026:
+ *  no tabs in the middle of the top bar). */
 export function renderDashboardHeader(ctx) {
-  const { activeTab, alerts, cropLabel, estateOptions, filterEstate, handleEstateChange, handleTopNavTabClick, onBack, onSignOut, pick, service, setShowNotifications, setShowUserMenu, showNotifications, tenant, tenantDisplayName } = ctx;
+  const { alerts, cropLabel, estateOptions, filterEstate, handleEstateChange, onBack, onSignOut, service, setShowNotifications, setShowUserMenu, showNotifications, tenant, tenantDisplayName } = ctx;
   const title = service ? service.title : `${cropLabel} monitoring`;
-  const tabs = pick([
-    { id: 'monitor',      label: 'Monitor' },
-    { id: 'reports',      label: 'Reports' },
-    { id: 'verification', label: 'Verification' },
-    { id: 'ai-assistant', label: 'Assistant' },
-    { id: 'tasks',        label: 'Tasks' },
-  ], service?.topTabs);
   const moduleId = (window.location.pathname.split('/')[3] || '').trim() || service?.id;
   return (
     <header className="z-[100] shrink-0 border-b border-gray-200 bg-white">
@@ -59,15 +53,6 @@ export function renderDashboardHeader(ctx) {
           )}
         </div>
 
-        <nav aria-label="Views" className="flex items-center gap-1 overflow-x-auto md:ml-4">
-          {tabs.map(tab => (
-            <button key={tab.id} type="button" onClick={() => handleTopNavTabClick(tab.id)} aria-current={activeTab === tab.id ? 'page' : undefined}
-              className={`min-h-[40px] shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === tab.id ? 'border-[var(--brand-primary-dark)] text-[var(--brand-forest)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <ThemeButton />
           <NotificationsButton alerts={alerts} showNotifications={showNotifications} setShowNotifications={setShowNotifications} setShowUserMenu={setShowUserMenu} />
@@ -92,7 +77,7 @@ export function renderDashboardHeader(ctx) {
 export const NO_FARM_DATA = ['eudr-check', 'smallholder-eudr', 'farm-risk'];
 
 export function dashboardNav(ctx) {
-  const { TIMELINE_DATA, activeSidebarItem, alerts, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
+  const { TIMELINE_DATA, activeSidebarItem, activeTab, alerts, handleTopNavTabClick, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
   const main = pick([
                   { id: 'analytics',           label: 'Analytics hub',       icon: <LayoutDashboard size={17} /> },
                   { id: 'intelligence-layers', label: 'Map',                 icon: <MapIcon size={17} /> },
@@ -144,7 +129,20 @@ export function dashboardNav(ctx) {
                   { id: 'help',      label: 'Glossary',         icon: <Info size={17} /> }];
   // Help and FAQ is always the last item of the sidebar (owner, 4 Dec 2026).
   const helpItem = main.find((x) => x.id === 'eudr-help');
-  return { main: main.filter((x) => x.id !== 'eudr-help'), tools, settings: helpItem ? [...settings, helpItem] : settings };
+  // Reports, Assistant, Tasks (and Verification where a service has it): pages of the side menu, as the service lists
+  // them; they were tabs in the middle of the top bar.
+  const work = pick([
+    { id: 'reports',      label: 'Reports',      icon: <ReportsIcon size={17} /> },
+    { id: 'verification', label: 'Verification', icon: <VerifyIcon size={17} /> },
+    { id: 'ai-assistant', label: 'Assistant',    icon: <AssistantIcon size={17} /> },
+    { id: 'tasks',        label: 'Tasks',        icon: <TasksIcon size={17} /> },
+  ], service?.topTabs).map((x) => ({ ...x, tab: true, onClick: () => handleTopNavTabClick?.(x.id), active: activeTab === x.id }));
+  const onMonitor = !activeTab || activeTab === 'monitor';
+  return {
+    main: main.filter((x) => x.id !== 'eudr-help').map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
+    work, tools,
+    settings: (helpItem ? [...settings, helpItem] : settings).map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
+  };
 }
 
 export function renderDashboardSidebar(ctx) {
@@ -155,9 +153,9 @@ export function renderDashboardSidebar(ctx) {
             {/* Draggable vertical divider */}
             <div 
               onMouseDown={startSidebarResize} 
-              className="hidden md:block absolute right-[-4px] top-0 bottom-0 w-2 cursor-col-resize hover:bg-gray-500/50 active:bg-gray-1000 transition-colors z-50"
+              className="hidden md:block absolute right-[-4px] top-0 bottom-0 w-2 cursor-col-resize hover:bg-gray-200 active:bg-gray-300 transition-colors z-50"
             />
-            <div className="flex-1 overflow-y-auto py-5 px-2 md:px-3 space-y-6">
+            <div className="flex-1 overflow-y-auto py-5 px-2 md:px-3 space-y-6 flex flex-col">
 
               {/* MAIN */}
               <div className="space-y-1">
@@ -167,14 +165,14 @@ export function renderDashboardSidebar(ctx) {
                     key={item.id}
                     onClick={() => handleSidebarClick(item.id)}
                     title={item.label}
-                    aria-current={activeSidebarItem === item.id ? 'page' : undefined}
-                    className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                      activeSidebarItem === item.id
+                    aria-current={item.active ? 'page' : undefined}
+                    className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                      item.active
                         ? 'bg-[var(--brand-primary-dark)] font-semibold text-white'
                         : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
-                    <span className={activeSidebarItem === item.id ? 'text-white' : 'text-gray-500'}>
+                    <span className={item.active ? 'text-white' : 'text-gray-500'}>
                       {item.icon}
                     </span>
                     <span className="hidden md:inline flex-1 text-left">{item.label}</span>
@@ -187,6 +185,19 @@ export function renderDashboardSidebar(ctx) {
                 ))}
               </div>
 
+              {/* REPORTS, ASSISTANT, TASKS (were tabs in the top bar) */}
+              {nav.work.length > 0 && <div className="space-y-1">
+                <div className="hidden md:block text-xs font-semibold text-gray-600 px-3 mb-2">Work</div>
+                {nav.work.map(item => (
+                  <button key={item.id} type="button" onClick={item.onClick} title={item.label} aria-current={item.active ? 'page' : undefined}
+                    className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                      item.active ? 'bg-[var(--brand-primary-dark)] font-semibold text-white' : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+                    <span className={item.active ? 'text-white' : 'text-gray-500'}>{item.icon}</span>
+                    <span className="hidden md:inline flex-1 text-left">{item.label}</span>
+                  </button>
+                ))}
+              </div>}
+
               {/* TOOLS */}
               {nav.tools.length > 0 && <div className="space-y-1">
                 <div className="hidden md:block text-xs font-semibold text-gray-600 px-3 mb-2">Tools</div>
@@ -197,18 +208,18 @@ export function renderDashboardSidebar(ctx) {
                     title={item.label}
                     className={`w-full flex items-center justify-center md:justify-between px-3 py-3 rounded-xl text-sm font-semibold transition-all ${
                       item.active
-                        ? 'bg-gray-50 text-green-700'
+                        ? 'bg-gray-100 text-[var(--brand-primary-dark)]'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <span className={item.active ? 'text-green-600' : 'text-gray-600'}>
+                      <span className={item.active ? 'text-[var(--brand-primary-dark)]' : 'text-gray-600'}>
                         {item.icon}
                       </span>
                       <span className="hidden md:inline">{item.label}</span>
                     </div>
                     {item.active && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-gray-1000" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-primary-dark)]" />
                     )}
                   </button>
                 ))}
@@ -221,7 +232,7 @@ export function renderDashboardSidebar(ctx) {
                         onClick={() => setActiveDateSlot('A')}
                         className={`py-2 px-1.5 rounded-lg text-[11px] font-semibold text-center border transition-all ${
                           activeDateSlot === 'A'
-                            ? 'bg-green-600 text-white border-green-600 shadow-sm'
+                            ? 'bg-[var(--brand-primary-dark)] text-white border-[var(--brand-primary-dark)]'
                             : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                         }`}
                       >
@@ -231,7 +242,7 @@ export function renderDashboardSidebar(ctx) {
                         onClick={() => setActiveDateSlot('B')}
                         className={`py-2 px-1.5 rounded-lg text-[11px] font-semibold text-center border transition-all ${
                           activeDateSlot === 'B'
-                            ? 'bg-green-600 text-white border-green-600 shadow-sm'
+                            ? 'bg-[var(--brand-primary-dark)] text-white border-[var(--brand-primary-dark)]'
                             : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                         }`}
                       >
@@ -242,22 +253,22 @@ export function renderDashboardSidebar(ctx) {
                 )}
               </div>}
 
-              {/* SETTINGS */}
-              <div className="space-y-1">
+              {/* SETTINGS: pinned at the foot of the menu, out of the way of the daily pages */}
+              <div className="space-y-1 mt-auto pt-4 border-t border-gray-100">
                 <div className="hidden md:block text-xs font-semibold text-gray-600 px-3 mb-2">Settings</div>
                 {nav.settings.map(item => (
                   <button
                     key={item.id}
                     onClick={() => handleSidebarClick(item.id)}
                     title={item.label}
-                    aria-current={activeSidebarItem === item.id ? 'page' : undefined}
-                    className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                      activeSidebarItem === item.id
+                    aria-current={item.active ? 'page' : undefined}
+                    className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                      item.active
                         ? 'bg-[var(--brand-primary-dark)] font-semibold text-white'
                         : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
-                    <span className={activeSidebarItem === item.id ? 'text-white' : 'text-gray-500'}>
+                    <span className={item.active ? 'text-white' : 'text-gray-500'}>
                       {item.icon}
                     </span>
                     <span className="hidden md:inline">{item.label}</span>

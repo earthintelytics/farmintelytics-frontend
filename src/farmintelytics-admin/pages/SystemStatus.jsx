@@ -293,7 +293,7 @@ export default function SystemStatus() {
                       </div>
                       <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${s.percent_used > 85 ? 'bg-red-500' : 'bg-gray-1000'}`}
+                          className={`h-full rounded-full ${s.percent_used > 85 ? 'bg-red-500' : 'bg-[var(--brand-primary-dark)]'}`}
                           style={{ width: `${Math.min(100, s.percent_used)}%` }}
                         />
                       </div>

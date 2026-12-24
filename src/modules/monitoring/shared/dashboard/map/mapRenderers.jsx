@@ -65,7 +65,7 @@ export function renderFloatingBasemapSelector(ctx) {
       <div className="absolute top-4 left-4 z-[1000]" ref={basemapDropdownRef}>
         <button
           onClick={() => setShowBasemapDropdown(!showBasemapDropdown)}
-          className="bg-white border border-gray-200 px-2 py-1.5 rounded-sm shadow-md hover:bg-gray-55 flex items-center gap-1.5 font-bold text-[11px] text-gray-700 transition-all active:scale-95"
+          className="bg-white border border-gray-200 px-2 py-1.5 rounded-sm shadow-md hover:bg-gray-50 flex items-center gap-1.5 font-bold text-[11px] text-gray-700 transition-all active:scale-95"
         >
           <span className="text-xs">{activeBasemapObj.emoji}</span>
           <span className="truncate max-w-[85px]">{activeBasemapObj.label}</span>
@@ -82,7 +82,7 @@ export function renderFloatingBasemapSelector(ctx) {
                   key={src.id}
                   onClick={() => { setSelectedBasemap(src.id); setShowBasemapDropdown(false); }}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-left transition-all ${
- selectedBasemap === src.id ? 'bg-[var(--brand-primary-dark)] text-white font-semibold' : 'hover:bg-gray-55 text-gray-700'
+ selectedBasemap === src.id ? 'bg-[var(--brand-primary-dark)] text-white font-semibold' : 'hover:bg-gray-50 text-gray-700'
  }`}
                 >
                   <span className="text-xs shrink-0">{src.emoji}</span>
@@ -96,7 +96,7 @@ export function renderFloatingBasemapSelector(ctx) {
               {selectedBasemap === 'google-hybrid' && (
                 <button
                   onClick={() => setShowGoogleLabels(v => !v)}
-                  className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-left border-t border-gray-100 mt-0.5 pt-1.5 hover:bg-gray-55"
+                  className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-left border-t border-gray-100 mt-0.5 pt-1.5 hover:bg-gray-50"
                 >
                   <span className="text-[11px] font-bold text-gray-700">Show place names</span>
                   <span
