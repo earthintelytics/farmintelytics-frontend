@@ -54,7 +54,7 @@ function LocationEditor({ parcel, geometry, onSaved }) {
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="font-semibold text-green-800 hover:underline">Edit the location</button>
       ) : (
-        <div className="space-y-2 rounded-lg bg-gray-50 p-3">
+        <div className="space-y-2 rounded-xl bg-gray-50 p-3">
           <p>Type the coordinates (latitude first, decimal degrees, e.g. 7.881234 and 8.331234), or send a boundary file.</p>
           <div className="flex flex-wrap items-end gap-2">
             <label className="space-y-1"><span className="block">Latitude</span><input aria-label="Latitude" value={lat} onChange={(e) => setLat(e.target.value)} inputMode="decimal" className={`w-32 ${inputSm}`} /></label>
@@ -90,7 +90,7 @@ function AddFarm({ memberId, onSaved }) {
       {note && <p role="status" className="text-xs text-gray-600">{note}</p>}
     </div>
   ) : (
-    <div className="space-y-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+    <div className="space-y-2 rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
       <p>Type where the farm is (latitude first, decimal degrees). Up to 4 ha a point is enough; a larger farm needs its boundary file in the farm's details.</p>
       <div className="flex flex-wrap items-end gap-2">
         {field('latitude', 'New farm latitude', 'w-32')}{field('longitude', 'New farm longitude', 'w-32')}{field('area_ha', 'New farm size (ha, up to 4)', 'w-28', '4 assumed')}{field('crop', 'New farm crop', 'w-28', 'Cocoa')}
@@ -181,7 +181,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
     <div className="fixed inset-0 z-[1000] bg-gray-900/30 flex justify-end" onClick={onClose}>
       <aside className="w-full max-w-xl h-full overflow-y-auto bg-white border-l border-gray-200 p-7 space-y-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
-          {photo && <SecurePhoto path={photo} alt={member.name} className="w-20 h-20 rounded-lg object-cover shrink-0" />}
+          {photo && <SecurePhoto path={photo} alt={member.name} className="w-20 h-20 rounded-xl object-cover shrink-0" />}
           <div className="flex-1 min-w-0">
             <p className="text-xs text-gray-500">{member.code}</p>
             <h3 className="font-display text-2xl font-semibold text-gray-900">{member.name}</h3>
@@ -207,14 +207,14 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
           {state === 'ready' && <AddFarm memberId={member.id} onSaved={refresh} />}
           {features.length > 0 && (
             <>
-              <div className="h-64 rounded-lg overflow-hidden">
+              <div className="h-64 rounded-xl overflow-hidden">
                 <MapContainer center={[0, 0]} zoom={2} className="h-full w-full" scrollWheelZoom={false}>
                   <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri" />
                   <GeoJSON data={parcels} style={{ color: '#ffffff', weight: 2, fillOpacity: 0.15 }} />
                   <FitTo data={parcels} />
                 </MapContainer>
               </div>
-              <ul className="divide-y divide-gray-200 rounded-lg bg-gray-50">
+              <ul className="divide-y divide-gray-200 rounded-xl bg-gray-50">
                 {features.map((f) => {
                   const p = f.properties || {};
                   const [checkLabel, checkTone] = PARCEL_CHECK[p.check?.status] || PARCEL_CHECK.pending;
@@ -252,7 +252,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
 
       {deleteModal && (
         <div className="fixed inset-0 z-[1100] bg-gray-900/40 flex items-center justify-center p-4" onClick={() => setDeleteModal(false)}>
-          <div className="w-full max-w-md bg-white rounded-lg p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600 shrink-0">
                 <AlertTriangle size={20} />
@@ -272,7 +272,7 @@ const MemberDrawer = ({ member, onClose, onSaved }) => {
                 type="button"
                 disabled={deleting}
                 onClick={() => handleDelete(false)}
-                className="w-full text-left p-3.5 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                className="w-full text-left p-3.5 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
               >
                 <p className="text-sm font-semibold text-gray-900">Anonymise personal data (Recommended)</p>
                 <p className="text-xs text-gray-500 mt-1">

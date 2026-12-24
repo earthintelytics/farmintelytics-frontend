@@ -91,7 +91,7 @@ export default function SuitabilityAiView({ run, preloadedQuestion = '' }) {
                 <button key={s.id} type="button" onClick={() => ask(s.question)}
                   className="min-w-0 text-left p-4 bg-white border border-gray-200 hover:border-green-600 rounded-2xl flex flex-col gap-2 group transition-colors">
                   <span className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center text-green-700 shrink-0"><Sparkles size={16} /></span>
+                    <span className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-green-700 shrink-0"><Sparkles size={16} /></span>
                     <span className="text-sm font-bold text-gray-900">{s.title}</span>
                   </span>
                   <span className="text-xs text-gray-600 leading-relaxed">{s.desc}</span>

@@ -111,7 +111,7 @@ export default function RestorationMapPage({ cropType, basemapAttribution, basem
               outlines={{ on: restoreShowBoundaries, onChange: setRestoreShowBoundaries, opacity: restoreBoundariesOpacity, setOpacity: setRestoreBoundariesOpacity }}
               colourBy={{ value: colourBy, onChange: setColourBy, options: colourOptions, empty: 'No restoration results for these zones yet. Add zone records in Farm data to colour the zones.' }}
             >
-              <div className="rounded-lg bg-gray-50 p-3.5 space-y-2">
+              <div className="rounded-xl bg-gray-50 p-3.5 space-y-2">
                 <p className="text-sm font-semibold text-gray-900">Land cover now</p>
                 {landCoverLoading ? <p className="text-xs text-gray-500">Loading…</p>
                   : !landCover?.greenness ? <p className="text-xs text-gray-500">Appears after the next monitoring run.</p>

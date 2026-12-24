@@ -21,7 +21,7 @@ function Choice({ options, value, onChange }) {
     <div className="flex flex-wrap gap-2">
       {options.map(([id, label]) => (
         <button key={id} type="button" onClick={() => onChange(id)} aria-pressed={value === id}
-          className={`${btnLine} px-3 text-sm ${value === id ? 'border-[var(--brand-primary)] bg-green-50 text-[var(--brand-primary)]' : ''}`}>
+          className={`${btnLine} px-3 text-sm ${value === id ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : ''}`}>
           {value === id && <Check size={16} aria-hidden="true" />}{label}
         </button>
       ))}

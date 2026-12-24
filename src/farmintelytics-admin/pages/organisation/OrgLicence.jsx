@@ -88,7 +88,7 @@ const OrgLicence = ({ org, onSaved }) => {
           ))}
         </ul>
         {modules.includes('ffb-counter') && (
-          <div className="rounded-xl border border-gray-200 bg-[#F3F8EF] px-4 py-3 text-xs text-gray-800">
+          <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-800">
             <strong className="text-[#2D6A2C]">FFB Setup Required:</strong> Enabling FFB does not automatically copy the farm monitoring boundary. Please open the <strong>FFB Setup</strong> tab for this organisation to upload its dedicated <span className="font-mono">.geojson</span> estate boundary and build platform edge cells.
           </div>
         )}

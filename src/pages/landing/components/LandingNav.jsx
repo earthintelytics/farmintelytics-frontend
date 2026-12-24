@@ -91,7 +91,7 @@ const LandingNav = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           {(
             <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--band-green)] text-[var(--brand-primary-dark)] hover:bg-[var(--band-green-hover)]'}`}>
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--band-green)] text-[var(--brand-primary-dark)] hover:bg-[var(--band-green-hover)]'}`}>
               <Smartphone size={15} />Get the app
             </a>
           )}

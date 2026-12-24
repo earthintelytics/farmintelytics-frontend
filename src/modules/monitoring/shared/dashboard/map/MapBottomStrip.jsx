@@ -135,7 +135,7 @@ function MonthPopover({ ctx, onClose }) {
     else setSelectedTimelineIndex(idx);
   };
   return (
-    <div ref={ref} className="absolute bottom-full right-0 mb-2 z-[1200] w-72 bg-white rounded-lg shadow-lg p-3">
+    <div ref={ref} className="absolute bottom-full right-0 mb-2 z-[1200] w-72 bg-white rounded-xl shadow-lg p-3">
       <div className="flex items-center justify-between mb-2">
         <button type="button" onClick={prevCalMonth} disabled={!canPrevCal} aria-label="Previous month" className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} /></button>
         <span className="text-sm font-semibold">{MONTH_NAMES[calendarMonth]} {calendarYear}</span>
@@ -165,14 +165,14 @@ function MonthPopover({ ctx, onClose }) {
           const selB = !!dateB && dateStr === dateB && !sel;
           return (
             <button key={dateStr} type="button" disabled={!has} onClick={() => pick(dateStr)} aria-label={`${dateStr}${has ? ', image available' : ''}`}
-              className={`h-8 rounded-md text-xs tabular-nums ${sel ? 'bg-[var(--brand-primary)] text-white font-semibold' : selB ? 'bg-[var(--status-info)] text-white font-semibold' : has ? 'bg-green-50 text-green-800 font-semibold hover:bg-green-100' : dateStr > today ? 'text-gray-300' : 'text-gray-400'} ${dateStr === today && !sel ? 'ring-1 ring-inset ring-gray-300' : ''}`}>
+              className={`h-8 rounded-md text-xs tabular-nums ${sel ? 'bg-[var(--brand-primary)] text-white font-semibold' : selB ? 'bg-[var(--status-info)] text-white font-semibold' : has ? 'bg-gray-50 text-green-800 font-semibold hover:bg-gray-100' : dateStr > today ? 'text-gray-300' : 'text-gray-400'} ${dateStr === today && !sel ? 'ring-1 ring-inset ring-gray-300' : ''}`}>
               {day}
             </button>
           );
         })}
       </div>
       <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-green-50 " />Image available</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-gray-100 " />Image available</span>
         {latestCalDate && latestCalDate.slice(0, 7) !== prefix && <button type="button" onClick={jumpToLatestMonth} className="font-medium text-green-800 hover:underline">Latest</button>}
       </div>
     </div>

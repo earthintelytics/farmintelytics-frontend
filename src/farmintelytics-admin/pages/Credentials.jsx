@@ -74,7 +74,7 @@ const Credentials = () => {
           <Card key={companyId} className="overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-6 py-4 bg-white border-b border-gray-100">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-green-50 text-green-700 flex items-center justify-center"><Shield size={16} /></span>
+                <span className="w-9 h-9 rounded-xl bg-gray-50 text-green-700 flex items-center justify-center"><Shield size={16} /></span>
                 <div>
                   <p className="font-semibold text-gray-900">{org?.display_name || companyId}</p>
                   <p className="text-xs text-gray-500">{list.length} sign-in{list.length === 1 ? '' : 's'}</p>
@@ -99,7 +99,7 @@ const Credentials = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-gray-500">
                       {revealed[cred.id] ? (
-                        <><code className="font-mono text-sm text-green-800 bg-green-50 px-2 py-0.5 rounded-md">{revealed[cred.id]}</code><span className="text-red-700 font-medium">Copy it now: it is not shown again</span></>
+                        <><code className="font-mono text-sm text-green-800 bg-gray-100 px-2 py-0.5 rounded-md">{revealed[cred.id]}</code><span className="text-red-700 font-medium">Copy it now: it is not shown again</span></>
                       ) : <code className="font-mono text-gray-400 tracking-widest">••••••••••</code>}
                       <span>Created {new Date(cred.created_at).toLocaleDateString()}</span>
                     </div>
@@ -158,7 +158,7 @@ function NewCredential({ orgs, onClose, onSaved }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {ROLES.map((r) => (
             <button key={r.id} type="button" onClick={() => setForm((f) => ({ ...f, role: r.id }))}
-              className={`text-left px-3 py-2.5 rounded-xl border ${form.role === r.id ? 'border-green-600 bg-green-50' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
+              className={`text-left px-3 py-2.5 rounded-xl border ${form.role === r.id ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
               <span className="block text-sm font-semibold text-gray-900">{r.label}</span>
               <span className="block text-xs text-gray-500">{r.text}</span>
             </button>

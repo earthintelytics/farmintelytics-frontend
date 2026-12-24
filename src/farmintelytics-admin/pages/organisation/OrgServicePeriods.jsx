@@ -13,7 +13,7 @@ import { PageLoader } from '../../../components/page/PageKit';
  * (the server refuses it too). Empty dates: it runs as long as it is switched on.
  */
 const STATE = {
-  active: ['Running', 'text-[#2D6A2C] bg-[#EEF6EC] border-[#D8EBD3]'], not_started: ['Not started', 'text-[#9A6A00] bg-[#FFF5DD] border-[#F0E0B5]'],
+  active: ['Running', 'text-[#2D6A2C] bg-gray-50 border-gray-200'], not_started: ['Not started', 'text-[#9A6A00] bg-[#FFF5DD] border-[#F0E0B5]'],
   ended: ['Ended', 'text-red-700 bg-red-50 border-gray-200'], paused: ['Paused', 'text-gray-700 bg-gray-100 border-gray-200'],
 };
 const nameOf = (id) => SERVICE_GROUPS.flatMap((g) => g.services).find((s) => s.id === id)?.label || (id.startsWith('rs-') ? `${id.slice(3).replace(/_/g, ' ')} monitoring` : id);

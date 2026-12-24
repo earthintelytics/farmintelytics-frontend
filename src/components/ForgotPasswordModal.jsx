@@ -71,7 +71,7 @@ const ForgotPasswordModal = ({ isOpen, onClose, initialEmail = '', onSuccess }) 
 
   return (
     <div className="fixed inset-0 z-[2500] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-6 sm:p-8 relative">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 sm:p-8 relative">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
@@ -81,7 +81,7 @@ const ForgotPasswordModal = ({ isOpen, onClose, initialEmail = '', onSuccess }) 
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700">
+          <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-emerald-700">
             <KeyRound size={20} />
           </div>
           <div>
@@ -99,7 +99,7 @@ const ForgotPasswordModal = ({ isOpen, onClose, initialEmail = '', onSuccess }) 
           </div>
         )}
         {success && (
-          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl bg-emerald-50 text-xs text-emerald-800 font-medium">
+          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl bg-gray-50 text-xs text-emerald-800 font-medium">
             <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-600" />
             <span>{success}</span>
           </div>

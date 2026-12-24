@@ -102,7 +102,7 @@ export default function AppsHome() {
   const signOut = () => { clearTenantSession(); navigate('/apps', { replace: true }); };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5FAF3]" style={{ backgroundImage: TILES_BG }}>
+    <div className="min-h-[100dvh] bg-gray-50" style={{ backgroundImage: TILES_BG }}>
       <header className="mx-auto flex max-w-md items-center justify-between gap-3 px-5 pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <img src="/farmintelytics-mark.png" alt="" className="h-9 w-9" />
@@ -116,7 +116,7 @@ export default function AppsHome() {
         )}
       </header>
       <main className="mx-auto max-w-md px-5 pb-10">
-        <div className="rounded-3xl border border-[#E3EFDF] bg-white px-3 py-5">
+        <div className="rounded-3xl border border-gray-200 bg-white px-3 py-5">
           <div className="grid grid-cols-3 gap-x-3 gap-y-6">
             {APPS.map((a) => (
               <AppIcon key={a.id} app={a} inactive={!active(a)}

@@ -172,10 +172,10 @@ const AdminPortal = () => {
                       onClick={() => { setMenuOpen(false); navigate(item.path); }}   // picking a page closes the phone menu
                       title={!wide ? item.label : undefined}
                       className={`w-full flex items-center gap-3 rounded-[10px] text-sm transition-colors ${wide ? 'px-3 py-2' : 'justify-center py-2.5'} ${
-                        active ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                      }`}
+ active ? 'bg-[var(--brand-primary-dark)] text-white font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+ }`}
                     >
-                      <item.icon size={17} className={`shrink-0 ${active ? 'text-[var(--brand-primary)]' : ''}`} />
+                      <item.icon size={17} className="shrink-0" />
                       {wide && <span className="truncate">{item.label}</span>}
                     </button>
                   );

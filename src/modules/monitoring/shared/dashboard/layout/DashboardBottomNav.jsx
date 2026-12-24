@@ -20,7 +20,7 @@ export default function DashboardBottomNav({ ctx }) {
   const go = (id) => { setMore(false); handleSidebarClick(id); };
 
   const tab = (active) => `relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold ${active ? 'text-green-700' : 'text-gray-500'}`;
-  const row = (active) => `w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold ${active ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50'}`;
+  const row = (active) => `w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold ${active ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-700 hover:bg-gray-50'}`;
 
   return (
     <>
@@ -36,7 +36,7 @@ export default function DashboardBottomNav({ ctx }) {
               {nav.main.map((item) => (
                 <button key={item.id} type="button" onClick={() => go(item.id)} className={row(activeSidebarItem === item.id)}>
                   {item.icon}<span className="flex-1 text-left">{item.label}</span>
-                  {item.badge > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-green-100 text-green-700">{item.badge}</span>}
+                  {item.badge > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-gray-100 text-green-700">{item.badge}</span>}
                 </button>
               ))}
             </div>

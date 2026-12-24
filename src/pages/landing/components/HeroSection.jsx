@@ -34,23 +34,23 @@ const HeroSection = () => {
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-3">
           <button type="button" id="hero-primary-sign-in" onClick={() => navigate(home || '/login')}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] transition-colors">
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] transition-colors">
             Sign in<ArrowRight size={16} />
           </button>
           <button type="button" onClick={() => navigate('/docs')}
-            className="bg-gray-100 inline-flex items-center justify-center px-6 py-3 rounded-md text-sm font-semibold text-gray-800 hover:bg-gray-200 transition-colors">
+            className="bg-gray-100 inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-200 transition-colors">
             See how it works
           </button>
           {(
             <a href="/app" onClick={(e) => { e.preventDefault(); navigate('/app'); }}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-[var(--brand-primary-dark)] bg-[var(--band-green)] hover:bg-[var(--band-green-hover)] transition-colors">
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-[var(--brand-primary-dark)] bg-[var(--band-green)] hover:bg-[var(--band-green-hover)] transition-colors">
               <Smartphone size={16} />Get the app
             </a>
           )}
         </div>
         </div>
         {/* An example of what a client sees, so the imagery reads as "answers", not decoration */}
-        <div className="hidden lg:block mb-2 rounded-lg bg-white/95 p-4 space-y-3">
+        <div className="hidden lg:block mb-2 rounded-2xl bg-white/95 p-4 space-y-3">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Reading</p>
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-base font-semibold text-gray-900">Field 12</p>
@@ -61,7 +61,7 @@ const HeroSection = () => {
         </div>
         </div>
         <a href="#more" aria-label="Scroll to see more"
-          className="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 z-10 hidden sm:inline-flex rounded-lg bg-white px-3 py-1.5 flex-col items-center gap-0.5 text-xs font-medium text-gray-600 hover:text-gray-900">
+          className="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 z-10 hidden sm:inline-flex rounded-xl bg-white px-3 py-1.5 flex-col items-center gap-0.5 text-xs font-medium text-gray-600 hover:text-gray-900">
           Scroll to see more<ChevronDown size={18} className="fi-scroll-cue" />
         </a>
       </section>

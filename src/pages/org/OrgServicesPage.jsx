@@ -40,7 +40,7 @@ const OrgServicesPage = ({ profile }) => {
     <>
       {/* The welcome (owner, 23 Dec 2026): no outlined box and no filler figures ("Crops 0", today's date), a soft
           green band whose lower edge curves, as on the public pages. */}
-      <section className="relative overflow-hidden rounded-lg bg-[#F5FAF3] px-6 pb-14 pt-8 sm:px-10">
+      <section className="relative overflow-hidden rounded-lg bg-gray-50 px-6 pb-14 pt-8 sm:px-10">
         <p className="text-sm font-medium text-green-800">{profile.name}</p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">{first ? `Welcome, ${first}` : 'Your services'}</h1>
         <p className="mt-2 text-sm text-gray-600">{total === 1 ? 'Your service is below.' : `Your ${total} services are below.`} Open one to see your farms, results and reports.</p>
@@ -66,7 +66,7 @@ const OrgServicesPage = ({ profile }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {shown.map((s) => (
             <button key={s.id} type="button" onClick={() => open(s.id)}
-              className="group w-full text-left flex flex-col items-stretch bg-gray-50 hover:bg-gray-100 rounded-lg overflow-hidden transition-colors">
+              className="group w-full text-left flex flex-col items-stretch bg-gray-50 hover:bg-gray-100 rounded-2xl overflow-hidden transition-colors">
               <div className="w-full h-40 bg-gray-100 overflow-hidden">
                 {s.photo && <img src={s.photo} alt="" loading="lazy" className="block w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />}
               </div>

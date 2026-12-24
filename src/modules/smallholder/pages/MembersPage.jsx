@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Plus, Search, Download } from 'lucide-react';
+import { Plus, Search, Download, Upload } from 'lucide-react';
 import { fetchGroups, fetchMembers } from '../../../services/smallholderApi';
+import MenuButton from '../../../components/page/MenuButton';
 import { PageHeader, Card, NotConnectedNote, ErrorNote, EmptyState, StatusPill, PrimaryButton, SecondaryButton } from '../../../components/page/PageKit';
 import { inlineInputCls, useLoader } from '../../../components/page/useLoader';
 import MemberDrawer from './MemberDrawer';
@@ -14,7 +15,7 @@ const PAGE_SIZE = 50;
  * Members & parcels: the co-operative's register. Members arrive from the
  * co-op's own entry, uploads or approved form submissions (Forms page).
  */
-const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
+const MembersPage = ({ onOpenForms }) => {
   const [filters, setFilters] = useState({ q: '', group: 'all', status: 'all', eudr: 'all' });
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
@@ -50,10 +51,11 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
         title="Members and parcels"
         text="Every farmer in your co-operative, their group and their land. Members come from your registration form: fill it here, or send its link to farmers and approve their answers."
         actions={<>
-          <SecondaryButton onClick={exportCsv} disabled={!rows.length}><Download size={15} />Export</SecondaryButton>
-          <SecondaryButton onClick={() => setImporting(true)} disabled={!connected}>Import CSV</SecondaryButton>
-          <SecondaryButton onClick={onOpenAnswers}>Answers to review</SecondaryButton>
-          <SecondaryButton onClick={onOpenForms}>Registration forms</SecondaryButton>
+          {/* One main action and a More menu (service layout, 24 Dec 2026); forms and answers are in the side menu. */}
+          <MenuButton label="More" items={[
+            connected && { label: 'Import a CSV of members', hint: 'Farmers with their coordinates, in one file', icon: <Upload size={15} />, onClick: () => setImporting(true) },
+            rows.length > 0 && { label: 'Export the members', hint: 'Every member and parcel as a CSV', icon: <Download size={15} />, onClick: exportCsv },
+          ]} />
           <PrimaryButton onClick={() => setAdding(true)} disabled={!connected}><Plus size={15} />Add member</PrimaryButton>
         </>}
       />
@@ -63,7 +65,7 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
 
       {connected && (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white">
+          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 bg-white">
             <Search size={15} className="text-gray-400" />
             <input value={filters.q} onChange={(e) => setFilter('q', e.target.value)} placeholder="Name, code or phone" className="text-sm outline-none w-52" />
           </label>
@@ -86,7 +88,7 @@ const MembersPage = ({ onOpenForms, onOpenAnswers }) => {
         <EmptyState
           title="No members yet"
           text="Add the first member with your registration form, send the form's link to farmers, or import a CSV list of farmers with their coordinates."
-          action={<div className="flex flex-wrap gap-3"><PrimaryButton onClick={() => setAdding(true)}><Plus size={15} />Add member</PrimaryButton><SecondaryButton onClick={() => setImporting(true)}>Import CSV</SecondaryButton></div>}
+          action={<div className="flex flex-wrap justify-center gap-3"><PrimaryButton onClick={() => setAdding(true)}><Plus size={15} />Add member</PrimaryButton><SecondaryButton onClick={() => setImporting(true)}>Import CSV</SecondaryButton></div>}
         />
       )}
 

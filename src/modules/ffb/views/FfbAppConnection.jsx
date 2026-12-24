@@ -95,20 +95,20 @@ export default function FfbAppConnection({ tenantSlug }) {
                 version={pack.logo_url ? '1' : ''}
                 className="w-14 h-14 rounded-xl shrink-0"
                 fallback={
-                  <div className="w-14 h-14 rounded-xl bg-[#F3F8EF] text-[#3F8432] flex items-center justify-center shrink-0">
+                  <div className="w-14 h-14 rounded-xl bg-gray-50 text-[#3F8432] flex items-center justify-center shrink-0">
                     <Building2 size={24} strokeWidth={1.5} />
                   </div>
                 }
               />
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F3F8EF] text-[#2D6A2C] text-[11px] font-medium uppercase tracking-wider mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-gray-100 text-[#2D6A2C] text-[11px] font-medium uppercase tracking-wider mb-1">
                   <CheckCircle2 size={12} strokeWidth={1.5} /> Connected &amp; Tenant-Isolated
                 </div>
                 <h2 className="font-display text-xl font-medium text-gray-900 truncate">{pack.display_name || pack.company_id}</h2>
                 <div className="flex flex-wrap items-center gap-2 mt-1.5">
                   <p className="text-xs text-gray-700 font-mono">
                     Organisation Access Code:{' '}
-                    <span className="font-normal text-[#2D6A2C] bg-[#F3F8EF] px-2.5 py-1 rounded-md text-sm tracking-wider">
+                    <span className="font-normal text-[#2D6A2C] bg-gray-100 px-2.5 py-1 rounded-md text-sm tracking-wider">
                       {pack.access_code || pack.company_id}
                     </span>
                   </p>
@@ -244,7 +244,7 @@ export default function FfbAppConnection({ tenantSlug }) {
                         {devices.map((d, idx) => {
                           const st = d.status || (d.scans > 0 ? 'active' : 'connected');
                           const badge = st === 'active'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-gray-50 text-emerald-700'
                             : st === 'signed_in'
                               ? 'bg-blue-50 text-blue-700'
                               : 'bg-gray-100 text-gray-700';
@@ -279,7 +279,7 @@ export default function FfbAppConnection({ tenantSlug }) {
 
             {/* Right col: Scannable Setup QR */}
             <div className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col items-center text-center space-y-3 h-fit">
-              <div className="w-9 h-9 rounded-lg bg-[#F3F8EF] text-[#3F8432] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-gray-50 text-[#3F8432] flex items-center justify-center">
                 <Smartphone size={18} strokeWidth={1.5} />
               </div>
               <div>
@@ -297,7 +297,7 @@ export default function FfbAppConnection({ tenantSlug }) {
                   Generating QR…
                 </div>
               )}
-              <div className="w-full p-2.5 rounded-xl bg-[#F3F8EF] text-[#2D6A2C] text-[11px] font-medium">
+              <div className="w-full p-2.5 rounded-xl bg-gray-50 text-[#2D6A2C] text-[11px] font-medium">
                 Once validated, the app displays a permanent green badge:{' '}
                 <strong className="font-mono">Connected: {pack.display_name || pack.company_id} ({pack.company_id})</strong>
               </div>

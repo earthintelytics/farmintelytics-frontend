@@ -109,7 +109,7 @@ const AddEstateForm = ({ org, farms, onClose, onSaved }) => {
         </Field>
       )}
       <Field label="Boundary (GeoJSON, optional)" error={fileError} hint={fileNote || 'Polygons in longitude/latitude (WGS 84). Optional now: it can be uploaded later from the estate.'}>
-        <label className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer ${file ? 'border-green-600 bg-green-50/40' : 'border-dashed border-gray-300 bg-white'}`}>
+        <label className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer ${file ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-dashed border-gray-300 bg-white'}`}>
           <UploadCloud size={16} className={file ? 'text-green-700' : 'text-gray-400'} />
           <span className="text-sm text-gray-700 truncate">{file ? file.name : 'Choose a .geojson file'}</span>
           <input type="file" accept=".geojson,.json,application/geo+json" className="hidden" disabled={busy} onChange={pick} />

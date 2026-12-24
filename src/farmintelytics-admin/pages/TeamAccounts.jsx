@@ -126,7 +126,7 @@ const TeamAccounts = () => {
             <Field label="Role">
               <div className="space-y-2">
                 {Object.entries(TEAM_ROLES).map(([id, r]) => (
-                  <label key={id} className={`flex gap-3 p-3 rounded-xl border cursor-pointer ${adding.role === id ? 'border-green-600 bg-green-50' : 'border-gray-200'}`}>
+                  <label key={id} className={`flex gap-3 p-3 rounded-xl border cursor-pointer ${adding.role === id ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-200'}`}>
                     <input type="radio" name="team-role" checked={adding.role === id} onChange={() => setAdding({ ...adding, role: id })} className="mt-0.5 accent-green-700" />
                     <span><span className="block text-sm font-semibold text-gray-900">{r.label}</span><span className="block text-xs text-gray-500">{r.text}</span></span>
                   </label>

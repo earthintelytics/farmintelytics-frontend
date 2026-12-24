@@ -35,7 +35,7 @@ export default function CategoryBar({ sections, current, onPick }) {
           return (
             <li key={s.id}>
               <button type="button" onClick={() => onPick?.(s.id, i)} title={s.label} aria-current={here ? 'step' : undefined}
-                className={`flex h-full w-full flex-col items-start gap-1 rounded-lg border px-2.5 py-2 text-left transition-colors ${here ? 'border-green-700 bg-green-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                className={`flex h-full w-full flex-col items-start gap-1 rounded-lg border px-2.5 py-2 text-left transition-colors ${here ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                 <span className={`w-4 shrink-0 text-xs font-semibold tabular-nums ${complete ? 'text-green-700' : here ? 'text-green-900' : 'text-gray-500'}`}>
                   {complete ? <Check size={14} /> : `${i + 1}`}
                 </span>

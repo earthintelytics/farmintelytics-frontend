@@ -9,7 +9,7 @@ import { fetchVerification } from '../../services/verificationApi';
  * "Not checked", never "Passed".
  */
 const STATUS = {
-  passed: ['Passed', 'bg-green-50 text-green-800 border-gray-200'],
+  passed: ['Passed', 'bg-gray-50 text-green-800 border-gray-200'],
   review: ['Needs review', 'bg-gray-50 text-amber-800 border-gray-200'],
   failed: ['Failed', 'bg-red-50 text-red-700 border-gray-200'],
   not_checked: ['Not checked', 'bg-white text-gray-600 border-gray-200'],
@@ -71,14 +71,14 @@ export default function VerificationPage({ plots, serviceId, onOpenData }) {
   return (
     <div className="p-4 sm:p-10 space-y-8">
       <div className="flex items-start gap-4">
-        <span className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-green-700 shrink-0"><ShieldCheck size={20} /></span>
+        <span className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center text-green-700 shrink-0"><ShieldCheck size={20} /></span>
         <div>
           <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Verification</h2>
           <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">The evidence behind a claim someone else will check: a buyer, an auditor or a lender. Each check says what it found and on what data.</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {kinds.length > 1 && kinds.map(k => [k, KINDS[k]]).map(([k, label]) => <button key={k} onClick={() => setKind(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${kind === k ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>)}
+        {kinds.length > 1 && kinds.map(k => [k, KINDS[k]]).map(([k, label]) => <button key={k} onClick={() => setKind(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${kind === k ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>)}
       </div>
       {!remote && <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>Boundary and geolocation checks run here on your registered plots. Checks that need the verification service show <strong>Not checked</strong> until it is connected; nothing is marked passed without a real check.</div></div>}
 

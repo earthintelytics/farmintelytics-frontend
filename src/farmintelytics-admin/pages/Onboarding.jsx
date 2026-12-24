@@ -128,7 +128,7 @@ const Advanced = ({ title = 'Advanced settings', children }) => {
   );
 };
 const Chip = ({ on, children, ...rest }) => (
-  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${on ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
+  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${on ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
 );
 const PhotoCard = ({ photo, title, sub, on, onClick, pages }) => (
   <button type="button" onClick={onClick} className={`text-left rounded-2xl border overflow-hidden bg-white transition-colors ${on ? 'border-green-600 ring-1 ring-green-600' : 'border-gray-200 hover:border-gray-300'}`}>
@@ -578,7 +578,7 @@ const Onboarding = () => {
                 </p>
               )}
               {services.includes('ffb-counter') && (
-                <div className="mt-3 rounded-xl border border-gray-200 bg-[#F3F8EF] px-4 py-3 text-xs text-gray-800 space-y-2.5">
+                <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-800 space-y-2.5">
                   <div className="space-y-1">
                     <p className="font-semibold text-[#2D6A2C]">Dedicated FFB Estate Boundary (Separate from Farm Monitoring)</p>
                     <p>
@@ -657,7 +657,7 @@ const Onboarding = () => {
                     )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                    <label className={`flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed cursor-pointer ${e.boundaryFile ? 'border-green-600 bg-green-50/40' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
+                    <label className={`flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed cursor-pointer ${e.boundaryFile ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
                       <UploadCloud size={24} className={e.boundaryFile ? 'text-green-700' : 'text-gray-400'} />
                       <span className="text-sm font-semibold text-gray-800 text-center">{e.boundaryFile ? e.boundaryFile.name : 'Choose the boundary file (.geojson)'}</span>
                       <span className="text-xs text-gray-500 text-center">The outline of the estate, with its blocks if you have them</span>
@@ -837,7 +837,7 @@ const Onboarding = () => {
           <div className="space-y-6">
             <Card>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center text-green-700"><Check size={22} strokeWidth={2.5} /></div>
+                <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-green-700"><Check size={22} strokeWidth={2.5} /></div>
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">{done.org?.display_name || company.company_name} is set up</h2>
                   <p className="text-sm text-gray-500">Dashboards fill with real data after the first monitoring run.</p>

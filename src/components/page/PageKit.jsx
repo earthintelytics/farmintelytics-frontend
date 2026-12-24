@@ -145,7 +145,7 @@ export const EmptyState = ({ title, text, action }) => (
 );
 
 const PILL = {
-  good: 'bg-green-50 text-[var(--brand-primary-dark)] ',
+  good: 'bg-gray-50 text-[var(--brand-primary-dark)] ',
   warning: 'bg-gray-50 text-[var(--status-warning)] ',
   critical: 'bg-red-50 text-[var(--status-critical)] ',
   info: 'bg-sky-50 text-[var(--status-info)] ',
@@ -175,7 +175,7 @@ export const Modal = ({ title, children, onClose, footer, wide = false, help }) 
   const { button, panel } = useModalHelp(help);
   return (
     <div className="fixed inset-0 z-[1100] bg-gray-900/30 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={onClose}>
-      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl p-7 space-y-5`} onClick={(e) => e.stopPropagation()}>
+      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl p-7 space-y-5`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2.5">
           <h3 className="font-display text-xl font-semibold text-gray-900">{title}</h3>
           {button}

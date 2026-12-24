@@ -527,7 +527,7 @@ export function AdminLogsAndAlerts({ section }) {
               fontWeight: 500,
               fontSize: '13px',
               cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(3, 67, 33, 0.25)'
+              boxShadow: '0 4px 12px rgba(17, 24, 39, 0.08)'
             }}
           >
             <UserPlus size={16} />

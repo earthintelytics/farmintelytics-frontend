@@ -217,7 +217,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
                   <div className={`mt-3 ${wide ? 'md:mt-0' : ''} ${wide ? '' : 'pl-9'}`}>
                     <Input field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} />
                     {doc && (
-                      <div className="mt-3 space-y-2 rounded-xl bg-green-50/60 p-3">
+                      <div className="mt-3 space-y-2 rounded-xl bg-gray-50 p-3">
                         <p className="text-xs font-bold uppercase tracking-wide text-green-900">Proof</p>
                         <p className="text-sm font-semibold text-gray-900">{doc.label}</p>
                         {doc.help && <p className="text-xs text-gray-600">{doc.help}</p>}

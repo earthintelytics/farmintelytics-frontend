@@ -8,7 +8,7 @@ const inputCls = 'w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white 
 /** One choice as a standard radio row: a radio circle and its words, the chosen one lightly marked (owner, 7-8 Dec 2026). */
 function RadioRow({ name, checked, onPick, compact = false, children }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-2 rounded-lg border text-sm transition-colors ${compact ? 'min-h-[36px] px-3 py-1.5' : 'min-h-[40px] px-3 py-2'} ${checked ? 'border-green-700 bg-green-50 text-green-950' : 'border-transparent text-gray-800 hover:bg-gray-50'}`}>
+    <label className={`flex cursor-pointer items-center gap-2 rounded-lg border text-sm transition-colors ${compact ? 'min-h-[36px] px-3 py-1.5' : 'min-h-[40px] px-3 py-2'} ${checked ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-transparent text-gray-800 hover:bg-gray-50'}`}>
       <input type="radio" name={name} checked={checked} onChange={onPick} className="h-4 w-4 shrink-0 accent-green-700" />
       <span className="min-w-0">{children}</span>
     </label>

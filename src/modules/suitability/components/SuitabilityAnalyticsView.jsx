@@ -100,7 +100,7 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
               <button
                 type="button"
                 onClick={() => onAskAi?.('Give me a detailed 5-point action plan for developing this farm based on this suitability run.')}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-green-800 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-xl transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-green-800 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl transition-colors"
               >
                 <Sparkles size={13} className="text-green-700" />
                 Ask AI for Field Action Plan
@@ -248,7 +248,7 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
                           <span
                             className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${
                               f.confidence === 'high'
-                                ? 'bg-green-50 text-green-800'
+                                ? 'bg-gray-100 text-green-800'
                                 : f.confidence === 'medium'
                                 ? 'bg-blue-50 text-blue-800'
                                 : 'bg-gray-100 text-gray-600'

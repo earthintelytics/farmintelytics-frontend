@@ -27,7 +27,24 @@ const LEVEL = { low: ['Low risk', '#2D6A2C'], medium: ['Some risk', '#B45309'], 
 const IRR = { irrigated: 'Irrigated', likely_irrigated: 'Likely irrigated', rainfed: 'Rain-fed', unclear: 'Unclear' };
 const FIT = { good: 'Good', possible: 'Possible', poor: 'Poor', needs_ground_check: 'Needs a ground check' };
 const HZ = { low: 'Low', medium: 'Some', high: 'High', unknown: 'Not measured', not_checked: 'Not checked' };
-const PURPOSES = [['', 'Not said'], ['inputs', 'Inputs'], ['irrigation', 'Irrigation (pump, borehole, drip)'], ['equipment', 'Equipment'], ['land', 'Land'], ['other', 'Other']];
+// What the money is for decides what the check asks and reads (owner, 24 Dec 2026). The pipeline reads the purpose:
+// irrigation adds whether each farm suits irrigation; the harvest follow-up belongs to input loans repaid in produce.
+const PURPOSES = [
+  ['inputs', 'Inputs: seed, fertiliser, crop protection', 'Each farm is read for being real and farmed, whether the crop seen is the crop declared, and the season\u2019s flood, fire, drought and security risks. If the inputs are repaid in produce, the harvest is compared with what came back.', { crop: true, followUp: true }],
+  ['irrigation', 'Irrigation: pump, borehole, drip', 'Adds whether each farm suits irrigation: water nearby, slope and soil, on top of the crop and the flood, fire, drought and security risks.', { crop: true }],
+  ['equipment', 'Equipment: tractor, thresher, processing', 'Each farm is read for being real and farmed season after season, and for its flood, fire, drought and security risks.', { crop: true }],
+  ['land', 'Land: buying or leasing', 'Each piece of land is read for being real, what it is used for now, and its flood, fire, drought and security risks.', { crop: false }],
+  ['other', 'Something else', 'Each farm is read for being real and farmed, its crop, and its flood, fire, drought and security risks.', { crop: true }],
+];
+const purposeOf = (k) => PURPOSES.find((x) => x[0] === k);
+// The crops the check compares, by group (data pipeline: processing/farm_risk/rules.py, CROP_GROUPS).
+const CROPS = [
+  ['Rice', ['rice']],
+  ['Vegetables and short-cycle crops', ['tomato', 'okra', 'pepper', 'onion', 'cabbage', 'carrot', 'lettuce', 'spinach', 'amaranth', 'garden_egg', 'cucumber', 'watermelon', 'leafy_vegetables']],
+  ['Field crops: cereals, legumes, tubers', ['maize', 'sorghum', 'millet', 'soybean', 'cowpea', 'beans', 'groundnut', 'sesame', 'cassava', 'yam', 'ginger', 'potato', 'sweet_potato', 'wheat', 'sugarcane', 'hibiscus', 'cotton']],
+  ['Tree crops', ['oil_palm', 'cocoa', 'cashew', 'rubber', 'citrus', 'mango', 'plantain', 'banana', 'coffee', 'kola', 'shea', 'coconut']],
+];
+const cropName = (c) => c.charAt(0).toUpperCase() + c.slice(1).replace(/_/g, ' ');
 const ACCEPT = '.geojson,.json,.kml,.zip,.csv,.xlsx';
 const live = (s) => s === 'queued' || s === 'running';
 // The risk score, 0 to 100, higher is riskier (owner, 15 Dec 2026); a farm scoring 20 or more is visited. Checks made
@@ -357,15 +374,19 @@ function NewCheck({ onList, onSent }) {
     const form = new FormData();
     form.append('file', file);
     Object.entries(v).forEach(([k, x]) => {
-      if (x === '' || (!followUp && ['inputs_given_on', 'yield_low_t_ha', 'yield_high_t_ha'].includes(k))) return;
+      const fu = followUp && purposeOf(v.purpose)?.[3].followUp;
+      if (x === '' || (!fu && ['inputs_given_on', 'yield_low_t_ha', 'yield_high_t_ha'].includes(k))) return;
       form.append(k, x);
     });
     try { const chk = await serviceCall(B, { method: 'POST', form }); onSent(chk.id); } catch (e) { setErr(e.message); setConfirm(false); } finally { setBusy(false); }
   };
 
   const q = quote;
+  const purpose = purposeOf(v.purpose);
+  const columns = q?.columns || [];
+  const cropColumn = columns.some((c) => c.toLowerCase() === 'crop');
   const short = q && q.billing !== 'postpaid' && q.balance_minor < q.cost_minor ? `Your wallet is short by ${naira(q.cost_minor - q.balance_minor, q.currency)}. Top it up first, then send the check.` : '';
-  const ready = !!file && !!q && q.valid > 0 && !pricing;
+  const ready = !!purpose && !!file && !!q && q.valid > 0 && !pricing;
   return (
     <div className="space-y-6">
       <Trail items={[['Farm checks', onList], ['New check']]} />
@@ -374,11 +395,30 @@ function NewCheck({ onList, onSent }) {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-8 items-start">
         <div className="space-y-6">
           <Card className="p-6 space-y-5">
-            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">1</span>Your farms</h3>
-            <FilePick file={file} onFile={(f) => { setFile(f); setQuote(null); }} />
-            <Field label="Column that names the farm (optional)" hint="A farm is checked as a whole: boundaries that share a farm name or ID are joined into one farm. We look for farm, farm_id, farmer and owner; type your own column if it is called something else.">
-              <input className={inputCls} value={v.farm_by} onChange={set('farm_by')} placeholder="For example farm_id" />
-            </Field>
+            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">1</span>What the money is for</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <Field label="The money is for">
+                <select className={inputCls} value={v.purpose} onChange={set('purpose')}>
+                  <option value="" disabled>Choose what the money is for</option>
+                  {PURPOSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </Field>
+              <Field label="Name of this check" hint="For example the loan batch or the scheme."><input className={inputCls} value={v.reference} onChange={set('reference')} /></Field>
+            </div>
+            {purpose && <p className="text-sm text-gray-700">{purpose[2]}</p>}
+          </Card>
+
+          <Card className="p-6 space-y-5">
+            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">2</span>Your farms</h3>
+            <FilePick file={file} onFile={(f) => { setFile(f); setQuote(null); setV((o) => ({ ...o, farm_by: '' })); }} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <Field label="Column that names the farm" hint="Boundaries that share a farm name or ID are joined and checked as one farm.">
+                <select className={inputCls} value={v.farm_by} onChange={set('farm_by')} disabled={!columns.length}>
+                  <option value="">{columns.length ? 'Found by itself (farm, farm_id, farmer or owner)' : 'Choose a file first'}</option>
+                  {columns.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </Field>
+            </div>
             {pricing && <p className="text-sm text-gray-600">Reading the file…</p>}
             {q && !pricing && (
               <div className="rounded-lg bg-white px-5 py-4">
@@ -399,21 +439,25 @@ function NewCheck({ onList, onSent }) {
             )}
           </Card>
 
+          {purpose && (
           <Card className="p-6 space-y-5">
-            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">2</span>About the money</h3>
+            <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">3</span>{purpose[0] === 'land' ? 'The land' : 'The crop'}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <Field label="Name of this check" hint="For example the loan batch or the scheme."><input className={inputCls} value={v.reference} onChange={set('reference')} /></Field>
-              <Field label="Crop the farmers grow" hint="For example tomato, rice or maize. A crop column in the file wins."><input className={inputCls} value={v.crop} onChange={set('crop')} /></Field>
-              <Field label="What the money is for" hint="Irrigation adds whether each farm suits an irrigation loan.">
-                <select className={inputCls} value={v.purpose} onChange={set('purpose')}>{PURPOSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <Field label={purpose[3].crop ? 'Crop the farmers grow' : 'What will be grown (optional)'} hint={cropColumn ? 'A crop column in the file wins for the farms that fill it in.' : 'Compared with the crop the satellite sees on each farm.'}>
+                <select className={inputCls} value={v.crop} onChange={set('crop')}>
+                  <option value="">{cropColumn ? 'From the crop column of the file' : 'Not said'}</option>
+                  {CROPS.map(([g, list]) => <optgroup key={g} label={g}>{list.map((c) => <option key={c} value={c}>{cropName(c)}</option>)}</optgroup>)}
+                </select>
               </Field>
             </div>
           </Card>
+          )}
 
+          {purpose?.[3].followUp && (
           <Card className="p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">3</span>Harvest follow-up</h3>
+                <h3 className="font-display text-xl font-semibold text-gray-900"><span className="text-[var(--brand-primary-dark)] mr-2 tabular-nums">4</span>Harvest follow-up</h3>
                 <p className="mt-1 text-sm text-gray-500">Optional. When inputs are repaid in produce, we compare what each farm could have grown with what came back.</p>
               </div>
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-800">
@@ -430,6 +474,7 @@ function NewCheck({ onList, onSent }) {
               </div>
             )}
           </Card>
+          )}
         </div>
 
         <aside className="lg:sticky lg:top-6 space-y-4">
@@ -446,6 +491,7 @@ function NewCheck({ onList, onSent }) {
             ) : <p className="text-sm text-gray-500">{file ? 'Working out the cost…' : 'Choose your file of farms to see what the check costs.'}</p>}
             <p className="text-xs text-gray-500">The amount is held when you send the check and charged when it finishes. Farms the satellite cannot see are not charged.</p>
             <PrimaryButton className="w-full justify-center" disabled={!ready || busy} onClick={() => setConfirm(true)}>Check the farms</PrimaryButton>
+            {!ready && <p className="text-xs text-gray-500">{!purpose ? 'Choose what the money is for first.' : !file ? 'Choose your file of farms.' : pricing ? 'Reading the file\u2026' : q && !q.valid ? 'No farm in this file can be checked.' : ''}</p>}
             {short && <p className="text-sm text-gray-800">{short}</p>}
           </Card>
           <Card className="p-6">
@@ -459,7 +505,7 @@ function NewCheck({ onList, onSent }) {
         </aside>
       </div>
       {confirm && q && (
-        <ConfirmPay title="Send the check?" text={`${plural(q.valid, 'farm')}, ${ha(q.area_ha)}${v.reference ? `, for ${v.reference}` : ''}.`}
+        <ConfirmPay title="Send the check?" text={`${plural(q.valid, 'farm')}, ${ha(q.area_ha)}${v.reference ? `, for ${v.reference}` : ''}. The money is for ${(purpose?.[1] || '').split(':')[0].toLowerCase()}.`}
           lines={[['Price per hectare', naira(q.price_per_ha_minor, q.currency)], ['Area', ha(q.area_ha)], ['Total, at most', naira(q.cost_minor, q.currency), true],
             ['Your wallet balance', naira(q.balance_minor, q.currency)], ['Balance after', naira(Math.max(0, q.balance_minor - q.cost_minor), q.currency)]]}
           short={short}
@@ -496,7 +542,7 @@ export default function FarmRiskPage() {
   useEffect(() => { if (!anyLive) return undefined; const t = setInterval(load, 15000); return () => clearInterval(t); }, [anyLive, load]);
   const toList = () => { go({}); load(); };
 
-  const wrap = (child) => <div className="p-6 max-w-6xl mx-auto">{child}</div>;
+  const wrap = (child) => <div className="p-6 max-w-[1400px] mx-auto">{child}</div>;
   if (place.isNew) return wrap(<NewCheck onList={toList} onSent={(id) => go({ check: id })} />);
   if (place.check) return wrap(<CheckView id={place.check} farmRef={place.farm} onList={toList} onFarm={(ref) => go({ check: place.check, farm: ref })} />);
 

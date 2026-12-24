@@ -137,7 +137,7 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
           <button
             type="button"
             onClick={() => setShowForest((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${showForest ? ' bg-emerald-50 text-emerald-800' : ' bg-gray-100 text-gray-500'}`}
+            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${showForest ? ' bg-gray-100 text-emerald-800' : ' bg-gray-100 text-gray-500'}`}
           >
             Forest 2020
           </button>
@@ -168,7 +168,7 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
       </div>
 
       {/* Map canvas */}
-      <div ref={mapBox} className={`relative w-full rounded-lg overflow-hidden transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
+      <div ref={mapBox} className={`relative w-full rounded-xl overflow-hidden transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
         {!zoomedIn && (showForest || showProtected || showLoss) && (
           <div className="absolute top-3 right-3 z-[400] px-3 py-1.5 rounded-lg bg-white/95 text-xs font-medium text-gray-700 shadow-sm pointer-events-none">
             Zoom in to load forest &amp; protected area tiles
@@ -258,7 +258,7 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
         {Object.entries(LABELS).map(([k, label]) => (
           <span key={k} className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: RESULT_COLOURS[k] }} />{label}</span>
         ))}
-        {showForest && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500/60" />Forest 2020</span>}
+        {showForest && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-gray-1000/60" />Forest 2020</span>}
         {showProtected && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm border border-purple-600 bg-purple-400/30" />Protected area</span>}
         <span>A point is drawn with the circle of its area.</span>
       </div>

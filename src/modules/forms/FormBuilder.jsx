@@ -72,7 +72,7 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error, locked = false 
                 key={f.id} draggable={!ours(f)}
                 onDragStart={() => setDragId(f.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => drop(f.id)}
                 onClick={() => setSelectedId(f.id)}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer ${selectedId === f.id ? 'border-green-600 bg-green-50/40' : 'border-gray-200 bg-white hover:bg-gray-50'} ${ours(f) && typeInfo(f.type).noAnswer ? 'bg-gray-50' : ''}`}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer ${selectedId === f.id ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-200 bg-white hover:bg-gray-50'} ${ours(f) && typeInfo(f.type).noAnswer ? 'bg-gray-50' : ''}`}
               >
                 {ours(f) ? <Lock size={14} className="text-gray-400" aria-label="Set by FarmIntelytics" /> : <GripVertical size={15} className="text-gray-400 cursor-grab" />}
                 <div className="flex-1 min-w-0">

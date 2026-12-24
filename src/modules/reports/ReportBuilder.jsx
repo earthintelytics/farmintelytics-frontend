@@ -69,17 +69,17 @@ const Chip = ({ on, children, ...rest }) => (
     type="button"
     {...rest}
     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-      on
-        ? 'bg-green-50 border-green-600 text-green-800 shadow-xs'
-        : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'
-    }`}
+ on
+ ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white shadow-xs'
+ : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'
+ }`}
   >
     {children}
   </button>
 );
 
 const Card = ({ className = '', children }) => (
-  <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>
+  <div className={`bg-gray-50 rounded-2xl ${className}`}>{children}</div>
 );
 
 const selectCls = 'px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-600';
@@ -230,7 +230,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-700">
+            <span className="w-9 h-9 rounded-xl bg-gray-50 flex items-center justify-center text-green-700">
               <BrainCircuit size={20} />
             </span>
             <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Reports</h2>
@@ -242,7 +242,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
         <div className="flex items-center gap-3">
           <button
             onClick={() => setHistoryTab(!historyTab)}
-            className="text-sm font-semibold text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200"
+            className="text-sm font-semibold text-gray-700 hover:text-gray-900 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200"
           >
             {historyTab ? 'Back to the report builder' : `Past reports (${history.length})`}
           </button>
@@ -260,7 +260,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
         <Card className="p-5 space-y-3">
           <p className="text-sm font-semibold text-gray-900">Report settings</p>
           <p className="text-sm text-gray-600">{typesList.find(t => t.id === type)?.label} · {where} · {fmtDate(period.from)} – {fmtDate(period.to)}</p>
-          <button type="button" onClick={() => setShowSettings(true)} className="w-full px-4 py-2.5 rounded-md bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200">Change settings</button>
+          <button type="button" onClick={() => setShowSettings(true)} className="w-full px-4 py-2.5 rounded-xl bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200">Change settings</button>
         </Card>
       )}
       {(showSettings || !report) && (
@@ -271,7 +271,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
               <div className="flex flex-wrap gap-2">
                 {kinds.map((k) => (
                   <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id}
-                    className={`px-3 py-2 rounded-xl border text-sm font-semibold ${kind === k.id ? 'border-green-600 bg-green-50 text-green-800' : 'border-gray-200 text-gray-700 hover:border-gray-300'}`}>
+                    className={`px-3 py-2 rounded-xl border text-sm font-semibold ${kind === k.id ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 text-gray-700 hover:border-gray-300'}`}>
                     {k.label}
                   </button>
                 ))}
@@ -281,7 +281,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
           {/* 1. Type */}
           <div className="space-y-3">
             <div className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center font-bold">1</span>
+              <span className="w-5 h-5 rounded-full bg-gray-100 text-green-800 text-xs flex items-center justify-center font-bold">1</span>
               What kind of report?
             </div>
             <div className="grid grid-cols-1 gap-2">
@@ -290,10 +290,10 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
                   key={t.id}
                   onClick={() => setType(t.id)}
                   className={`text-left px-4 py-3 rounded-xl border transition-all ${
-                    type === t.id
-                      ? 'border-green-600 ring-2 ring-green-600/20 bg-green-50/40 shadow-xs'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
+ type === t.id
+ ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white shadow-xs'
+ : 'border-gray-200 hover:border-gray-300'
+ }`}
                 >
                   <div className="flex items-center gap-2 text-green-700">
                     {t.icon}
@@ -308,7 +308,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
           {/* 2. Area */}
           <div className="space-y-3">
             <div className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center font-bold">2</span>
+              <span className="w-5 h-5 rounded-full bg-gray-100 text-green-800 text-xs flex items-center justify-center font-bold">2</span>
               Which area?
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -322,7 +322,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
               )}
             </div>
             {level === 'blocks' && (
-              <div className="rounded-lg p-3 space-y-2 bg-white">
+              <div className="rounded-xl p-3 space-y-2 bg-white">
                 <input
                   value={blockQuery}
                   onChange={e => setBlockQuery(e.target.value)}
@@ -366,7 +366,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
           <div className="space-y-6">
             <div className="space-y-3">
               <div className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center font-bold">3</span>
+                <span className="w-5 h-5 rounded-full bg-gray-100 text-green-800 text-xs flex items-center justify-center font-bold">3</span>
                 Which observation period?
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -399,7 +399,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
 
             <div className="space-y-3">
               <div className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-green-100 text-green-800 text-xs flex items-center justify-center font-bold">4</span>
+                <span className="w-5 h-5 rounded-full bg-gray-100 text-green-800 text-xs flex items-center justify-center font-bold">4</span>
                 Focus
               </div>
               <p className="text-xs text-gray-500">What the advice should concentrate on.</p>
@@ -458,7 +458,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
                     <div className="font-semibold text-sm text-gray-900">{h.title || `${typesList.find(x => x.id === h.type)?.label || 'Report'}: ${h.where}`}</div>
                     <div className="text-xs text-gray-500">{fmtDate(h.period?.from)} – {fmtDate(h.period?.to)} · created {h.created ? new Date(h.created).toLocaleString() : 'recently'}</div>
                   </div>
-                  <button onClick={() => { setReport(h); setHistoryTab(false); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 text-green-800 hover:bg-green-100">Open <ChevronRight size={14} /></button>
+                  <button onClick={() => { setReport(h); setHistoryTab(false); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-50 text-green-800 hover:bg-gray-100">Open <ChevronRight size={14} /></button>
                 </div>
               ))}
             </div>
@@ -469,7 +469,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       {report && !historyTab && (
         <div id="fi-report" className="space-y-6">
           <div className="border-b border-gray-200 pb-4">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-semibold bg-green-100 text-green-800">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-green-800">
               {kinds.find((k) => k.id === report.kind)?.label || typesList.find(t => t.id === report.type)?.label || 'Report'}
             </div>
             <h3 className="text-2xl font-bold text-gray-900 mt-2">{report.title || `${subject}: ${report.where}`}</h3>
@@ -503,7 +503,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
             {aiAnswers.length > 0 && (
               <div className="space-y-3 pt-2">
                 {aiAnswers.map((ans, i) => (
-                  <div key={i} className="p-4 rounded-lg bg-white text-sm space-y-1.5">
+                  <div key={i} className="p-4 rounded-xl bg-white text-sm space-y-1.5">
                     <div className="font-semibold text-gray-900">{ans.q}</div>
                     {ans.loading ? <AiThinking kind="report" /> : <AiAnswer text={ans.a} className="text-gray-700" />}
                   </div>
@@ -517,13 +517,13 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
       {!report && !historyTab && (
         <Card className="p-10 no-print">
           <div className="max-w-xl mx-auto text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-green-50 flex items-center justify-center text-green-700"><FileText size={22} /></div>
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-gray-50 flex items-center justify-center text-green-700"><FileText size={22} /></div>
             <h3 className="text-lg font-semibold text-gray-900">Your report will appear here</h3>
             <p className="text-sm text-gray-500">Pick the report, the area and the period on the left, then press Create report. It reads top to bottom:</p>
           </div>
           <ol className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl mx-auto">
             {['How the farm is doing, in plain words', 'What to do next', 'The crop over the period', 'Rain and soil moisture', 'Where to walk', 'The farm grouped by condition and estate'].map((s, i) => (
-              <li key={s} className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700"><span className="w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">{i + 1}</span>{s}</li>
+              <li key={s} className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700"><span className="w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">{i + 1}</span>{s}</li>
             ))}
           </ol>
         </Card>

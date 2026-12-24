@@ -145,18 +145,18 @@ You can explore high-resolution 30m terrain, climate, and soil maps, inspect pla
         </p>
 
         {error && <ErrorNote message={error} onRetry={loadShares} />}
-        {successMsg && <p role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-900">{successMsg}</p>}
+        {successMsg && <p role="status" className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-green-900">{successMsg}</p>}
 
         {/* ── Share the link (only a real link: none exists until one is created) ── */}
         {currentShareUrl ? (
-        <div className="p-5 rounded-2xl bg-green-50/60 space-y-4">
+        <div className="p-5 rounded-2xl bg-gray-50 space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
               <Sparkles size={16} className="text-green-700" />
               <span>Instant Client Share</span>
             </h4>
             {activeShare && (
-              <span className="text-[11px] font-mono text-green-800 bg-green-100 px-2 py-0.5 rounded-md font-semibold">
+              <span className="text-[11px] font-mono text-green-800 bg-gray-100 px-2 py-0.5 rounded-md font-semibold">
                 {activeShare.days_left > 0 ? `Valid for ${daysLeftText(activeShare.days_left)} more` : 'Last day'}
               </span>
             )}

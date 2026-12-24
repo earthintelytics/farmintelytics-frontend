@@ -20,7 +20,7 @@ import { Page, Button, IconButton, Toggle, Pill, Note } from '../components/ui';
  */
 const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 outline-none focus:border-green-600';
 const Chip = ({ on, children, ...rest }) => (
-  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${on ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
+  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${on ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
 );
 const fmt = (d) => (d ? d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
@@ -410,7 +410,7 @@ const Scheduler = () => {
                         <tr key={job.name} className={job.enabled ? 'hover:bg-gray-50/50' : 'bg-white'}>
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
-                              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${job.enabled ? 'bg-green-50 text-green-700' : 'bg-white text-gray-400'}`}>
+                              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${job.enabled ? 'bg-gray-50 text-green-700' : 'bg-white text-gray-400'}`}>
                                 <Clock size={16} />
                               </span>
                               <div>

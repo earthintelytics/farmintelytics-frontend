@@ -170,7 +170,7 @@ export default function FfbControlPlane() {
       </div>
 
       {err && <div className="p-3 rounded-xl bg-red-50 text-xs text-red-700">{err}</div>}
-      {msg && <div className="p-3 rounded-xl bg-green-50 text-xs text-green-800">{msg}</div>}
+      {msg && <div className="p-3 rounded-xl bg-gray-50 text-xs text-green-800">{msg}</div>}
 
       {tab === 'orgs' && (
         <div className="bg-white rounded-2xl border border-gray-200 overflow-x-auto">
@@ -216,7 +216,7 @@ export default function FfbControlPlane() {
                     <td className="px-4 py-3 font-mono">{o.records}</td>
                     <td className="px-4 py-3 text-right">
                       <button onClick={() => openProvisioning(o.company_id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-50 text-[#034321] font-semibold hover:bg-green-100">
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 text-[#034321] font-semibold hover:bg-gray-100">
                         <QrCode size={14} /> Setup QR &amp; App
                       </button>
                     </td>
@@ -312,7 +312,7 @@ export default function FfbControlPlane() {
                     <td className="px-4 py-3">{m.company_id || 'Global (all orgs)'}</td>
                     <td className="px-4 py-3 font-mono">conf={m.confidence_threshold} · iou={m.iou_threshold}</td>
                     <td className="px-4 py-3 font-mono text-gray-500">{(m.file_size_bytes / 1048576).toFixed(2)} MB · {m.sha256.slice(0, 12)}…</td>
-                    <td className="px-4 py-3">{m.is_active ? <span className="px-2 py-0.5 rounded-md bg-green-50 text-green-800 font-semibold">Active</span> : 'Archived'}</td>
+                    <td className="px-4 py-3">{m.is_active ? <span className="px-2 py-0.5 rounded-md bg-gray-100 text-green-800 font-semibold">Active</span> : 'Archived'}</td>
                     <td className="px-4 py-3 text-right">
                       {!m.is_active && (
                         <button onClick={() => activateModel(m.version)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 font-semibold hover:bg-gray-50">

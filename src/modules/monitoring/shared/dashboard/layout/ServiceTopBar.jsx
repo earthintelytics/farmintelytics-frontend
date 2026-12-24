@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Bell, Check, ChevronDown, LogOut, Settings2 } from 'lucide-react';
+import { ArrowLeft, Bell, Check, ChevronDown, LogOut, Moon, Settings2, Sun } from 'lucide-react';
+import useFiTheme from '../../../../../hooks/useFiTheme';
 import { canonicalModuleId, resolveModule } from '../../../../registry';
 import { paths } from '../../../../../routes/paths';
 
@@ -105,6 +106,18 @@ export function NotificationsButton({ alerts, showNotifications, setShowNotifica
  * back to all services, the organisation, the service switcher, the service's own tabs, Account and Sign out.
  * tabs: [{ id, label }] (none: no tabs).
  */
+/** Light or dark for the whole service, kept in this browser. */
+export function ThemeButton() {
+  const [theme, toggle] = useFiTheme();
+  const dark = theme === 'dark';
+  return (
+    <button type="button" onClick={toggle} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
+      className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900">
+      {dark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
 export function ServiceBar({ title, moduleId, tabs = [], activeTab, onTab, onBack, onSignOut }) {
   const tenant = localStorage.getItem('fi_tenant') || '';
   const orgName = localStorage.getItem('fi_display_name') || tenant;
@@ -134,6 +147,7 @@ export function ServiceBar({ title, moduleId, tabs = [], activeTab, onTab, onBac
           </nav>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <ThemeButton />
           {tenant && (
             <Link to={paths.orgAccount(tenant)} className="flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-gray-700 hover:bg-gray-100 hover:text-gray-900">
               <Settings2 size={16} className="md:hidden" /><span className="max-md:sr-only">Account</span>

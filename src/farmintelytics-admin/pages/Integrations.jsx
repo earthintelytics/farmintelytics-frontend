@@ -415,7 +415,7 @@ export default function Integrations() {
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                     msg.type === 'success'
-                      ? 'bg-green-50 text-green-800 border border-gray-200'
+                      ? 'bg-gray-50 text-green-800 border border-gray-200'
                       : 'bg-red-50 text-red-800 border border-gray-200'
                   }`}
                 >

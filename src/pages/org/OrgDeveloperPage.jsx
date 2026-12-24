@@ -33,7 +33,7 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 function Secret({ label, value }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="rounded-lg bg-gray-50 p-4 space-y-2">
+    <div className="rounded-xl bg-gray-50 p-4 space-y-2">
       <p className="text-sm font-semibold text-amber-900">{label}: copy it now, it is shown only once.</p>
       <div className="flex items-center gap-2">
         <code className="flex-1 min-w-0 break-all rounded-lg bg-white border border-gray-200 px-3 py-2 text-xs">{value}</code>
@@ -143,7 +143,7 @@ function TracesSection({ isAdmin }) {
         {['acceptance', 'production'].map((env) => {
           const a = saved(env);
           return (
-            <div key={env} className="rounded-lg bg-gray-50 p-4 text-sm">
+            <div key={env} className="rounded-xl bg-gray-50 p-4 text-sm">
               <p className="font-semibold text-gray-900 capitalize">{env}</p>
               {a ? (
                 <>

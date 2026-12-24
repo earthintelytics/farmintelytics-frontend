@@ -100,15 +100,15 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
         {/* Measure choice: a slim rail down the right edge of the map, plain words with an icon.
             Its foot button folds the rail away; folded, one small button opens it again. */}
         {railOpen ? (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] bg-white rounded-lg py-2 flex flex-col items-stretch">
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] bg-white rounded-2xl py-2 flex flex-col items-stretch">
             {measures.map((x) => {
               const on = x.key === m.key;
               const { label, Icon } = plainOf(x);
               return (
                 <button key={x.key} type="button" onClick={() => setKey(x.key)} aria-pressed={on}
                   title={`${label}${x.title ? `: ${x.title}` : ''} (${x.label})`}
-                  className={`mx-1.5 my-0.5 flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 transition-colors ${on ? 'bg-green-50 text-green-900' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                  <Icon size={20} strokeWidth={on ? 2.2 : 1.8} className={on ? 'text-[var(--brand-primary)]' : ''} />
+                  className={`mx-1.5 my-0.5 flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 transition-colors ${on ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
+                  <Icon size={20} strokeWidth={on ? 2.2 : 1.8}  />
                   <span className={`text-[11px] leading-tight text-center ${on ? 'font-semibold' : 'font-medium'}`}>{label}</span>
                 </button>
               );
@@ -122,7 +122,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
           </div>
         ) : (
           <button type="button" onClick={() => setRailOpen(true)} aria-label="Show the measures"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] flex flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-gray-700 hover:bg-gray-50">
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] flex flex-col items-center gap-1.5 rounded-2xl bg-white px-1 py-3 text-gray-700 hover:bg-gray-50">
             {(() => { const { Icon } = plainOf(m); return <Icon size={20} strokeWidth={2.2} className="text-[var(--brand-primary)]" />; })()}
             <span className="text-[11px] font-semibold leading-tight text-center">{plainOf(m).label}</span>
             <span className="text-[11px] text-gray-500 inline-flex items-center gap-0.5"><Layers size={11} />Measures</span>
@@ -130,7 +130,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
         )}
         {!panelOpen && (
           <button type="button" onClick={() => setPanelOpen(true)}
-            className="absolute right-4 top-4 z-[1000] inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+            className="absolute right-4 top-4 z-[1000] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
             <PanelRightOpen size={16} />Summary
           </button>
         )}
@@ -159,7 +159,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
 
         {/* Colour key, only once there are values to colour */}
         {stats && (
-          <div className="absolute bottom-6 left-4 z-[1000] bg-white rounded-lg px-3 py-2.5 space-y-1.5 max-w-[240px]">
+          <div className="absolute bottom-6 left-4 z-[1000] bg-white rounded-xl px-3 py-2.5 space-y-1.5 max-w-[240px]">
             <p className="text-xs font-semibold text-gray-900">{plainOf(m).label}{m.unit ? ` (${m.unit})` : ''}</p>
             {(m.classes || []).map((c) => (
               <div key={c.label} className="flex items-center gap-2 text-xs text-gray-700">
@@ -193,7 +193,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
 
         {!stats ? (
           <>
-            <div className="rounded-lg bg-gray-50 p-4">
+            <div className="rounded-xl bg-gray-50 p-4">
               <p className="text-sm font-semibold text-gray-900">Waiting for the first results</p>
               <p className="text-sm text-gray-500 mt-1">Each {one} gets a value and a colour after the first monitoring run. Until then, this is what is set up.</p>
             </div>
@@ -236,7 +236,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
           <>
             <dl className="grid grid-cols-2 gap-3">
               {[['Average', fmt(stats.mean)], ['Middle value', fmt(stats.median)], ['Lowest', fmt(stats.min)], ['Highest', fmt(stats.max)]].map(([k, v]) => (
-                <div key={k} className="rounded-lg bg-gray-50 px-3 py-2.5"><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-lg font-semibold text-gray-900">{v}</dd></div>
+                <div key={k} className="rounded-xl bg-gray-50 px-3 py-2.5"><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-lg font-semibold text-gray-900">{v}</dd></div>
               ))}
             </dl>
             <p className="text-xs text-gray-500">{stats.n} of {plotsData.length} {unitLabel} have a result.</p>

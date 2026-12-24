@@ -90,7 +90,7 @@ const Question = ({ label, value, onChange, yes, no, children }) => (
       <div className="flex gap-1.5 shrink-0">
         {[[true, 'Yes'], [false, 'No']].map(([v, l]) => (
           <button key={l} type="button" onClick={() => onChange(v)}
-            className={`px-3 py-1.5 rounded-lg border text-sm ${value === v ? 'border-green-600 bg-green-50 text-green-900 font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{l}</button>
+            className={`px-3 py-1.5 rounded-lg border text-sm ${value === v ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{l}</button>
         ))}
       </div>
     </div>
@@ -288,7 +288,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
       <Field label="Where" required error={tried ? problems.area : null} hint="Select an existing estate or upload your own farm boundary (GeoJSON polygon).">
         <div className="flex gap-2 mb-3">
           {[['estate', 'A registered estate'], ['upload', 'Upload an area']].filter(([id]) => id === 'upload' || registered).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => set('area', id)} className={`px-3 py-2 rounded-xl border text-sm ${form.area === id ? 'border-green-600 bg-green-50 text-green-900 font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{label}</button>
+            <button key={id} type="button" onClick={() => set('area', id)} className={`px-3 py-2 rounded-xl border text-sm ${form.area === id ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{label}</button>
           ))}
         </div>
         {form.area === 'estate' && registered ? (
@@ -363,7 +363,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
         <Field label="Who will farm it">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {STRICTNESS.map((st) => (
-              <button key={st.id} type="button" onClick={() => set('strictness', st.id)} className={`text-left px-3 py-2.5 rounded-xl border ${form.strictness === st.id ? 'border-green-600 bg-green-50' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
+              <button key={st.id} type="button" onClick={() => set('strictness', st.id)} className={`text-left px-3 py-2.5 rounded-xl border ${form.strictness === st.id ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-300 bg-white hover:border-gray-400'}`}>
                 <span className="block text-sm font-semibold text-gray-900">{st.label}</span>
                 <span className="block text-xs text-gray-500">{st.text}</span>
               </button>

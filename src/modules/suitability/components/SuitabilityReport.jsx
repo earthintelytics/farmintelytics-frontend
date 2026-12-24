@@ -106,7 +106,7 @@ function ReportBody({ d, team }) {
         <p className="mt-1 text-sm text-gray-500">
           {[d.period_text, d.irrigated ? 'Irrigated' : 'Rain-fed', d.report_id && `Report ${d.report_id}`].filter(Boolean).join(' · ')}
         </p>
-        <div className="mt-6 rounded-2xl bg-green-50 px-6 py-5">
+        <div className="mt-6 rounded-2xl bg-gray-50 px-6 py-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-green-700">The headline</p>
           <p className="mt-1.5 font-display text-xl font-semibold leading-snug">{d.headline}</p>
         </div>
@@ -154,7 +154,7 @@ function ReportBody({ d, team }) {
             <Section key={s.id} id={s.id} n={s.n} eyebrow={s.eyebrow} title={s.title}>
               <Prose items={s.paragraphs} />
               {(s.why || s.short || s.do) && (
-                <div className="rounded-xl bg-green-50 px-5 py-4 space-y-2 text-[15px] leading-relaxed">
+                <div className="rounded-xl bg-gray-50 px-5 py-4 space-y-2 text-[15px] leading-relaxed">
                   {s.why && <p><b className="font-semibold">Why it matters.</b> {s.why}</p>}
                   {s.short && <p>{s.counted && <b className="font-semibold">Where it falls short. </b>}{s.short}</p>}
                   {s.do && <p><b className="font-semibold">What can be done.</b> {s.do}</p>}

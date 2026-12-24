@@ -9,7 +9,7 @@ import { ShieldCheck as CheckIcon, Lightbulb as AdviceIcon } from 'lucide-react'
 import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon } from 'lucide-react';
 import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, LifeBuoy as HelpIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { NotificationsButton, ServiceSwitcher } from './ServiceTopBar';
+import { NotificationsButton, ServiceSwitcher, ThemeButton } from './ServiceTopBar';
 import OrgLogo from '../../../../../components/OrgLogo';
 import { paths } from '../../../../../routes/paths';
 
@@ -31,7 +31,7 @@ export function renderDashboardHeader(ctx) {
       <div className="flex min-h-[64px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 md:flex-nowrap md:px-6">
         <div className="flex min-w-0 items-center gap-2 md:gap-3">
           <button type="button" onClick={onBack} aria-label="All services" title="All services"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900">
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900">
             <ArrowLeft size={18} />
           </button>
           {/* The organisation's logo once uploaded; the leaf until then. */}
@@ -69,6 +69,7 @@ export function renderDashboardHeader(ctx) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <ThemeButton />
           <NotificationsButton alerts={alerts} showNotifications={showNotifications} setShowNotifications={setShowNotifications} setShowUserMenu={setShowUserMenu} />
           {tenant && (
             <Link to={paths.orgAccount(tenant)} state={{ from: `${window.location.pathname}${window.location.search}` }}
@@ -91,7 +92,7 @@ export function renderDashboardHeader(ctx) {
 export const NO_FARM_DATA = ['eudr-check', 'smallholder-eudr', 'farm-risk'];
 
 export function dashboardNav(ctx) {
-  const { TIMELINE_DATA, alerts, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
+  const { TIMELINE_DATA, activeSidebarItem, alerts, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
   const main = pick([
                   { id: 'analytics',           label: 'Analytics hub',       icon: <LayoutDashboard size={17} /> },
                   { id: 'intelligence-layers', label: 'Map',                 icon: <MapIcon size={17} /> },
@@ -118,7 +119,9 @@ export function dashboardNav(ctx) {
   // none, and the three buttons did nothing there.
   const MAP_PAGES = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];
   const hasMaps = main.some((x) => MAP_PAGES.includes(x.id));
-  const tools = !hasMaps ? [] : [
+  // ...and only while a map is open: on the overview, alerts or glossary they do nothing (owner, 24 Dec 2026).
+  const onMap = MAP_PAGES.includes(activeSidebarItem);
+  const tools = !hasMaps || !onMap ? [] : [
                   { id: 'calendar-tool', label: 'Calendar',     icon: <CalendarIcon size={17} />, active: showCalendarTool, toggle: () => setShowCalendarTool(!showCalendarTool) },
                   { id: 'slider-tool',   label: 'Time slider',  icon: <SlidersHorizontal size={17} />, active: showTimeSliderTool, toggle: () => setShowTimeSliderTool(!showTimeSliderTool) },
                   { id: 'compare-tool',  label: 'Split comparison', icon: <Columns size={17} />, active: isCompareMode, toggle: () => {
@@ -152,7 +155,7 @@ export function renderDashboardSidebar(ctx) {
             {/* Draggable vertical divider */}
             <div 
               onMouseDown={startSidebarResize} 
-              className="hidden md:block absolute right-[-4px] top-0 bottom-0 w-2 cursor-col-resize hover:bg-green-500/50 active:bg-green-500 transition-colors z-50"
+              className="hidden md:block absolute right-[-4px] top-0 bottom-0 w-2 cursor-col-resize hover:bg-gray-500/50 active:bg-gray-1000 transition-colors z-50"
             />
             <div className="flex-1 overflow-y-auto py-5 px-2 md:px-3 space-y-6">
 
@@ -194,7 +197,7 @@ export function renderDashboardSidebar(ctx) {
                     title={item.label}
                     className={`w-full flex items-center justify-center md:justify-between px-3 py-3 rounded-xl text-sm font-semibold transition-all ${
                       item.active
-                        ? 'bg-green-50 text-green-700'
+                        ? 'bg-gray-50 text-green-700'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
@@ -205,13 +208,13 @@ export function renderDashboardSidebar(ctx) {
                       <span className="hidden md:inline">{item.label}</span>
                     </div>
                     {item.active && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-gray-1000" />
                     )}
                   </button>
                 ))}
 
                 {isCompareMode && (
-                  <div className="px-3 py-2.5 bg-green-50/40 rounded-xl mt-1.5 space-y-2 /50">
+                  <div className="px-3 py-2.5 bg-gray-50 rounded-xl mt-1.5 space-y-2 /50">
                     <div className="text-[11px] font-bold text-green-700 px-1">Active date slot</div>
                     <div className="grid grid-cols-2 gap-1.5">
                       <button

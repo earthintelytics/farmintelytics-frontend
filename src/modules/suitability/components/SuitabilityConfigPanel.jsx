@@ -117,10 +117,10 @@ const SuitabilityConfigPanel = ({
             type="button"
             onClick={() => onModeChange(opt.id)}
             className={`text-left px-3.5 py-2.5 rounded-xl transition-colors ${
-              mode === opt.id
-                ? 'bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500/40'
-                : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-            }`}
+ mode === opt.id
+ ? 'bg-white ring-1 ring-[var(--brand-primary-dark)]'
+ : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+ }`}
           >
             <span className="block text-sm font-medium text-gray-900">{opt.title}</span>
             <span className="block text-xs text-gray-500 mt-0.5">{opt.desc}</span>
@@ -168,7 +168,7 @@ const SuitabilityConfigPanel = ({
               <button
                 type="button"
                 onClick={autoBalance}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-xs text-emerald-700 hover:bg-emerald-50 font-medium"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-xs text-emerald-700 hover:bg-gray-50 font-medium"
               >
                 <Scale size={12} /> Balance to 100%
               </button>

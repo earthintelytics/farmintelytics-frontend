@@ -60,7 +60,7 @@ function CostCalculator({ plans }) {
   const onRequest = plans.filter((pl) => pick[pl.key] && !pl.price).map((pl) => pl.title);
   const inputCls = 'w-28 rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-mono focus:border-[var(--brand-primary)] outline-none disabled:opacity-40';
   return (
-    <div className="rounded-lg bg-[var(--band-grey-soft)] p-6 sm:p-8">
+    <div className="rounded-3xl bg-[var(--band-grey-soft)] p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <Calculator size={22} className="shrink-0 text-[var(--brand-primary)]" />
         <div>
@@ -84,12 +84,12 @@ function CostCalculator({ plans }) {
         ))}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg bg-[var(--band-green-soft)] p-5">
+        <div className="rounded-2xl bg-[var(--band-green-soft)] p-5">
           <p className="text-sm text-gray-600">Every month</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(monthly)}</p>
           <p className="text-xs text-gray-500 mt-1">Crop monitoring, on the hectares you map</p>
         </div>
-        <div className="rounded-lg bg-[var(--band-cream)] p-5">
+        <div className="rounded-2xl bg-[var(--band-cream)] p-5">
           <p className="text-sm text-gray-600">Once, from your wallet</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(once)}</p>
           <p className="text-xs text-gray-500 mt-1">Checks on the area really checked; legality per farm</p>
@@ -158,11 +158,11 @@ export default function PricingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button type="button" onClick={() => navigate('/contact')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
                 Get started<ArrowRight size={16} />
               </button>
               <button type="button" onClick={() => navigate('/developers')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-gray-800 bg-white hover:bg-gray-50">
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-gray-800 bg-white hover:bg-gray-50">
                 For developers
               </button>
             </div>
@@ -187,7 +187,7 @@ export default function PricingPage() {
             {PLANS.map((pl) => {
               const talk = pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr';
               return (
-                <article key={pl.key} className="group rounded-lg bg-[var(--band-grey-soft)] overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:bg-[var(--band-green-hover)] transition-colors">
+                <article key={pl.key} className="group rounded-2xl bg-[var(--band-grey-soft)] overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:bg-[var(--band-green-hover)] transition-colors">
                   <div className="relative h-32 sm:h-auto overflow-hidden">
                     <img src={pl.img} alt="" data-credit={creditFor(pl.img)} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   </div>
@@ -240,7 +240,7 @@ export default function PricingPage() {
           {SUIT_PER_HA && <p className="mt-3 text-gray-600 max-w-3xl">The same rules apply to crop suitability, at {naira(SUIT_PER_HA)} a hectare, with its PDF report included. The examples below are for the EUDR check.</p>}
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {RULES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-lg bg-[var(--band-grey-soft)] p-6">
+              <article key={title} className="rounded-2xl bg-[var(--band-grey-soft)] p-6">
                 <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="mt-4 font-display text-lg font-semibold text-gray-900">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
@@ -256,7 +256,7 @@ export default function PricingPage() {
             <div>
               <p className="text-sm font-semibold text-[var(--accent-sun-text)]">Examples</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">What a check costs</h2>
-              <div className="mt-6 rounded-lg bg-white divide-y divide-[var(--band-cream-line)] overflow-hidden">
+              <div className="mt-6 rounded-2xl bg-white divide-y divide-[var(--band-cream-line)] overflow-hidden">
                 {EXAMPLES.map((e) => (
                   <div key={e.who} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
                     <div>
@@ -268,7 +268,7 @@ export default function PricingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-6 rounded-lg bg-white p-5">
+              <div className="mt-6 rounded-2xl bg-white p-5">
                 <p className="font-semibold text-gray-900">Never charged</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm text-gray-700">
                   {NEVER.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}

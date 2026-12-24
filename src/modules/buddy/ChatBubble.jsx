@@ -10,7 +10,7 @@ export default function ChatBubble({ message, voice, onRetry }) {
   if (message.from === 'me') {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-xl bg-green-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line break-words">{message.text}</p>
+        <p className="max-w-[85%] rounded-xl bg-gray-50 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line break-words">{message.text}</p>
       </div>
     );
   }

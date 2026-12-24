@@ -173,7 +173,7 @@ const ScenarioBuilder = ({ cropType, serviceId, estates = [], onRun, onFormOpen 
       {scenarios.length === 0 ? null : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {scenarios.map((s) => (
-            <div key={s.id} className="min-w-0 p-5 bg-gray-50 hover:bg-gray-100 rounded-lg flex flex-col gap-3 group">
+            <div key={s.id} className="min-w-0 p-5 bg-gray-50 hover:bg-gray-100 rounded-2xl flex flex-col gap-3 group">
               <button type="button" onClick={() => askNow(s)} className="text-left flex flex-col gap-3">
                 <span className="flex items-center gap-2.5">
                   <Sparkles size={16} className="text-green-700 shrink-0" aria-hidden="true" />

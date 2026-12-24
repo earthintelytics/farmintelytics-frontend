@@ -94,7 +94,7 @@ export default function Documentation() {
                     <p className="px-2 mb-1.5 text-xs font-medium text-gray-400">{g.label}</p>
                     {g.ids.map((id) => (
                       <button key={id} type="button" onClick={() => open(id)}
-                        className={`w-full text-left px-2 py-1.5 rounded-lg text-sm ${id === docId ? 'bg-green-50 text-green-800 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}>
+                        className={`w-full text-left px-2 py-1.5 rounded-lg text-sm ${id === docId ? 'bg-[var(--brand-primary-dark)] text-white font-medium' : 'text-gray-700 hover:bg-gray-50'}`}>
                         {data.docs[id].title}
                       </button>
                     ))}

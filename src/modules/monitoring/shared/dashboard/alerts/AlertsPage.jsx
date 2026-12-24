@@ -60,17 +60,17 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <span className="sr-only">Search</span>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${plural(catalog.unit, 2)}`}
-                  className="w-full pl-9 pr-3 py-2 rounded-md border border-gray-300 bg-white text-sm outline-none focus:border-green-600" />
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 bg-white text-sm outline-none focus:border-green-600" />
               </label>
             </div>
 
             {alerts.length === 0 ? (
-              <div className="rounded-lg bg-gray-50 p-10 text-center">
+              <div className="rounded-2xl bg-gray-50 p-10 text-center">
                 <p className="text-sm font-semibold text-gray-800">No alerts yet</p>
                 <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">Alerts appear here after monitoring has run and found something on one of your {plural(catalog.unit, 2)} that needs attention.</p>
               </div>
             ) : shown.length === 0 ? (
-              <div className="rounded-lg bg-gray-50 p-10 text-center text-sm text-gray-600">
+              <div className="rounded-2xl bg-gray-50 p-10 text-center text-sm text-gray-600">
                 {status === 'open' && !query && severity === 'all' ? 'Nothing open: every alert has been acknowledged.' : 'No alerts match these filters.'}
               </div>
             ) : (
@@ -104,7 +104,7 @@ const AlertsPage = ({ alerts, places, serviceId, cropType, onAcknowledge, onAckn
             )}
           </div>
 
-          <aside className="rounded-lg bg-gray-50 p-5 space-y-4">
+          <aside className="rounded-2xl bg-gray-50 p-5 space-y-4">
             <div>
               <h3 className="font-display text-base font-semibold text-gray-900">What raises an alert</h3>
               <p className="text-xs text-gray-500 mt-1">Checked after each monitoring run.</p>

@@ -39,7 +39,7 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
       {data.out_of_date && (
-        <p className="text-sm rounded-lg bg-gray-50 px-4 py-3 text-gray-800">
+        <p className="text-sm rounded-xl bg-gray-50 px-4 py-3 text-gray-800">
           This advice is from a run more than a week ago: the weather part may no longer hold. Run the monitoring again for this week.
         </p>
       )}
@@ -65,15 +65,17 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
         </div>
       )}
       {items.length === 0 && data.made_on && (
-        <div className="rounded-lg bg-gray-50 p-5">
+        <div className="rounded-xl bg-gray-50 p-5">
           <p className="text-sm font-medium">Nothing needs action this week.</p>
           <p className="text-sm text-gray-500 mt-1">No block is weakening or drying, and the weather needs no change of plan.</p>
         </div>
       )}
+      {/* Two columns on a wide screen (owner, 24 Dec 2026: use the page width, no long strips) */}
+      <div className="grid gap-4 xl:grid-cols-2">
       {items.map((it, i) => {
         const [label, cls] = PRIO[it.priority] || PRIO.watch;
         return (
-          <article key={`${it.kind}-${i}`} className="rounded-lg bg-gray-50 p-4 space-y-2">
+          <article key={`${it.kind}-${i}`} className="rounded-xl bg-gray-50 p-4 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${cls}`}>{label}</span>
               <span className="text-sm font-semibold">{it.title}</span>
@@ -93,6 +95,7 @@ export default function WeeklyAdvice({ module = '', onAsk }) {
           </article>
         );
       })}
+      </div>
       {(data.notes || []).map((n) => <p key={n} className="text-xs text-gray-500">{n}</p>)}
       {(data.sources || []).length > 0 && (
         <p className="text-xs text-gray-500">From: {data.sources.map((s) => s.name).join('; ')}. {(data.limits || [])[0] || ''}</p>

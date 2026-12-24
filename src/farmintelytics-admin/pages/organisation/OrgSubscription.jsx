@@ -38,7 +38,7 @@ export default function OrgSubscription({ org }) {
       </div>
       {!d.applies && <Note tone="info">No crop service is switched on for this organisation, so there is no crop-monitoring subscription.</Note>}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-        <div className="rounded-xl bg-[#F1F8EC] border border-[#CFE6BF] px-3 py-2"><p className="text-xs text-gray-600">Mapped hectares</p><p className="font-semibold tabular-nums">{Number(d.mapped_ha).toLocaleString(undefined, { maximumFractionDigits: 2 })}</p></div>
+        <div className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2"><p className="text-xs text-gray-600">Mapped hectares</p><p className="font-semibold tabular-nums">{Number(d.mapped_ha).toLocaleString(undefined, { maximumFractionDigits: 2 })}</p></div>
         <div className="rounded-xl bg-[#FFF8EB] border border-[#F6D9A0] px-3 py-2"><p className="text-xs text-gray-600">Price a hectare a month</p><p className="font-semibold tabular-nums">{naira(d.price_per_ha_month_minor)}</p></div>
         <div className="rounded-xl bg-[#EEF6FD] border border-[#BFDDF6] px-3 py-2"><p className="text-xs text-gray-600">Estates with a boundary</p><p className="font-semibold tabular-nums">{d.estates.filter((e) => e.has_boundary).length} of {d.estates.length}</p></div>
       </div>

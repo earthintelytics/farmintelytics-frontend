@@ -14,7 +14,7 @@ const filled = (v) => !(v == null || v === '' || (Array.isArray(v) && v.length =
 export function SectionHeading({ label, help }) {
   const m = /^(\d+)\.\s*(.*)$/.exec(label || '');
   return (
-    <div className="rounded-xl bg-green-50 px-4 py-3">
+    <div className="rounded-xl bg-gray-50 px-4 py-3">
       <div className="flex items-center gap-3">
         <h3 className="font-display text-lg font-bold leading-snug text-gray-900">{m && <span className="mr-2 text-green-800">{m[1]}.</span>}{m ? m[2] : label}</h3>
       </div>

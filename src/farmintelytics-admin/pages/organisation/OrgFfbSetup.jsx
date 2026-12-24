@@ -232,7 +232,7 @@ const OrgFfbSetup = ({ org }) => {
   return (
     <div className="space-y-5">
       {err && <div className="p-3 rounded-xl bg-red-50 text-xs text-red-700">{err}</div>}
-      {msg && <div className="p-3 rounded-xl bg-[#E8F2E5] border border-[#5AA041] text-xs text-[#034321] font-medium">{msg}</div>}
+      {msg && <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-900 font-medium">{msg}</div>}
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
@@ -416,7 +416,7 @@ const OrgFfbSetup = ({ org }) => {
 
       {/* Direct Org Portal & App Connection */}
       {prov && (
-        <div className="rounded-xl border border-gray-200 bg-[#F3F8EF] p-4 flex items-center justify-between gap-4">
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 flex items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <p className="text-sm font-semibold text-[#2D6A2C] flex items-center gap-1.5"><Link2 size={14} /> Direct Org Portal &amp; App Connection</p>
             <p className="text-xs text-gray-800">

@@ -3,6 +3,7 @@
  * Moved out of CropDashboardLayout.jsx unchanged: each function receives the
  * layout's state and helpers it uses as `ctx`.
  */
+import { EmptyState, PrimaryButton } from '../../../../../components/page/PageKit';
 import BlockSummaryPage from '../pages/BlockSummaryPage';
 import { Droplets, Sun, TrendingUp, LayoutDashboard, X, RefreshCw, Clock, Waves } from 'lucide-react';
 import { Radar } from 'react-chartjs-2';
@@ -44,7 +45,7 @@ export function renderDashboardPages(ctx) {
   return (
 <main className={`flex-1 flex flex-col relative bg-white ${['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration', 'block-summary'].includes(activeSidebarItem) ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {loadIssues.length > 0 && (
-            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-lg bg-gray-50 text-sm text-gray-800 flex items-center justify-between gap-3 z-[1100]">
+            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-xl bg-gray-50 text-sm text-gray-800 flex items-center justify-between gap-3 z-[1100]">
               <span>Could not load {loadIssues.join(', ')}. What is shown may be incomplete.</span>
               <span className="flex gap-2 shrink-0">
                 <button type="button" onClick={() => window.location.reload()} className="font-semibold underline">Try again</button>
@@ -70,7 +71,7 @@ export function renderDashboardPages(ctx) {
               { id: 'soil-nutrients', label: 'Canopy signals', icon: <Sun size={15} /> },
             ], pageSet?.analytics);
             return (
-              <div className="p-10 space-y-10">
+              <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 space-y-8">
                 {/* Page header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                   <div>
@@ -90,7 +91,7 @@ export function renderDashboardPages(ctx) {
                       onClick={() => setActiveAnalyticsSubpage(sub.id)}
                       className={`flex items-center gap-2 px-6 py-3 border-b-2 font-bold text-sm transition-all outline-none ${
                         activeAnalyticsSubpage === sub.id
-                          ? 'border-green-600 text-green-600'
+                          ? 'border-[var(--brand-primary-dark)] text-[var(--brand-primary-dark)]'
                           : 'border-transparent text-gray-600 hover:text-gray-800'
                       }`}
                     >
@@ -157,7 +158,7 @@ export function renderDashboardPages(ctx) {
                     {(filterEstate !== 'All' || filterPlot !== 'All' || filterDate !== 'All') && (
                       <button
                         onClick={() => { setFilterEstate('All'); setFilterPlot('All'); setFilterDate('All'); }}
-                        className="text-xs font-bold text-green-700 hover:text-green-800 transition-colors flex items-center gap-1.5 px-3 py-2 bg-green-50 hover:bg-green-100/70 rounded-md"
+                        className="text-xs font-bold text-green-700 hover:text-green-800 transition-colors flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-md"
                       >
                         <X size={14} /> Clear filters
                       </button>
@@ -166,10 +167,16 @@ export function renderDashboardPages(ctx) {
                 </div>}
 
                 {/* Subpage Contents */}
-                {activeAnalyticsSubpage === 'overview' && (
-                  <div className="space-y-10">
+                {/* No estate in this service yet: one clear next step instead of empty figures and charts (owner, 24 Dec 2026) */}
+                {activeAnalyticsSubpage === 'overview' && !kpiContext.loading && !plotsData.length && (
+                  <EmptyState title="No farms in this service yet"
+                    text="A farm appears here once its boundary is uploaded and this service is ticked for it. Then the figures and charts fill in after the first monitoring run."
+                    action={<PrimaryButton onClick={() => handleSidebarClick('farm-data')}>Go to Farm data</PrimaryButton>} />
+                )}
+                {activeAnalyticsSubpage === 'overview' && (kpiContext.loading || plotsData.length > 0) && (
+                  <div className="space-y-8">
                     {/* KPI cards: chosen per crop or service (dashboard/kpiCatalog.js) */}
-                    <KpiCards serviceId={service?.id} cropType={cropType} ctx={kpiContext} />
+                    <KpiCards serviceId={service?.id} cropType={cropType} ctx={kpiContext} trends={overviewTrends} />
 
                     {/* Charts chosen per crop or service (dashboard/charts/chartCatalog.js) */}
                     <OverviewCharts
@@ -220,7 +227,7 @@ export function renderDashboardPages(ctx) {
                         current snapshot — see Water Management). Left as an
                         honest empty state rather than real-looking fake
                         rows until that endpoint exists. */}
-                    <div className="bg-gray-50 p-8 rounded-lg space-y-5">
+                    <div className="bg-gray-50 p-8 rounded-2xl space-y-5">
                       <h3 className="text-base font-bold text-gray-900 flex items-center gap-2.5">
                         <Clock size={18} className="text-gray-600" />
                         Water the crop uses now, per plot {renderInfoTooltip("7-Day Evapotranspiration Historical Log")}</h3>
@@ -249,7 +256,7 @@ export function renderDashboardPages(ctx) {
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-lg bg-white p-6 text-sm text-gray-600 text-center">
+                        <div className="rounded-xl bg-white p-6 text-sm text-gray-600 text-center">
                           No crop water use measured yet. It appears after the next satellite monitoring run.
                         </div>
                       )}
@@ -266,7 +273,7 @@ export function renderDashboardPages(ctx) {
                     )}
 
                     {!waterDemandLoading && (!waterDemandData || waterDemandData.length === 0) && (
-                      <div className="rounded-lg bg-gray-50 p-6 text-sm text-gray-600 text-center">
+                      <div className="rounded-xl bg-gray-50 p-6 text-sm text-gray-600 text-center">
                         No crop water use measured yet. It appears after the next satellite monitoring run.
                       </div>
                     )}
@@ -303,7 +310,7 @@ export function renderDashboardPages(ctx) {
                           </div>
 
                           {/* Per-plot ETc table */}
-                          <div className="rounded-lg bg-gray-50 overflow-hidden">
+                          <div className="rounded-xl bg-gray-50 overflow-hidden">
                             <div className="px-4 py-3 border-b border-gray-100 text-xs font-bold text-gray-700">Crop water use per block</div>
                             <div className="max-h-80 overflow-y-auto">
                               <table className="w-full text-xs">
@@ -340,7 +347,7 @@ export function renderDashboardPages(ctx) {
                   <div className="space-y-10">
                     <div className="grid grid-cols-1 gap-8">
                       {/* Canopy signals (radar chart) */}
-                      <div className="bg-gray-50 p-8 rounded-lg space-y-5 max-w-3xl">
+                      <div className="bg-gray-50 p-8 rounded-2xl space-y-5 max-w-3xl">
                         <h3 className="text-base font-bold text-gray-900 flex items-center gap-2.5">
                           <Sun size={18} className="text-green-600" />
                           Canopy signals {renderInfoTooltip("Nutrient Profiling")}</h3>

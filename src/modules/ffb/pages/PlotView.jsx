@@ -387,7 +387,7 @@ export function PlotView() {
             borderColor: isViewer ? '#94a3b8' : undefined,
             cursor: isViewer ? 'not-allowed' : 'pointer',
             opacity: isViewer ? 0.7 : 1,
-            boxShadow: isViewer ? 'none' : '0 2px 8px rgba(3, 67, 33, 0.2)'
+            boxShadow: isViewer ? 'none' : '0 2px 8px rgba(17, 24, 39, 0.08)'
           }}
         >
           <FileDown size={15} /> Export CSV

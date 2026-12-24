@@ -19,11 +19,11 @@ const Header = ({ title, text, icon }) => (
     </div>
   </div>
 );
-const Note = ({ children }) => <div className="flex gap-3 rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
-const Card = ({ className = '', children }) => <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>;
+const Note = ({ children }) => <div className="flex gap-3 rounded-2xl bg-gray-50 px-5 py-4 text-sm text-gray-800"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
+const Card = ({ className = '', children }) => <div className={`bg-gray-50 rounded-2xl ${className}`}>{children}</div>;
 
 const CHECK = {
-  pass: ['No deforestation found', 'bg-green-50 text-green-800'],
+  pass: ['No deforestation found', 'bg-gray-50 text-green-800'],
   review: ['Needs review', 'bg-gray-100 text-amber-800'],
   fail: ['Deforestation found', 'bg-red-50 text-red-700'],
   not_checked: ['Not checked', 'bg-gray-100 text-gray-600'],
@@ -64,7 +64,7 @@ export function CheckPage({ page, plots, onOpenData }) {
               <thead><tr><th>Plot</th><th>Estate</th><th>Result</th></tr></thead>
               <tbody>
                 {rows.map(({ plot, r }) => (
-                  <tr key={plot.id} onClick={() => setPicked(plot.id)} className={`cursor-pointer ${sel?.plot.id === plot.id ? 'bg-green-50/40' : 'hover:bg-gray-50'}`}>
+                  <tr key={plot.id} onClick={() => setPicked(plot.id)} className={`cursor-pointer ${sel?.plot.id === plot.id ? 'bg-gray-50' : 'hover:bg-gray-50'}`}>
                     <td className="font-semibold text-gray-900">{plot.name || plot.id}</td>
                     <td className="text-gray-700">{plot.subfarm || '—'}</td>
                     <td><span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${CHECK[r.status]?.[1] || CHECK.not_checked[1]}`}>{CHECK[r.status]?.[0] || 'Not checked'}</span></td>
@@ -113,7 +113,7 @@ export function AdvicePage({ page, alerts, onAsk }) {
                   <p className="text-sm text-gray-700 mt-2">{a.desc}</p>
                   <p className="text-xs text-gray-500 mt-1">{a.category} · {a.date}</p>
                 </div>
-                <button onClick={() => onAsk?.(`What should we do about this on ${a.plot}: ${a.desc}`)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 hover:bg-green-50">Ask the advisor <ArrowRight size={14} /></button>
+                <button onClick={() => onAsk?.(`What should we do about this on ${a.plot}: ${a.desc}`)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 hover:bg-gray-50">Ask the advisor <ArrowRight size={14} /></button>
               </Card>
             );
           })}

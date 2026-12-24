@@ -1,0 +1,50 @@
+/*
+ * Dark mode of the services (owner, 24 Dec 2026: "the service pages all need dark mode"). The whole service under
+ * html.fi-dark: the same layout on deep forest-black surfaces, flat colour, no glow. Set by the moon button in the
+ * service top bar (useFiTheme) and only while a service is open; public pages stay light.
+ */
+html.fi-dark { color-scheme: dark; }
+html.fi-dark body, html.fi-dark #root { background: #0C1210; color: #E7EEE9; }
+html.fi-dark .bg-white, html.fi-dark .bg-white\/95, html.fi-dark .bg-white\/90 { background-color: #131C18 !important; }
+html.fi-dark .bg-gray-50, html.fi-dark .bg-gray-50\/60, html.fi-dark .bg-gray-50\/80, html.fi-dark .hover\:bg-gray-50:hover,
+html.fi-dark .bg-\[var\(--bg-subtle\)\], html.fi-dark .bg-\[var\(--band-grey-soft\)\] { background-color: #18231E !important; }
+html.fi-dark .bg-gray-100, html.fi-dark .hover\:bg-gray-100:hover, html.fi-dark .\!bg-gray-100 { background-color: #1E2B25 !important; }
+html.fi-dark .bg-gray-200 { background-color: #263630 !important; }
+html.fi-dark .bg-gray-300 { background-color: #3A4D44 !important; }
+html.fi-dark [class*="border-gray-"], html.fi-dark [class*="divide-gray-"] > * + *, html.fi-dark .ring-gray-200 { border-color: #2A3A33 !important; --tw-ring-color: #2A3A33; }
+html.fi-dark .text-gray-900, html.fi-dark .text-gray-800 { color: #F0F5F1 !important; }
+html.fi-dark .text-gray-700 { color: #D2DDD6 !important; }
+html.fi-dark .text-gray-600 { color: #ADBDB3 !important; }
+html.fi-dark .text-gray-500, html.fi-dark .text-gray-400 { color: #8A9C91 !important; }
+html.fi-dark .text-gray-300 { color: #4E6158 !important; }
+/* brand text and signal words, lighter so they read on dark */
+html.fi-dark .text-\[var\(--brand-primary-dark\)\], html.fi-dark .text-\[var\(--brand-forest\)\], html.fi-dark .text-\[var\(--brand-primary\)\],
+html.fi-dark .text-green-700, html.fi-dark .text-green-800, html.fi-dark .text-green-900, html.fi-dark .text-\[\#2D6A2C\], html.fi-dark .text-\[\#034321\] { color: #8FD18B !important; }
+html.fi-dark .text-amber-700, html.fi-dark .text-amber-800, html.fi-dark .text-amber-900 { color: #F2C066 !important; }
+html.fi-dark .text-red-600, html.fi-dark .text-red-700, html.fi-dark .text-red-800 { color: #FF9C93 !important; }
+/* chosen items stay solid deep green with white text */
+html.fi-dark .bg-\[var\(--brand-primary-dark\)\] { background-color: #2D6A2C !important; color: #fff; }
+html.fi-dark .bg-\[var\(--brand-primary-dark\)\] * { color: inherit; }
+/* forms */
+html.fi-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.fi-dark select, html.fi-dark textarea {
+  background-color: #131C18; color: #F0F5F1; border-color: #2A3A33; }
+html.fi-dark input::placeholder, html.fi-dark textarea::placeholder { color: #6E8177; }
+/* tables */
+html.fi-dark .fi-table-wrap { background: #131C18; }
+html.fi-dark .fi-table thead th { background: #18231E; color: #D2DDD6; border-bottom-color: #2A3A33; }
+html.fi-dark .fi-table tbody td, html.fi-dark .fi-table tbody th { border-top-color: #22302A; }
+html.fi-dark .fi-table tbody tr:hover { background: #18231E; }
+html.fi-dark .fi-table .fi-group th { background: #131C18; color: #F0F5F1; border-top-color: #2A3A33; }
+/* charts: grid lines and axis text readable on dark */
+html.fi-dark .recharts-cartesian-grid line { stroke: #2A3A33; }
+html.fi-dark .recharts-text, html.fi-dark .recharts-cartesian-axis-tick-value { fill: #ADBDB3; }
+html.fi-dark .recharts-tooltip-wrapper .recharts-default-tooltip { background: #131C18 !important; border-color: #2A3A33 !important; color: #F0F5F1; }
+html.fi-dark svg line[stroke="#EEF1F3"], html.fi-dark svg line[stroke="#E5E7EB"], html.fi-dark svg line[stroke="#F3F4F6"] { stroke: #2A3A33; }
+html.fi-dark svg text[fill="#6B7280"], html.fi-dark svg text[fill="#4B5563"], html.fi-dark svg text[fill="#374151"] { fill: #ADBDB3; }
+html.fi-dark svg text[fill="#111827"] { fill: #F0F5F1; }
+/* maps */
+html.fi-dark .leaflet-container { background: #0C1210; }
+html.fi-dark .leaflet-tooltip, html.fi-dark .leaflet-popup-content-wrapper, html.fi-dark .leaflet-popup-tip { background: #131C18; color: #F0F5F1; border-color: #2A3A33; }
+html.fi-dark .leaflet-bar a { background: #131C18; color: #F0F5F1; border-color: #2A3A33; }
+/* shadows are flat on dark */
+html.fi-dark [class*="shadow"] { --tw-shadow-color: rgba(0, 0, 0, 0.4); }

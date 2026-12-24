@@ -355,7 +355,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
       </div>
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={`rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-gray-400 bg-green-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
+        className={`rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-gray-400 bg-gray-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
         <p className="mt-3 text-base font-semibold text-gray-900">Drop your files here</p>
         <p className="text-sm text-gray-600">or <button type="button" onClick={() => input.current?.click()} className="font-semibold text-green-800 underline underline-offset-2">choose them from your computer</button></p>
@@ -397,10 +397,10 @@ function FilesStep({ b, setB, onNext, setErr }) {
                   </span>
                   {f.kind === 'csv' ? (
                     <button type="button" onClick={() => setOpen(open === f.id ? '' : f.id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-green-50 text-green-800 ring-1 ring-gray-200' : 'bg-gray-50 text-amber-900 '}`}>
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${ok ? 'bg-gray-50 text-green-800 ring-1 ring-gray-200' : 'bg-gray-50 text-amber-900 '}`}>
                       {ok ? <><Check size={13} />{Object.values(f.mapping || {}).filter(Boolean).length} columns matched</> : 'Match the columns'}
                     </button>
-                  ) : <span className="shrink-0 rounded-md bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-gray-200"><Check size={13} className="mr-1 inline" />Ready</span>}
+                  ) : <span className="shrink-0 rounded-md bg-gray-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-gray-200"><Check size={13} className="mr-1 inline" />Ready</span>}
                   <button type="button" onClick={() => drop(f)} aria-label={`Remove ${f.name}`} className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-700"><X size={16} /></button>
                 </div>
                 {f.kind === 'csv' && (open === f.id || !ok) && (
@@ -469,7 +469,7 @@ function CheckStep({ b, onBack, onNext, setErr }) {
         ))}
       </div>
       {clean
-        ? <p className="flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
+        ? <p className="flex items-center gap-2 rounded-lg bg-gray-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
         : <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
       {(b.files || []).length > 1 && (
         <div className="fi-table-wrap">
@@ -528,7 +528,7 @@ const unitOf = (by) => (!by || by === 'farmer' ? 'farmer' : by === 'place' ? 'pr
 /** One check to choose: a card with its name, what it covers, and its price on the right; selected when ticked. */
 function CheckCard({ on, onToggle, title, tip, text, price, amount, children }) {
   return (
-    <div className={`flex flex-col rounded-lg border border-gray-200 p-5 transition-colors ${on ? 'bg-green-50/70' : 'bg-white'}`}>
+    <div className={`flex flex-col rounded-lg border border-gray-200 p-5 transition-colors ${on ? 'bg-gray-50' : 'bg-white'}`}>
       <label className="flex cursor-pointer items-start gap-3">
         <input type="checkbox" className="mt-1 h-4 w-4 rounded-sm accent-green-700" checked={on} onChange={(e) => onToggle(e.target.checked)} />
         <span className="min-w-0 flex-1">
@@ -740,7 +740,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         <div className="flex flex-wrap gap-2">
           {files.map((f) => (
             <button key={f.id} type="button" onClick={() => setFileId(f.id)}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === f.id ? 'border-gray-300 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === f.id ? 'border-gray-300 bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 text-gray-700'}`}>
               {filled(f.id) && <Check size={13} className="inline mr-1" />}{f.name} <span className="font-normal text-gray-500">({num(f.valid)})</span>
             </button>
           ))}
@@ -756,7 +756,7 @@ function FormStep({ b, choice, onBack, onRun, running }) {
         <div className="flex flex-wrap gap-2">
           {groups.map((g) => (
             <button key={g.name} type="button" onClick={() => setFileId(g.name)}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === g.name ? 'border-gray-300 bg-green-50 text-green-900' : 'border-gray-200 text-gray-700'}`}>
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${fileId === g.name ? 'border-gray-300 bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 text-gray-700'}`}>
               {filled(g.name) && <Check size={13} className="inline mr-1" />}{g.name} <span className="font-normal text-gray-500">({num(g.plots)} plots)</span>
             </button>
           ))}
@@ -1317,7 +1317,7 @@ function GroundTab({ b, setErr, onMap }) {
         <table className="fi-table">
           <thead><tr><th>Plot ID</th><th className="hidden sm:table-cell">Farmer</th><th className="hidden sm:table-cell">File</th><th>Satellite</th><th>Ground</th></tr></thead>
           <tbody>{data.data.map((r) => (
-            <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-[#F5FAF3]' : ''}`} onClick={() => pick(r)}>
+            <tr key={r.id} className={`cursor-pointer ${picked?.id === r.id ? '!bg-gray-100' : ''}`} onClick={() => pick(r)}>
               <td className="font-semibold text-gray-900">{r.ref}</td><td className="hidden text-gray-700 sm:table-cell">{r.farmer || '—'}</td><td className="hidden text-gray-600 sm:table-cell">{r.file}</td>
               <td className={satWord(r.deforestation.status, r.deforestation.reason)[1]}>{satWord(r.deforestation.status, r.deforestation.reason)[0]}</td>
               <td className="text-gray-700">{r.ground ? r.ground[0].toUpperCase() + r.ground.slice(1) : 'To decide'}</td>

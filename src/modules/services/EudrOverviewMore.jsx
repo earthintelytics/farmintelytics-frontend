@@ -254,7 +254,7 @@ export default function PassportOverview({ onOpen }) {
   const load = useCallback(() => serviceCall('/eudr/overview?scope=members', { quiet: true }), []);
   const { state, data, error, reload } = useLoader(load);
   return (
-    <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
+    <div className="p-6 lg:p-10 max-w-[1400px] mx-auto space-y-8">
       <PageHeader title="Passport overview" text="Your members and their parcels, added up: how many were checked, passed, flagged and signed, by group."
         actions={<PrimaryButton onClick={() => onOpen?.('eudr-passport')}>Open the passport</PrimaryButton>} />
       {state === 'loading' && <PageLoader label="Adding up your members…" />}

@@ -57,14 +57,14 @@ export default function WhereToWalk({ data, error, onSelect, tenant, unitLabel =
         <>
           <button type="button" disabled={downloading}
             onClick={async () => { setDownloading(true); try { await downloadScoutingGpx(tenant); } finally { setDownloading(false); } }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-60">
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-60">
             <Download size={15} />Download GPS points for a phone
           </button>
           <ul className="space-y-3">
             {spots.map((s) => {
               const [first, ...rest] = s.likely_causes || [];
               return (
-                <li key={s.plot_id} className="rounded-lg bg-gray-50 p-3 space-y-2">
+                <li key={s.plot_id} className="rounded-xl bg-gray-50 p-3 space-y-2">
                   <button type="button" onClick={() => onSelect?.(s)} className="w-full text-left">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-sm font-semibold text-gray-900 inline-flex items-center gap-1.5">

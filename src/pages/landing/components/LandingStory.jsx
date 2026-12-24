@@ -44,11 +44,11 @@ const LandingStory = () => {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <button type="button" onClick={() => navigate('/contact')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] transition-colors">
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)] transition-colors">
                 Get started<ArrowRight size={16} />
               </button>
               <button type="button" onClick={() => navigate('/docs')}
-                className="inline-flex items-center px-6 py-3 rounded-md text-sm font-semibold text-gray-800 bg-white hover:bg-gray-50 transition-colors">
+                className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-semibold text-gray-800 bg-white hover:bg-gray-50 transition-colors">
                 See how it works
               </button>
             </div>
@@ -77,7 +77,7 @@ const LandingStory = () => {
           {/* No outlined boxes (owner, 16 Dec 2026): each audience on a soft ground, rising into place as it is seen. */}
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {WHO.map(({ icon: Icon, title, text }, i) => (
-              <Reveal key={title} delay={(i % 3) * 90} className="rounded-lg bg-[var(--band-grey-soft)] p-6">
+              <Reveal key={title} delay={(i % 3) * 90} className="rounded-2xl bg-[var(--band-grey-soft)] p-6">
                 <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="font-display text-base font-semibold text-gray-900 mt-4">{title}</h3>
                 <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{text}</p>

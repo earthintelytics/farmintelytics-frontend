@@ -56,7 +56,7 @@ const MemberModal = ({ member, services, onSave, onClose }) => {
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-gray-800 mb-1.5">Role</legend>
           {ROLES.map((r) => (
-            <label key={r.id} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${form.role === r.id ? 'border-green-600 bg-green-50' : 'border-gray-200 hover:border-gray-300'}`}>
+            <label key={r.id} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${form.role === r.id ? 'border-[var(--brand-primary-dark)] ring-1 ring-[var(--brand-primary-dark)] bg-white' : 'border-gray-200 hover:border-gray-300'}`}>
               <input type="radio" name="role" className="mt-1 accent-green-700" checked={form.role === r.id} onChange={() => set('role', r.id)} />
               <span><span className="block text-sm font-semibold text-gray-900">{r.label}</span><span className="block text-xs text-gray-500">{r.text}</span></span>
             </label>

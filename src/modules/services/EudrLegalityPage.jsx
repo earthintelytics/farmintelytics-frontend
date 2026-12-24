@@ -101,7 +101,7 @@ function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, inde
         <div className={`grid gap-3 ${q.response_type === 'yes_no' ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
           {options.map(([v, l]) => (
             <button key={v} type="button" disabled={locked || busy} onClick={() => pick(v)}
-              className={`min-h-14 rounded-xl border px-4 py-3 text-left text-base font-semibold ${String(value).toLowerCase() === String(v).toLowerCase() ? 'border-green-700 bg-green-50 text-green-900' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300'}`}>{l}</button>
+              className={`min-h-14 rounded-xl border px-4 py-3 text-left text-base font-semibold ${String(value).toLowerCase() === String(v).toLowerCase() ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300'}`}>{l}</button>
           ))}
         </div>
       ) : (
@@ -131,7 +131,7 @@ function QuestionScreen({ q, base, upload, locked, onSaved, onBack, onNext, inde
         <button type="button" onClick={() => setWantDoc(true)} className="text-sm font-semibold text-green-800 hover:underline">Add a document</button>
       )}
       {showDoc && (
-        <div className="bg-gray-50 space-y-3 rounded-lg p-4">
+        <div className="bg-gray-50 space-y-3 rounded-xl p-4">
           <p className="text-sm font-semibold text-gray-800">{needsDoc(value) ? 'Upload the document that shows it' : 'Add a document'}{upload ? ' (it goes with every plot of the upload)' : ''}</p>
           <p className="text-xs text-gray-500">Take a photo of each page or choose a PDF. No document? Say what else shows it in the note.</p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -266,7 +266,7 @@ export function Assessment({ id, uploadJob, onBack }) {
             <SecondaryButton onClick={() => saveFile(`/eudr/legality/${a.id}/ddr.json`, `due_diligence_report_${a.subject_id}.json`).catch((e) => setErr(e.message))}><Download size={15} />JSON</SecondaryButton>
           </>}
         </div>} />
-      {a.skipped?.length > 0 && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-800">Not done on {a.skipped.length} plot{a.skipped.length > 1 ? 's' : ''}: {a.skipped.slice(0, 3).map((s) => `${s.plot} (${s.why})`).join('; ')}</p>}
+      {a.skipped?.length > 0 && <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-800">Not done on {a.skipped.length} plot{a.skipped.length > 1 ? 's' : ''}: {a.skipped.slice(0, 3).map((s) => `${s.plot} (${s.why})`).join('; ')}</p>}
       {err && <ErrorNote message={err} />}
 
       {a.verdict && (
@@ -413,7 +413,7 @@ export default function EudrLegalityPage({ embedded = false }) {
       {embedded ? <p className="text-sm text-gray-600 max-w-3xl">Legality of your registered estate plots and member parcels, and every assessment, including those started from an upload. Plots you upload are answered in the list of uploaded plots.</p> : <PageHeader title="Legality" text="Was the crop produced under the laws of the country? For each plot: land rights, environment, forest rules, others' rights, labour, human rights, consent of communities, and tax and trade (EUDR Article 2(40)). Answer on a phone or here, add photos of documents, then your third-party auditor reviews the documents and signs (add the auditor under Account, Team, with the Auditor role). The report also carries the plot's deforestation check. The questions are taken from the requirements of the EUDR itself (Article 2(40))." />}
       {err && <ErrorNote message={err} />}
       {data && data.can_answer === false && (
-        <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>
+        <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">You are the third-party auditor: open an assessment to review its documents, then sign it. The organisation's staff answer the questions.</p>
       )}
       {(!data || data.can_answer !== false) && <Card className="p-5 space-y-4">
         <p className="text-sm font-semibold text-gray-900">Start an assessment</p>

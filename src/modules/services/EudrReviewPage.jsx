@@ -266,7 +266,7 @@ export default function EudrReviewPage({ embedded = false }) {
                 {rows.map((r) => {
                   const key = `${r.subject}:${r.subject_id}`;
                   return (
-                    <tr key={key} onClick={() => setPicked(key)} className={`cursor-pointer ${picked === key ? '!bg-[#F5FAF3]' : ''}`}>
+                    <tr key={key} onClick={() => setPicked(key)} className={`cursor-pointer ${picked === key ? '!bg-gray-100' : ''}`}>
                       <td><div className="font-semibold text-gray-900">{r.label}</div><div className="text-xs text-gray-500">{r.subject === 'parcel' ? 'Member parcel' : r.group || 'Estate plot'}{r.area_ha ? ` · ${Number(r.area_ha).toFixed(2)} ha` : ''}{r.out_of_date ? ' · reopened by a newer check' : ''}</div></td>
                       <td className={r.status === 'fail' ? 'text-red-700 font-semibold' : 'text-amber-800 font-semibold'}>{SAT[r.status] || r.status}</td>
                       <td className="fi-num">{r.evidence_count}</td>

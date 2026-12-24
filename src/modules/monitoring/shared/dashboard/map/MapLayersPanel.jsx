@@ -96,16 +96,16 @@ const MapLayersPanel = ({ onClose, satellite, outlines, colourBy, cropType, unit
         </Row>
       )}
       {colourBy?.enabled && (
-        <div className="rounded-lg bg-gray-50 p-3.5 space-y-2.5">
+        <div className="rounded-xl bg-gray-50 p-3.5 space-y-2.5">
           <p className="text-sm font-semibold text-gray-900">Colour the {unit} by</p>
           {colourBy.options.length ? (
             <>
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => colourBy.onChange(null)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${!colourBy.value ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600'}`}>Nothing</button>
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${!colourBy.value ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>Nothing</button>
                 {colourBy.options.map((o) => (
                   <button key={o.id} type="button" onClick={() => colourBy.onChange(o.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${colourBy.value === o.id ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600'}`}>{o.label}</button>
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${colourBy.value === o.id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>{o.label}</button>
                 ))}
               </div>
               {(() => {

@@ -122,7 +122,7 @@ function ProvidersTab({ settings, setSettings, connected }) {
             <Card key={p.id} className="p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="text-sm font-semibold text-gray-900">{p.label}</div>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${s.configured ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-600'}`}>{s.configured ? `Key set ···${s.key_last4 || ''}` : 'No key'}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${s.configured ? 'bg-gray-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>{s.configured ? `Key set ···${s.key_last4 || ''}` : 'No key'}</span>
               </div>
               <label className="block space-y-1.5"><span className="text-xs font-semibold text-gray-700">{s.configured ? 'Replace key' : 'API key'}</span>
                 <SecretInput className={inputCls} value={keys[p.id] || ''} onChange={e => { setKeys(k => ({ ...k, [p.id]: e.target.value })); setDirty(d => ({ ...d, [p.id]: Boolean(e.target.value) || d[p.id] })); }} placeholder={p.hint} />
@@ -232,7 +232,7 @@ function UsageTab({ connected, orgNames }) {
         <input type="date" className="px-3 py-2 rounded-xl border border-gray-300 text-sm" value={range.to} onChange={e => setRange(r => ({ ...r, to: e.target.value }))} />
         <span className="text-xs font-semibold text-gray-500 ml-2">Group by</span>
         {[['organisation', 'Organisation'], ['user', 'User'], ['feature', 'Feature'], ['model', 'Model'], ['day', 'Day']].map(([id, label]) => (
-          <button key={id} onClick={() => setGroup(id)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${group === id ? 'bg-green-50 border-green-600 text-green-800' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>
+          <button key={id} onClick={() => setGroup(id)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${group === id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

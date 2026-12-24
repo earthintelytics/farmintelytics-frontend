@@ -199,7 +199,7 @@ export function EfficiencyView() {
         {/* --- Header Section --- */}
         <div className="view-header" style={{ marginBottom: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <div style={{ background: 'var(--clr-brand-primary)', padding: '16px', borderRadius: '12px', color: 'white', boxShadow: '0 12px 24px -8px rgba(3, 67, 33, 0.4)' }}>
+            <div style={{ background: 'var(--clr-brand-primary)', padding: '16px', borderRadius: '12px', color: 'white', boxShadow: '0 12px 24px -8px rgba(17, 24, 39, 0.08)' }}>
               <Award size={32} />
             </div>
             <div>

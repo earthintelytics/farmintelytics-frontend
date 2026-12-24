@@ -8,7 +8,7 @@ import { Download, Search } from 'lucide-react';
  * not provide yet show as "Not checked" / "—", never as a pass.
  */
 const STATUS = {
-  pass: ['No deforestation found', 'bg-green-50 text-green-800 border-gray-200'],
+  pass: ['No deforestation found', 'bg-gray-50 text-green-800 border-gray-200'],
   review: ['Needs review', 'bg-gray-50 text-amber-800 border-gray-200'],
   fail: ['Deforestation found', 'bg-red-50 text-red-700 border-gray-200'],
   not_checked: ['Not checked', 'bg-white text-gray-600 border-gray-200'],
@@ -54,11 +54,11 @@ const RegisterPage = ({ register, plots }) => {
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white"><Search size={15} className="text-gray-400" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" className="text-sm outline-none w-40" /></label>
-          <button onClick={exportCsv} disabled={!rows.length} className="bg-gray-100 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"><Download size={15} />Export</button>
+          <button onClick={exportCsv} disabled={!rows.length} className="bg-gray-100 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"><Download size={15} />Export</button>
         </div>
       </div>
-      {register.note && <div className="rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800">{register.note}</div>}
-      <div className="bg-gray-50 rounded-lg overflow-x-auto">
+      {register.note && <div className="rounded-2xl bg-gray-50 px-5 py-4 text-sm text-gray-800">{register.note}</div>}
+      <div className="bg-gray-50 rounded-2xl overflow-x-auto">
         {rows.length === 0 ? (
           <div className="p-10 text-center text-sm text-gray-600">No registered plots yet. Plots appear here once their boundaries are uploaded at onboarding.</div>
         ) : (

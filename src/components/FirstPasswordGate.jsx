@@ -43,7 +43,7 @@ export default function FirstPasswordGate({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5FAF3] flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
       <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-5">
         <div>
           <KeyRound size={22} className="text-[var(--brand-primary)]" />

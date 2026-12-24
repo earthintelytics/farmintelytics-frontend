@@ -154,7 +154,7 @@ const Login = ({ onLogin, moduleId, tenant = null, onBack, defaultEmail = '', de
         </header>
 
         <div className="flex-1 flex items-center justify-center py-12">
-          <div className="w-full max-w-md bg-white rounded-lg p-8 sm:p-10">
+          <div className="w-full max-w-md bg-white rounded-2xl p-8 sm:p-10">
             <p className="text-sm font-medium text-[var(--brand-primary)]">Authorised portal</p>
             <h2 className="font-display text-3xl font-semibold mt-1">Sign in</h2>
             <p className="text-sm text-[var(--text-muted)] mt-2 leading-relaxed">

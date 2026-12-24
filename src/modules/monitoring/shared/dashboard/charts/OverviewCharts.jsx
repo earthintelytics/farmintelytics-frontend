@@ -6,7 +6,7 @@ const noLegend = { ...CHART_DEFAULTS, plugins: { ...CHART_DEFAULTS.plugins, lege
 const CLASS_COLOUR = { best: '#3F8432', middle: '#D97706', worst: '#DC2626' };
 
 const ChartCard = ({ title, text, badge, empty, children }) => (
-  <div className="bg-gray-50 p-6 rounded-lg space-y-3">
+  <div className="bg-gray-50 p-5 rounded-2xl space-y-3">
     <div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-semibold text-gray-900">{title}</h3>
@@ -22,7 +22,7 @@ const ChartCard = ({ title, text, badge, empty, children }) => (
 
 // A chart with a table under it (the table sets the card's height).
 const DataCard = ({ title, text, badge, empty, chartHeight = 220, chart, children, wide }) => (
-  <div className={`bg-gray-50 p-6 rounded-lg space-y-4 ${wide ? 'xl:col-span-2' : ''}`}>
+  <div className={`bg-gray-50 p-5 rounded-2xl space-y-4 ${wide ? 'xl:col-span-2' : ''}`}>
     <div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="font-display text-base font-semibold text-gray-900">{title}</h3>
@@ -109,7 +109,10 @@ const hBar = (labels, values, colours, unitText = '%') => ({
  *   landCover  { cover: 2021 map inside the blocks, greenness: land cover now (latest run) }
  *   carbon     estate carbon total with its estates (pools per estate)
  */
-const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, unitLabel = 'blocks', landCover, carbon }) => {
+const OverviewCharts = ({ charts: all, trends, plots, classify, valueOf, primaryKey, unitLabel = 'blocks', landCover, carbon }) => {
+  // A trend chart without readings is left out when other charts have data (owner, 24 Dec 2026: no empty cards).
+  const hasData = (c) => !c.id.startsWith('trend:') || (trends?.[c.index] || []).length > 0;
+  const charts = all.some(hasData) ? all.filter(hasData) : all;
   if (!charts.length) return null;
   const unit = unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1);
 
@@ -363,7 +366,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
       const buckets = new Map();
       rows.forEach((r) => { if (r.cls) { const b = buckets.get(r.cls.label) || { n: 0, rank: r.cls.rank }; b.n += 1; buckets.set(r.cls.label, b); } });
       const entries = [...buckets.entries()].sort((a, b) => ['best', 'middle', 'worst'].indexOf(a[1].rank) - ['best', 'middle', 'worst'].indexOf(b[1].rank));
-      const data = { labels: entries.map(([l]) => l), datasets: [{ data: entries.map(([, b]) => b.n), backgroundColor: entries.map(([, b]) => CLASS_COLOUR[b.rank]), borderRadius: 6 }] };
+      const data = { labels: entries.map(([l]) => l), datasets: [{ data: entries.map(([, b]) => b.n), backgroundColor: entries.map(([, b]) => CLASS_COLOUR[b.rank]), borderRadius: 6, maxBarThickness: 56 }] };
       return (
         <ChartCard key={c.id} title={c.title || `${unit} by condition`} text={c.text || `How many ${unitLabel} sit in each class on the map today.`} empty={entries.length ? null : `No ${unitLabel} have a reading yet.`}>
           <Bar data={data} options={{ ...noLegend, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, ticks: { precision: 0 } } } }} />
@@ -373,7 +376,7 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
 
     if (c.id === 'weakest') {
       const worst = [...rows].sort((a, b) => a.v - b.v).slice(0, 10);
-      const data = { labels: worst.map((r) => r.p.name || r.p.id), datasets: [{ data: worst.map((r) => r.v), backgroundColor: worst.map((r) => CLASS_COLOUR[r.cls?.rank] || '#9CA3AF'), borderRadius: 4 }] };
+      const data = { labels: worst.map((r) => r.p.name || r.p.id), datasets: [{ data: worst.map((r) => r.v), backgroundColor: worst.map((r) => CLASS_COLOUR[r.cls?.rank] || '#9CA3AF'), borderRadius: 4, maxBarThickness: 28 }] };
       return (
         <ChartCard key={c.id} title={c.title || `Weakest ${unitLabel}`} text={c.text || `The ${unitLabel} with the lowest reading today. Start inspections here.`} empty={worst.length ? null : `No ${unitLabel} have a reading yet.`}>
           <Bar data={data} options={{ ...noLegend, indexAxis: 'y' }} />
@@ -383,7 +386,36 @@ const OverviewCharts = ({ charts, trends, plots, classify, valueOf, primaryKey, 
     return null;
   };
 
-  return <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">{charts.map(render)}</div>;
+  // Grouped by subject (owner, 24 Dec 2026: overviews in subject groups, each with its charts, few words), in the order
+  // the service lists its charts; a chart can name its own group.
+  const groups = [];
+  charts.forEach((c) => {
+    const g = c.group || subjectOf(c);
+    let row = groups.find((x) => x.title === g);
+    if (!row) { row = { title: g, items: [] }; groups.push(row); }
+    row.items.push(c);
+  });
+  if (groups.length < 2) return <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{charts.map(render)}</div>;
+  return (
+    <div className="space-y-8">
+      {groups.map((g) => (
+        <section key={g.title} className="space-y-3">
+          <h3 className="font-display text-lg font-semibold text-gray-900">{g.title}</h3>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{g.items.map(render)}</div>
+        </section>
+      ))}
+    </div>
+  );
 };
+
+const SUBJECT = { ndvi: 'Growth', evi: 'Growth', fused_ndvi: 'Growth', fused_evi: 'Growth', crop_condition: 'Growth', rvi: 'Growth', ndmi: 'Water and heat', lst: 'Water and heat' };
+function subjectOf(c) {
+  if (c.id.startsWith('trend:')) return SUBJECT[c.index] || 'Growth';
+  if (c.id === 'classes' || c.id === 'weakest') return 'Where to act';
+  if (c.id === 'greenness' || c.id === 'landcover' || c.id === 'history') return 'Land cover';
+  if (c.id === 'carbon') return 'Carbon';
+  if (c.id === 'eudr') return 'Deforestation';
+  return 'More';
+}
 
 export default OverviewCharts;

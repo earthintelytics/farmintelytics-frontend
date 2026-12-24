@@ -37,7 +37,7 @@ const OrganisationCard = ({ profile, services, canEdit, onLogo }) => {
       <div className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <OrgLogo tenant={profile.tenant} version={profile.logoVersion} className="w-20 h-20 rounded-2xl shrink-0" fallback={(
-            <div className="w-20 h-20 rounded-lg bg-gray-50 flex items-center justify-center shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-gray-50 flex items-center justify-center shrink-0">
               <Building2 size={32} className="text-gray-400" />
             </div>
           )} />
@@ -68,7 +68,7 @@ const OrganisationCard = ({ profile, services, canEdit, onLogo }) => {
               {services.some((s) => s.group === 'crops') && <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">Crop monitoring</span>}
             </dd>
           </div>
-          <div className="rounded-lg bg-gray-50 p-4 md:min-w-[180px]">
+          <div className="rounded-xl bg-gray-50 p-4 md:min-w-[180px]">
             <dt className="text-sm text-gray-500">Accounts allowed</dt>
             <dd className="font-display text-2xl font-semibold text-gray-900 mt-1">{profile.maxAccounts ?? 'No limit'}</dd>
           </div>

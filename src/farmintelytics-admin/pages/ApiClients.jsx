@@ -99,7 +99,7 @@ export function PaymentReference({ value, who = 'you' }) {
   const [done, setDone] = useState(false);
   if (!value) return null;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E3EFDF] bg-[#F5FAF3] px-4 py-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
       <div className="mr-auto">
         <p className="text-xs font-semibold text-gray-600">Payment reference</p>
         <p className="text-sm text-gray-700">Quoted by {who} on every bank transfer, so the money reaches this wallet.</p>

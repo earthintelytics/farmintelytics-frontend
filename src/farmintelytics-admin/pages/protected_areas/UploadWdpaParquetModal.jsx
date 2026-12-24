@@ -101,7 +101,7 @@ export default function UploadWdpaParquetModal({ open, onClose, onDone }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label="WDPA GeoParquet file" help="The polygons file from Protected Planet, as .parquet. Any size." className="sm:col-span-2">
           <input type="file" accept=".parquet,.geoparquet" disabled={busy} onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100" />
+            className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-gray-50 file:text-green-800 hover:file:bg-gray-100" />
         </Field>
         <Field label="Version" help="As on the download, for example Nov2026. Empty: the file name.">
           <input className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm" value={version} disabled={busy} onChange={(e) => setVersion(e.target.value)} placeholder="Nov2026" />

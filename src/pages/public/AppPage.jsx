@@ -105,7 +105,7 @@ export default function AppPage() {
                 <p className="text-sm text-gray-600">{facts.join(' · ')}</p>
               </div>
             ) : (
-              <div className="mt-8 rounded-lg bg-[var(--band-grey-soft)] p-4 text-sm text-gray-700 max-w-xl">
+              <div className="mt-8 rounded-xl bg-[var(--band-grey-soft)] p-4 text-sm text-gray-700 max-w-xl">
                 The app is not available for download from this server yet. Ask your organisation, or <button type="button" onClick={() => navigate('/contact')} className="font-semibold text-[var(--brand-primary)] hover:underline">contact us</button>.
               </div>
             )}
@@ -172,7 +172,7 @@ export default function AppPage() {
                 ))}
               </ol>
             </div>
-            <div className="rounded-lg bg-white p-6 self-start">
+            <div className="rounded-2xl bg-white p-6 self-start">
               <ShieldCheck size={22} className="text-[var(--brand-primary)]" />
               <h3 className="mt-3 font-display text-lg font-semibold">About this download</h3>
               <ul className="mt-3 space-y-2 text-sm text-gray-600 leading-relaxed">
@@ -196,7 +196,7 @@ export default function AppPage() {
             <p className="mt-1 text-gray-600">The FarmIntelytics portal has the maps, reports and every service.</p>
           </div>
           <button type="button" onClick={() => navigate('/login')}
-            className="bg-gray-100 shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-gray-900 hover:bg-gray-200">
+            className="bg-gray-100 shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-gray-900 hover:bg-gray-200">
             Sign in to the portal<ArrowRight size={16} />
           </button>
         </section>

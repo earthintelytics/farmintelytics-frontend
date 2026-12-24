@@ -31,7 +31,7 @@ export default function QuestionsICanAnswer({ groups, questions, onAsk, disabled
       <div className="grid gap-2 sm:grid-cols-2">
         {current.questions.map((q) => (
           <button key={q} type="button" disabled={disabled} onClick={() => { setOpen(false); onAsk(q); }}
-            className="min-w-0 text-left text-sm leading-snug px-4 py-3 rounded-lg bg-gray-50 text-gray-800 hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 break-words">
+            className="min-w-0 text-left text-sm leading-snug px-4 py-3 rounded-xl bg-gray-50 text-gray-800 hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 break-words">
             {q}
           </button>
         ))}

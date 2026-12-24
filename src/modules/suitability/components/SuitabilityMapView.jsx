@@ -286,7 +286,7 @@ export default function SuitabilityMapView({
                     setShowBasemapDropdown(false);
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${
-                    basemap === 'satellite' ? 'bg-green-50 text-green-800 font-bold' : 'text-gray-700 hover:bg-gray-50'
+                    basemap === 'satellite' ? 'bg-gray-50 text-green-800 font-bold' : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   <span>Satellite (Esri)</span>
@@ -299,7 +299,7 @@ export default function SuitabilityMapView({
                     setShowBasemapDropdown(false);
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${
-                    basemap === 'street' ? 'bg-green-50 text-green-800 font-bold' : 'text-gray-700 hover:bg-gray-50'
+                    basemap === 'street' ? 'bg-gray-50 text-green-800 font-bold' : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   <span>Streets</span>
@@ -471,7 +471,7 @@ export default function SuitabilityMapView({
                                     {info.plainTitle || info.label}
                                   </span>
                                   {isOnMap && (
-                                    <span className="text-[11px] font-bold text-green-700 bg-green-50 rounded-md px-1.5 py-px shrink-0">
+                                    <span className="text-[11px] font-bold text-green-700 bg-gray-100 rounded-md px-1.5 py-px shrink-0">
                                       On map
                                     </span>
                                   )}
@@ -624,7 +624,7 @@ export default function SuitabilityMapView({
                                     <button
                                       type="button"
                                       onClick={() => onAskAiAboutLayer(info.farmerQuestions[0])}
-                                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-green-800 hover:text-green-900 bg-green-50 hover:bg-green-100/80 px-2 py-1 rounded-md transition-colors w-full justify-center"
+                                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-green-800 hover:text-green-900 bg-gray-100 hover:bg-gray-100 px-2 py-1 rounded-md transition-colors w-full justify-center"
                                     >
                                       <Sparkles size={11} className="text-green-700" />
                                       <span>Ask AI: "{info.farmerQuestions[0]}"</span>

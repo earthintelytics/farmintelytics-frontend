@@ -71,7 +71,7 @@ const Organizations = () => {
       <ErrorBanner message={error} onDismiss={() => setError('')} onRetry={load} />
 
       {successMsg && (
-        <div className="p-3.5 rounded-xl bg-green-50 text-green-900 text-sm flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-gray-50 text-green-900 text-sm flex items-center justify-between">
           <span>{successMsg}</span>
           <button type="button" onClick={() => setSuccessMsg('')} className="text-green-700 hover:text-green-900 text-xs font-semibold">Dismiss</button>
         </div>

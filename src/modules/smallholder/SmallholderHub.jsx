@@ -44,11 +44,11 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
         </section>
 
         {cards.length === 0 ? (
-          <p className="text-sm text-gray-600 bg-gray-50 rounded-lg px-6 py-10 text-center">No smallholder services are enabled for your organisation yet. Contact your administrator.</p>
+          <p className="text-sm text-gray-600 bg-gray-50 rounded-2xl px-6 py-10 text-center">No smallholder services are enabled for your organisation yet. Contact your administrator.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {cards.map((c) => (
-              <button key={c.id} onClick={() => open(c.id)} className="group flex flex-col text-left bg-gray-50 rounded-lg overflow-hidden hover:bg-gray-100 transition-colors">
+              <button key={c.id} onClick={() => open(c.id)} className="group flex flex-col text-left bg-gray-50 rounded-2xl overflow-hidden hover:bg-gray-100 transition-colors">
                 <div className="relative h-36 w-full overflow-hidden bg-gray-100 bg-cover bg-center" style={HERO_PLACEHOLDERS[c.photo] ? { backgroundImage: `url(${HERO_PLACEHOLDERS[c.photo]})` } : undefined}>
                   <img src={c.photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover saturate-[0.9] transition-transform duration-500 group-hover:scale-[1.03]" />
                 </div>

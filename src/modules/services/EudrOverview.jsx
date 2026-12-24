@@ -92,11 +92,11 @@ export default function EudrOverview({ onOpen }) {
   };
   const newButton = <PrimaryButton onClick={startNew} disabled={busy}><Plus size={16} />{busy ? 'Starting…' : 'New upload'}</PrimaryButton>;
 
-  if (err && !d) return <div className="p-6 lg:p-10 max-w-6xl mx-auto"><ErrorNote message={err} onRetry={load} /></div>;
+  if (err && !d) return <div className="p-6 lg:p-10 max-w-[1400px] mx-auto"><ErrorNote message={err} onRetry={load} /></div>;
   if (!d) return <PageLoader label="Reading your uploads…" />;
   const t = d.totals || {};
   return (
-    <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
+    <div className="p-6 lg:p-10 max-w-[1400px] mx-auto space-y-8">
       {err && <ErrorNote message={err} />}
       <PageHeader title="EUDR overview"
         text="Your uploads at a glance. The EUDR check works only on the plots you upload to it: nothing is taken from a register or from another service."

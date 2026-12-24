@@ -4,16 +4,15 @@ import { fetchDatasets } from '../../services/datasetsApi';
 import { DATASET_DEFINITIONS, scopeKeys, datasetsForScope, scopedDatasets } from './datasetDefinitions';
 
 /**
- * "Data needed" — opens after sign-in when datasets this portal depends on
- * are missing or due. "Remind me later" snoozes it for 4 hours (and it opens
- * again at every sign-in), so
- * it asks again at the next sign-in until the data is in.
+ * "Data needed" — opens when datasets this portal depends on are missing or due. It shows once and then stays out
+ * of every service for a day, in every tab, however it is closed (owner, 24 Dec 2026: it opened on the landing of
+ * every service). The data stays one click away under Farm data.
  * Spec: docs/METHODS.md, section 3 (reminders).
  */
-const SNOOZE_KEY = 'fi_data_needed_snoozed';
-const REMIND_AFTER_MS = 4 * 60 * 60 * 1000;
-const snoozed = () => Date.now() - Number(sessionStorage.getItem(SNOOZE_KEY) || 0) < REMIND_AFTER_MS;
-const snooze = () => sessionStorage.setItem(SNOOZE_KEY, String(Date.now()));
+const SNOOZE_KEY = 'fi_data_needed_shown';
+const REMIND_AFTER_MS = 24 * 60 * 60 * 1000;
+const snoozed = () => { try { return Date.now() - Number(localStorage.getItem(SNOOZE_KEY) || 0) < REMIND_AFTER_MS; } catch { return false; } };
+const snooze = () => { try { localStorage.setItem(SNOOZE_KEY, String(Date.now())); } catch { /* private mode */ } };
 
 const DUE_TEXT = { missing: 'Not provided yet', due: 'Update due' };
 
@@ -36,7 +35,7 @@ const DataNeededDialog = ({ cropType, serviceId, onFill }) => {
     fetchDatasets()
       .then(list => {
         const scoped = scopedDatasets(list, keys).filter(d => d.status === 'missing' || d.status === 'due');
-        if (active && scoped.length) { setItems(scoped); setPreview(false); setOpen(true); }
+        if (active && scoped.length && !snoozed()) { snooze(); setItems(scoped); setPreview(false); setOpen(true); }
       })
       .catch(() => {
         // Backend unreachable: still ask for what this portal needs; the
@@ -79,7 +78,7 @@ const DataNeededDialog = ({ cropType, serviceId, onFill }) => {
                 <div className="text-xs text-gray-600 mt-0.5">{d.why}</div>
                 <div className="text-[11px] font-semibold text-gray-600 mt-1">{DUE_TEXT[d.status] || 'Needed'}</div>
               </div>
-              <button onClick={() => fill(d.id)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 hover:bg-green-50">
+              <button onClick={() => fill(d.id)} className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-green-700 hover:bg-gray-50">
                 Fill now <ArrowRight size={14} />
               </button>
             </li>

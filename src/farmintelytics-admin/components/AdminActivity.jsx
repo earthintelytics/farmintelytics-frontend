@@ -43,7 +43,7 @@ const AdminActivity = () => {
   const report = async () => { setReported('sending'); setReported(await sendReport(toast.report)); };
   return (
     <>
-      {busy > 0 && <div role="progressbar" aria-label="Saving" className="fixed top-0 inset-x-0 h-1 z-[2000] bg-green-100 overflow-hidden"><div className="h-full w-1/3 bg-green-700 animate-pulse" /></div>}
+      {busy > 0 && <div role="progressbar" aria-label="Saving" className="fixed top-0 inset-x-0 h-1 z-[2000] bg-gray-100 overflow-hidden"><div className="h-full w-1/3 bg-green-700 animate-pulse" /></div>}
       {toast && (
         <div role={toast.tone === 'good' ? 'status' : 'alert'} className={`fixed bottom-6 right-6 z-[2000] max-w-sm px-4 py-3 rounded-xl bg-gray-100 text-sm ${toast.tone === 'good' ? ' text-green-900' : ' text-amber-900'}`}>
           <div className="flex items-start gap-2.5">

@@ -192,7 +192,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
 
   return (
     <div className="fixed inset-0 z-[1200] flex items-stretch sm:items-center justify-center sm:p-4 bg-gray-900/30">
-      <div className="relative w-full sm:max-w-2xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto bg-white sm:rounded-lg">
+      <div className="relative w-full sm:max-w-2xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto bg-white sm:rounded-2xl">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-200 bg-white">
           <div className="min-w-0">
@@ -200,7 +200,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
             <p className="text-xs text-gray-500 truncate">Block {alert.plot_name || alert.plot_id}{!visitOnly && alert.type ? ` · ${alert.type}` : ''}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${isOnline ? 'bg-green-50 text-green-800' : 'bg-gray-50 text-amber-800'}`}>
+            <span className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${isOnline ? 'bg-gray-100 text-green-800' : 'bg-gray-50 text-amber-800'}`}>
               {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
               {isOnline ? 'Online' : 'No signal: saved on this device'}
             </span>
@@ -259,7 +259,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
 
         {/* Feedback Message */}
         {successMsg && (
-          <div className="mx-6 mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs flex items-center space-x-2 animate-fade-in">
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-gray-50 text-emerald-800 text-xs flex items-center space-x-2 animate-fade-in">
             <Check size={16} className="text-emerald-600 flex-shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -324,7 +324,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+                className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-gray-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
               >
                 <Send size={14} />
                 <span>{submitting ? 'Dispatching...' : 'Assign & Notify Scout'}</span>
@@ -372,7 +372,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="text-xs font-semibold text-gray-700">Canopy Health Score (1 = Dead, 10 = Optimal)</label>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{canopyScore == null ? 'Not scored' : `${canopyScore}/10`}</span>
+                <span className="text-xs font-bold text-emerald-600 bg-gray-100 px-2 py-0.5 rounded">{canopyScore == null ? 'Not scored' : `${canopyScore}/10`}</span>
               </div>
               <input
                 type="range"
@@ -412,7 +412,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+                className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-gray-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
               >
                 <Camera size={14} />
                 <span>{submitting ? 'Saving...' : 'Record Observation'}</span>
@@ -460,7 +460,7 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+                className="flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-gray-500 text-white font-semibold text-xs transition-all shadow-md hover:shadow-lg disabled:opacity-50"
               >
                 <CheckCircle2 size={14} />
                 <span>{submitting ? 'Resolving...' : 'Confirm Ground Resolution'}</span>
@@ -488,11 +488,11 @@ export default function GroundScoutingModal({ alert, onClose, onAlertUpdated, vi
             ) : (
               <div className="space-y-3">
                 {pastObservations.map((obs, idx) => (
-                  <div key={obs.observation_id || idx} className="p-3.5 rounded-lg bg-gray-50 text-xs space-y-2">
+                  <div key={obs.observation_id || idx} className="p-3.5 rounded-xl bg-gray-50 text-xs space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <span className="font-bold text-gray-800">{obs.scout_name || 'Field Officer'}</span>
-                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 ">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-emerald-800 ">
                           {obs.finding_type ? obs.finding_type.replace('_', ' ') : 'Observation'}
                         </span>
                       </div>

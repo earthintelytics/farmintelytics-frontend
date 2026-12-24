@@ -72,7 +72,7 @@ export default function SuitabilitySidebar({
           <button
             type="button"
             onClick={onOpenShare}
-            className="md:w-full flex items-center gap-2 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap text-gray-700 bg-gray-50 hover:bg-green-50 hover:text-green-800 border border-gray-200 transition-all text-left shadow-2xs group"
+            className="md:w-full flex items-center gap-2 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap text-gray-700 bg-gray-50 hover:bg-gray-50 hover:text-green-800 border border-gray-200 transition-all text-left shadow-2xs group"
           >
             <Share2 size={16} className="text-green-700 group-hover:scale-110 transition-transform" />
             <span className="flex-1">Share with client</span>

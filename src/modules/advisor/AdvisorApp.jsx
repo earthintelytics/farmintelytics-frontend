@@ -34,7 +34,7 @@ export default function AdvisorApp({ onBack, onSignOut }) {
 
       <main className="flex-1 min-h-0">
         {tab === 'week' && (
-          <div className="h-full overflow-y-auto"><div className="max-w-3xl mx-auto px-4 py-6">
+          <div className="h-full overflow-y-auto"><div className="max-w-[1400px] mx-auto px-4 py-6 lg:px-8">
             <WeeklyAdvice onAsk={(q) => { setPrefill(q); setTab('ask'); }} />
           </div></div>
         )}
@@ -109,7 +109,7 @@ function AdvisoriesTab({ onAsk }) {
   const ordered = useMemo(() => [...(feed || [])].sort((a, b) => (a.severity === 'Critical' ? 0 : 1) - (b.severity === 'Critical' ? 0 : 1)), [feed]);
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+      <div className="max-w-[1400px] mx-auto px-4 py-6 lg:px-8 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold">Advisories</h2>
@@ -119,14 +119,14 @@ function AdvisoriesTab({ onAsk }) {
         </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
         {feed === null ? <PageLoader /> : ordered.length === 0 ? (
-          <div className="bg-gray-50 rounded-lg p-5">
+          <div className="bg-gray-50 rounded-xl p-5">
             <p className="text-sm font-medium">Nothing needs attention right now.</p>
             <p className="text-sm text-gray-500 mt-1">Advisories appear here when a satellite run finds a problem in a block.</p>
           </div>
         ) : ordered.map((a) => {
           const [label, cls] = SEVERITY[a.severity] || ['Note', 'border-gray-200 bg-white text-gray-700'];
           return (
-            <article key={a.alert_id || `${a.plot_id}-${a.type}`} className="bg-gray-50 rounded-lg p-4 space-y-2">
+            <article key={a.alert_id || `${a.plot_id}-${a.type}`} className="bg-gray-50 rounded-xl p-4 space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${cls}`}>{label}</span>
                 <span className="text-sm font-semibold">{a.type}</span>
@@ -225,19 +225,19 @@ function ReportsTab({ onAsk }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-5xl mx-auto px-4 py-6 lg:px-8 space-y-6">
         <div>
           <h2 className="font-display text-xl font-semibold">Reports</h2>
           <p className="text-sm text-gray-500 mt-1">A farm report from your latest data, ready to share as a PDF. Ask the advisor about any report.</p>
         </div>
 
-        <section className="bg-gray-50 rounded-lg p-4 space-y-4">
+        <section className="bg-gray-50 rounded-2xl p-4 space-y-4">
           <div className="space-y-2">
             <span className="text-sm font-medium">Kind of report</span>
             <div className="flex flex-wrap gap-2">
               {types.map((t) => (
                 <button key={t.id} type="button" onClick={() => setForm((f) => ({ ...f, type: t.id }))}
-                  className={`px-3 py-1.5 rounded-md text-sm ${form.type === t.id ? 'border-green-700 bg-green-50 text-green-900' : ' text-gray-700'}`}>{t.label}</button>
+                  className={`px-3 py-1.5 rounded-md text-sm ${form.type === t.id ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : ' text-gray-700'}`}>{t.label}</button>
               ))}
             </div>
           </div>
@@ -289,7 +289,7 @@ function ReportsTab({ onAsk }) {
         </section>
 
         {made && (
-          <section className="rounded-2xl bg-green-50 p-4 space-y-2">
+          <section className="rounded-2xl bg-gray-50 p-4 space-y-2">
             <p className="text-sm font-semibold text-green-900">{made.title || 'Report ready'}</p>
             {summaryText(made) && <p className="text-sm text-green-900/80">{summaryText(made)}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
@@ -305,7 +305,7 @@ function ReportsTab({ onAsk }) {
           {list === null ? <PageLoader /> : list.length === 0 ? (
             <p className="text-sm text-gray-500">No reports yet.</p>
           ) : (
-            <ul className="bg-gray-50 divide-y divide-gray-100 rounded-lg">
+            <ul className="bg-gray-50 divide-y divide-gray-100 rounded-xl">
               {list.map((r) => (
                 <li key={r.report_id || r.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   <div className="min-w-0 flex-1">
