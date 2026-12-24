@@ -43,6 +43,7 @@ import EmailLog from './pages/EmailLog';
 import ProtectedAreas from './pages/ProtectedAreas';
 import LegalityQuestions from './pages/LegalityQuestions';
 import EudrStatements from './pages/EudrStatements';
+import Auditors from './pages/Auditors';
 import SystemStatus from './pages/SystemStatus';
 import ActivityLog from './pages/Activity';
 import FfbControlPlane from './pages/FfbControlPlane';
@@ -62,6 +63,7 @@ const NAV_GROUPS = [
     { id: 'onboarding',    label: 'Onboard organisation', icon: Rocket,    path: '/admin/onboarding' },
     { id: 'organizations', label: 'Organisations',        icon: Building2, path: '/admin/organizations' },
     { id: 'credentials',   label: 'Sign-in details',      icon: Key,       path: '/admin/credentials' },
+    { id: 'auditors',      label: 'Auditors',             icon: ShieldCheck, path: '/admin/auditors' },
     { id: 'team',          label: 'Team accounts',        icon: ShieldCheck, path: '/admin/team', owner: true },
   ]},
   { label: 'Operations', items: [
@@ -266,6 +268,7 @@ const AdminPortal = () => {
             <Route path="system-status" element={<SystemStatus />} />
             <Route path="inventory"     element={<Inventory />} />
             <Route path="credentials"   element={<Credentials />} />
+            <Route path="auditors"      element={<Auditors />} />
             <Route path="scheduler"     element={<Scheduler />} />
             <Route path="runs"          element={<PipelineRuns />} />
             <Route path="eu-statements" element={<EudrStatements />} />

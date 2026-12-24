@@ -6,6 +6,7 @@
  * Backend: monitoring/router/eudr_legality.py. Questions are edited by the superadmin (admin: EUDR legality questions).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import AuditorSign from './AuditorSign';
 import { ArrowLeft, ArrowRight, Check, Download, FileText, PenLine, RotateCcw, Send, Trash2, Upload, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { API_BASE } from '../../services/apiBase';
@@ -235,7 +236,6 @@ export function Assessment({ id, uploadJob, onBack }) {
   const [step, setStep] = useState(null);     // index of the question on screen, or null for the summary
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
-  const [signNote, setSignNote] = useState('');
   const base = uploadJob ? `/eudr/screen/${uploadJob}/legality` : `/eudr/legality/${id}`;
   useEffect(() => { serviceCall(base).then(setA).catch((e) => setErr(e.message)); }, [base]);
   const asked = useMemo(() => (a?.questions || []).filter((q) => q.response_type !== 'auto'), [a]);
@@ -376,14 +376,8 @@ export function Assessment({ id, uploadJob, onBack }) {
               </Card>
             ))}
           </section>
-          {a.can_review && !locked && (
-            <Card className="p-5 space-y-3">
-              <p className="text-sm font-semibold text-gray-900">Sign the assessment</p>
-              <p className="text-sm text-gray-600">As the third-party auditor: verify or reject every document first. After signing nothing changes; the report names you as the auditor who signed, and when.</p>
-              <input className={inputCls} placeholder="Note for the report (optional)" value={signNote} onChange={(e) => setSignNote(e.target.value)} />
-              <PrimaryButton onClick={() => act('sign', { note: signNote })} disabled={!!busy}><Check size={15} />Sign</PrimaryButton>
-            </Card>
-          )}
+          {/* The auditor's profile and declaration of independence come with the signature (owner, 24 Dec 2026). */}
+          {a.can_review && !locked && <AuditorSign busy={!!busy} onSign={(note) => act('sign', { note, declared: true })} />}
         </>
       )}
     </div>
