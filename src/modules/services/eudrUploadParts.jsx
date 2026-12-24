@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // FarmIntelytics; they can still be downloaded), the farms grouped by farmer (a farmer with 20 plots is one row, one
 // PDF, every plot's issue flagged), and filing the statement to EU TRACES with its answer followed on the page.
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Map as MapIcon, Search, Send, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Info, Map as MapIcon, Search, Send, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
 import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
 import { inputCls, inlineInputCls } from '../../components/page/useLoader';
@@ -266,11 +266,13 @@ function Readiness({ r }) {
         const share = st.total ? Math.min(1, st.done / st.total) : 0;
         return (
           <li key={st.key} className="flex items-start gap-3 py-3">
-            {st.ok ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-green-700" aria-label="Done" />
-              : <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-label="Left to do" />}
+            {st.info ? <Info size={20} className="mt-0.5 shrink-0 text-gray-500" aria-label="For your information" />
+              : st.ok ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-green-700" aria-label="Done" />
+                : <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-label="Left to do" />}
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-gray-900">{st.label}</p>
               {st.todo && <p className="mt-0.5 text-sm text-gray-600">{st.todo}</p>}
+              {st.note && <p className="mt-0.5 text-sm text-gray-600">{st.note}</p>}
             </div>
             {st.key !== 'credentials' && st.total > 0 && (
               <div className="w-28 shrink-0 text-right">
@@ -294,9 +296,11 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
   const crop = String(b.crop || b.files?.[0]?.crop || 'cocoa').toLowerCase().replace(' ', '_');
   const [hs, desc] = HS[crop] || ['', ''];
   const legal = (b.options?.legality || 'none') !== 'none';
+  const forest = b.options?.deforestation !== false;
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ environment: 'acceptance', activity: 'EXPORT', internal_reference: (b.name || '').slice(0, 50), description: desc, hs_heading: hs,
-    commodity: crop, net_weight_kg: '', country_of_activity: '', comment: '', legality_checked_elsewhere: false });
+  // IMPORT by default: goods coming into the EU. In TRACES, EXPORT means goods leaving the EU (owner review, 23 Dec 2026).
+  const [form, setForm] = useState({ environment: 'acceptance', activity: 'IMPORT', internal_reference: (b.name || '').slice(0, 50), description: desc, hs_heading: hs,
+    commodity: crop, net_weight_kg: '', country_of_activity: '', comment: '', legality_checked_elsewhere: false, deforestation_checked_elsewhere: false });
   const [check, setCheck] = useState(null);
   const [busy, setBusy] = useState('');
   const [list, setList] = useState(null);
@@ -374,13 +378,19 @@ export function TracesPanel({ b, setErr, target = null, bare = false, mode = '',
           <div className={`grid gap-3 ${mode === 'file' ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             <Field label="Where"><select className={inputCls} value={form.environment} onChange={set('environment')}><option value="acceptance">EU test system (no legal value)</option><option value="production">EU production</option></select>
               {mode === 'file' && <span className="mt-1 block text-xs text-gray-500">{form.environment === 'production' ? 'A legal statement, with the EU’s reference and verification numbers.' : 'To try it first: the EU answers, but the statement has no legal value.'}</span>}</Field>
-            <Field label="Activity"><select className={inputCls} value={form.activity} onChange={set('activity')}><option>EXPORT</option><option>IMPORT</option><option>DOMESTIC</option></select></Field>
+            <Field label="Activity"><select className={inputCls} value={form.activity} onChange={set('activity')}><option value="IMPORT">Import into the EU</option><option value="EXPORT">Export out of the EU</option><option value="DOMESTIC">Domestic (already in the EU)</option></select></Field>
             <Field label="Your reference"><input className={inputCls} maxLength={50} value={form.internal_reference} onChange={set('internal_reference')} /></Field>
             <Field label="Goods (trade name and type)"><input className={inputCls} maxLength={150} value={form.description} onChange={set('description')} /></Field>
             <Field label="HS heading"><input className={inputCls} value={form.hs_heading} onChange={set('hs_heading')} placeholder="e.g. 1801" /></Field>
             <Field label="Net mass (kg)"><input className={inputCls} inputMode="decimal" value={form.net_weight_kg} onChange={set('net_weight_kg')} /></Field>
             <Field label="EU country of activity (optional)"><input className={inputCls} maxLength={2} value={form.country_of_activity} onChange={set('country_of_activity')} placeholder="e.g. NL" /></Field>
           </div>
+          {!forest && (
+            <label className="flex items-start gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="mt-1" checked={form.deforestation_checked_elsewhere} onChange={set('deforestation_checked_elsewhere')} />
+              The deforestation check was not part of this upload: our organisation holds the deforestation evidence for these farms.
+            </label>
+          )}
           {!legal && (
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input type="checkbox" className="mt-1" checked={form.legality_checked_elsewhere} onChange={set('legality_checked_elsewhere')} />

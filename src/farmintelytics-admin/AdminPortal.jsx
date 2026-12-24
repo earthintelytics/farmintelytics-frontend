@@ -23,6 +23,7 @@ import {
   BookOpen,
   Code2,
   Globe2,
+  FileCheck,
 } from 'lucide-react';
 
 import Onboarding from './pages/Onboarding';
@@ -41,6 +42,7 @@ import ApiClients from './pages/ApiClients';
 import EmailLog from './pages/EmailLog';
 import ProtectedAreas from './pages/ProtectedAreas';
 import LegalityQuestions from './pages/LegalityQuestions';
+import EudrStatements from './pages/EudrStatements';
 import SystemStatus from './pages/SystemStatus';
 import ActivityLog from './pages/Activity';
 import FfbControlPlane from './pages/FfbControlPlane';
@@ -66,6 +68,7 @@ const NAV_GROUPS = [
     { id: 'status',        label: 'System status',        icon: Activity,  path: '/admin/system-status' },
     { id: 'scheduler',     label: 'Monitoring schedule',  icon: Clock,     path: '/admin/scheduler' },
     { id: 'runs',          label: 'Pipeline runs',        icon: PlayCircle,  path: '/admin/runs' },
+    { id: 'eu-statements', label: 'EU statements',        icon: FileCheck, path: '/admin/eu-statements' },
     { id: 'inventory',     label: 'Storage',              icon: Database,  path: '/admin/inventory' },
     { id: 'activity',      label: 'Activity',             icon: FileText,  path: '/admin/activity' },
     { id: 'emaillog',      label: 'Email log',            icon: Mail,      path: '/admin/email-log' },
@@ -265,6 +268,7 @@ const AdminPortal = () => {
             <Route path="credentials"   element={<Credentials />} />
             <Route path="scheduler"     element={<Scheduler />} />
             <Route path="runs"          element={<PipelineRuns />} />
+            <Route path="eu-statements" element={<EudrStatements />} />
             <Route path="email-log"     element={<EmailLog />} />
             <Route path="activity"        element={<ActivityLog />} />
             <Route path="thresholds"      element={<CropThresholds />} />

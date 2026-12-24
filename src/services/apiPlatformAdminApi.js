@@ -23,3 +23,10 @@ export const fetchApiStatement = (id, month) => adminFetch(`/api-platform/client
 // EU TRACES: the organisation's own credentials, entered by the team for it (the key encrypted, never shown back).
 export const saveClientTraces = (id, body) => adminFetch(`/api-platform/clients/${id}/traces`, { method: 'PUT', body: j(body) });
 export const deleteClientTraces = (id, env) => adminFetch(`/api-platform/clients/${id}/traces/${encodeURIComponent(env)}`, { method: 'DELETE' });
+// Every statement filed to EU TRACES, across organisations (read only). show: '', attention, waiting or available.
+export const fetchAdminDds = ({ show = '', companyId = '', limit = 200 } = {}) => {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (show) q.set('show', show);
+  if (companyId) q.set('company_id', companyId);
+  return adminFetch(`/api-platform/dds?${q}`);
+};
