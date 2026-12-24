@@ -177,6 +177,9 @@ export function renderDashboardHeader(ctx) {
 }
 
 /** The dashboard's pages, tools and settings: one list for the sidebar (wide screens) and the bottom bar (phone). */
+/** The services that never use farm data: no Farm data page, no reminder to upload it. */
+export const NO_FARM_DATA = ['eudr-check', 'smallholder-eudr', 'farm-risk'];
+
 export function dashboardNav(ctx) {
   const { TIMELINE_DATA, alerts, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
   const main = pick([
@@ -220,8 +223,11 @@ export function dashboardNav(ctx) {
                       setActiveDateSlot('A');
                     }
                   } }];
+  // Services that work only on what is uploaded to them have no Farm data page (owner, 24 Dec 2026): the EUDR check, the
+  // EUDR passport and Farm credit & risk take their plots from their own uploads, never from farm data.
+  const ownUploads = NO_FARM_DATA.includes(service?.id);
   const settings = [
-                  { id: 'farm-data', label: 'Farm data',        icon: <UploadIcon size={17} /> },
+                  ...(ownUploads ? [] : [{ id: 'farm-data', label: 'Farm data', icon: <UploadIcon size={17} /> }]),
                   { id: 'help',      label: 'Glossary',         icon: <Info size={17} /> }];
   // Help and FAQ is always the last item of the sidebar (owner, 4 Dec 2026).
   const helpItem = main.find((x) => x.id === 'eudr-help');

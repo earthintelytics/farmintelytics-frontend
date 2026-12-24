@@ -14,7 +14,7 @@
  *   analytics  sub-tabs of the Overview page (overview, vigor-health,
  *              moisture-et, et-log, water-management, soil-nutrients)
  *   topTabs    CORE_TABS: Monitor, Reports, Assistant. No service has a Verification tab (owner, 24 Nov 2026):
- *              EUDR results live on the EUDR service's own pages (Plot register, Deforestation check).
+ *              EUDR results live on the EUDR service's own pages (Overview and EUDR checks, from uploads alone).
  *
  * The backend catalogue (GET /crop-monitoring/catalogue/{id}, docs/TECHNICAL.md)
  * has the same shape and replaces this copy when it is live.
@@ -116,27 +116,16 @@ export const SERVICE_CATALOG = {
   },
   'eudr-check': {
     title: 'EUDR check',
-    subtitle: 'Deforestation proof for your farm',
+    subtitle: 'Deforestation and legality proof for the plots you upload',
     overviewTitle: 'EUDR overview',
-    overviewText: 'Where each supplying plot is, and whether forest was cleared there after 31 December 2020.',
-    register: {
-      title: 'Plot register', file: 'eudr-plot-register',
-      text: 'Every plot of your farms: estate, area, geolocation and the result of the deforestation check since 31 December 2020.',
-      note: 'Until the deforestation check has run for a plot, it shows "Not checked": no plot is marked deforestation-free without a real check.',
-      columns: [{ id: 'block', label: 'Plot' }, { id: 'estate', label: 'Estate' }, { id: 'area', label: 'Area' }, { id: 'geolocation', label: 'Geolocation' }, { id: 'status', label: 'Check result' }],
-    },
-    check: {
-      title: 'Deforestation check',
-      text: 'For each plot: was it forest on 31 December 2020, has any been cleared since, does it overlap a protected area, and on what evidence.',
-    },
-    // The overview first: it is where the service opens (owner, 16 Dec 2026; it was EUDR checks from 8 Dec).
+    overviewText: 'Your uploads at a glance.',
+    // The EUDR check stands on its own (owner, 24 Dec 2026): it never takes registered plots, so it has no plot register,
+    // no register check and no alerts on registered estates. A plot is checked only when it is uploaded on purpose; only
+    // the smallholder service (EUDR passport) takes its members' plots. The overview is built from the uploads alone.
     sidebar: [
       { id: 'analytics', label: 'Overview' },
       { id: 'screen', label: 'EUDR checks' },
-      { id: 'register', label: 'Plot register' },
-      { id: 'check', label: 'Deforestation check' },
       { id: 'eudr-help', label: 'Help and FAQ' },
-      { id: 'alerts', label: 'Deforestation alerts' },
     ],
     analytics: [
       { id: 'overview', label: 'Overview' },

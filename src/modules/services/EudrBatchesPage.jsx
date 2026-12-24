@@ -1633,7 +1633,13 @@ function Batch({ id, onBack, forMembers, onOpenPage }) {
 // service: in the EUDR passport ('smallholder-eudr') an upload can be added to the member register; onOpen opens
 // another page of the service (the passport, after adding).
 export default function EudrBatchesPage({ service, onOpen: onOpenPage }) {
-  const [open, setOpen] = useState(null);
+  // An upload chosen or started on the EUDR overview opens here directly (EudrOverview hands its id over).
+  const [open, setOpen] = useState(() => {
+    const id = sessionStorage.getItem('fi_eudr_open');
+    if (!id) return null;
+    sessionStorage.removeItem('fi_eudr_open');
+    return { kind: 'batch', id };
+  });
   const forMembers = service === 'smallholder-eudr';
   if (open?.kind === 'upload') return <ScreeningReport id={open.id} onBack={() => setOpen(null)} />;
   if (open?.kind === 'batch') return <Batch id={open.id} onBack={() => setOpen(null)} forMembers={forMembers} onOpenPage={onOpenPage} />;

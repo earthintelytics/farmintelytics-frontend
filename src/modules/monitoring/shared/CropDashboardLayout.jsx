@@ -26,7 +26,7 @@ import { roleLabel, readableOrgName } from '../../../pages/org/orgProfile';
 import { CROP_CONFIG_KEYS } from './dashboard/constants/chartConfig';
 import { renderInfoTooltip as renderInfoTooltipImpl, renderFloatingBasemapSelector as renderFloatingBasemapSelectorImpl, renderLegendCard as renderLegendCardImpl, renderLegendCards as renderLegendCardsImpl, colouredPolygon as colouredPolygonImpl, renderIntelPolygons as renderIntelPolygonsImpl, renderHealthPolygons as renderHealthPolygonsImpl, renderMoisturePolygons as renderMoisturePolygonsImpl, renderYieldPolygons as renderYieldPolygonsImpl, renderRestorePolygons as renderRestorePolygonsImpl, renderClimatePolygons as renderClimatePolygonsImpl } from './dashboard/map/mapRenderers';
 import { renderMapBottomPanel as renderMapBottomPanelImpl } from './dashboard/map/MapBottomPanel';
-import { renderDashboardHeader, renderDashboardSidebar } from './dashboard/layout/DashboardChrome';
+import { NO_FARM_DATA, renderDashboardHeader, renderDashboardSidebar } from './dashboard/layout/DashboardChrome';
 import DashboardBottomNav from './dashboard/layout/DashboardBottomNav';
 import { renderDashboardPages } from './dashboard/layout/DashboardPages';
 import { inEstate, mapBlocks, healthRows, moistureRows, yieldRows, climateRows, restorationRows } from './dashboard/hooks/blockRows';
@@ -477,8 +477,8 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
 
   return (
     <div className="h-screen h-[100dvh] flex flex-col bg-white text-gray-900 font-sans antialiased overflow-hidden">
-      {/* EUDR services: the uploads are the farm data, so no reminder to upload farm data */}
-      {hasSession && !['eudr-check', 'smallholder-eudr'].includes(service?.id) && (
+      {/* Services that work on their own uploads (EUDR check, EUDR passport, Farm credit & risk): no reminder to upload farm data */}
+      {hasSession && !NO_FARM_DATA.includes(service?.id) && (
         <DataNeededDialog
           cropType={isOrg ? null : cropType}
           serviceId={service?.id}

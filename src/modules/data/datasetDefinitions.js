@@ -108,7 +108,8 @@ export const DATASET_DEFINITIONS = [
     ],
   },
   {
-    id: 'eudr-plot-register', name: 'EUDR plot register', applies_to: ['service:eudr-check', 'service:smallholder-eudr', 'crop:oil_palm', 'crop:cocoa', 'crop:rubber'],
+    // Not for the EUDR check, which works on its uploads alone (owner, 24 Dec 2026).
+    id: 'eudr-plot-register', name: 'EUDR plot register', applies_to: ['service:smallholder-eudr', 'crop:oil_palm', 'crop:cocoa', 'crop:rubber'],
     why: 'Tells us which plots supply which commodity and producer, so the deforestation check and export cover the right plots.',
     unlocks: ['EUDR check scope', 'Due-diligence export'], due: 'once', grain: 'per field',
     columns: [FIELD_ID, ESTATE,

@@ -27,6 +27,7 @@ import { chartsFor, healthChartsFor, waterChartsFor } from '../charts/chartCatal
 import GroupCarbonPage from '../../../../smallholder/pages/GroupCarbonPage';
 import EudrPassportPage from '../../../../smallholder/pages/EudrPassportPage';
 import EudrBatchesPage from '../../../../services/EudrBatchesPage';
+import EudrOverview from '../../../../services/EudrOverview';
 import FarmRiskPage from '../../../../services/FarmRiskPage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
@@ -54,7 +55,9 @@ export function renderDashboardPages(ctx) {
           {/* ══════════════════════════════════════════════════════════════
               DASHBOARD — MONITOR
           ══════════════════════════════════════════════════════════════ */}
-          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && (() => {
+          {/* The EUDR check's overview comes from its uploads alone, never from registered plots (owner, 24 Dec 2026). */}
+          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && service?.id === 'eudr-check' && <EudrOverview onOpen={(page) => handleSidebarClick(page)} />}
+          {activeSidebarItem === 'analytics' && activeTab === 'monitor' && service?.id !== 'eudr-check' && (() => {
             const ANALYTICS_SUBPAGES = pick([
               { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={15} /> },
               { id: 'vigor-health', label: 'Vigor & phenology', icon: <TrendingUp size={15} /> },
