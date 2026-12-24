@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { MessageCircleQuestion, ChevronDown, Search } from 'lucide-react';
+import { MessageCircleQuestion, Search } from 'lucide-react';
+import Faq from '../../../components/page/Faq';
 import { FAQ } from '../utils/tutorial';
 
 export function FaqView() {
-  const [open, setOpen] = useState(0);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const items = FAQ.filter(f => !q || f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q));
@@ -22,19 +22,9 @@ export function FaqView() {
           style={{ width: '100%', height: '44px', border: '1px solid #cbd5e1', borderRadius: '10px', paddingLeft: '40px', fontSize: '14px', fontWeight: 400, boxSizing: 'border-box' }} />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {items.length === 0 && <div style={{ color: '#0f172a', padding: '16px 0' }}>No question matches. Try another word, or ask the Super Admin.</div>}
-        {items.map((f, n) => (
-          <div key={f.q} style={{ border: '1px solid #E2E8F0', borderRadius: '12px', background: '#FFFFFF' }}>
-            <button onClick={() => setOpen(open === n ? -1 : n)} aria-expanded={open === n}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '16px 18px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontSize: '15px', fontWeight: 500, color: '#0F172A' }}>
-              {f.q}
-              <ChevronDown size={18} style={{ flex: '0 0 auto', transform: open === n ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
-            </button>
-            {open === n && <div style={{ padding: '0 18px 16px', fontSize: '14px', lineHeight: 1.6, color: '#0f172a' }}>{f.a}</div>}
-          </div>
-        ))}
-      </div>
+      {items.length === 0
+        ? <div style={{ color: '#0f172a', padding: '16px 0' }}>No question matches. Try another word, or ask the Super Admin.</div>
+        : <Faq items={items.map(f => [f.q, f.a])} all />}
     </div>
   );
 }

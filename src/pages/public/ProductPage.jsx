@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flame, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldAlert, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves } from 'lucide-react';
+import { ArrowRight, Check, ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flame, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldAlert, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves } from 'lucide-react';
 const ICONS = { ArrowRightLeft, BarChart3, BookOpen, CheckCircle2, ClipboardList, CloudRain, Droplets, FileText, Flame, Flower2, Gauge, Inbox, Layers, LayoutDashboard, Leaf, Map, MapPin, MapPinned, Mountain, Satellite, ShieldAlert, ShieldCheck, Shovel, Sprout, Target, Thermometer, Trees, TrendingUp, UserCheck, Users, Wallet, Waves };
+import Faq from '../../components/page/Faq';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
@@ -35,9 +36,9 @@ const PAGES = {
       ['Sentinel-1 radar (ESA Copernicus)', 'Sees through cloud, used for oil palm and rice'],
     ],
     faqs: [
-      ['What happens when it is cloudy?', 'Clouds are the main limit of satellite pictures in the rainy season. Adding Landsat to Sentinel-2 gives more clear days, and for oil palm and rice the radar keeps working through cloud. A block without a clear picture is shown as not seen, never guessed.'],
-      ['Does the map decide what is wrong?', 'No. The map shows where to look. Your team visits the spot, takes a photo and answers two questions, and the farm record shows whether the ground agreed with the satellite.'],
-      ['How often is a block checked?', 'Each time a new clear picture of it arrives, which is every few days in the dry season and less often when it is cloudy.'],
+      ['What happens when it is cloudy?', 'We add Landsat pictures for more clear days, and radar sees through cloud for oil palm and rice. A block without a clear picture is shown as not seen, never guessed.'],
+      ['Does the map decide what is wrong?', 'No. The map shows where to look. Your team visits the spot, and the farm record shows whether the ground agreed with the satellite.'],
+      ['How often is a block checked?', 'Each time a new clear picture arrives: every few days in the dry season, and less often when it is cloudy.'],
     ],
   },
   water: {
@@ -62,7 +63,7 @@ const PAGES = {
       ['Open-Meteo', 'Daily rain and temperature'],
     ],
     faqs: [
-      ['Does it measure soil water directly?', "No. It reads the water in the crop's leaves from the satellite, and the rain that fell. A block that looks dry is a reason to check it, together with what your team sees on the ground."],
+      ['Does it measure soil water directly?', 'No. It reads the water in the crop’s leaves, and the rain that fell. A block that looks dry is a reason to check it on the ground.'],
       ['Is the weather a forecast?', 'No. It shows the weather that happened on the farm, day by day.'],
     ],
   },
@@ -84,7 +85,7 @@ const PAGES = {
     ],
     sources: null,
     faqs: [
-      ['Can we use our own form?', 'Yes. You design the registration form, or start from ours and change it. The same form is used in the field and when you add a member in the portal.'],
+      ['Can we use our own form?', 'Yes. Design your own registration form, or start from ours and change it. The field team and the portal use the same form.'],
       ['What happens when two members claim the same land?', 'The parcel check finds the overlap and the parcel is marked for review, so the register stays clean.'],
     ],
   },
@@ -136,9 +137,9 @@ const PAGES = {
       ['Global Forest Change (Hansen/UMD)', 'Tree cover lost by year'],
     ],
     faqs: [
-      ['Is this a soil survey?', 'No. The rating comes from satellite maps and global models. It shows where a crop is likely to do well and what to look at, but check a field on the ground, and test its soil, before you plant it.'],
-      ['What do S1, S2, S3 and N mean?', 'S1 is very suitable, S2 suitable, S3 marginally suitable and N not suitable, as in the FAO land evaluation framework. The limiting factors tell you why a field is not S1, for example a steep slope or too long a dry season.'],
-      ['Why is a field marked not suitable when crops grow there?', 'A field takes the class of its weakest factor, so one strong limit, such as flooding, makes it N even when everything else fits. Land shown as forest, water or built-up is also N. If the map is wrong for your field, a ground visit settles it.'],
+      ['Is this a soil survey?', 'No. The rating comes from satellite maps and global models. Check a field on the ground, and test its soil, before you plant it.'],
+      ['What do S1, S2, S3 and N mean?', 'S1 is very suitable, S2 suitable, S3 marginally suitable and N not suitable, as in the FAO method. The limiting factors tell you why a field is not S1.'],
+      ['Why is a field marked not suitable when crops grow there?', 'A field takes the class of its weakest factor, so one strong limit, such as flooding, makes it N. Forest, water and built-up land are also N. If the map is wrong, a ground visit settles it.'],
     ],
   },
   // Farm credit & risk (owner, 14 Dec 2026): explain what we check for lenders, guarantee schemes and grant givers;
@@ -173,13 +174,13 @@ const PAGES = {
       ['ACLED incident records and field teams', 'Reported violence, clashes and unrest within 25 km in the last 12 months, confirmed locally'],
     ],
     faqs: [
-      ['Can the satellite tell okra from tomato?', 'Not reliably on a small plot alone. Rice is easy to see from radar, and vegetables can be told apart from cereals, but small mixed vegetable plots need the farmer’s own word and a photo or a visit. The satellite then confirms the plot is farmed, season after season.'],
-      ['How do you know a farm is irrigated?', 'A field that is green between November and March, when there is little or no rain, is being watered. Two or three crop cycles a year, wet soil in a dry spell and a water source nearby point the same way.'],
-      ['How do you check the farm is safe?', 'We look at reported attacks, farmer and herder clashes, theft and vandalism around the farm, and at fire and flood risk. Where the area is risky, a local field team confirms the situation before the report is final.'],
-      ['Does this decide who gets the loan?', 'No. We give the evidence and the risk for each farm. The bank, the guarantee scheme or the grant giver makes the decision.'],
-      ['We give farmers seeds and inputs and they repay in produce. Can you see if they sell the harvest elsewhere?', 'Yes, as far as space allows. Send the date the inputs were given, what each farmer owes and delivered, and the yield you expect. We read when each farm was planted and harvested, and what it could have grown in that season. A farm harvested with nothing delivered, one that delivered much less than it grew, or one that delivered more than it could have grown is flagged for a visit. The satellite shows the harvest; where the produce went is confirmed on the ground.'],
-      ['Does it keep checking the farm by itself?', 'No. You run the check again when you want to follow up, for example after planting or in the dry season, and compare the results.'],
-      ['Can we use it in our own system?', 'Yes. The same check is in the API: send your farms, and each farm comes back with its risk, the reasons, the evidence and what to confirm on the ground.'],
+      ['Can the satellite tell okra from tomato?', 'Not reliably on a small plot. Rice is easy to see, and vegetables can be told apart from cereals, but small mixed plots need the farmer’s own word and a photo or a visit.'],
+      ['How do you know a farm is irrigated?', 'A field that is green between November and March, when there is little or no rain, is being watered. Several crop cycles a year and a water source nearby point the same way.'],
+      ['How do you check the farm is safe?', 'We look at reported attacks, clashes, theft and vandalism around the farm, and at fire and flood risk. Where the area is risky, a local field team confirms the situation before the report is final.'],
+      ['Does this decide who gets the loan?', 'No. We give the evidence and the risk for each farm, and the lender or grant giver decides.'],
+      ['Farmers repay our inputs in produce. Can you see if they sell it elsewhere?', 'In part. Send what each farmer owes and has delivered, and we compare it with when the farm was harvested and what it could have grown. A farm that does not fit is flagged for a visit, because where the produce went is confirmed on the ground.'],
+      ['Does it keep checking the farm by itself?', 'No. You run the check again when you want to follow up, for example after planting, and compare the results.'],
+      ['Can we use it in our own system?', 'Yes, through the API. Each farm comes back with its risk, the reasons, the evidence and what to confirm on the ground.'],
     ],
   },
   carbon: {
@@ -205,9 +206,9 @@ const PAGES = {
       ['ISRIC SoilGrids 2.0 (250 m)', 'Soil carbon, 0 to 30 cm'],
     ],
     faqs: [
-      ['Can I sell this as a carbon credit?', 'No. It is a Tier 1 estimate from published figures and a 250 m soil map, good for planning, decisions and ESG reports. A carbon credit needs soil samples taken on the ground and a certified project.'],
-      ['What is not counted?', 'Dead wood and litter are left out, as IPCC Tier 1 does for cropland and orchards. Land that stays in the same use shows no change in its crop carbon.'],
-      ['Why is the result a range?', 'The carbon a crop holds depends on its age, variety and how it is managed, which a map cannot see. A low to high range is more honest than one number. Field measurements narrow it.'],
+      ['Can I sell this as a carbon credit?', 'No. It is an estimate for planning and ESG reports. A carbon credit needs soil samples taken on the ground and a certified project.'],
+      ['What is not counted?', 'Dead wood and litter, as in the IPCC Tier 1 method. Land that stays in the same use shows no change in its crop carbon.'],
+      ['Why is the result a range?', 'The carbon a crop holds depends on its age, variety and care, which a map cannot see. Field measurements narrow the range.'],
     ],
   },
 };
@@ -439,17 +440,7 @@ export default function ProductPage({ product }) {
 
           <section className="space-y-3">
             <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
-            <div className="divide-y divide-gray-100 border-y border-gray-100">
-              {p.faqs.map(([q, a]) => (
-                <details key={q} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
-                    <span>{q}</span>
-                    <ChevronDown size={17} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-3 text-sm text-gray-600 leading-relaxed max-w-3xl">{a}</p>
-                </details>
-              ))}
-            </div>
+            <Faq items={p.faqs} />
           </section>
         </div>
       </main>

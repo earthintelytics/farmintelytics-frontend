@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useLoader } from '../../components/page/useLoader';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Calculator, Check, Coins, KeyRound, Layers, MapPin, ShieldCheck, Wallet } from 'lucide-react';
+import Faq from '../../components/page/Faq';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
@@ -42,7 +43,7 @@ const FAQ = [
   ['How is crop monitoring billed?', 'Every month, on the hectares of the fields you have mapped, at the price per hectare shown above. Add or remove fields and the next month follows.'],
   ['Do I need the API to use FarmIntelytics?', 'No. Monitoring works in the web portal and the phone app. The API is for teams that want to send plots from their own software.'],
   ['What if I split my land into many small plots?', 'The price does not change: it is the total area that is charged, never the number of plots.'],
-  ['What do I get for each plot?', 'Pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and its year, protected-area overlap, and a GeoJSON file ready for the EU information system.'],
+  ['What do I get for each plot?', 'Pass, review or fail against the 31 December 2020 cut-off, with the evidence behind it and a GeoJSON file ready for the EU system.'],
   ['How do I top up?', 'Pay by bank transfer and quote your payment reference (shown in your Developer page). Your balance updates when the payment is recorded.'],
   ['What happens if my balance is too low?', 'The request is refused with a clear message (402) and nothing runs or is charged. Top up and send it again.'],
 ];
@@ -282,16 +283,7 @@ export default function PricingPage() {
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <p className="text-sm font-semibold text-[var(--brand-primary)]">Questions</p>
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Good to know</h2>
-          <div className="mt-8 divide-y divide-gray-200 border-y border-gray-200">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-gray-900">
-                  {q}<span className="text-[var(--brand-primary)] transition-transform group-open:rotate-45 text-xl leading-none">+</span>
-                </summary>
-                <p className="mt-2 text-gray-600 leading-relaxed">{a}</p>
-              </details>
-            ))}
-          </div>
+          <div className="mt-8"><Faq items={FAQ} /></div>
         </section>
 
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">

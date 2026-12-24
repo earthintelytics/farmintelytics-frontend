@@ -2,8 +2,9 @@
  * The EUDR scope: who covers each EUDR requirement (FarmIntelytics or you) and the common questions. Shown on the EUDR
  * page (/eudr), which "Read more" on the front page's EUDR card and "Read full EUDR scope" on /developers open.
  */
-import { Check, ChevronDown } from 'lucide-react';
-import { EUDR_QA } from '../../modules/services/eudrFaqData';
+import { Check } from 'lucide-react';
+import Faq from '../../components/page/Faq';
+import { EUDR_TOPICS } from '../../modules/services/eudrFaqData';
 
 // The EUDR requirements and who covers each: [requirement, what we give, what you do, where it is in Regulation (EU)
 // 2023/1115]. Short on purpose; the detail is in the FAQs below and in the API reference.
@@ -20,34 +21,6 @@ const EUDR_MATRIX = [
   ['Records for 5 years', 'Signed legality assessments kept 5 years; reports to download', 'Keep the reports and statements', 'Art. 4(3), Art. 9(1)'],
 ];
 const LAW_URL = 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj';
-
-const EUDR_FAQS = [
-  [
-    'What about cocoa grown under shade (agroforestry)?',
-    'Under the EUDR, cocoa grown under shade trees is an agricultural plantation, not forest, so shaded cocoa planted before 31 December 2020 is compliant. However, satellites can read dense shade canopies as forest in 2020 and flag shade-tree thinning as loss. Shaded cocoa plots can therefore be flagged for review and should be confirmed on the ground.',
-  ],
-  [
-    'Does the EUDR check cover rivers, buffer zones, fertilizer or water?',
-    'No. Rivers, buffer zones and fertilizer use are not part of the EUDR deforestation test, they sit under national environmental law or separate certification schemes. Our EUDR check focuses strictly on geolocation validity, the 31 December 2020 forest cut-off, and protected areas.',
-  ],
-  [
-    'When can I send a GPS point instead of a polygon?',
-    'Following the EU Information System (TRACES) rules, a single GPS point is accepted for plots up to 4 hectares (and for cattle establishments of any size). Any plot over 4 hectares for cocoa, oil palm, coffee, rubber, soya or wood must be supplied as a closed polygon. A point must give its size in hectares: without it, the plot is refused, because its size cannot be told from a point.',
-  ],
-  [
-    'What about large estates (10,000+ ha polygons) or large portfolios (5,000–50,000+ plots)?',
-    'In the portal, send it all as one upload: up to 20 files and 50,000 farms (CSV or GeoJSON, points, polygons or multipolygons). FarmIntelytics checks it in parts of 1,000 behind the scenes, two at a time, so you see one upload with one name, its farms, its reports and the file for the EU system. A 10,000+ ha estate polygon is one farm, not a hectare cap. Through the API, a request takes up to 1,000 plots by default (up to 10,000 per plan); the EU information system itself caps one submission at 25 MB and 10,000 plots.',
-  ],
-  [
-    'Do you link lots and shipments to their plots?',
-    'No. FarmIntelytics checks plots: where each one is, deforestation since 31 December 2020, legality, and the evidence. Linking a lot or shipment to its plots, its quantity and harvest dates is traceability, done in your traceability system or by a traceability partner, which can read our plot results through the API. Every plot of a lot must have passed: under the EUDR one failed plot keeps the whole lot off the EU market (Articles 3 and 9 of Regulation (EU) 2023/1115).',
-  ],
-  [
-    'Is the FarmIntelytics report a legal EU Due Diligence Statement?',
-    'No. FarmIntelytics delivers the evidence: the deforestation check, the legality answers and documents signed by your auditor, one PDF per farm or estate, a plot-level CSV and a TRACES-ready GeoJSON file. It can file the statement to EU TRACES for you, with your own TRACES credentials, once every farm in it is ready; the statement stays yours, and so do the written risk assessment and the responsibility for it.',
-  ],
-];
-
 
 function H2({ id, kicker, children, text }) {
   return (
@@ -101,17 +74,7 @@ export default function EudrScope() {
       {/* EUDR FAQs */}
       <div className="space-y-3 pt-2">
         <h3 className="font-display text-lg font-semibold text-gray-900">Frequently asked questions</h3>
-        <div className="divide-y divide-gray-100 border-y border-gray-100">
-          {[...EUDR_QA, ...EUDR_FAQS].map(([q, a]) => (
-            <details key={q} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-semibold text-gray-900">
-                <span>{q}</span>
-                <ChevronDown size={17} className="shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="mt-3 text-sm text-gray-600 leading-relaxed max-w-3xl">{a}</p>
-            </details>
-          ))}
-        </div>
+        <Faq topics={EUDR_TOPICS} />
       </div>
     </section>
   );

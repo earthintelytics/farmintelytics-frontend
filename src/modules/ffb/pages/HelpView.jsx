@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '../utils/portalRouter';
 import { HelpCircle, PlayCircle, ChevronRight } from 'lucide-react';
+import { Fold } from '../../../components/page/Faq';
 import { GUIDES } from '../utils/tutorial';
 import { WelcomeTour } from '../components/WelcomeTour';
 import { getRole, estateLabel, isManager } from '../utils/access';
@@ -30,14 +31,13 @@ export function HelpView() {
       </div>
 
       <h2 style={{ fontSize: '19px', fontWeight: 500, margin: '0 0 16px' }}>Step-by-step guides</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '16px', marginBottom: '36px' }}>
+      <div className="divide-y divide-gray-100 border-y border-gray-100" style={{ marginBottom: '36px' }}>
         {guides.map(g => (
-          <div key={g.key} style={{ border: '1px solid #E2E8F0', borderRadius: '16px', padding: '22px', background: '#FFFFFF' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 500, margin: '0 0 12px', color: '#0F172A' }}>{g.title}</h3>
-            <ol style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px', color: '#0f172a', fontSize: '14px', lineHeight: 1.55 }}>
+          <Fold key={g.key} group="ffb-guides" title={g.title} note={`${g.steps.length} steps`}>
+            <ol className="list-decimal space-y-2 pb-4 pl-5 text-sm leading-relaxed text-gray-700">
               {g.steps.map((s, n) => <li key={n}>{s}</li>)}
             </ol>
-          </div>
+          </Fold>
         ))}
       </div>
 

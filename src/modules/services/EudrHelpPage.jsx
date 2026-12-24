@@ -1,14 +1,14 @@
 /**
  * "Help and FAQ" (EUDR services): one page to read and learn, instead of folded panels on the working pages (owner,
- * 2 Dec 2026). Redesigned 18 Dec 2026 ("the FAQ page with the EU passport is not that great"): a soft green header
- * with one search over the whole page, the steps with large accent numbers, terms and their explanations in clean
- * rows, and every question as a row that opens. No circles, no outlined boxes (the owner's UI rules).
+ * 2 Dec 2026). Since 24 Dec 2026 ("too long, collapsible as much as possible") the whole page is a short list of rows
+ * that open, how the checks work first and the questions by topic after, with one search over the questions.
  * Keep it in step with pipeline/processing/eudr/plot_check.py and plot_land.py, monitoring/services/eudr_legality.py
  * and monitoring/services/eudr_confidence.py.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Minus, Search } from 'lucide-react';
-import { EUDR_QA } from './eudrFaqData';
+import { Check, Minus, Search } from 'lucide-react';
+import Faq, { Fold } from '../../components/page/Faq';
+import { EUDR_TOPICS } from './eudrFaqData';
 
 const STEPS = [
   ['Add your files', 'CSVs of GPS points or GeoJSON of plots, one file or many. Each plot keeps the ID from your file.'],
@@ -47,22 +47,11 @@ const CONFIDENCE = [
   ['Protected areas not checked', '−10.'],
   ['Mostly built up', '−10.'],
 ];
-const TOC = [['how', 'How it works'], ['files', 'What you receive'], ['covers', 'What is checked'], ['verdict', 'How a plot is judged'], ['confidence', 'The confidence score'], ['faq', 'Questions and answers']];
-
-const Section = ({ id, eyebrow, title, children }) => (
-  <section id={id} className="scroll-mt-24 space-y-5">
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-green-800">{eyebrow}</p>
-      <h2 className="mt-1 font-display text-2xl font-semibold text-gray-900">{title}</h2>
-    </div>
-    {children}
-  </section>
-);
 /** Terms and their explanations in clean rows: the term on the left, the text on the right, a hairline between rows. */
 const Rows = ({ items, icon: Icon, tone = 'text-green-800' }) => (
   <dl className="divide-y divide-gray-200">
     {items.map(([t, d]) => (
-      <div key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-8">
+      <div key={t} className="grid gap-1 py-3 text-sm sm:grid-cols-[16rem_1fr] sm:gap-8">
         <dt className="flex items-start gap-2 font-semibold text-gray-900">{Icon && <Icon size={17} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden="true" />}{t}</dt>
         <dd className="text-sm leading-relaxed text-gray-700">{d}</dd>
       </div>
@@ -70,121 +59,99 @@ const Rows = ({ items, icon: Icon, tone = 'text-green-800' }) => (
   </dl>
 );
 
+/** Numbered points side by side: the steps, and the layers of the verdict. */
+const Numbered = ({ items }) => (
+  <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+    {items.map(([t, d], i) => (
+      <li key={t}>
+        <p className="font-display text-2xl font-semibold tabular-nums text-[#F2B233]">{String(i + 1).padStart(2, '0')}</p>
+        <p className="mt-1 text-sm font-semibold text-gray-900">{t}</p>
+        <p className="mt-1 text-sm leading-relaxed text-gray-700">{d}</p>
+      </li>
+    ))}
+  </ol>
+);
+
+const GUIDE = [
+  ['how', 'How it works', 'Four steps, from your file to the EU system', <Numbered key="how" items={STEPS} />],
+  ['files', 'What you receive', 'The PDF, the map, Excel, JSON and the EU file', <Rows key="files" items={FILES} />],
+  ['covers', 'What is checked', 'What we check, and what stays with you', (
+    <div key="covers" className="space-y-4">
+      <Rows items={COVERED} icon={Check} />
+      <div>
+        <p className="text-sm font-semibold text-gray-500">Not covered: these stay with you</p>
+        <Rows items={NOT_COVERED} icon={Minus} tone="text-gray-500" />
+      </div>
+    </div>
+  )],
+  ['verdict', 'How a plot is judged', 'Four layers, in order; a plot is ready when none stops it', <Numbered key="verdict" items={LAYERS} />],
+  ['confidence', 'The confidence score', 'What lowers a plot’s score, and by how much', (
+    <div key="confidence" className="space-y-2">
+      <p className="max-w-3xl text-sm leading-relaxed text-gray-700">Each plot starts at 100 and loses points for each reason its result could be wrong. High is 80 or more, Medium 60 to 79 and Low under 60.</p>
+      <Rows items={CONFIDENCE} />
+    </div>
+  )],
+];
+const ALL_QUESTIONS = EUDR_TOPICS.flatMap((t) => t.items);
+
 export default function EudrHelpPage() {
   const [q, setQ] = useState('');
-  const [active, setActive] = useState('how');
-  const [open, setOpen] = useState(() => new Set());
-  const go = (id) => { setActive(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  // An (i) on another page opens this page at its section.
+  // An (i) on another page opens this page at its section: the row opens and scrolls into view.
   useEffect(() => {
+    const go = (id) => {
+      setQ('');
+      setTimeout(() => {
+        const row = document.getElementById(id);
+        if (!row) return;
+        row.open = true;
+        row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    };
     let id = '';
     try { id = sessionStorage.getItem('fi_help_section') || ''; sessionStorage.removeItem('fi_help_section'); } catch { /* storage blocked */ }
-    if (id) setTimeout(() => go(id), 60);
+    if (id) go(id);
     const on = (e) => e.detail?.section && go(e.detail.section);
     window.addEventListener('fi:open-help', on);
     return () => window.removeEventListener('fi:open-help', on);
   }, []);
   const needle = q.trim().toLowerCase();
-  const faq = useMemo(() => EUDR_QA.filter(([qq, a]) => !needle || `${qq} ${a}`.toLowerCase().includes(needle)), [needle]);
-  const toggle = (k) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const searching = needle.length > 0;
+  const found = useMemo(() => ALL_QUESTIONS.filter(([qq, a]) => `${qq} ${a}`.toLowerCase().includes(needle)), [needle]);
 
   return (
     <div className="pb-16">
-      <header className="bg-[#F5FAF3] px-4 py-10 sm:px-10">
-        <p className="text-xs font-semibold uppercase tracking-wide text-green-800">EUDR checks</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-gray-900">Help and questions</h1>
-        <p className="mt-2 max-w-2xl text-gray-700">How the EUDR checks work, in short, and the questions clients ask most.</p>
-        <label className="mt-6 flex max-w-xl items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5">
+      <header className="bg-[#F5FAF3] px-4 py-8 sm:px-10">
+        <h1 className="font-display text-3xl font-semibold text-gray-900">Help and FAQ</h1>
+        <p className="mt-2 max-w-2xl text-gray-700">Open a topic, or search the questions.</p>
+        <label className="mt-5 flex max-w-xl items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5">
           <Search size={17} className="text-gray-400" aria-hidden="true" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value) setActive('faq'); }} placeholder="Search the questions"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions"
             className="w-full text-sm outline-none" aria-label="Search the questions" />
         </label>
       </header>
 
-      <div className="mt-6 grid gap-8 px-4 sm:mt-10 sm:px-10 lg:grid-cols-[13rem_1fr] lg:gap-12">
-        {/* On a phone one row that slides sideways, so the help is not a screen below; on a large screen the side menu
-            (owner, 18 Dec 2026: the help page on mobile). */}
-        <nav aria-label="On this page" className="-mx-4 self-start px-4 lg:sticky lg:top-6 lg:mx-0 lg:px-0">
-          <p className="mb-2 hidden text-xs font-semibold uppercase tracking-wide text-gray-500 lg:block">On this page</p>
-          <ul className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-gray-200 pb-2 text-sm lg:block lg:space-y-0.5 lg:border-0 lg:pb-0">
-            {TOC.map(([id, t]) => (
-              <li key={id} className="shrink-0"><button type="button" onClick={() => go(id)}
-                className={`w-full rounded-md px-3 py-1.5 text-left ${active === id ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-600 hover:bg-gray-50'}`}>{t}</button></li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="max-w-4xl space-y-16">
-          {searching ? null : (
-            <>
-              <Section id="how" eyebrow="Four steps" title="How it works">
-                <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-                  {STEPS.map(([t, d], i) => (
-                    <li key={t}>
-                      <p className="font-display text-4xl font-semibold tabular-nums text-[#F2B233]">{String(i + 1).padStart(2, '0')}</p>
-                      <p className="mt-2 font-semibold text-gray-900">{t}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-gray-700">{d}</p>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
-
-              <Section id="files" eyebrow="Downloads" title="What you receive"><Rows items={FILES} /></Section>
-
-              <Section id="covers" eyebrow="Scope" title="What is checked, and what stays with you">
-                <div>
-                  <p className="text-sm font-semibold text-gray-500">Checked</p>
-                  <Rows items={COVERED} icon={Check} />
-                </div>
-                <div className="rounded-lg bg-gray-50 px-5 py-2">
-                  <p className="pt-3 text-sm font-semibold text-gray-500">Not covered: these stay with you</p>
-                  <Rows items={NOT_COVERED} icon={Minus} tone="text-gray-500" />
-                </div>
-              </Section>
-
-              <Section id="verdict" eyebrow="The verdict" title="How a plot is judged">
-                <p className="max-w-3xl text-sm leading-relaxed text-gray-700">Four layers in order; a plot is <span className="font-semibold">ready</span> when none stops it.</p>
-                <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {LAYERS.map(([t, d], i) => (
-                    <li key={t} className="rounded-lg bg-gray-50 p-5">
-                      <p className="font-display text-3xl font-semibold tabular-nums text-[#F2B233]">{String(i + 1).padStart(2, '0')}</p>
-                      <p className="mt-2 font-semibold text-gray-900">{t}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-gray-700">{d}</p>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
-
-              <Section id="confidence" eyebrow="How far a result can be trusted" title="The confidence score">
-                <p className="max-w-3xl text-sm leading-relaxed text-gray-700">Each plot starts at 100 and loses points for each reason its result could be wrong. <span className="font-semibold">High</span> is 80 or more, <span className="font-semibold">Medium</span> 60 to 79, <span className="font-semibold">Low</span> under 60.</p>
-                <Rows items={CONFIDENCE} />
-                <p className="text-sm text-gray-600">An evidence score, not yet a probability: your ground checks will make it one.</p>
-              </Section>
-
-            </>
-          )}
-
-          <Section id="faq" eyebrow={searching ? `${faq.length} ${faq.length === 1 ? 'answer' : 'answers'} for “${q.trim()}”` : `${EUDR_QA.length} questions`} title="Questions and answers">
-            {faq.length === 0 && <p className="text-sm text-gray-600">No question matches. Try another word, or clear the search.</p>}
-            <ul className="divide-y divide-gray-200 border-y border-gray-200">
-              {faq.map(([qq, a]) => {
-                const shown = searching || open.has(qq);
-                return (
-                  <li key={qq}>
-                    <button type="button" onClick={() => toggle(qq)} aria-expanded={shown}
-                      className="flex w-full items-start justify-between gap-6 py-4 text-left">
-                      <span className="font-semibold text-gray-900">{qq}</span>
-                      <ChevronDown size={18} className={`mt-0.5 shrink-0 text-gray-500 transition-transform ${shown ? 'rotate-180' : ''}`} aria-hidden="true" />
-                    </button>
-                    {shown && <p className="max-w-3xl pb-5 text-sm leading-relaxed text-gray-700">{a}</p>}
-                  </li>
-                );
-              })}
-            </ul>
-            {searching && <button type="button" onClick={() => setQ('')} className="text-sm font-semibold text-green-800 hover:underline">Clear the search and show the whole page</button>}
-          </Section>
-        </div>
+      <div className="max-w-5xl space-y-10 px-4 pt-8 sm:px-10">
+        {needle ? (
+          <section className="space-y-3">
+            <h2 className="font-display text-lg font-semibold text-gray-900">{found.length} {found.length === 1 ? 'question' : 'questions'} for “{q.trim()}”</h2>
+            {found.length === 0 ? <p className="text-sm text-gray-600">No question matches. Try another word, or clear the search.</p> : <Faq items={found} all />}
+            <button type="button" onClick={() => setQ('')} className="text-sm font-semibold text-green-800 hover:underline">Clear the search</button>
+          </section>
+        ) : (
+          <>
+            <section className="space-y-3">
+              <h2 className="font-display text-lg font-semibold text-gray-900">How the checks work</h2>
+              <div className="divide-y divide-gray-200 border-y border-gray-200">
+                {GUIDE.map(([id, title, note, body]) => (
+                  <Fold key={id} id={id} group="eudr-guide" large title={title} note={note}><div className="pb-6 pt-1">{body}</div></Fold>
+                ))}
+              </div>
+            </section>
+            <section className="space-y-3">
+              <h2 className="font-display text-lg font-semibold text-gray-900">Questions and answers</h2>
+              <Faq topics={EUDR_TOPICS} />
+            </section>
+          </>
+        )}
       </div>
     </div>
   );
