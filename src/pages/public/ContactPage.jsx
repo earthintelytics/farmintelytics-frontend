@@ -60,13 +60,13 @@ export default function ContactPage() {
         </div>
 
         {sent ? (
-          <div className="rounded-2xl border border-gray-200 p-6">
+          <div className="bg-[var(--band-grey-soft)] rounded-lg p-6">
             <p className="flex items-center gap-2 font-semibold text-gray-900"><Check size={18} className="text-[var(--brand-primary)]" />Thank you, your message is sent</p>
             <p className="mt-2 text-sm text-gray-600">We will reply to the email address you gave.</p>
             <button type="button" onClick={() => setSent(false)} className="mt-4 text-sm font-semibold text-[var(--brand-primary)] hover:underline">Send another message</button>
           </div>
         ) : (
-          <form onSubmit={send} className="space-y-4 rounded-2xl border border-gray-200 p-6">
+          <form onSubmit={send} className="bg-[var(--band-grey-soft)] space-y-4 rounded-lg p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5"><span className="text-sm font-medium">Your name</span><input className={inputCls} value={form.name} onChange={set('name')} autoComplete="name" /></label>
               <label className="block space-y-1.5"><span className="text-sm font-medium">Your email</span><input type="email" className={inputCls} value={form.email} onChange={set('email')} autoComplete="email" /></label>

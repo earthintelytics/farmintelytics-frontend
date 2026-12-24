@@ -130,7 +130,7 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
           <button
             type="button"
             onClick={() => setBasemap(basemap === 'light' ? 'satellite' : 'light')}
-            className="px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50"
+            className="bg-gray-100 px-2.5 py-1 rounded-md text-gray-700 font-semibold hover:bg-gray-200"
           >
             {basemap === 'light' ? 'Light map' : 'Satellite'}
           </button>
@@ -160,7 +160,7 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
           <button
             type="button"
             onClick={onToggleExpand}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50"
+            className="bg-gray-100 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-gray-700 font-semibold hover:bg-gray-200"
           >
             {expanded ? <><Minimize2 size={13} />Side by side</> : <><Maximize2 size={13} />Expand map</>}
           </button>
@@ -168,9 +168,9 @@ export default function ScreeningMap({ rows, focus = null, expanded = false, onT
       </div>
 
       {/* Map canvas */}
-      <div ref={mapBox} className={`relative w-full rounded-xl overflow-hidden border border-gray-200 transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
+      <div ref={mapBox} className={`relative w-full rounded-lg overflow-hidden transition-all ${expanded ? 'h-[38rem]' : 'h-[34rem]'}`}>
         {!zoomedIn && (showForest || showProtected || showLoss) && (
-          <div className="absolute top-3 right-3 z-[400] px-3 py-1.5 rounded-lg bg-white/95 border border-gray-200 text-xs font-medium text-gray-700 shadow-sm pointer-events-none">
+          <div className="absolute top-3 right-3 z-[400] px-3 py-1.5 rounded-lg bg-white/95 text-xs font-medium text-gray-700 shadow-sm pointer-events-none">
             Zoom in to load forest &amp; protected area tiles
           </div>
         )}

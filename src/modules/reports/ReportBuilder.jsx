@@ -79,7 +79,7 @@ const Chip = ({ on, children, ...rest }) => (
 );
 
 const Card = ({ className = '', children }) => (
-  <div className={`bg-white rounded-2xl border border-gray-200 shadow-xs ${className}`}>{children}</div>
+  <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>
 );
 
 const selectCls = 'px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-600';
@@ -242,7 +242,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
         <div className="flex items-center gap-3">
           <button
             onClick={() => setHistoryTab(!historyTab)}
-            className="text-sm font-semibold text-gray-600 hover:text-gray-900 px-3 py-2 rounded-xl border border-gray-200 bg-white"
+            className="text-sm font-semibold text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200"
           >
             {historyTab ? 'Back to the report builder' : `Past reports (${history.length})`}
           </button>
@@ -260,7 +260,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
         <Card className="p-5 space-y-3">
           <p className="text-sm font-semibold text-gray-900">Report settings</p>
           <p className="text-sm text-gray-600">{typesList.find(t => t.id === type)?.label} · {where} · {fmtDate(period.from)} – {fmtDate(period.to)}</p>
-          <button type="button" onClick={() => setShowSettings(true)} className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Change settings</button>
+          <button type="button" onClick={() => setShowSettings(true)} className="w-full px-4 py-2.5 rounded-md bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200">Change settings</button>
         </Card>
       )}
       {(showSettings || !report) && (
@@ -322,7 +322,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
               )}
             </div>
             {level === 'blocks' && (
-              <div className="rounded-xl border border-gray-200 p-3 space-y-2 bg-white">
+              <div className="rounded-lg p-3 space-y-2 bg-white">
                 <input
                   value={blockQuery}
                   onChange={e => setBlockQuery(e.target.value)}
@@ -503,7 +503,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
             {aiAnswers.length > 0 && (
               <div className="space-y-3 pt-2">
                 {aiAnswers.map((ans, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-white border border-gray-200 text-sm space-y-1.5">
+                  <div key={i} className="p-4 rounded-lg bg-white text-sm space-y-1.5">
                     <div className="font-semibold text-gray-900">{ans.q}</div>
                     {ans.loading ? <AiThinking kind="report" /> : <AiAnswer text={ans.a} className="text-gray-700" />}
                   </div>
@@ -523,7 +523,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
           </div>
           <ol className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl mx-auto">
             {['How the farm is doing, in plain words', 'What to do next', 'The crop over the period', 'Rain and soil moisture', 'Where to walk', 'The farm grouped by condition and estate'].map((s, i) => (
-              <li key={s} className="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-700"><span className="w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">{i + 1}</span>{s}</li>
+              <li key={s} className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700"><span className="w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">{i + 1}</span>{s}</li>
             ))}
           </ol>
         </Card>

@@ -27,12 +27,12 @@ const LandingFooter = () => {
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="button" onClick={() => navigate('/contact')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-green-edge)] bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 hover:bg-[var(--band-green)]">
+              className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 hover:bg-[var(--band-green)]">
               <Mail size={14} />Talk to us
             </button>
             {(
               <a href="/app" onClick={(e) => { e.preventDefault(); navigate('/app'); }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-green-edge)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-[var(--band-green)]">
+                className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-[var(--band-green)]">
                 <Smartphone size={14} />Get the app
               </a>
             )}

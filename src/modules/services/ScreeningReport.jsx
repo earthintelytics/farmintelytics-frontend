@@ -424,7 +424,7 @@ export default function ScreeningReport({ id, onBack, startLegality = false }) {
         <Card className="p-5 sm:p-6 space-y-3">
           <p className="text-sm font-semibold text-gray-900">{report.refused.length} plot{report.refused.length === 1 ? ' was' : 's were'} not checked, and why</p>
           <p className="text-sm text-gray-600">The EU rules refuse these plots as they are in the file. Fix them and upload them again; they were not charged.</p>
-          <div className="max-h-64 overflow-y-auto rounded-xl border border-gray-200">
+          <div className="bg-gray-50 max-h-64 overflow-y-auto rounded-lg">
             <table className="w-full text-sm"><tbody className="divide-y divide-gray-100">
               {report.refused.map((i, n) => (
                 <tr key={n}><td className="px-4 py-2 whitespace-nowrap font-semibold text-gray-800">{i.ref || (i.index >= 0 ? `Plot ${i.index + 1}` : 'File')}</td><td className="px-4 py-2 text-red-700">{i.message}</td></tr>
@@ -488,7 +488,7 @@ export default function ScreeningReport({ id, onBack, startLegality = false }) {
           {/* Balanced side-by-side: table on the left, map on the right (or full-width when expanded) */}
           <div className={`grid grid-cols-1 gap-6 items-start ${mapExpanded ? '' : 'xl:grid-cols-12'}`}>
             <div className={`space-y-3 ${mapExpanded ? 'order-2' : 'xl:col-span-6 order-2 xl:order-1'}`}>
-              <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[38rem] overflow-y-auto">
+              <div className="bg-gray-50 overflow-x-auto rounded-lg max-h-[38rem] overflow-y-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-white text-left text-xs font-semibold text-gray-600 sticky top-0 z-10"><tr>{(defo ? ['#', 'Plot', 'Farmer', 'Country', 'Area', 'Result', 'Why', 'Land since 2020', 'Legality'] : ['#', 'Plot', 'Farmer', 'Country', 'Area', 'Legality']).map((h) => <th key={h} className="px-3.5 py-3 bg-white">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-gray-100">
@@ -531,7 +531,7 @@ export default function ScreeningReport({ id, onBack, startLegality = false }) {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+                    className="bg-gray-100 px-3 py-1.5 rounded-md font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
                   >
                     Previous
                   </button>
@@ -540,7 +540,7 @@ export default function ScreeningReport({ id, onBack, startLegality = false }) {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+                    className="bg-gray-100 px-3 py-1.5 rounded-md font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
                   >
                     Next
                   </button>

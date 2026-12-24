@@ -119,14 +119,14 @@ function AdvisoriesTab({ onAsk }) {
         </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
         {feed === null ? <PageLoader /> : ordered.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 p-5">
+          <div className="bg-gray-50 rounded-lg p-5">
             <p className="text-sm font-medium">Nothing needs attention right now.</p>
             <p className="text-sm text-gray-500 mt-1">Advisories appear here when a satellite run finds a problem in a block.</p>
           </div>
         ) : ordered.map((a) => {
           const [label, cls] = SEVERITY[a.severity] || ['Note', 'border-gray-200 bg-white text-gray-700'];
           return (
-            <article key={a.alert_id || `${a.plot_id}-${a.type}`} className="rounded-xl border border-gray-200 p-4 space-y-2">
+            <article key={a.alert_id || `${a.plot_id}-${a.type}`} className="bg-gray-50 rounded-lg p-4 space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${cls}`}>{label}</span>
                 <span className="text-sm font-semibold">{a.type}</span>
@@ -231,7 +231,7 @@ function ReportsTab({ onAsk }) {
           <p className="text-sm text-gray-500 mt-1">A farm report from your latest data, ready to share as a PDF. Ask the advisor about any report.</p>
         </div>
 
-        <section className="rounded-2xl border border-gray-200 p-4 space-y-4">
+        <section className="bg-gray-50 rounded-lg p-4 space-y-4">
           <div className="space-y-2">
             <span className="text-sm font-medium">Kind of report</span>
             <div className="flex flex-wrap gap-2">
@@ -305,7 +305,7 @@ function ReportsTab({ onAsk }) {
           {list === null ? <PageLoader /> : list.length === 0 ? (
             <p className="text-sm text-gray-500">No reports yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">
+            <ul className="bg-gray-50 divide-y divide-gray-100 rounded-lg">
               {list.map((r) => (
                 <li key={r.report_id || r.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   <div className="min-w-0 flex-1">
@@ -313,9 +313,9 @@ function ReportsTab({ onAsk }) {
                     <p className="text-xs text-gray-500">{r.period?.from ? `${r.period.from} to ${r.period.to}` : r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</p>
                   </div>
                   <button type="button" onClick={() => ask(r)} aria-label="Ask the advisor about this report" title="Ask the advisor about this report"
-                    className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50"><MessageSquare size={15} /></button>
+                    className="bg-gray-100 p-2 rounded-md hover:bg-gray-200"><MessageSquare size={15} /></button>
                   <button type="button" onClick={() => downloadPdf(r.report_id || r.id, r.title).catch((e) => setMsg(e.message))}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50"><Download size={15} />PDF</button>
+                    className="bg-gray-100 inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-200"><Download size={15} />PDF</button>
                 </li>
               ))}
             </ul>

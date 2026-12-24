@@ -91,7 +91,7 @@ const LandingNav = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           {(
             <a href="/app" onClick={(e) => { e.preventDefault(); handleNav('/app'); }}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-[var(--band-green-edge)] bg-[var(--band-green)] text-[var(--brand-primary-dark)] hover:bg-[var(--band-green-hover)]'}`}>
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${on('/app') ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--band-green)] text-[var(--brand-primary-dark)] hover:bg-[var(--band-green-hover)]'}`}>
               <Smartphone size={15} />Get the app
             </a>
           )}
@@ -105,7 +105,7 @@ const LandingNav = () => {
 
           {/* Light or dark: at the far end of the bar */}
           <button type="button" onClick={flipTheme} aria-pressed={dark} aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'}
-            className="p-2 rounded-lg border border-gray-200 text-slate-700 hover:bg-slate-100">
+            className="p-2 rounded-md text-slate-700 hover:bg-slate-100">
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 

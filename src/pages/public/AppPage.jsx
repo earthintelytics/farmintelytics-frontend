@@ -105,7 +105,7 @@ export default function AppPage() {
                 <p className="text-sm text-gray-600">{facts.join(' · ')}</p>
               </div>
             ) : (
-              <div className="mt-8 rounded-xl border border-[var(--band-green-line)] bg-white p-4 text-sm text-gray-700 max-w-xl">
+              <div className="mt-8 rounded-lg bg-[var(--band-grey-soft)] p-4 text-sm text-gray-700 max-w-xl">
                 The app is not available for download from this server yet. Ask your organisation, or <button type="button" onClick={() => navigate('/contact')} className="font-semibold text-[var(--brand-primary)] hover:underline">contact us</button>.
               </div>
             )}
@@ -117,7 +117,7 @@ export default function AppPage() {
             )}
             {qr && (
               <div className="mt-8 hidden lg:flex items-center gap-4">
-                <img src={qr} alt="Code to scan with your phone to open this page" className="w-28 h-28 rounded-lg border border-[var(--band-green-line)] bg-white p-1" />
+                <img src={qr} alt="Code to scan with your phone to open this page" className="w-28 h-28 rounded-lg bg-white p-1" />
                 <p className="text-sm text-gray-600 max-w-[16rem]">On a computer? Scan this with your phone's camera to open this page there and download.</p>
               </div>
             )}
@@ -133,7 +133,7 @@ export default function AppPage() {
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Built for the field, not the office</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-gray-200 p-6">
+              <div key={title} className="bg-[var(--band-grey-soft)] rounded-lg p-6">
                 <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
@@ -148,7 +148,7 @@ export default function AppPage() {
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Set up your organisation's app in Settings</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {ORG_STEPS.map(([title, text], i) => (
-              <div key={title} className="rounded-2xl border border-gray-200 p-6">
+              <div key={title} className="bg-[var(--band-grey-soft)] rounded-lg p-6">
                 <p className="text-xs font-semibold text-[var(--accent-sun-text)]">Step {i + 1}</p>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
@@ -166,13 +166,13 @@ export default function AppPage() {
               <ol className="mt-8 space-y-5">
                 {STEPS.map(([title, text], i) => (
                   <li key={title} className="flex gap-4">
-                    <span className="shrink-0 w-10 h-10 rounded-xl bg-white border border-[var(--band-cream-line)] font-display font-semibold text-gray-900 flex items-center justify-center">{i + 1}</span>
+                    <span className="shrink-0 w-8 pt-0.5 font-display text-lg font-semibold text-[var(--accent-sun-text)]">{String(i + 1).padStart(2, '0')}</span>
                     <div><p className="font-semibold text-gray-900">{title}</p><p className="mt-1 text-sm text-gray-600 leading-relaxed">{text}</p></div>
                   </li>
                 ))}
               </ol>
             </div>
-            <div className="rounded-2xl border border-[var(--band-cream-line)] bg-white p-6 self-start">
+            <div className="rounded-lg bg-white p-6 self-start">
               <ShieldCheck size={22} className="text-[var(--brand-primary)]" />
               <h3 className="mt-3 font-display text-lg font-semibold">About this download</h3>
               <ul className="mt-3 space-y-2 text-sm text-gray-600 leading-relaxed">
@@ -196,7 +196,7 @@ export default function AppPage() {
             <p className="mt-1 text-gray-600">The FarmIntelytics portal has the maps, reports and every service.</p>
           </div>
           <button type="button" onClick={() => navigate('/login')}
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-gray-900 border border-gray-300 hover:bg-gray-50">
+            className="bg-gray-100 shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-gray-900 hover:bg-gray-200">
             Sign in to the portal<ArrowRight size={16} />
           </button>
         </section>

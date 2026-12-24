@@ -119,7 +119,7 @@ export default function LandingEudrTry() {
                 )}
               </div>
             ) : (
-              <label className="flex items-center gap-3 p-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-[var(--brand-primary)] cursor-pointer">
+              <label className="flex items-center gap-3 p-4 rounded-lg bg-[var(--band-grey-soft)] hover:bg-[var(--band-green-hover)] cursor-pointer">
                 <Upload size={18} className="text-gray-500 shrink-0" />
                 <span className="text-sm text-gray-700">{file ? file.name : 'A CSV or Excel sheet with latitude, longitude and hectares columns (a point needs its size, up to 4 ha), or a GeoJSON, KML or zipped shapefile (up to 200 plots, 2 MB)'}</span>
                 <input type="file" accept=".csv,.tsv,.txt,.xlsx,.geojson,.json,.kml,.zip" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
@@ -136,7 +136,7 @@ export default function LandingEudrTry() {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <div className="h-80 rounded-xl overflow-hidden border border-gray-200 isolate">
+          <div className="h-80 rounded-lg overflow-hidden isolate">
             <MapContainer center={[8.6, 7.4]} zoom={5} scrollWheelZoom={false} className="h-full w-full">
               <TileLayer url={IMAGERY} maxZoom={18} attribution="Imagery © Esri, Maxar, Earthstar Geographics" />
               {plots.filter((p) => p.geometry).length > 0 && (

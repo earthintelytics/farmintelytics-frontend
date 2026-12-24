@@ -16,7 +16,7 @@ import { PageLoader } from '../../components/page/PageKit';
 
 const STATUS = {
   missing: { label: 'Not provided yet', cls: 'bg-white text-gray-700 border-gray-200' },
-  due: { label: 'Update due', cls: 'bg-sky-50 text-sky-700 border-gray-200' },
+  due: { label: 'Update due', cls: 'bg-gray-100 text-gray-800' },
   ok: { label: 'Up to date', cls: 'bg-green-50 text-green-700 border-gray-200' },
 };
 const DUE_TEXT = { once: 'Once, update when it changes', season: 'Every season', monthly: 'Every month' };
@@ -34,7 +34,7 @@ function download(name, text) {
 }
 
 const Card = ({ className = '', children }) => (
-  <div className={`bg-white rounded-2xl border border-gray-200 shadow-sm ${className}`}>{children}</div>
+  <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>
 );
 
 const Pill = ({ status }) => {
@@ -48,7 +48,7 @@ const StepBar = ({ step }) => (
       <React.Fragment key={label}>
         {i > 0 && <span className="w-6 h-px bg-gray-200" />}
         <span className={`flex items-center gap-2 font-semibold ${i + 1 === step ? 'text-green-700' : i + 1 < step ? 'text-gray-700' : 'text-gray-400'}`}>
-          <span className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs ${i + 1 === step ? 'border-green-600 bg-green-50' : i + 1 < step ? 'border-gray-300 bg-white' : 'border-gray-200'}`}>{i + 1}</span>
+          <span className="font-mono text-xs">{String(i + 1).padStart(2, '0')}</span>
           {label}
         </span>
       </React.Fragment>
@@ -68,24 +68,24 @@ function CheckResult({ result, total }) {
           ['Rows with problems', total - result.validCount],
           ['Unknown blocks', result.unknownIds.length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-gray-200 px-4 py-3">
+          <div key={label} className="rounded-lg bg-gray-50 px-4 py-3">
             <div className="text-[11px] font-bold text-gray-600 ">{label}</div>
             <div className="text-2xl font-bold text-gray-900 mt-1">{value}</div>
           </div>
         ))}
       </div>
       {result.unknownIds.length > 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-lg bg-gray-50 p-4">
           <div className="text-sm font-semibold text-gray-900">These blocks are not registered for your organisation</div>
           <p className="text-xs text-gray-600 mt-1">Check the spelling, or the estate column if you have several estates. Blocks are registered with your boundary at onboarding.</p>
           <div className="flex flex-wrap gap-1.5 mt-3">
-            {result.unknownIds.slice(0, 40).map(id => <span key={id} className="text-xs font-mono px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-800">{id}</span>)}
+            {result.unknownIds.slice(0, 40).map(id => <span key={id} className="text-xs font-mono px-2 py-0.5 rounded bg-white text-gray-800">{id}</span>)}
             {result.unknownIds.length > 40 && <span className="text-xs text-gray-600">+{result.unknownIds.length - 40} more</span>}
           </div>
         </div>
       )}
       {problems > 0 ? (
-        <div className="rounded-xl border border-gray-200 overflow-hidden">
+        <div className="rounded-lg bg-gray-50 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-white text-left text-[11px]  text-gray-600">
               <tr><th className="px-4 py-2.5">Row</th><th className="px-4 py-2.5">Column</th><th className="px-4 py-2.5">Problem</th></tr>
@@ -192,7 +192,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
     <div className="space-y-6">
       <StepBar step={step} />
       {step === 1 && (
-        <label className="block rounded-2xl border-2 border-dashed border-gray-300 hover:border-green-500 bg-white p-10 text-center cursor-pointer transition-colors">
+        <label className="block rounded-lg bg-gray-50 hover:bg-green-50 p-10 text-center cursor-pointer transition-colors">
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
           <FileSpreadsheet className="mx-auto text-gray-400" size={36} />
           <div className="text-base font-semibold text-gray-900 mt-3">Choose a CSV file</div>
@@ -212,7 +212,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
           </div>
           {step === 2 && (
             <>
-              <div className="rounded-xl border border-gray-200 overflow-hidden">
+              <div className="rounded-lg bg-gray-50 overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-white text-left text-[11px]  text-gray-600">
                     <tr><th className="px-4 py-2.5 w-[40%]">Our column</th><th className="px-4 py-2.5 w-[30%]">Your column</th><th className="px-4 py-2.5">Example from your file</th></tr>
@@ -255,7 +255,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
             <>
               <CheckResult result={result} total={parsed.rows.length} />
               <div className="flex items-center gap-4">
-                <button onClick={() => setStep(2)} className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50">Back to matching</button>
+                <button onClick={() => setStep(2)} className="px-4 py-2.5 rounded-md text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Back to matching</button>
               </div>
               <SaveBar connected={connected} disabled={!result || result.errors.length > 0} saving={saving} saved={saved} error={error} onSave={save} isTestData={isTestData} setIsTestData={setIsTestData} />
             </>
@@ -315,7 +315,7 @@ function ManualTab({ dataset, fieldIndex, blockOptions, connected }) {
     <div className="space-y-5">
       <p className="text-sm text-gray-600">Enter a few values directly{perField ? ', one row per block' : ''}. For many blocks, upload a file instead.{hasDraft ? ' Your rows are kept as a draft on this device until you save them.' : ''}</p>
       {blockOptions.length > 0 && <datalist id={`blocks-${dataset.id}`}>{blockOptions.map(b => <option key={b} value={b} />)}</datalist>}
-      <div className="rounded-xl border border-gray-200 overflow-x-auto">
+      <div className="rounded-lg bg-gray-50 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-white text-left text-[11px]  text-gray-600">
             <tr>{dataset.columns.map(c => <th key={c.name} className="px-3 py-2.5 whitespace-nowrap">{c.name.replace(/_/g, ' ')}{c.required ? ' *' : ''}</th>)}<th className="w-10" /></tr>
@@ -331,7 +331,7 @@ function ManualTab({ dataset, fieldIndex, blockOptions, connected }) {
         </table>
       </div>
       <div className="flex items-center gap-3">
-        {perField && <button onClick={() => setRows(r => [...r, blank()])} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50"><Plus size={15} /> Add row</button>}
+        {perField && <button onClick={() => setRows(r => [...r, blank()])} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-50"><Plus size={15} /> Add row</button>}
         <button onClick={check} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-green-600 hover:bg-green-700">Check <ArrowRight size={15} /></button>
       </div>
       {result && <CheckResult result={result} total={rows.length} />}
@@ -347,7 +347,7 @@ function ColumnGuide({ dataset }) {
         <p className="text-sm text-gray-600">What each of our columns means. Your file can use any names; you match them when you upload.</p>
         <button onClick={() => download(`${dataset.id}-template.csv`, templateCsv(dataset.columns))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-700 hover:text-green-800"><Download size={15} /> Template</button>
       </div>
-      <div className="rounded-xl border border-gray-200 overflow-hidden">
+      <div className="rounded-lg bg-gray-50 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-white text-left text-[11px]  text-gray-600">
             <tr><th className="px-4 py-2.5">Column</th><th className="px-4 py-2.5">Meaning</th><th className="px-4 py-2.5">Format</th><th className="px-4 py-2.5">Example</th></tr>
@@ -390,7 +390,7 @@ function UploadsTab({ dataset }) {
   if (!rows) return <PageLoader />;
   if (!rows.length) return <p className="text-sm text-gray-600">Nothing uploaded for this dataset yet.</p>;
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200">
+    <div className="overflow-x-auto rounded-lg bg-gray-50">
       <table className="w-full text-sm"><tbody className="divide-y divide-gray-100">
         {rows.map((u, i) => (
           <tr key={u.version}>
@@ -443,14 +443,14 @@ const FarmDataPage = ({ cropType, serviceId, plots, initialDataset }) => {
           </p>
         </div>
         {datasets && (
-          <div className="bg-white px-5 py-3 rounded-2xl border border-gray-200 shadow-sm text-sm font-semibold text-gray-700">
+          <div className="bg-gray-50 px-5 py-3 rounded-lg text-sm font-semibold text-gray-700">
             {pending ? `${pending} of ${datasets.length} still needed` : 'Everything is up to date'}
           </div>
         )}
       </div>
 
       {!connected && datasets && (
-        <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900">
+        <div className="flex gap-3 rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800">
           <Info size={18} className="shrink-0 mt-0.5" />
           <div>Saving is being connected by our team. You can already pick a dataset, match your file&rsquo;s columns and check every row against your registered blocks.</div>
         </div>

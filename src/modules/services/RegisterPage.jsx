@@ -54,11 +54,11 @@ const RegisterPage = ({ register, plots }) => {
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white"><Search size={15} className="text-gray-400" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" className="text-sm outline-none w-40" /></label>
-          <button onClick={exportCsv} disabled={!rows.length} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"><Download size={15} />Export</button>
+          <button onClick={exportCsv} disabled={!rows.length} className="bg-gray-100 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"><Download size={15} />Export</button>
         </div>
       </div>
-      {register.note && <div className="rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900">{register.note}</div>}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+      {register.note && <div className="rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800">{register.note}</div>}
+      <div className="bg-gray-50 rounded-lg overflow-x-auto">
         {rows.length === 0 ? (
           <div className="p-10 text-center text-sm text-gray-600">No registered plots yet. Plots appear here once their boundaries are uploaded at onboarding.</div>
         ) : (

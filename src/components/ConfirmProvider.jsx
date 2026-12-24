@@ -28,7 +28,7 @@ function ConfirmDialog({ request, onAnswer }) {
   return (
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-white/80 p-5" onClick={() => onAnswer(false)}>
       <div role="alertdialog" aria-modal="true" aria-labelledby="fi-confirm-text"
-        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
+        className="w-full max-w-md rounded-lg bg-white p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3">
           <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${request.typed ? 'bg-red-50 text-[var(--status-critical)]' : 'bg-gray-50 text-[var(--status-warning)]'}`}>
             <AlertTriangle size={18} aria-hidden="true" />
@@ -49,7 +49,7 @@ function ConfirmDialog({ request, onAnswer }) {
         )}
         <div className="flex gap-3">
           <button type="button" onClick={() => onAnswer(false)}
-            className="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+            className="bg-gray-100 flex-1 px-4 py-2.5 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-200">Cancel</button>
           <button type="button" onClick={() => ready && onAnswer(true)} disabled={!ready}
             className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white disabled:bg-gray-200 disabled:text-gray-500 ${request.typed ? 'bg-[var(--status-critical)] hover:bg-red-700' : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]'}`}>
             {request.typed ? `Yes, ${(request.action || 'delete').toLowerCase()}` : (request.action || 'Confirm')}

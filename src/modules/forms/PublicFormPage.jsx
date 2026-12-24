@@ -69,7 +69,7 @@ const PublicFormPage = () => {
   if (state === 'sent') return shell(<Message title="Thank you" text="Your answers were sent. The organisation will review them." />);
 
   const consentBox = (
-    <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-white text-sm text-gray-700">
+    <label className="flex items-start gap-3 p-4 rounded-lg bg-gray-50 text-sm text-gray-700">
       <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
       <span>{consentText(form.organisation_name)}</span>
     </label>
@@ -89,7 +89,7 @@ const PublicFormPage = () => {
   return shell(
     <>
       <header className="flex items-center gap-3">
-        {form.logo_url && <img src={form.logo_url} alt="" className="w-10 h-10 object-contain rounded-lg border border-gray-200 bg-white" />}
+        {form.logo_url && <img src={form.logo_url} alt="" className="w-10 h-10 object-contain rounded-lg bg-white" />}
         <p className="text-sm text-gray-600">{form.organisation_name}</p>
       </header>
       <div>
@@ -106,7 +106,7 @@ const PublicFormPage = () => {
 };
 
 const Message = ({ title, text }) => (
-  <div className="bg-white border border-gray-200 rounded-2xl p-7 mt-10 text-center">
+  <div className="bg-gray-50 rounded-lg p-7 mt-10 text-center">
     <h1 className="font-display text-2xl font-semibold">{title}</h1>
     <p className="text-sm text-gray-600 mt-2">{text}</p>
   </div>
