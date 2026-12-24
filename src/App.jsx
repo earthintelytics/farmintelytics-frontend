@@ -67,6 +67,7 @@ const AppsHome = lazyWithReload(() => import('./pages/apps/AppsHome'));
 const EudrAgentApp = lazyWithReload(() => import('./modules/buddy/EudrFieldScreen'));   // the EUDR field agent app   // FarmIntelytics, the phone app that holds the others
 const PublicFormPage = lazyWithReload(() => import('./modules/forms/PublicFormPage'));
 const BuyerPackagePage = lazyWithReload(() => import('./pages/public/BuyerPackagePage'));
+const ReportCheckPage = lazyWithReload(() => import('./pages/public/ReportCheckPage'));
 const PublicSuitabilitySharePage = lazyWithReload(() => import('./modules/suitability/pages/PublicSuitabilitySharePage'));
 
 // === Public Information & Compliance Pages ===
@@ -434,6 +435,7 @@ const AppRoutes = () => {
         <Route path="/hub"                      element={<Navigate to="/platformhub" replace />} />
         <Route path="/f/:token"                 element={<PublicFormPage />} />
         <Route path="/b/:token"                 element={<BuyerPackagePage />} />
+        <Route path="/v/:id"                    element={<ReportCheckPage />} />
         <Route path="/s/:token"                 element={<PublicSuitabilitySharePage />} />
         <Route path="/suitability"              element={<Navigate to="/tools/suitability-tool" replace />} />
         <Route path="/tools/:moduleId"          element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />

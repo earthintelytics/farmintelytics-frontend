@@ -11,6 +11,7 @@
  *   /login?module=<service>    sign-in from a service link (organisation not known yet)
  *   /f/<token>                 public form link (no account)
  *   /b/<token>                 EUDR evidence sent to an EU buyer (no account)
+ *   /v/<id>?h=<fingerprint>    public check of a signed EUDR legality report (no account)
  *
  * Old URLs (/tenant/hub, /portal/<id>, /login?tenant=) redirect to these.
  */
