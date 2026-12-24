@@ -85,7 +85,7 @@ export default function SuitabilityAnalyticsView({ run, actions, onAskAi }) {
   }, [run?.classes_area_ha, run?.excluded_area_ha, run?.factor_summary, totalArea, crop, limitingStats]);
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-8">
       {/* ── EXECUTIVE FARMER BRIEFING (Plain English) ── */}
       <Card className="p-6 bg-white border border-gray-100 shadow-sm">
         <div className="flex items-start gap-4">

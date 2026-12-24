@@ -71,7 +71,7 @@ export function renderDashboardPages(ctx) {
               { id: 'soil-nutrients', label: 'Canopy signals', icon: <Sun size={15} /> },
             ], pageSet?.analytics);
             return (
-              <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+              <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-8">
                 {/* Page header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                   <div>

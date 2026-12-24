@@ -196,7 +196,7 @@ export default function RunResult({ runId, companyId, onBack }) {
                   selectedAreaId={selectedAreaId}
                 />
               ) : activeView === 'glossary' ? (
-                <div className="flex-1 overflow-y-auto p-6 max-w-5xl mx-auto w-full">
+                <div className="flex-1 overflow-y-auto w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10">
                   <div className="mb-6">
                     <h2 className="text-xl font-bold text-gray-900">Factor Thresholds & Methodology Guide</h2>
                     <p className="text-xs text-gray-500 mt-1">

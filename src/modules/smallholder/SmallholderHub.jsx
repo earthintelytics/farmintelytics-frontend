@@ -36,7 +36,7 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
       {/* The top bar every service shares (layout approved 24 Dec 2026). */}
       <ServiceBar title="Smallholder" moduleId="smallholder-hub" onBack={onBack} onSignOut={onSignOut} />
 
-      <main className="max-w-6xl mx-auto px-6 lg:px-10 py-14 space-y-10">
+      <main className="w-full px-4 py-10 sm:px-6 lg:px-8 2xl:px-10 space-y-10">
         <section className="max-w-2xl">
           <p className="text-sm font-medium text-[var(--brand-primary)]">Co-operatives and outgrowers</p>
           <h1 className="font-display text-4xl font-semibold tracking-tight mt-2">Your members, their land, one place.</h1>

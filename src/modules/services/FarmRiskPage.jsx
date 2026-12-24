@@ -542,7 +542,7 @@ export default function FarmRiskPage() {
   useEffect(() => { if (!anyLive) return undefined; const t = setInterval(load, 15000); return () => clearInterval(t); }, [anyLive, load]);
   const toList = () => { go({}); load(); };
 
-  const wrap = (child) => <div className="p-6 max-w-[1400px] mx-auto">{child}</div>;
+  const wrap = (child) => <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10">{child}</div>;
   if (place.isNew) return wrap(<NewCheck onList={toList} onSent={(id) => go({ check: id })} />);
   if (place.check) return wrap(<CheckView id={place.check} farmRef={place.farm} onList={toList} onFarm={(ref) => go({ check: place.check, farm: ref })} />);
 

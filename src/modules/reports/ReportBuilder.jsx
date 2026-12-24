@@ -225,7 +225,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
   };
 
   return (
-    <div className="p-10 space-y-8 max-w-7xl mx-auto">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>

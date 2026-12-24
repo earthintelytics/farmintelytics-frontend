@@ -126,7 +126,7 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans">
       <header className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 2xl:px-10 h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {back && <button onClick={back} aria-label="Back" className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"><ArrowLeft size={18} /></button>}
             <div className="leading-tight">
@@ -137,7 +137,7 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
           {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-[10px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-6 lg:px-10 py-10 space-y-8">{body()}</main>
+      <main className="w-full px-4 sm:px-6 lg:px-8 2xl:px-10 py-10 space-y-8">{body()}</main>
       {wizard && (
         <RunWizard orgs={orgs} initialCrop={wizard.crop} onClose={() => setWizard(null)}
           onStarted={(run) => { setWizard(null); reload(); setStarted(run.run_id); setCropId(null); setTab('tasks'); }} />

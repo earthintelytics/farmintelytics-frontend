@@ -53,7 +53,7 @@ export default function SuitabilityReport({ loadData, loadPdf, fileName, team })
   if (state === 'failed' || !data || data.version === 0) return <DesignedReport fileName={fileName} loadPdf={loadPdf} />;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl border border-gray-200 p-1" role="tablist" aria-label="How to show the report">
           {[['report', 'Report', LayoutList], ['pages', 'Printed pages', FileText]].map(([key, label, Icon]) => (

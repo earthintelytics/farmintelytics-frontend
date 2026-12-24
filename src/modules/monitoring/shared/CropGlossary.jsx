@@ -56,7 +56,7 @@ export default function CropGlossary({ entries, extra, cropName, focusKey }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="flex items-start gap-3">
             <BookOpen size={22} className="mt-1.5 shrink-0 text-[var(--brand-primary-dark)]" aria-hidden="true" />

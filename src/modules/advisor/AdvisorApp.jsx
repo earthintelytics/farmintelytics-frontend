@@ -47,7 +47,7 @@ export default function AdvisorApp({ onBack, onSignOut }) {
       </aside>
       <main className="flex-1 min-h-0 min-w-0">
         {tab === 'week' && (
-          <div className="h-full overflow-y-auto"><div className="max-w-[1400px] mx-auto px-4 py-6 lg:px-8">
+          <div className="h-full overflow-y-auto"><div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10">
             <WeeklyAdvice onAsk={(q) => { setPrefill(q); setTab('ask'); }} />
           </div></div>
         )}
@@ -123,7 +123,7 @@ function AdvisoriesTab({ onAsk }) {
   const ordered = useMemo(() => [...(feed || [])].sort((a, b) => (a.severity === 'Critical' ? 0 : 1) - (b.severity === 'Critical' ? 0 : 1)), [feed]);
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-[1400px] mx-auto px-4 py-6 lg:px-8 space-y-4">
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold">Advisories</h2>
@@ -239,7 +239,7 @@ function ReportsTab({ onAsk }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-5xl mx-auto px-4 py-6 lg:px-8 space-y-6">
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10 space-y-6">
         <div>
           <h2 className="font-display text-xl font-semibold">Reports</h2>
           <p className="text-sm text-gray-500 mt-1">A farm report from your latest data, ready to share as a PDF. Ask the advisor about any report.</p>
