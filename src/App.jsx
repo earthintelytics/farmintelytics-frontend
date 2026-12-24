@@ -76,6 +76,7 @@ const EudrPage = lazyWithReload(() => import('./pages/public/EudrPage'));
 const ProductPage = lazyWithReload(() => import('./pages/public/ProductPage'));
 const ServicesPage = lazyWithReload(() => import('./pages/public/ServicesPage'));
 const DevTutorialPage = lazyWithReload(() => import('./pages/public/DevTutorialPage'));
+const DevelopersDataPage = lazyWithReload(() => import('./pages/public/DevelopersDataPage'));
 const AppPage = lazyWithReload(() => import('./pages/public/AppPage'));
 const PricingPage = lazyWithReload(() => import('./pages/public/PricingPage'));
 const CreditsPage = lazyWithReload(() => import('./pages/public/CreditsPage'));
@@ -414,6 +415,7 @@ const AppRoutes = () => {
         <Route path="/farmer-groups"            element={<ProductPage product="groups" />} />
         <Route path="/ffb"                      element={<ProductPage product="ffb" />} />
         <Route path="/developers/tutorial"               element={<DevTutorialPage />} />
+        <Route path="/developers/data"          element={<DevelopersDataPage />} />
         <Route path="/app"                      element={<AppPage />} />
         <Route path="/pricing"                  element={<PricingPage />} />
         {/* Organisation platforms hosted on the hub (custom name, menu and pages): GreenWall Observatory Nigeria */}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, FileCheck2, Landmark, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Code2, Copy, Database, FileCheck2, Landmark, Leaf, ShieldCheck, Terminal, Trees } from 'lucide-react';
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { copyText } from '../../utils/copyText';
@@ -10,7 +10,8 @@ import { highlight } from './highlight';
  * /developers: the front door of the FarmIntelytics API ("Developers" in the menu). What it is (the products), a first
  * request in three languages, four steps to a result, and the way to the reference: ReDoc to read it (/redoc, the
  * default) and Swagger to try it (/docs). The detail (endpoints, fields, errors, webhooks, charging) lives only in the
- * reference, so it is written once (api_platform/public_api.py). Prices are agreed per account, so none are shown.
+ * reference, so it is written once (api_platform/public_api.py); the data, methods and limits of each product are on
+ * /developers/data (DevelopersDataPage.jsx). Prices and test allowances are read from the API, so none are written here.
  */
 const BASE = '/public-api/v1';
 // The live address, so code copied from the page runs as it is (the demo shows its own address).
@@ -18,31 +19,31 @@ const ORIGIN = typeof window !== 'undefined' ? window.location.origin : 'https:/
 
 const PRODUCTS = [
   {
-    code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr', more: '/eudr',
+    code: 'eudr-check', icon: ShieldCheck, name: 'EUDR deforestation check', path: '/eudr', more: '/eudr', data: 'eudr-check',
     short: 'Pass, review or fail for each plot against the 2020 cut-off, with the file the EU accepts.',
     text: 'Send each plot as its boundary (a polygon), or as a point for a plot of up to 4 ha, as the EU allows. For each plot you get pass, review or fail against the 31 December 2020 cut-off, with forest in 2020, tree cover lost since and the year, protected-area overlap, and a GeoJSON file the EU information system accepts.',
-    facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point with its area, for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result', 'Land since 2020 per plot (Esri 10 m yearly) and a second forest record (JRC Tropical Moist Forest); savanna conversion shown, never changing the result', 'Filing to EU TRACES (/eudr/dds): your statement filed with your own TRACES credentials, a dry run first, the EU reference followed for you; ₦5,000 a statement'],
+    facts: ['Batch uploads: 1,000 plots per batch by default (scalable up to EU TRACES limits; no hectare cap on polygons)', 'Point screening: a GPS point with its area, for a plot up to 4 ha', 'EU information system geolocation rules, checked first and free', 'JRC GFC2020 · Hansen/UMD GFC · protected areas', 'Map versions named in every result', 'Land since 2020 per plot (Esri 10 m yearly) and a second forest record (JRC Tropical Moist Forest); savanna conversion shown, never changing the result', 'Filing to EU TRACES (/eudr/dds): your statement filed with your own TRACES credentials, a dry run first, the EU reference followed for you; charged per statement filed'],
   },
   {
-    code: 'eudr-legality', icon: FileCheck2, name: 'EUDR legality and due diligence report', path: '/legality', more: '/eudr',
+    code: 'eudr-legality', icon: FileCheck2, name: 'EUDR legality and due diligence report', path: '/legality', more: '/eudr', data: 'eudr-legality',
     short: 'Legal production for each plot (Article 2(40)): questions, documents, your review, and the due diligence report.',
     text: 'Start an assessment per plot by your own reference, answer the questions that apply (land rights, environment, forest rules, others’ rights, labour, human rights, consent of communities, tax and trade), and upload documents; your third-party auditor verifies, rejects and signs in the portal. The due diligence report (JSON or PDF) carries the plot’s satellite EUDR check and every finding. It supports your due diligence statement; it is not one, and FarmIntelytics does not certify compliance.',
-    facts: ['Questions as data: read them from /legality/questions, follow-ups shown only when they apply', 'Outcomes per question, category and plot: pass, n/a, verify, flag, critical, with the reason in words', 'Documents: photo or PDF up to 15 MB per upload', 'Link your EUDR check so the report carries its satellite result', 'Uses your EUDR key; ₦3,000 a farm, from your wallet', 'Assessments also show in your organisation’s portal'],
+    facts: ['Questions as data: read them from /legality/questions, follow-ups shown only when they apply', 'Outcomes per question, category and plot: pass, n/a, verify, flag, critical, with the reason in words', 'Documents: photo or PDF up to 15 MB per upload', 'Link your EUDR check so the report carries its satellite result', 'Uses your EUDR key; charged per farm from your wallet (the price is in GET /pricing)', 'Assessments also show in your organisation’s portal'],
   },
   {
-    code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability', more: '/crop-suitability',
+    code: 'suitability-check', icon: Leaf, name: 'Crop suitability', path: '/suitability', more: '/crop-suitability', data: 'crop-suitability',
     short: 'How well each field suits a crop (FAO S1 to N), what limits it, and a PDF report.',
     text: 'Send fields as polygons and a crop. Each field gets an FAO suitability class from S1 (very suitable) to N (not suitable), the factors that hold it back and how sure the rating is, and you get the designed suitability report as a PDF.',
     facts: ['Slope, rainfall, dry season, temperature, soil pH, water, flooding', '30 m grid, worst limiting factor (FAO)', 'The PDF report of every check, included'],
   },
   {
-    code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon', more: '/carbon',
+    code: 'carbon-check', icon: Trees, name: 'Carbon accounting', path: '/carbon', more: '/carbon', data: 'carbon-accounting',
     short: 'Biomass, root and soil carbon for each plot, as ranges, for planning and ESG.',
     text: 'Send plot polygons and a crop. Each plot gets its estimated biomass and root carbon as a low to high range and its top-30 cm soil organic carbon estimate in the same response. A planning estimate, not a carbon credit.',
     facts: ['Biomass and roots in t C and tCO2e, as ranges', 'Top-30 cm soil organic carbon estimate', 'Methodology notes and limits included in every response', 'For planning and disclosure support; not field-calibrated'],
   },
   {
-    code: 'farm-risk', icon: Landmark, name: 'Farm credit & risk', path: '/farm-risk', more: '/credit-risk',
+    code: 'farm-risk', icon: Landmark, name: 'Farm credit & risk', path: '/farm-risk', more: '/credit-risk', data: 'farm-credit-risk',
     short: 'Before a loan or grant: is the farm real and farmed, its crop, irrigation, hazards and security, and what to confirm on the ground.',
     text: 'For banks, guarantee schemes such as NIRSAL, grant givers and insurers. Send farm polygons with the declared crop and what the money is for. Each farm gets its risk level with every reason: farmed or not, crop group against the declared crop, irrigation, fit for an irrigation loan, flood, fire and drought, reported violence nearby, and the list of what a field visit must confirm.',
     facts: ['Three years of satellite history per farm (Sentinel-2, Sentinel-1 radar)', 'Rice, vegetables, field crops and tree crops; okra and tomato confirmed on the ground', 'Irrigation from dry-season greenness; water, slope, flooding and soil for irrigation loans', 'Flood, fire, drought and reported violence (ACLED) near each farm', 'Farms the satellite could not see are not charged'],
@@ -175,9 +176,10 @@ export default function DevelopersPage() {
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[var(--brand-primary)]">
               <a href="/developers/tutorial" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Code2 size={15} />Step-by-step tutorial</a>
               <a href={`${BASE}/docs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline"><Terminal size={15} />Try it in Swagger</a>
+              <a href="/developers/data" className="inline-flex items-center gap-2 hover:underline"><Database size={15} />Data and methods</a>
             </div>
             <ul className="mt-8 space-y-2 text-sm text-gray-600">
-              {['Test keys run the real check, free', 'Priced per hectare in naira, from a prepaid wallet', 'Idempotency keys, so a retry is never charged twice'].map((x) => (
+              {['Test keys run the real check, free', 'Paid in naira from a prepaid wallet: per hectare, per farm or per statement', 'Idempotency keys, so a retry is never charged twice'].map((x) => (
                 <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>
               ))}
             </ul>
@@ -192,10 +194,10 @@ export default function DevelopersPage() {
             <H2 id="quickstart" kicker="Quickstart" text="Four calls from a test key to a result.">From zero to a result</H2>
             <ol className="grid gap-4 sm:grid-cols-2">
               {[
-                ['1', 'Get a test key', 'We set up your account and send a fi_test_ key. Test keys run the real check, free: 5 test requests, each up to 1 ha (5 ha in all). EUDR legality is paid per farm, from the wallet.'],
+                ['1', 'Get a test key', 'We set up your account and send a fi_test_ key. Test keys run the real check, free, within a test allowance per product: GET /me shows yours and how much you have used.'],
                 ['2', 'Validate your file', 'POST /eudr/validate tells you, plot by plot, what the EU rules would refuse and why. It costs nothing.'],
-                ['3', 'Send the plots', 'POST /eudr/checks or /suitability/checks answers 202 with a check id; /carbon/checks answers with the result at once. Send an Idempotency-Key.'],
-                ['4', 'Read the result', 'For EUDR and suitability, poll GET …/checks/{id} until status is done, or let us call your webhook.'],
+                ['3', 'Send the plots', 'POST /eudr/checks, /suitability/checks or /farm-risk/checks answers 202 with a check id; /carbon/checks answers with the result at once. Send an Idempotency-Key.'],
+                ['4', 'Read the result', 'Poll GET …/checks/{id} every 10 to 30 seconds until its status is done, or let us call your webhook.'],
               ].map(([n, t, x]) => (
                 <li key={n} className="rounded-2xl border border-gray-200 p-5">
                   <span className="font-mono text-xs font-semibold text-[var(--brand-primary)]">STEP {n}</span>
@@ -238,6 +240,7 @@ export default function DevelopersPage() {
                       </ul>
                       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                         {p.more && <a href={p.more} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">Read more <ArrowRight size={15} /></a>}
+                        <a href={`/developers/data#${p.data}`} className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">Data and methods <ArrowRight size={15} /></a>
                         <a href="/public-api/v1/redoc" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">API reference <ArrowRight size={15} /></a>
                       </div>
                     </div>
