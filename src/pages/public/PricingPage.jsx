@@ -5,6 +5,7 @@ import { ArrowRight, Calculator, Check, Coins, KeyRound, Layers, MapPin, ShieldC
 import LandingNav from '../landing/components/LandingNav';
 import LandingFooter from '../landing/components/LandingFooter';
 import { creditFor } from '../landing/components/photoCredits';
+import { BigFigure, CurveEdge, Reveal, RoundPhoto } from './story';
 
 /**
  * /pricing: what FarmIntelytics costs, every price from the admin (nothing priced in the code):
@@ -58,7 +59,7 @@ function CostCalculator({ plans }) {
   const onRequest = plans.filter((pl) => pick[pl.key] && !pl.price).map((pl) => pl.title);
   const inputCls = 'w-28 rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-mono focus:border-[var(--brand-primary)] outline-none disabled:opacity-40';
   return (
-    <div className="rounded-3xl border border-[var(--band-green-line)] bg-white p-6 sm:p-8">
+    <div className="rounded-lg bg-[var(--band-grey-soft)] p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <Calculator size={22} className="shrink-0 text-[var(--brand-primary)]" />
         <div>
@@ -82,12 +83,12 @@ function CostCalculator({ plans }) {
         ))}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[var(--band-green-soft)] border border-[var(--band-green-line)] p-5">
+        <div className="rounded-lg bg-[var(--band-green-soft)] p-5">
           <p className="text-sm text-gray-600">Every month</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(monthly)}</p>
           <p className="text-xs text-gray-500 mt-1">Crop monitoring, on the hectares you map</p>
         </div>
-        <div className="rounded-2xl bg-[var(--band-cream)] border border-[var(--band-cream-line)] p-5">
+        <div className="rounded-lg bg-[var(--band-cream)] p-5">
           <p className="text-sm text-gray-600">Once, from your wallet</p>
           <p className="mt-1 font-display text-3xl font-semibold text-gray-900">{naira(once)}</p>
           <p className="text-xs text-gray-500 mt-1">Checks on the area really checked; legality per farm</p>
@@ -142,32 +143,38 @@ export default function PricingPage() {
     <div className="min-h-screen flex flex-col bg-white text-gray-900 font-sans">
       <LandingNav />
 
-      {/* Hero: the price, plainly */}
-      <section className="bg-[var(--band-green-soft)] border-b border-[var(--band-green-line)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      {/* Hero in the story style (owner, 23 Dec 2026): the words, and the price per hectare from the live price list as
+          the big figure beside round photos; a curved lower edge. */}
+      <section className="relative overflow-hidden bg-[var(--band-green-soft)]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-28 pt-14 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:px-8 lg:pb-32">
           <div>
             <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Pricing</p>
             <h1 className="mt-2 font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] max-w-3xl">
               Simple pricing, <span className="text-[var(--brand-primary)]">by the hectare</span>
             </h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed max-w-xl">
-              Pay only for the land area we monitor, not the number of files or fields. Monitoring is billed
-              monthly, while EUDR, suitability and carbon checks are charged per hectare. Top up your wallet and pay only
-              for the checks you need.
+              Pay for the land checked, not for files or fields. Top up your wallet and pay only for the checks you need.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button type="button" onClick={() => navigate('/contact')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]">
                 Get started<ArrowRight size={16} />
               </button>
               <button type="button" onClick={() => navigate('/developers')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50">
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-gray-800 bg-white hover:bg-gray-50">
                 For developers
               </button>
             </div>
           </div>
-
+          <Reveal delay={120} className="mx-auto hidden w-full max-w-[400px] sm:block">
+            <div className="relative h-[230px]">
+              <RoundPhoto src="/crops/groundnut.webp" alt="A groundnut field in Kaduna State, Nigeria" className="absolute right-4 top-0 h-52 w-52" />
+              <RoundPhoto src="/crops/eudr.webp" alt="Satellite picture of forest loss near Kisangani" className="absolute bottom-0 left-4 h-28 w-28" ring={false} />
+            </div>
+            {PRICE_PER_HA && <BigFigure value={naira(PRICE_PER_HA)} label="A hectare for the EUDR check: the area really checked, nothing for the files." className="mt-6 sm:pl-6" />}
+          </Reveal>
         </div>
+        <CurveEdge fill="var(--surface-page)" />
       </section>
 
       <main className="flex-1">
@@ -179,7 +186,7 @@ export default function PricingPage() {
             {PLANS.map((pl) => {
               const talk = pl.key === 'mon' || pl.key === 'suit' || pl.key === 'eudr';
               return (
-                <article key={pl.key} className="group rounded-2xl border border-[var(--band-green-edge)] bg-white overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:border-[var(--band-green-mid)] transition-colors">
+                <article key={pl.key} className="group rounded-lg bg-[var(--band-grey-soft)] overflow-hidden grid sm:grid-cols-[168px_minmax(0,1fr)] hover:bg-[var(--band-green-hover)] transition-colors">
                   <div className="relative h-32 sm:h-auto overflow-hidden">
                     <img src={pl.img} alt="" data-credit={creditFor(pl.img)} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   </div>
@@ -199,7 +206,7 @@ export default function PricingPage() {
                     <ul className="mt-4 space-y-1.5 text-sm text-gray-700 flex-1">
                       {pl.points.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}
                     </ul>
-                    <div className="mt-4 pt-4 border-t border-gray-100">
+                    <div className="mt-4 pt-4 border-t border-gray-200">
                       <button type="button" onClick={() => navigate(talk ? '/contact' : '/developers')}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
                         {talk ? 'Talk to us' : 'Get a test key'}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -232,7 +239,7 @@ export default function PricingPage() {
           {SUIT_PER_HA && <p className="mt-3 text-gray-600 max-w-3xl">The same rules apply to crop suitability, at {naira(SUIT_PER_HA)} a hectare, with its PDF report included. The examples below are for the EUDR check.</p>}
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {RULES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-2xl border border-gray-200 p-6">
+              <article key={title} className="rounded-lg bg-[var(--band-grey-soft)] p-6">
                 <Icon size={22} className="text-[var(--brand-primary)]" />
                 <h3 className="mt-4 font-display text-lg font-semibold text-gray-900">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600 leading-relaxed">{text}</p>
@@ -242,12 +249,13 @@ export default function PricingPage() {
         </section>
 
         {/* Examples of an EUDR check */}
-        <section className="bg-[var(--band-cream)] border-y border-[var(--band-cream-line)]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <section className="relative bg-[var(--band-cream)]">
+          <CurveEdge at="top" line={false} />
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-28">
             <div>
               <p className="text-sm font-semibold text-[var(--accent-sun-text)]">Examples</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">What a check costs</h2>
-              <div className="mt-6 rounded-2xl border border-[var(--band-cream-line)] bg-white divide-y divide-[var(--band-cream-line)] overflow-hidden">
+              <div className="mt-6 rounded-lg bg-white divide-y divide-[var(--band-cream-line)] overflow-hidden">
                 {EXAMPLES.map((e) => (
                   <div key={e.who} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
                     <div>
@@ -259,7 +267,7 @@ export default function PricingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-6 rounded-2xl border border-[var(--band-cream-line)] bg-white p-5">
+              <div className="mt-6 rounded-lg bg-white p-5">
                 <p className="font-semibold text-gray-900">Never charged</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm text-gray-700">
                   {NEVER.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />{x}</li>)}
@@ -267,6 +275,7 @@ export default function PricingPage() {
               </div>
             </div>
           </div>
+          <CurveEdge flip />
         </section>
 
         {/* Questions */}

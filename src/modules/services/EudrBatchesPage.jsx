@@ -109,27 +109,40 @@ const legalFields = async () => {
 
 /** What is on offer and how it works, before anything is uploaded (owner's colleague, 16 Dec 2026): two checks that can be
  *  chosen alone or together, and what a person does in each. */
-const CHECKS = [
-  ['Deforestation check', 'Was forest cleared after 31 December 2020?',
-    ['We read each plot against the EU 2020 forest map, tree loss since then, and protected areas.', 'You do nothing: it runs by satellite.', 'You get each plot\'s result and a map with the evidence, ready to attach to your compliance file.']],
-  ['Legality check', 'Was the produce grown legally?',
-    ['One form of questions: land rights, taxes, environment and workers, others\' rights, trade, with documents.', 'You answer it once for a farmer or an estate; its plots share the answers. You can skip it and answer later.', 'Your auditor reviews the documents and signs the final report.']],
+// How an upload goes, in one line of five stops (owner, 23 Dec 2026: fewer words, the flow shown, not two boxes of
+// text). The words stay short; the Help and FAQ page has the detail.
+const HOW = [
+  { label: 'Add files', text: 'CSV or GeoJSON, one file or many.' },
+  { label: 'Locations', text: 'Checked by the EU rules, free.' },
+  { label: 'Forest', text: 'The 2020 forest map, loss since 2021 and protected areas.' },
+  { label: 'Legality', text: 'If you choose it: answered once per farmer or estate, signed by your auditor.' },
+  { label: 'Reports and EU file', text: 'A report per farmer or estate, the Excel workbook and the EU file.' },
 ];
 function WhatYouCanDo() {
+  return <JourneyRail steps={HOW.map((h) => ({ ...h, state: 'now' }))} label="How an upload goes" />;
+}
+
+// Where an upload stands, as a short bar of its steps (files, locations, forest, legality when chosen) and one line.
+function UploadProgress({ r }) {
+  if (r.kind !== 'batch') return <span className="text-gray-700">{r.status === 'done' ? 'Done' : r.status}</span>;
+  const p = r.progress || {};
+  const defo = r.options?.deforestation !== false;
+  const legal = (r.options?.legality || 'none') !== 'none';
+  const located = ['checked', 'running', 'waiting_funds', 'done'].includes(r.status);
+  const steps = [
+    ['Files', r.status !== 'draft'],
+    ['Locations', located],
+    ...(defo ? [['Forest', !!p.parts && p.parts_done >= p.parts]] : []),
+    ...(legal ? [['Legality', !!p.legality && p.legality_answered >= p.legality]] : []),
+  ];
+  const detail = [defo && p.parts ? `forest ${p.parts_done}/${p.parts}` : '', legal && p.parts ? `legality ${num(p.legality_answered)}/${num(p.legality)}` : ''].filter(Boolean).join(' · ');
   return (
-    <section className="space-y-4" aria-label="What you can do here">
-      <div className="grid gap-4 md:grid-cols-2">
-        {CHECKS.map(([title, ask, lines], i) => (
-          <div key={title} className="rounded-lg bg-gray-50 p-5">
-            <p className="font-display text-sm font-semibold text-gray-400">{String(i + 1).padStart(2, '0')}</p>
-            <p className="font-display text-lg font-semibold text-gray-900">{title}</p>
-            <p className="text-sm text-gray-600">{ask}</p>
-            <ul className="mt-3 space-y-1.5 text-sm text-gray-700">{lines.map((t) => <li key={t}>{t}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-      <p className="text-sm text-gray-600">Choose one or both for each upload. Every plot keeps its own ID from your file, and every farmer, estate or state gets one report with a map, a result per check and an Excel workbook, so nothing needs analysing again.</p>
-    </section>
+    <span className="flex min-w-[150px] flex-col gap-1">
+      <span className="flex gap-1" aria-hidden="true">
+        {steps.map(([k, done]) => <span key={k} title={k} className={`h-1.5 w-7 rounded-sm ${done ? 'bg-[var(--brand-primary)]' : 'bg-gray-200'}`} />)}
+      </span>
+      <span className="text-gray-700">{r.status_word}{detail && <span className="text-gray-500"> · {detail}</span>}</span>
+    </span>
   );
 }
 
@@ -204,11 +217,8 @@ function Home({ onOpen, forMembers = false }) {
                   <td className="font-semibold text-gray-900">{r.name || <span className="font-normal italic text-gray-500">No name</span>}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
                   <td className="fi-num">{num(r.kind === 'batch' ? (r.plots?.all ?? r.progress?.farms) : r.plots)}</td>
-                  <td className="text-gray-700">{r.kind === 'batch' ? r.status_word : r.status === 'done' ? 'Done' : r.status}
-                    {r.kind === 'batch' && r.progress?.parts ? <span className="text-gray-500">
-                      {r.options?.deforestation !== false ? ` · deforestation ${r.progress.parts_done}/${r.progress.parts}` : ''}
-                      {(r.options?.legality || 'none') !== 'none' ? ` · legality ${num(r.progress.legality_answered)}/${num(r.progress.legality)}` : ''}</span> : null}</td>
-                  <td className="text-gray-600 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td><UploadProgress r={r} /></td>
+                  <td className="text-gray-600 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                   <td className="text-right whitespace-nowrap">
                     <button type="button" onClick={(e) => { e.stopPropagation(); remove(r); }} aria-label="Delete" className="text-gray-400 hover:text-red-700"><Trash2 size={15} /></button>
                   </td>
