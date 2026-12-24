@@ -46,7 +46,7 @@ export default function AppCard({ profile, canEdit }) {
           <p className="text-sm text-gray-600 mt-1">Your people open FarmIntelytics, type this organisation code, then sign in with their own details.</p>
         </div>
         <div className="flex flex-wrap items-center gap-6">
-          {qr && <img src={qr} alt={`QR code: sign in to ${data.name} in FarmIntelytics`} className="h-36 w-36 rounded-xl border border-gray-200" />}
+          {qr && <img src={qr} alt={`QR code: sign in to ${data.name} in FarmIntelytics`} className="h-36 w-36 rounded-lg" />}
           <div className="space-y-3">
             <p className="text-sm text-gray-600">Organisation code</p>
             <p className="flex items-center gap-3">
@@ -64,10 +64,10 @@ export default function AppCard({ profile, canEdit }) {
           <h3 className="font-display text-lg font-semibold text-gray-900">Apps your people see</h3>
           <p className="text-sm text-gray-600 mt-1">Only the apps of the services your organisation has. Turned off, an app is not shown in FarmIntelytics.</p>
         </div>
-        <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+        <ul className="divide-y divide-gray-100">
           {data.apps.map((a) => (
             <li key={a.id}>
-              <label className="flex items-start gap-3 px-4 py-3">
+              <label className="flex items-start gap-3 py-3">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-green-700" disabled={!canEdit} checked={apps.includes(a.id)} onChange={() => flip(apps, setApps, a.id)} />
                 <span><span className="block text-sm font-semibold text-gray-900">{a.name}</span><span className="block text-sm text-gray-600">{a.text}</span></span>
               </label>
@@ -82,9 +82,9 @@ export default function AppCard({ profile, canEdit }) {
           <p className="text-sm text-gray-600 mt-1">The forms field agents fill in FarmIntelytics, also without signal. Their questions are edited in Smallholder farmers, Registration forms.</p>
         </div>
         {data.forms.length === 0 ? <p className="text-sm text-gray-500">No forms yet.</p> : (
-          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+          <ul className="divide-y divide-gray-100">
             {data.forms.map((f) => (
-              <li key={f.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <li key={f.id} className="flex items-center justify-between gap-3 py-3">
                 <label className="flex items-center gap-3">
                   <input type="checkbox" className="h-4 w-4 accent-green-700" disabled={!canEdit} checked={forms.includes(f.id)} onChange={() => flip(forms, setForms, f.id)} />
                   <span className="text-sm font-semibold text-gray-900">{f.title}{f.purpose === 'legality' ? <span className="ml-2 text-xs font-normal text-gray-500">EUDR legality</span> : null}</span>

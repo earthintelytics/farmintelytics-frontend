@@ -87,7 +87,7 @@ const TeamCard = ({ profile, services, canEdit }) => {
                 <span className="w-10 h-10 rounded-lg bg-gray-100 text-gray-700 font-semibold text-sm flex items-center justify-center shrink-0">{initials(m)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{m.name || m.email}</p>
-                  <p className="text-xs text-gray-500 truncate">{m.email} · {(m.services || []).length ? `${m.services.length} services` : 'All services'}</p>
+                  <p className="text-xs text-gray-500 truncate">{m.email} · {(m.services || []).length ? `${m.services.length} service${m.services.length === 1 ? '' : 's'}` : 'All services'}</p>
                 </div>
                 <Pill>{roleLabel(m.role)}</Pill>
                 {canEdit && (removing === m.id ? (
