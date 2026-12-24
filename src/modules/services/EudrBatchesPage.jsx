@@ -1635,7 +1635,7 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, st
       {bringing && <FromUpload batchId={b.id} onClose={() => setBringing(false)} onDone={(r) => { setBringing(false); setBrought(r); }} />}
       {brought && (
         <DoneNote title="Added to your members"
-          text={`${num(brought.members_new)} new member${brought.members_new === 1 ? '' : 's'} and ${num(brought.parcels_new)} parcel${brought.parcels_new === 1 ? '' : 's'} are in your register, each with the result of its check. Nothing was charged. The EUDR passport shows them by member.`}
+          text={`${num(brought.members_new)} new member${brought.members_new === 1 ? '' : 's'} and ${num(brought.parcels_new)} parcel${brought.parcels_new === 1 ? '' : 's'} are in your register, each with the result of its check${brought.legality ? ` and ${num(brought.legality)} with ${brought.legality === 1 ? 'its' : 'their'} legality` : ''}. Nothing was charged. The EUDR passport shows them by member.`}
           onClose={() => setBrought(null)} action={onOpenPage ? { label: 'Open the passport', onClick: () => { setBrought(null); onOpenPage('eudr-passport'); } } : undefined} />
       )}
     </div>

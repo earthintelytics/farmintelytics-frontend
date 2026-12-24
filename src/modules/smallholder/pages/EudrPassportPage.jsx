@@ -58,7 +58,7 @@ export function FromUpload({ batchId = '', onClose, onDone }) {
         <SecondaryButton onClick={onClose} disabled={busy}>Cancel</SecondaryButton>
         <PrimaryButton onClick={bring} disabled={busy || !p || !p.parcels_new}>{busy ? 'Adding…' : p?.parcels_new ? `Add ${plural(p.parcels_new, 'plot')} to the register` : 'Add to the register'}</PrimaryButton>
       </>}>
-      <p className="text-sm text-gray-600">The farmers of an upload you have already checked become members, and their plots become parcels with the result they already have. Nothing is checked again and nothing is charged.</p>
+      <p className="text-sm text-gray-600">The farmers of an upload you have already checked become members, and their plots become parcels with the result they already have and their legality: answers, documents and the auditor's signature. Nothing is checked again and nothing is charged.</p>
       {err && <ErrorNote message={err} />}
       {batchId ? null : uploads === null ? <p className="text-sm text-gray-500">Loading your uploads…</p> : uploads.length === 0 ? (
         <p className="text-sm text-gray-600">You have no checked uploads yet. Send a file under EUDR checks first.</p>
@@ -79,9 +79,10 @@ export function FromUpload({ batchId = '', onClose, onDone }) {
       {picked && !p && !err && <p className="text-sm text-gray-500">Reading the upload…</p>}
       {p && (
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-4">
-          {[['New members', p.members_new], ['Members found', p.members_found], ['New parcels', p.parcels_new], ['With a result', p.checked]].map(([k, v]) => (
+          {[['New members', p.members_new], ['Members found', p.members_found], ['New parcels', p.parcels_new], ['With a result', p.checked], ...(p.legality ? [['With legality', p.legality]] : [])].map(([k, v]) => (
             <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-xl font-semibold text-gray-900">{num(v)}</dd></div>
           ))}
+          {p.legality_signed > 0 && <p className="col-span-full text-xs text-gray-600">{plural(p.legality_signed, 'plot is', 'plots are')} signed by your auditor and will stay signed.</p>}
           {(p.parcels_known > 0 || p.without_farmer > 0) && (
             <p className="col-span-full text-xs text-gray-600">
               {p.parcels_known > 0 && `${plural(p.parcels_known, 'plot is', 'plots are')} already in the register and will not be added twice. `}
@@ -275,7 +276,7 @@ const EudrPassportPage = ({ onOpen }) => {
       {bringing && (
         <FromUpload onClose={() => setBringing(false)} onDone={(r) => {
           setBringing(false);
-          setDone({ title: 'The upload is in your register', text: `${plural(r.members_new, 'new member')} and ${plural(r.parcels_new, 'parcel')} were added${r.members_found ? `, and ${plural(r.members_found, 'member')} already in the register received their plots` : ''}. Each parcel keeps the result of its check. Nothing was charged.` });
+          setDone({ title: 'The upload is in your register', text: `${plural(r.members_new, 'new member')} and ${plural(r.parcels_new, 'parcel')} were added${r.members_found ? `, and ${plural(r.members_found, 'member')} already in the register received their plots` : ''}. Each parcel keeps the result of its check${r.legality ? `, and ${plural(r.legality, 'parcel')} kept ${r.legality === 1 ? 'its' : 'their'} legality${r.legality_signed ? ` (${num(r.legality_signed)} signed)` : ''}` : ''}. Nothing was charged.` });
           reloadAll();
         }} />
       )}
