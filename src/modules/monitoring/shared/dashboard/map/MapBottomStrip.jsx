@@ -49,7 +49,7 @@ export default function MapBottomStrip({ ctx, centerContent, hideTimeline }) {
                     <span className="font-semibold text-gray-900">{current.date ? longLabel(current.date) : current.label}</span>
                     <span className="text-gray-500"> · {measure}{count > 1 ? ` · ${Math.min(activeIdx, count - 1) + 1} of ${count}` : ''}</span>
                     {(current.source === 'radar_estimate' || current.is_estimated) && (
-                      <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-gray-50 text-amber-700 border border-gray-200">
+                      <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-gray-100 text-amber-700">
                         From radar (cloudy)
                       </span>
                     )}
@@ -63,7 +63,7 @@ export default function MapBottomStrip({ ctx, centerContent, hideTimeline }) {
         {showCalendarTool && !hideTimeline && (
           <div className="relative">
             <button type="button" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen}
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50">
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-gray-100 text-sm text-gray-700 hover:bg-gray-200">
               <CalendarDays size={15} /><span className="hidden sm:inline">Calendar</span>
             </button>
             {calOpen && <MonthPopover ctx={ctx} onClose={() => setCalOpen(false)} />}
@@ -135,7 +135,7 @@ function MonthPopover({ ctx, onClose }) {
     else setSelectedTimelineIndex(idx);
   };
   return (
-    <div ref={ref} className="absolute bottom-full right-0 mb-2 z-[1200] w-72 bg-white border border-gray-200 rounded-xl shadow-lg p-3">
+    <div ref={ref} className="absolute bottom-full right-0 mb-2 z-[1200] w-72 bg-white rounded-lg shadow-lg p-3">
       <div className="flex items-center justify-between mb-2">
         <button type="button" onClick={prevCalMonth} disabled={!canPrevCal} aria-label="Previous month" className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} /></button>
         <span className="text-sm font-semibold">{MONTH_NAMES[calendarMonth]} {calendarYear}</span>
@@ -148,7 +148,7 @@ function MonthPopover({ ctx, onClose }) {
         <div className="mb-2 grid grid-cols-2 gap-1 p-1 rounded-lg bg-gray-100">
           {[['A', 'Date A'], ['B', 'Date B']].map(([k, l]) => (
             <button key={k} type="button" onClick={() => setActiveDateSlot(k)} aria-pressed={activeDateSlot === k}
-              className={`h-7 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${activeDateSlot === k ? 'bg-white text-gray-900 border border-gray-200' : 'text-gray-600'}`}>
+              className={`h-7 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${activeDateSlot === k ? 'bg-white text-gray-900' : 'text-gray-600'}`}>
               <span className={`w-2 h-2 rounded-full ${k === 'A' ? 'bg-[var(--brand-primary)]' : 'bg-[var(--status-info)]'}`} />{l}
             </button>
           ))}

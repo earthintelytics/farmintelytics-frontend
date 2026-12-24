@@ -4,7 +4,7 @@
  * layout's state and helpers it uses as `ctx`.
  */
 import BlockSummaryPage from '../pages/BlockSummaryPage';
-import { Droplets, Sun, TrendingUp, LayoutDashboard, Search, X, RefreshCw, Clock, Waves } from 'lucide-react';
+import { Droplets, Sun, TrendingUp, LayoutDashboard, X, RefreshCw, Clock, Waves } from 'lucide-react';
 import { Radar } from 'react-chartjs-2';
 import FarmDataPage from '../../../../data/FarmDataPage';
 import RegisterPage from '../../../../services/RegisterPage';
@@ -44,7 +44,7 @@ export function renderDashboardPages(ctx) {
   return (
 <main className={`flex-1 flex flex-col relative bg-white ${['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration', 'block-summary'].includes(activeSidebarItem) ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {loadIssues.length > 0 && (
-            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-amber-900 flex items-center justify-between gap-3 z-[1100]">
+            <div role="alert" className="shrink-0 mx-4 mt-3 px-4 py-2.5 rounded-lg bg-gray-50 text-sm text-gray-800 flex items-center justify-between gap-3 z-[1100]">
               <span>Could not load {loadIssues.join(', ')}. What is shown may be incomplete.</span>
               <span className="flex gap-2 shrink-0">
                 <button type="button" onClick={() => window.location.reload()} className="font-semibold underline">Try again</button>
@@ -74,8 +74,8 @@ export function renderDashboardPages(ctx) {
                 {/* Page header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900 tracking-tight">{pageSet?.overviewTitle || 'Overview'}</h2>
-                    <p className="text-sm text-gray-500 font-medium mt-2 max-w-lg">
+                    <h2 className="font-display text-3xl font-semibold text-gray-900 tracking-tight">{pageSet?.overviewTitle || 'Overview'}</h2>
+                    <p className="text-sm text-gray-500 mt-2 max-w-lg">
                       {pageSet?.overviewText || 'How your fields are doing, from the latest satellite passes.'}
                     </p>
                   </div>
@@ -101,21 +101,14 @@ export function renderDashboardPages(ctx) {
                 </div>}
 
                 {/* Search & Filters: not on the EUDR overview, where they filter nothing a person needs (owner, 16 Dec 2026) */}
-                {service?.id !== 'eudr-check' && <div className="bg-white px-6 py-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
-                  <div className="relative flex-1 max-w-md w-full">
-                    <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600" />
-                    <input
-                      type="text"
-                      placeholder="Search blocks"
-                      className="w-full bg-white border border-gray-200 rounded-xl py-2.5 pl-11 pr-4 text-sm font-medium outline-none focus:border-green-500 focus:bg-white transition-all text-gray-700"
-                    />
-                  </div>
-                  
+                {/* The filters in one quiet row (owner, 24 Dec 2026): no outlined box, and no "Search blocks" field, which was
+                    wired to nothing; the Plot list picks a block. */}
+                {service?.id !== 'eudr-check' && <div className="flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
                   {/* Active Filter Dropdowns */}
                   <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                     {/* Estate Filter: only when this service has two or more of its own estates */}
                     {estateOptions.length >= 2 && (
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                    <div className="flex items-center gap-2 bg-gray-50 rounded-md px-3 py-2">
                       <span className="text-[11px] font-semibold text-gray-600">Estate</span>
                       <select
                         value={filterEstate}
@@ -131,7 +124,7 @@ export function renderDashboardPages(ctx) {
                     )}
 
                     {/* Plot Filter — populated from real plot IDs */}
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                    <div className="flex items-center gap-2 bg-gray-50 rounded-md px-3 py-2">
                       <span className="text-[11px] font-semibold text-gray-600">Plot</span>
                       <select
                         value={filterPlot}
@@ -146,7 +139,7 @@ export function renderDashboardPages(ctx) {
                     </div>
 
                     {/* Date Filter */}
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                    <div className="flex items-center gap-2 bg-gray-50 rounded-md px-3 py-2">
                       <span className="text-[11px] font-semibold text-gray-600">Date</span>
                       <select
                         value={filterDate}
@@ -164,7 +157,7 @@ export function renderDashboardPages(ctx) {
                     {(filterEstate !== 'All' || filterPlot !== 'All' || filterDate !== 'All') && (
                       <button
                         onClick={() => { setFilterEstate('All'); setFilterPlot('All'); setFilterDate('All'); }}
-                        className="text-xs font-bold text-green-700 hover:text-green-800 transition-colors flex items-center gap-1.5 px-3 py-2 bg-green-50 hover:bg-green-100/70 rounded-xl"
+                        className="text-xs font-bold text-green-700 hover:text-green-800 transition-colors flex items-center gap-1.5 px-3 py-2 bg-green-50 hover:bg-green-100/70 rounded-md"
                       >
                         <X size={14} /> Clear filters
                       </button>
@@ -227,7 +220,7 @@ export function renderDashboardPages(ctx) {
                         current snapshot — see Water Management). Left as an
                         honest empty state rather than real-looking fake
                         rows until that endpoint exists. */}
-                    <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-5">
+                    <div className="bg-gray-50 p-8 rounded-lg space-y-5">
                       <h3 className="text-base font-bold text-gray-900 flex items-center gap-2.5">
                         <Clock size={18} className="text-gray-600" />
                         Water the crop uses now, per plot {renderInfoTooltip("7-Day Evapotranspiration Historical Log")}</h3>
@@ -256,7 +249,7 @@ export function renderDashboardPages(ctx) {
                           </div>
                         </div>
                       ) : (
-                        <div className="border border-gray-100 rounded-xl p-6 text-sm text-gray-600 text-center">
+                        <div className="rounded-lg bg-white p-6 text-sm text-gray-600 text-center">
                           No crop water use measured yet. It appears after the next satellite monitoring run.
                         </div>
                       )}
@@ -273,7 +266,7 @@ export function renderDashboardPages(ctx) {
                     )}
 
                     {!waterDemandLoading && (!waterDemandData || waterDemandData.length === 0) && (
-                      <div className="border border-gray-100 rounded-xl p-6 bg-white text-sm text-gray-600 text-center">
+                      <div className="rounded-lg bg-gray-50 p-6 text-sm text-gray-600 text-center">
                         No crop water use measured yet. It appears after the next satellite monitoring run.
                       </div>
                     )}
@@ -288,19 +281,19 @@ export function renderDashboardPages(ctx) {
                         <>
                           {/* KPI cards */}
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
+                            <div className="rounded-lg p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Average crop water use</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {avgEtc != null ? `${avgEtc.toFixed(2)}` : '—'} <span className="text-xs font-semibold text-gray-600">mm/day</span>
                               </div>
                             </div>
-                            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
+                            <div className="rounded-lg p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Cumulative rainfall</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {farm.cumulative_rainfall_mm != null ? farm.cumulative_rainfall_mm.toFixed(1) : '—'} <span className="text-xs font-semibold text-gray-600">mm</span>
                               </div>
                             </div>
-                            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
+                            <div className="rounded-lg p-4 bg-gray-50">
                               <div className="text-[11px] font-bold text-gray-600 mb-1">Rain against crop water use</div>
                               <div className="text-2xl font-bold text-gray-800">
                                 {farm.irrigation_efficiency != null ? `${(farm.irrigation_efficiency * 100).toFixed(0)}%` : '—'}
@@ -310,7 +303,7 @@ export function renderDashboardPages(ctx) {
                           </div>
 
                           {/* Per-plot ETc table */}
-                          <div className="border border-gray-100 rounded-xl bg-white shadow-sm overflow-hidden">
+                          <div className="rounded-lg bg-gray-50 overflow-hidden">
                             <div className="px-4 py-3 border-b border-gray-100 text-xs font-bold text-gray-700">Crop water use per block</div>
                             <div className="max-h-80 overflow-y-auto">
                               <table className="w-full text-xs">
@@ -347,7 +340,7 @@ export function renderDashboardPages(ctx) {
                   <div className="space-y-10">
                     <div className="grid grid-cols-1 gap-8">
                       {/* Canopy signals (radar chart) */}
-                      <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-5 max-w-3xl">
+                      <div className="bg-gray-50 p-8 rounded-lg space-y-5 max-w-3xl">
                         <h3 className="text-base font-bold text-gray-900 flex items-center gap-2.5">
                           <Sun size={18} className="text-green-600" />
                           Canopy signals {renderInfoTooltip("Nutrient Profiling")}</h3>

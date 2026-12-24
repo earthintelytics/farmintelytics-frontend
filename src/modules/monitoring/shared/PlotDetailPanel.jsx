@@ -70,7 +70,7 @@ export default function PlotDetailPanel({ plot, series, indexLabel = 'Index', da
 
   return (
     <>
-      <div className="absolute top-3 right-3 bottom-3 w-80 max-w-[calc(100%-24px)] bg-white border border-gray-200 rounded-2xl flex flex-col z-[1000] overflow-hidden">
+      <div className="absolute top-3 right-3 bottom-3 w-80 max-w-[calc(100%-24px)] bg-white rounded-lg shadow-lg flex flex-col z-[1000] overflow-hidden">
         <div className="p-4 border-b border-gray-200 flex items-start gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center shrink-0 text-green-700">
             <MapPin size={16} color={brandPrimary} />

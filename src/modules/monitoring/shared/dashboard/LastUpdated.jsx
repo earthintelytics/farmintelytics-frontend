@@ -29,7 +29,7 @@ const LastUpdated = ({ newestImageDate }) => {
   const text = updatedAt ? `Results updated ${fmt(updatedAt)}`
     : newestImageDate ? `Latest satellite image ${fmt(newestImageDate)}` : 'No results yet';
   return (
-    <div className="bg-white px-4 py-2.5 rounded-xl border border-gray-200 flex items-center gap-2.5 shrink-0" title="Updates by itself after each monitoring run">
+    <div className="bg-gray-50 px-4 py-2.5 rounded-lg flex items-center gap-2.5 shrink-0" title="Updates by itself after each monitoring run">
       <Calendar size={16} className="text-green-700" />
       <span className="text-sm font-semibold text-gray-700">{text}</span>
     </div>

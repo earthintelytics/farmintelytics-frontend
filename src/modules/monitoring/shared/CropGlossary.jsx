@@ -49,20 +49,20 @@ export default function CropGlossary({ entries, extra, cropName, focusKey }) {
     <div className="p-10 space-y-8 overflow-y-auto h-full">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="flex items-start gap-4">
-          <span className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-green-700 shrink-0"><BookOpen size={20} /></span>
+          <BookOpen size={22} className="mt-1.5 shrink-0 text-green-700" aria-hidden="true" />
           <div>
             <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Glossary{cropName ? `: ${cropName}` : ''}</h2>
             <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">The words used on your screens, what they mean, how to read the colours, and the technical name behind each one.</p>
           </div>
         </div>
-        <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white max-w-xs w-full">
+        <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white max-w-xs w-full">
           <Search size={15} className="text-gray-400" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" className="text-sm outline-none w-full" />
         </label>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {shown.map(i => (
-          <div key={i.key} id={`glossary-${i.key}`} className={`bg-white rounded-2xl border p-5 space-y-2 scroll-mt-6 ${focusKey === i.key ? 'border-green-600 ring-1 ring-green-600' : 'border-gray-200'}`}>
+          <div key={i.key} id={`glossary-${i.key}`} className={`rounded-lg p-5 space-y-2 scroll-mt-6 ${focusKey === i.key ? 'bg-green-50' : 'bg-gray-50'}`}>
             <div className="text-base font-semibold text-gray-900">{i.plain}</div>
             {i.meaning && <p className="text-sm text-gray-700">{i.meaning}</p>}
             {i.classes?.length > 0 && (

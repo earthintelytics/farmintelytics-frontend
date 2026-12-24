@@ -12,21 +12,21 @@ const getJson = (path) => serviceCall(path);
 
 const Header = ({ title, text, icon }) => (
   <div className="flex items-start gap-4">
-    <span className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-green-700 shrink-0">{icon}</span>
+    <span className="mt-1.5 shrink-0 text-green-700">{icon}</span>
     <div>
-      <h2 className="text-3xl font-bold text-gray-900 tracking-tight">{title}</h2>
+      <h2 className="font-display text-3xl font-semibold text-gray-900 tracking-tight">{title}</h2>
       <p className="text-sm text-gray-500 font-medium mt-2 max-w-2xl">{text}</p>
     </div>
   </div>
 );
-const Note = ({ children }) => <div className="flex gap-3 rounded-2xl bg-sky-50/60 px-5 py-4 text-sm text-sky-900"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
-const Card = ({ className = '', children }) => <div className={`bg-white rounded-2xl border border-gray-200 shadow-sm ${className}`}>{children}</div>;
+const Note = ({ children }) => <div className="flex gap-3 rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800"><Info size={18} className="shrink-0 mt-0.5" /><div>{children}</div></div>;
+const Card = ({ className = '', children }) => <div className={`bg-gray-50 rounded-lg ${className}`}>{children}</div>;
 
 const CHECK = {
-  pass: ['No deforestation found', 'bg-green-50 text-green-800 border-gray-200'],
-  review: ['Needs review', 'bg-gray-50 text-amber-800 border-gray-200'],
-  fail: ['Deforestation found', 'bg-red-50 text-red-700 border-gray-200'],
-  not_checked: ['Not checked', 'bg-white text-gray-600 border-gray-200'],
+  pass: ['No deforestation found', 'bg-green-50 text-green-800'],
+  review: ['Needs review', 'bg-gray-100 text-amber-800'],
+  fail: ['Deforestation found', 'bg-red-50 text-red-700'],
+  not_checked: ['Not checked', 'bg-gray-100 text-gray-600'],
 };
 
 // Check: per-plot result with the evidence behind it (EUDR)
@@ -67,7 +67,7 @@ export function CheckPage({ page, plots, onOpenData }) {
                   <tr key={plot.id} onClick={() => setPicked(plot.id)} className={`cursor-pointer ${sel?.plot.id === plot.id ? 'bg-green-50/40' : 'hover:bg-gray-50'}`}>
                     <td className="font-semibold text-gray-900">{plot.name || plot.id}</td>
                     <td className="text-gray-700">{plot.subfarm || '—'}</td>
-                    <td><span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${CHECK[r.status]?.[1] || CHECK.not_checked[1]}`}>{CHECK[r.status]?.[0] || 'Not checked'}</span></td>
+                    <td><span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${CHECK[r.status]?.[1] || CHECK.not_checked[1]}`}>{CHECK[r.status]?.[0] || 'Not checked'}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -91,7 +91,7 @@ export function CheckPage({ page, plots, onOpenData }) {
   );
 }
 
-const SEV = { Critical: ['Act now', 'bg-red-50 text-red-700 border-gray-200'], Warning: ['This week', 'bg-gray-50 text-amber-800 border-gray-200'] };
+const SEV = { Critical: ['Act now', 'bg-red-50 text-red-700'], Warning: ['This week', 'bg-gray-100 text-amber-800'] };
 export function AdvicePage({ page, alerts, onAsk }) {
   const active = (alerts || []).filter(a => a.status === 'Active' || !a.status);
   const sorted = [...active].sort((a, b) => (a.severity === 'Critical' ? 0 : 1) - (b.severity === 'Critical' ? 0 : 1));
@@ -105,11 +105,11 @@ export function AdvicePage({ page, alerts, onAsk }) {
       ) : (
         <div className="space-y-3">
           {sorted.map(a => {
-            const [label, cls] = SEV[a.severity] || ['Keep an eye on', 'bg-white text-gray-700 border-gray-200'];
+            const [label, cls] = SEV[a.severity] || ['Keep an eye on', 'bg-gray-100 text-gray-700'];
             return (
               <Card key={a.id} className="p-5 flex items-start justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2"><span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${cls}`}>{label}</span><span className="text-sm font-semibold text-gray-900">{a.plot}{a.estate ? ` · ${a.estate}` : ''}</span></div>
+                  <div className="flex items-center gap-2"><span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${cls}`}>{label}</span><span className="text-sm font-semibold text-gray-900">{a.plot}{a.estate ? ` · ${a.estate}` : ''}</span></div>
                   <p className="text-sm text-gray-700 mt-2">{a.desc}</p>
                   <p className="text-xs text-gray-500 mt-1">{a.category} · {a.date}</p>
                 </div>

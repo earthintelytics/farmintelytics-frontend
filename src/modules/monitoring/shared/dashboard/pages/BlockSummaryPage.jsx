@@ -100,7 +100,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
         {/* Measure choice: a slim rail down the right edge of the map, plain words with an icon.
             Its foot button folds the rail away; folded, one small button opens it again. */}
         {railOpen ? (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] bg-white border border-gray-200 rounded-2xl py-2 flex flex-col items-stretch">
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] bg-white rounded-lg py-2 flex flex-col items-stretch">
             {measures.map((x) => {
               const on = x.key === m.key;
               const { label, Icon } = plainOf(x);
@@ -122,7 +122,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
           </div>
         ) : (
           <button type="button" onClick={() => setRailOpen(true)} aria-label="Show the measures"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-gray-200 px-1 py-3 text-gray-700 hover:bg-gray-50">
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-[1000] w-[76px] flex flex-col items-center gap-1.5 rounded-lg bg-white px-1 py-3 text-gray-700 hover:bg-gray-50">
             {(() => { const { Icon } = plainOf(m); return <Icon size={20} strokeWidth={2.2} className="text-[var(--brand-primary)]" />; })()}
             <span className="text-[11px] font-semibold leading-tight text-center">{plainOf(m).label}</span>
             <span className="text-[11px] text-gray-500 inline-flex items-center gap-0.5"><Layers size={11} />Measures</span>
@@ -130,7 +130,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
         )}
         {!panelOpen && (
           <button type="button" onClick={() => setPanelOpen(true)}
-            className="absolute right-4 top-4 z-[1000] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            className="absolute right-4 top-4 z-[1000] inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
             <PanelRightOpen size={16} />Summary
           </button>
         )}
@@ -159,7 +159,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
 
         {/* Colour key, only once there are values to colour */}
         {stats && (
-          <div className="absolute bottom-6 left-4 z-[1000] bg-white border border-gray-200 rounded-xl px-3 py-2.5 space-y-1.5 max-w-[240px]">
+          <div className="absolute bottom-6 left-4 z-[1000] bg-white rounded-lg px-3 py-2.5 space-y-1.5 max-w-[240px]">
             <p className="text-xs font-semibold text-gray-900">{plainOf(m).label}{m.unit ? ` (${m.unit})` : ''}</p>
             {(m.classes || []).map((c) => (
               <div key={c.label} className="flex items-center gap-2 text-xs text-gray-700">
@@ -193,14 +193,14 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
 
         {!stats ? (
           <>
-            <div className="rounded-xl border border-gray-200 p-4">
+            <div className="rounded-lg bg-gray-50 p-4">
               <p className="text-sm font-semibold text-gray-900">Waiting for the first results</p>
               <p className="text-sm text-gray-500 mt-1">Each {one} gets a value and a colour after the first monitoring run. Until then, this is what is set up.</p>
             </div>
 
             <dl className="grid grid-cols-3 gap-2">
               {[[unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1), plotsData.length], ['Estates', overview.estates.length], ['Hectares', overview.area != null ? Math.round(overview.area).toLocaleString() : '—']].map(([k, v]) => (
-                <div key={k} className="rounded-xl border border-gray-200 px-3 py-2.5">
+                <div key={k} className="rounded-lg bg-gray-50 px-3 py-2.5">
                   <dt className="text-xs text-gray-500">{k}</dt>
                   <dd className="font-display text-lg font-semibold text-gray-900 tabular-nums">{v}</dd>
                 </div>
@@ -210,7 +210,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
             {overview.estates.length > 0 && (
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-gray-900">{unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1)} per estate</h3>
-                <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">
+                <ul className="divide-y divide-gray-200 rounded-lg bg-gray-50">
                   {overview.estates.map(([e, n]) => (
                     <li key={e} className="flex justify-between px-3 py-2 text-sm"><span className="text-gray-800">{e}</span><span className="font-semibold text-gray-900 tabular-nums">{n}</span></li>
                   ))}
@@ -236,7 +236,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
           <>
             <dl className="grid grid-cols-2 gap-3">
               {[['Average', fmt(stats.mean)], ['Middle value', fmt(stats.median)], ['Lowest', fmt(stats.min)], ['Highest', fmt(stats.max)]].map(([k, v]) => (
-                <div key={k} className="rounded-xl border border-gray-200 px-3 py-2.5"><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-lg font-semibold text-gray-900">{v}</dd></div>
+                <div key={k} className="rounded-lg bg-gray-50 px-3 py-2.5"><dt className="text-xs text-gray-500">{k}</dt><dd className="font-display text-lg font-semibold text-gray-900">{v}</dd></div>
               ))}
             </dl>
             <p className="text-xs text-gray-500">{stats.n} of {plotsData.length} {unitLabel} have a result.</p>
@@ -253,7 +253,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
 
             <section className="space-y-2">
               <h3 className="text-sm font-semibold text-gray-900">Lowest {unitLabel}</h3>
-              <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">
+              <ul className="divide-y divide-gray-200 rounded-lg bg-gray-50">
                 {lowest.map(({ p, v }) => (
                   <li key={p.id}><button type="button" onClick={() => setFound(p)} className="w-full flex justify-between px-3 py-2 text-sm hover:bg-gray-50">
                     <span className="text-gray-800">{p.name || p.id}{p.subfarm ? <span className="text-gray-400"> · {p.subfarm}</span> : null}</span><span className="font-semibold text-gray-900">{fmt(v)}</span>
@@ -265,7 +265,7 @@ export default function BlockSummaryPage({ plotsData = [], measures = [], basema
             {perEstate.length > 1 && (
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-gray-900">Average per estate</h3>
-                <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">
+                <ul className="divide-y divide-gray-200 rounded-lg bg-gray-50">
                   {perEstate.map((e) => (
                     <li key={e.estate} className="flex justify-between px-3 py-2 text-sm"><span className="text-gray-800">{e.estate} <span className="text-gray-400">· {e.n}</span></span><span className="font-semibold text-gray-900">{fmt(e.mean)}</span></li>
                   ))}
