@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Copy, Download, ExternalLink } from 'lucide-react';
 import { serviceCall } from '../../../services/serviceClient';
-import { Card, ErrorNote, PrimaryButton, PageLoader } from '../../../components/page/PageKit';
+import { ErrorNote, PrimaryButton, PageLoader } from '../../../components/page/PageKit';
+import { Card } from './AccountKit';
 
 export default function AppCard({ profile, canEdit }) {
   const [data, setData] = useState(null);

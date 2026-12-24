@@ -9,10 +9,14 @@ export function runnableServiceOptions(org) {
   return licensedServiceOptions(org).filter((o) => (o.id.startsWith('rs-') && o.id !== 'rs-drone') || RUN_SERVICES.has(o.id));
 }
 
-// Services a boundary can be for: licensed services with a plain name (old internal module ids
-// such as activity-ffb or management-cashew are left out).
+// Services that never use the organisation's estate boundaries: the EUDR check and passport take their plots from
+// their own uploads, Farm credit & risk from its own, the member register and the hub have no estates.
+export const NEVER_BOUNDARIES = ['eudr-check', 'smallholder-eudr', 'farm-risk', 'smallholder-members', 'smallholder-hub', 'ffb-counter', 'suitability-tool'];
+
+// Services a boundary can be for: licensed services with a plain name that use estate boundaries (old internal module
+// ids such as activity-ffb or management-cashew are left out).
 export function boundaryServiceOptions(org) {
-  return licensedServiceOptions(org).filter((o) => o.label !== o.id);
+  return licensedServiceOptions(org).filter((o) => o.label !== o.id && !NEVER_BOUNDARIES.includes(o.id));
 }
 
 // The organisation's licensed services, with plain names.

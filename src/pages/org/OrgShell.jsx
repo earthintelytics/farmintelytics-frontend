@@ -8,7 +8,8 @@ import { paths } from '../../routes/paths';
  * Services, Account and Sign out. Account holds the wallet, API keys, profile and organisation (it is not a service).
  */
 const OrgShell = ({ profile, onSignOut, children }) => {
-  const link = ({ isActive }) => `inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${isActive ? 'text-green-800 bg-green-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`;
+  // The page open: deep green, underlined like the services' tabs (owner, 24 Dec 2026: no faint green).
+  const link = ({ isActive }) => `inline-flex min-h-[40px] items-center gap-2 border-b-2 px-3 text-sm font-semibold ${isActive ? 'border-[var(--brand-primary-dark)] text-[var(--brand-forest)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`;
   return (
     <div className="min-h-screen bg-white">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30">

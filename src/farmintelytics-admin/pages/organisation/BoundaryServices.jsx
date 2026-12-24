@@ -5,18 +5,20 @@ import { Button, Chip, Field, Modal } from '../../components/ui';
 
 import { MODAL_HELP } from '../../../components/page/modalHelpText';
 /**
- * Which services an estate's boundary is for. None chosen = every service of
- * the organisation. A rice-only boundary then appears only in rice monitoring.
+ * Which services an estate's boundary is for (owner, 24 Dec 2026: "let me decide which boundary goes into something").
+ * The estate appears only in the services chosen; none chosen = in no service, and its boundary cannot be uploaded yet.
  */
 export const ServicesPicker = ({ org, value = [], onChange, disabled = false }) => {
   const options = boundaryServiceOptions(org);
   const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
-    <Field label="Which services is this boundary for?" hint={value.length ? `${value.length} chosen. It appears only in these.` : 'None chosen: it appears in every service of the organisation.'}>
-      <div className="flex flex-wrap gap-2">
-        <Chip on={!value.length} onClick={() => !disabled && onChange([])}>All services</Chip>
-        {options.map((o) => <Chip key={o.id} on={value.includes(o.id)} onClick={() => !disabled && toggle(o.id)}>{o.label}</Chip>)}
-      </div>
+    <Field label={<>Which services is this boundary for? <span className="text-red-600">*</span></>}
+      hint={value.length ? `${value.length} chosen. The estate appears only in ${value.length === 1 ? 'this service' : 'these services'}.` : 'Choose at least one. The estate appears only in the services you choose, never in the others.'}>
+      {options.length ? (
+        <div className="flex flex-wrap gap-2">
+          {options.map((o) => <Chip key={o.id} on={value.includes(o.id)} onClick={() => !disabled && toggle(o.id)}>{o.label}</Chip>)}
+        </div>
+      ) : <p className="text-sm text-gray-600">None of this organisation's services uses estate boundaries.</p>}
     </Field>
   );
 };

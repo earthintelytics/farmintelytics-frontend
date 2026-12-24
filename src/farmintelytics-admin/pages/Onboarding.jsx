@@ -17,6 +17,8 @@ import { SENSOR_OPTIONS, ALL_CROPS, toggleInList } from '../components/formHelpe
 import { WEEKDAYS, cronFor, cronError, scheduleText as scheduleWords } from '../components/schedule';
 import { emailError, slugError, accessCodeError, boundaryCheck } from '../components/validation';
 import { CustomRule } from './Scheduler';
+import { ServicesPicker } from './organisation/BoundaryServices';
+import { boundaryServiceOptions } from './organisation/serviceOptions';
 const scheduleText = (s) => { const w = scheduleWords(s); return w.charAt(0).toLowerCase() + w.slice(1); };
 import { CROP_PHOTOS, SERVICE_PHOTOS, SERVICE_GROUPS, SERVICE_PACKAGES } from '../../constants/servicePhotos';
 import { HERO_PLACEHOLDERS } from '../../constants/heroPlaceholders';
@@ -61,7 +63,7 @@ const blankEstate = () => ({
   boundaryFile: null, geojson: null, centre: null,
   sensors: ['sentinel-2', 'sentinel-1'], indices: ['NDVI', 'EVI', 'NDMI', 'RECI', 'NDWI'],
   processing_level: 'plot_level', cloud_cover_threshold: 10, start_date: defaultStartDate(), end_date: '',
-  strayShapes: null,
+  strayShapes: null, services: [],
 });
 
 function geojsonCentre(geojson) {
@@ -248,6 +250,10 @@ const Onboarding = () => {
     if (!e.start_date) {
       return 'Monitoring start date is required.';
     }
+    // The estate appears only in the services chosen for it (owner, 24 Dec 2026).
+    if (e.boundaryFile && !(e.services || []).length && boundaryServiceOptions({ allowed_modules: allowedModules }).length) {
+      return 'Choose the services this boundary is for: the estate appears only in those.';
+    }
     if (e.start_date < '2015-06-23') {
       return 'Monitoring start date cannot be earlier than Sentinel-2 availability (23 June 2015).';
     }
@@ -299,7 +305,7 @@ const Onboarding = () => {
         await updateFarm(farmId, {
           farm_name: e.farm_name, crop: e.crop || (crops.length === 1 ? crops[0] : ''), is_irrigated: e.is_irrigated,
           sensors: e.sensors, indices: e.indices, processing_level: e.processing_level, cloud_cover_threshold: e.cloud_cover_threshold,
-          start_date: e.start_date, end_date: e.end_date || null,
+          start_date: e.start_date, end_date: e.end_date || null, services: e.services || [],
           parent_farm_id: grouped ? parentId : '', parent_farm_name: grouped ? parentName : '',
         });
         const idx = created.findIndex(f => f.farm_id === farmId);
@@ -317,7 +323,7 @@ const Onboarding = () => {
         company_name: company.company_name, company_id: org.schema_name, farm_name: e.farm_name, farm_id: farmId,
         parent_farm_id: grouped ? parentId : '', parent_farm_name: grouped ? parentName : '',
         sensors: e.sensors, indices: e.indices, processing_level: e.processing_level, cloud_cover_threshold: e.cloud_cover_threshold,
-        start_date: e.start_date, end_date: e.end_date || null,
+        start_date: e.start_date, end_date: e.end_date || null, services: e.services || [],
         crop: e.crop || (crops.length === 1 ? crops[0] : ''), is_irrigated: e.is_irrigated, // stored once the backend has the fields (G7)
       });
       // The boundary is optional: without one the estate waits for it (Organisations → Estates → Upload boundary).
@@ -683,6 +689,7 @@ const Onboarding = () => {
                       Left out: {e.strayShapes.map(s => `${s.plot_id}, ${Math.round(s.distance_km)} km from the estate`).join(' · ')}
                     </div>
                   )}
+                  <ServicesPicker org={{ allowed_modules: allowedModules }} value={e.services || []} onChange={(v) => setEstate(e.key, { services: v })} disabled={busy} />
                   {estateErr(e) && <div className="text-sm text-red-700">{estateErr(e)}</div>}
                   <Toggle on={e.is_irrigated} label="Irrigated" sub="Adds irrigation pages and water-demand layers where the crop uses them." onChange={v => setEstate(e.key, { is_irrigated: v })} />
                   <Advanced title="Satellite processing (for agronomists)">

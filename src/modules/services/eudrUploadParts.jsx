@@ -199,8 +199,8 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
         {FARMER_FILTERS.map(([id, label, key, hint]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id} title={hint}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${chip === id
-              ? 'border-[var(--brand-primary)] bg-[var(--band-green)] text-[var(--brand-forest)]' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
-            {label}{data?.counts?.[key] != null && <span className="font-mono text-xs tabular-nums text-gray-600">{num(data.counts[key])}</span>}
+              ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
+            {label}{data?.counts?.[key] != null && <span className={`font-mono text-xs tabular-nums ${chip === id ? 'text-white' : 'text-gray-600'}`}>{num(data.counts[key])}</span>}
           </button>
         ))}
       </div>

@@ -36,8 +36,8 @@ export function renderDashboardHeader(ctx) {
           </button>
           {/* The organisation's logo once uploaded; the leaf until then. */}
           <OrgLogo tenant={tenant} version={localStorage.getItem('fi_logo_version') || ''} className="h-8 w-8 shrink-0 rounded-lg" fallback={(
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--band-green)]">
-              <Satellite className="text-[var(--brand-primary-dark)]" size={17} />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-dark)]">
+              <Satellite className="text-white" size={17} />
             </div>
           )} />
           <div className="hidden min-w-0 leading-tight lg:block">
@@ -167,16 +167,16 @@ export function renderDashboardSidebar(ctx) {
                     aria-current={activeSidebarItem === item.id ? 'page' : undefined}
                     className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                       activeSidebarItem === item.id
-                        ? 'bg-[var(--band-green)] font-semibold text-[var(--brand-forest)]'
+                        ? 'bg-[var(--brand-primary-dark)] font-semibold text-white'
                         : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
-                    <span className={activeSidebarItem === item.id ? 'text-[var(--brand-primary-dark)]' : 'text-gray-500'}>
+                    <span className={activeSidebarItem === item.id ? 'text-white' : 'text-gray-500'}>
                       {item.icon}
                     </span>
                     <span className="hidden md:inline flex-1 text-left">{item.label}</span>
                     {item.badge > 0 && (
-                      <span className="min-w-[20px] rounded-md bg-white px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--brand-forest)] ring-1 ring-[var(--band-green-line)]">
+                      <span className="min-w-[20px] rounded-md bg-white px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--brand-forest)]">
                         {item.badge}
                       </span>
                     )}
@@ -250,11 +250,11 @@ export function renderDashboardSidebar(ctx) {
                     aria-current={activeSidebarItem === item.id ? 'page' : undefined}
                     className={`w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                       activeSidebarItem === item.id
-                        ? 'bg-[var(--band-green)] font-semibold text-[var(--brand-forest)]'
+                        ? 'bg-[var(--brand-primary-dark)] font-semibold text-white'
                         : 'font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
-                    <span className={activeSidebarItem === item.id ? 'text-[var(--brand-primary-dark)]' : 'text-gray-500'}>
+                    <span className={activeSidebarItem === item.id ? 'text-white' : 'text-gray-500'}>
                       {item.icon}
                     </span>
                     <span className="hidden md:inline">{item.label}</span>

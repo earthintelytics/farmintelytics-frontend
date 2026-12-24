@@ -230,11 +230,11 @@ button:active {
      (owner, 18 Dec 2026: the mobile design of every service). */
   @media (max-width: 640px) { table:not(.fi-table) { display: block; max-width: 100%; overflow-x: auto; } }
   .fi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
-  .fi-table thead th { background: #F5FAF3; color: #374151; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid #E3EFDF; white-space: nowrap; }
+  .fi-table thead th { background: #F9FAFB; color: #374151; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #E5E7EB; white-space: nowrap; }   /* neutral (owner, 24 Dec 2026: no faint green) */
   .fi-table tbody td, .fi-table tbody th { padding: 0.875rem 1.25rem; border-top: 1px solid #F0F2F0; vertical-align: top; }
   .fi-table tbody tr:first-child > * { border-top: 0; }
-  .fi-table tbody tr:hover { background: #FAFCF9; }
+  .fi-table tbody tr:hover { background: #F9FAFB; }
   .fi-table .fi-group th { background: #fff; padding-top: 1.5rem; font-size: 0.875rem; font-weight: 600; color: #111827;
     text-align: left; border-top: 1px solid #E5E7EB; }
   .fi-table .fi-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }

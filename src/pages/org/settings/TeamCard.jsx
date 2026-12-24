@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
-import { Card, CardHeader, Button, IconButton, Pill, Note, Loading } from '../../../farmintelytics-admin/components/ui';
+import { Button, IconButton, Pill, Note, Loading } from '../../../farmintelytics-admin/components/ui';
+import { Card, CardHeader } from './AccountKit';
 import { fetchTeam, addTeamMember, updateTeamMember, removeTeamMember } from '../../../services/teamApi';
 import { NotConnectedError } from '../../../services/datasetsApi';
 import { roleLabel } from '../orgProfile';
@@ -74,7 +75,7 @@ const TeamCard = ({ profile, services, canEdit }) => {
         {state === 'loading' ? <Loading>Loading the team…</Loading> : (
           <ul className="divide-y divide-gray-100">
             <li className="py-3 flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-green-50 text-green-800 font-semibold text-sm flex items-center justify-center shrink-0">{initials({ name: profile.fullName, email: profile.email })}</span>
+              <span className="w-10 h-10 rounded-lg bg-[var(--brand-forest)] text-white font-semibold text-sm flex items-center justify-center shrink-0">{initials({ name: profile.fullName, email: profile.email })}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">{profile.fullName || profile.email}</p>
                 <p className="text-xs text-gray-500 truncate">{profile.email}</p>
@@ -83,7 +84,7 @@ const TeamCard = ({ profile, services, canEdit }) => {
             </li>
             {others.map((m) => (
               <li key={m.id} className="py-3 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm flex items-center justify-center shrink-0">{initials(m)}</span>
+                <span className="w-10 h-10 rounded-lg bg-gray-100 text-gray-700 font-semibold text-sm flex items-center justify-center shrink-0">{initials(m)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{m.name || m.email}</p>
                   <p className="text-xs text-gray-500 truncate">{m.email} · {(m.services || []).length ? `${m.services.length} services` : 'All services'}</p>

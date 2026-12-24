@@ -11,6 +11,7 @@ import { naira } from '../../utils/money';
 import { copyText } from '../../utils/copyText';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PageLoader } from '../../components/page/PageKit';
+import { Card, CardHeader, Figure } from './settings/AccountKit';
 
 /**
  * The wallet and API part of the Account page (/org/<tenant>/account, OrgSettingsPage), which picks the sub-page;
@@ -44,22 +45,23 @@ function Secret({ label, value }) {
   );
 }
 
-// One figure of the money band.
-function Figure({ label, value, sub, tip, tone, children }) {
-  // The balance on the dark brand panel; the other figures on soft grey (owner: no coloured washes or borders on boxes).
-  const dark = tone === 'main';
+// A long reference (a check id, a hold) in a few characters, the whole of it on hover and copied with one click
+// (owner, 24 Dec 2026: the references ran over three lines).
+function Ref({ value }) {
+  const [done, setDone] = useState(false);
+  if (!value) return <span className="text-gray-400">–</span>;
+  const s = String(value);
+  const short = s.length > 14 ? `${s.slice(0, 10)}…` : s;
   return (
-    <div className={`rounded-lg p-5 ${dark ? 'bg-[#0F5132] text-white' : 'bg-gray-50'}`}>
-      <p className={`text-xs font-semibold flex items-center gap-1.5 ${dark ? 'text-[#CFE9D8]' : 'text-gray-600'}`}>{label} <InfoTip text={tip} side="bottom" /></p>
-      <p className={`font-display text-2xl sm:text-3xl font-semibold mt-1 tabular-nums ${dark ? 'text-white' : 'text-gray-900'}`}>{value}</p>
-      {sub && <p className={`text-xs mt-1 ${dark ? 'text-[#CFE9D8]' : 'text-gray-500'}`}>{sub}</p>}
-      {children}
-    </div>
+    <button type="button" title={`${s} (click to copy)`} onClick={() => copyText(s).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); })}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-xs text-gray-600 hover:text-gray-900">
+      {short}{done ? <Check size={12} className="text-[var(--brand-primary-dark)]" /> : <Copy size={12} className="text-gray-400" />}
+    </button>
   );
 }
 
 function Statement({ entries }) {
-  if (!entries?.length) return <p className="text-sm text-gray-500 py-6 text-center rounded-lg bg-gray-50">Nothing in this month.</p>;
+  if (!entries?.length) return <p className="text-sm text-gray-600 py-6 text-center rounded-lg bg-gray-50">Nothing in this month.</p>;
   return (
     <div className="fi-table-wrap">
       <table className="fi-table min-w-[620px]">
@@ -69,10 +71,10 @@ function Statement({ entries }) {
         <tbody>
           {[...entries].reverse().map((e, i) => (
             <tr key={i}>
-              <td className="whitespace-nowrap text-gray-600">{new Date(e.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-              <td><span className="font-semibold text-gray-900">{KIND[e.kind] || e.kind}</span>{e.note ? <span className="block text-xs text-gray-500 mt-0.5">{e.note}</span> : null}</td>
-              <td className="font-mono text-xs text-gray-500 break-all max-w-[11rem]">{e.reference}</td>
-              <td className={`fi-num ${e.amount_minor > 0 ? 'text-green-800 font-semibold' : 'text-gray-900'}`}>{e.amount_minor > 0 ? '+' : ''}{naira(e.amount_minor)}</td>
+              <td className="whitespace-nowrap text-gray-700">{new Date(e.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+              <td className="min-w-[14rem]"><span className="font-semibold text-gray-900">{KIND[e.kind] || e.kind}</span>{e.note ? <span className="block text-xs text-gray-600 mt-0.5">{e.note}</span> : null}</td>
+              <td><Ref value={e.reference} /></td>
+              <td className={`fi-num ${e.amount_minor > 0 ? 'text-[var(--brand-primary-dark)] font-semibold' : 'text-gray-900'}`}>{e.amount_minor > 0 ? '+' : ''}{naira(e.amount_minor)}</td>
               <td className="fi-num text-gray-600">{naira(e.balance_after_minor)}</td>
             </tr>
           ))}
@@ -135,13 +137,10 @@ function TracesSection({ isAdmin }) {
   if (!data) return loader.error ? <Note tone="info">{loader.error}</Note> : <PageLoader />;
   const current = saved(form.environment);
   return (
-    <section className="py-2 space-y-5">
-      <div>
-        <h2 className="font-display text-lg font-semibold flex items-center gap-2">EU TRACES <InfoTip text="File due diligence statements to the EU system through the API (POST /eudr/dds) with the operator's own TRACES web-service credentials. The operator stays responsible for the statement; FarmIntelytics delivers it." /></h2>
-        <p className="mt-1 text-sm text-gray-600">Use the credentials of a named person of the operator. Test on the EU acceptance system first: statements there have no legal value.</p>
-        <p className="mt-1 text-sm text-gray-600">Where to get them: in TRACES, the user's profile, Web Services Access, which shows the username, the authentication key and the client id.{' '}
-          <a href="https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/acquiring-credentials.html" target="_blank" rel="noreferrer" className="font-semibold text-green-800 hover:underline">The EU's guide</a></p>
-      </div>
+    <Card className="space-y-6">
+      <CardHeader title="EU TRACES" text="The operator's own TRACES credentials, to file due diligence statements to the EU. Use the credentials of a named person of the operator, and test on the EU acceptance system first: statements there have no legal value." />
+      <p className="text-sm text-gray-700">Where to get them: in TRACES, the user's profile, Web Services Access, which shows the username, the authentication key and the client id.{' '}
+        <a href="https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/acquiring-credentials.html" target="_blank" rel="noreferrer" className="font-semibold text-[var(--brand-primary-dark)] hover:underline">The EU's guide</a></p>
       <div className="grid gap-3 sm:grid-cols-2">
         {['acceptance', 'production'].map((env) => {
           const a = saved(env);
@@ -186,9 +185,9 @@ function TracesSection({ isAdmin }) {
                 </tr>))}</tbody>
             </table>
           </div>
-        ) : <p className="mt-1 text-sm text-gray-500">None yet. File with POST /eudr/dds; try ?dry_run=true first.</p>}
+        ) : <p className="mt-1 text-sm text-gray-600">None yet. File with POST /eudr/dds; try ?dry_run=true first.</p>}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -247,7 +246,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
   -H "Idempotency-Key: order-1001" \\
   -d '{"commodity":"cocoa","reference":"PO-1001","geojson":{"type":"FeatureCollection","features":[
        {"type":"Feature","properties":{"ref":"farm-1","ProducerName":"Ada Obi","ProducerCountry":"NG"},
-        "geometry":{"type":"Polygon","coordinates":[[[8.330001,7.880001],[8.331001,7.880001],[8.331001,7.881001],[8.330001,7.881001],[8.330001,7.880001]]]}}]}}'`;
+        "geometry":{"type":"Polygon","coordinates":[[[8.330000,7.880000],[8.330800,7.880000],[8.330800,7.880800],[8.330000,7.880800],[8.330000,7.880000]]]}}]}}'`;
 
   // The reference is closed to everyone who is not a customer: a signed link opens it in a new tab.
   const openReference = (which) => {
@@ -257,40 +256,41 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
       .catch(() => { if (tab) tab.close(); });
   };
 
+  const reference = hasApi && (
+    <>
+      <button type="button" onClick={() => openReference('redoc_url')} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-forest)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></button>
+      <button type="button" onClick={() => openReference('swagger_url')} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></button>
+    </>
+  );
   return (
-    <div className="space-y-6">
-      {/* Title (on its own page only) and, for API customers, the API reference */}
-      {(!embedded || (hasApi && ['keys', 'callback', 'start'].includes(page))) && <div className="flex flex-wrap items-end justify-between gap-4">
-        {!embedded && <div>
+    <div className="space-y-8">
+      {!embedded && (
+        <div>
           <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">Account</p>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-gray-900 mt-1">{hasApi ? 'Wallet and API' : 'Wallet'} for {profile.name}</h1>
-        </div>}
-        {hasApi && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => openReference('redoc_url')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-dark)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></button>
-            <button type="button" onClick={() => openReference('swagger_url')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-800 border border-gray-300 bg-white hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></button>
-          </div>
-        )}
-      </div>}
+        </div>
+      )}
 
       {data.status !== 'active' && <Note tone="error">This account is suspended: checks and API calls are refused. Contact FarmIntelytics.</Note>}
       {err && <Note tone="error">{err}</Note>}
 
-      {/* The money, always at the top */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Figure tone="main" label="Balance" value={naira(data.balance_minor)} sub="Prepaid wallet"
-          tip="What is in your wallet now. Each live check holds its cost first; when it finishes only the area really checked is charged and the rest comes back." />
-        <Figure tone="green" label="Spent this month" value={naira(data.usage?.spend_minor)} sub={current?.month}
-          tip="Charges for finished live checks this month, after any part of a hold that came back." />
-        <Figure tone="sky" label="Hectares checked this month" value={(data.usage?.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-          sub={product ? `${naira(product.price_per_unit_minor, product.currency)} per hectare` : ''}
-          tip="The total area of the plots checked with live keys this month. A plot under a hectare counts its fraction." />
-        {hasApi && <Figure tone="amber" label="Free tests used" value={product ? `${used.requests} of ${product.test_max_requests}` : '—'}
-          sub={product ? `${Number(used.hectares).toFixed(2)} of ${product.test_units_per_day} ha, up to ${product.test_max_ha_per_request} ha a request` : ''}
-          tip="Test keys run the same real check, free, up to your plan's allowance in total (not per day). After that, use a live key.">
-          {product && <div className="mt-3 h-2 rounded-sm bg-gray-200 overflow-hidden"><div className="h-full bg-[#F2B233]" style={{ width: `${testPct}%` }} /></div>}
-        </Figure>}
-      </div>
+      {/* The money: on the wallet's first page only, not repeated on every API page (owner, 24 Dec 2026). */}
+      {page === 'overview' && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Figure main label="Balance" value={naira(data.balance_minor)} sub="Prepaid wallet"
+            tip={<InfoTip text="What is in your wallet now. Each live check holds its cost first; when it finishes only the area really checked is charged and the rest comes back." side="bottom" />} />
+          <Figure label="Spent this month" value={naira(data.usage?.spend_minor)} sub={current?.month}
+            tip={<InfoTip text="Charges for finished live checks this month, after any part of a hold that came back." side="bottom" />} />
+          <Figure label="Hectares checked this month" value={(data.usage?.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+            sub={product ? `${naira(product.price_per_unit_minor, product.currency)} per hectare` : ''}
+            tip={<InfoTip text="The total area of the plots checked with live keys this month. A plot under a hectare counts its fraction." side="bottom" />} />
+          {hasApi && <Figure label="Free tests used" value={product ? `${used.requests} of ${product.test_max_requests}` : '—'}
+            sub={product ? `${Number(used.hectares).toFixed(2)} of ${product.test_units_per_day} ha, up to ${product.test_max_ha_per_request} ha a request` : ''}
+            tip={<InfoTip text="Test keys run the same real check, free, up to your plan's allowance in total (not per day). After that, use a live key." side="bottom" />}>
+            {product && <div className="mt-3 h-1.5 overflow-hidden rounded-sm bg-gray-200"><div className="h-full bg-[var(--brand-primary-dark)]" style={{ width: `${testPct}%` }} /></div>}
+          </Figure>}
+        </div>
+      )}
 
       <div className={`grid grid-cols-1 gap-6 items-start ${embedded ? '' : 'lg:grid-cols-[220px_1fr]'}`}>
         {/* Sub-pages */}
@@ -306,57 +306,53 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
         <div className="space-y-6 min-w-0">
           {page === 'overview' && (
             <>
-              <section className="py-2 space-y-4">
-                <h2 className="font-display text-lg font-semibold flex items-center gap-2">Your products and prices <InfoTip text="What your plan lets you call, its price per hectare and its limits. Prices are set by FarmIntelytics in your plan." /></h2>
+              <Card className="space-y-4">
+                <CardHeader title="Your products and prices" text="What your plan lets you use, its price and its limits. FarmIntelytics sets the prices in your plan." />
                 {data.products.map((p) => (
-                  <div key={p.code} className="rounded-lg bg-gray-50 p-4 grid gap-3 sm:grid-cols-3 text-sm">
-                    <div><p className="text-xs text-gray-500">Product</p><p className="font-semibold">{p.name}</p></div>
-                    <div><p className="text-xs text-gray-500 flex items-center gap-1">Price <InfoTip text={H.price || 'Price per hectare of the plots checked.'} /></p><p className="font-semibold">{naira(p.price_per_unit_minor, p.currency)} per hectare</p></div>
-                    <div><p className="text-xs text-gray-500 flex items-center gap-1">Plots per request <InfoTip text="The most plots one request may hold. Larger files are refused before anything is charged." /></p><p className="font-semibold">Up to {p.max_units_per_request}</p></div>
+                  <div key={p.code} className="grid gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-3">
+                    <div className="min-w-0"><p className="text-xs text-gray-600">Product</p><p className="font-semibold text-gray-900">{p.name}</p></div>
+                    <div className="min-w-0"><p className="flex items-center gap-1 text-xs text-gray-600">Price <InfoTip text={H.price || 'Price per hectare of the plots checked.'} /></p><p className="font-semibold text-gray-900">{naira(p.price_per_unit_minor, p.currency)} per hectare</p></div>
+                    <div className="min-w-0"><p className="flex items-center gap-1 text-xs text-gray-600">Plots per request <InfoTip text="The most plots one request may hold. Larger files are refused before anything is charged." /></p><p className="font-semibold text-gray-900">Up to {p.max_units_per_request}</p></div>
                   </div>
                 ))}
-              </section>
-              <section className="py-2 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-semibold">Latest transactions</h2>
-                  <button type="button" onClick={() => setPage('transactions')} className="text-sm font-semibold text-green-800 hover:underline">All transactions</button>
-                </div>
+              </Card>
+              <Card className="space-y-4">
+                <CardHeader title="Latest transactions" text="The last six entries of your wallet."
+                  actions={<button type="button" onClick={() => setPage('transactions')} className="text-sm font-semibold text-[var(--brand-primary-dark)] hover:underline">All transactions</button>} />
                 <Statement entries={(current?.entries || []).slice(-6)} />
-              </section>
+              </Card>
             </>
           )}
 
           {page === 'transactions' && (
-            <section className="py-2 space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 className="font-display text-lg font-semibold flex items-center gap-2">Transactions <InfoTip text="Every top-up, hold, release and charge of the month, newest first, with the balance after each." /></h2>
-                <label className="text-sm text-gray-700">Month <input type="month" value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value || thisMonth())} className="ml-2 px-3 py-2 rounded-xl border border-gray-300" /></label>
-              </div>
+            <Card className="space-y-4">
+              <CardHeader title="Transactions" text="Every top-up, hold, release and charge of the month, newest first, with the balance after each."
+                actions={<label className="flex items-center gap-2 text-sm text-gray-700">Month <input type="month" value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value || thisMonth())} className="min-h-[40px] rounded-lg border border-gray-300 px-3" /></label>} />
               {statement?.usage && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                   {[['Live checks', statement.usage.eudr_checks?.checks ?? 0], ['Hectares checked', (statement.usage.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })],
                     ['Spent', naira(statement.usage.spend_minor)], ['Topped up', naira(statement.usage.topups_minor)]].map(([k, v]) => (
-                    <div key={k} className="rounded-lg bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="font-semibold tabular-nums">{v}</p></div>
+                    <div key={k} className="min-w-0 rounded-lg bg-gray-50 px-4 py-3"><p className="text-xs text-gray-600">{k}</p><p className="truncate font-semibold tabular-nums text-gray-900">{v}</p></div>
                   ))}
                 </div>
               )}
               {statement ? <Statement entries={statement.entries} /> : <PageLoader />}
-            </section>
+            </Card>
           )}
 
           {page === 'keys' && (
-            <section className="py-2 space-y-4">
-              <h2 className="font-display text-lg font-semibold flex items-center gap-2">API keys <InfoTip text="Test keys (fi_test_…) run the same real checks free, within your plan's test allowance. Live keys (fi_live_…) are charged from your wallet. A key is shown in full only once, when it is made." /></h2>
+            <Card className="space-y-5">
+              <CardHeader title="API keys" text="Test keys (fi_test_…) run the real checks free, within your test allowance. Live keys (fi_live_…) are charged from your wallet. A key is shown in full only once, when it is made." actions={reference} />
               {shown && <Secret label={shown.label} value={shown.value} />}
-              <div className="divide-y divide-gray-100 rounded-lg bg-gray-50">
-                {data.keys.length === 0 && <p className="text-sm text-gray-500 p-4">No keys yet.</p>}
+              <div className="divide-y divide-gray-200 border-y border-gray-200">
+                {data.keys.length === 0 && <p className="py-4 text-sm text-gray-600">No keys yet.</p>}
                 {data.keys.map((k) => (
-                  <div key={k.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
+                  <div key={k.id} className="flex flex-wrap items-center gap-3 py-4">
                     <KeyRound size={16} className="text-gray-400" />
                     <span className="text-sm font-semibold">{k.name}</span>
                     <code className="text-xs text-gray-600">{k.shown}</code>
-                    <span className={`text-xs font-semibold ${k.active ? (k.mode === 'live' ? 'text-green-800' : 'text-sky-800') : 'text-gray-500'}`}>{k.active ? (k.mode === 'live' ? 'Live' : 'Test') : 'Revoked'}</span>
-                    <span className="text-xs text-gray-500 mr-auto">{k.last_used_at ? `Last used ${new Date(k.last_used_at).toLocaleString()}` : 'Not used yet'}</span>
+                    <span className={`text-xs font-semibold ${k.active ? (k.mode === 'live' ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700') : 'text-gray-500'}`}>{k.active ? (k.mode === 'live' ? 'Live' : 'Test') : 'Revoked'}</span>
+                    <span className="text-xs text-gray-600 mr-auto">{k.last_used_at ? `Last used ${new Date(k.last_used_at).toLocaleString()}` : 'Not used yet'}</span>
                     {isAdmin && k.active && (
                       <>
                         <Button variant="secondary" disabled={!!busy} onClick={() => act('rot', async () => { const r = await rotateApiKey(k.id); setShown({ label: `New key for ${r.name}`, value: r.key }); })}><RefreshCw size={14} />Rotate</Button>
@@ -374,39 +370,39 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
                   <Button disabled={!!busy} onClick={() => act('new', async () => { const r = await createApiKey(keyName || 'Default', keyMode); setShown({ label: `Your ${r.mode} key "${r.name}"`, value: r.key }); setKeyName(''); })}>Create key</Button>
                 </div>
               )}
-            </section>
+            </Card>
           )}
 
           {page === 'callback' && (
-            <section className="py-2 space-y-4">
-              <h2 className="font-display text-lg font-semibold flex items-center gap-2">Callback <InfoTip text="We POST the result to this https address when a check finishes, signed with your secret in the FI-Signature header. If your server does not answer 2xx we try 5 more times over about 7 hours." /></h2>
+            <Card className="space-y-5">
+              <CardHeader title="Callback" text="When a check ends, we send its result to this https address, signed with your secret in the FI-Signature header. If your server does not answer with a 2xx, we try 5 more times over about 7 hours." actions={reference} />
               {shown && <Secret label={shown.label} value={shown.value} />}
               <div className="flex flex-wrap items-end gap-3">
                 <Field label="Callback URL" help={H.callback} className="flex-1 min-w-[240px]"><input className={inputCls} value={hook} disabled={!isAdmin} onChange={(e) => setHook(e.target.value)} placeholder="https://your-system.example/eudr-webhook" /></Field>
                 {isAdmin && <Button disabled={!!busy} onClick={() => act('hook', async () => { const r = await saveWebhook(hook); if (r.webhook_secret) setShown({ label: 'Your webhook signing secret', value: r.webhook_secret }); })}>Save</Button>}
                 {isAdmin && <Button variant="secondary" disabled={!!busy} onClick={() => act('sec', async () => { const r = await saveWebhook(hook, true); setShown({ label: 'Your new webhook signing secret', value: r.webhook_secret }); })}>New signing secret</Button>}
               </div>
-            </section>
+            </Card>
           )}
 
           {page === 'traces' && <TracesSection isAdmin={isAdmin} />}
 
           {page === 'start' && (
-            <section className="py-2 space-y-4 text-sm text-gray-700">
-              <h2 className="font-display text-lg font-semibold text-gray-900 flex items-center gap-2">Get started <InfoTip text={`Base address ${base}. The full reference, with every field and error, is on the API reference page.`} /></h2>
+            <Card className="space-y-5 text-sm text-gray-700">
+              <CardHeader title="Get started" text={`Four calls from a test key to a result. Every path starts with ${base}.`} actions={reference} />
               <ol className="grid gap-3 sm:grid-cols-2">
                 {[['Make a test key', 'Under API keys. Free, within your plan’s test allowance.'],
                   ['Check your plots, free', 'POST /eudr/validate answers at once, plot by plot, with the EU information system’s rules.'],
                   ['Send them for the check', 'POST /eudr/checks answers 202 with a check id. Send an Idempotency-Key so a retry is never charged twice.'],
                   ['Read the result', 'GET /eudr/checks/{id}, or wait for your callback; then download the EU file with /geojson.']].map(([t, d], i) => (
-                  <li key={t} className="rounded-lg bg-gray-50 p-4"><p className="text-xs font-semibold text-gray-500">Step {i + 1}</p><p className="font-semibold text-gray-900 mt-1">{t}</p><p className="mt-1">{d}</p></li>
+                  <li key={t} className="rounded-lg bg-gray-50 p-4"><p className="text-xs font-semibold text-gray-600">Step {i + 1}</p><p className="font-semibold text-gray-900 mt-1">{t}</p><p className="mt-1">{d}</p></li>
                 ))}
               </ol>
               <div>
-                <p className="font-semibold text-gray-900 mb-2 flex items-center gap-2"><Coins size={15} /> A first request (a 1.2 ha plot as a polygon)</p>
+                <p className="font-semibold text-gray-900 mb-2 flex items-center gap-2"><Coins size={15} /> A first request (a plot of about 0.8 ha, within a test key's limit)</p>
                 <pre className="overflow-x-auto rounded-lg bg-gray-50 p-4 text-xs leading-relaxed">{curl}</pre>
               </div>
-            </section>
+            </Card>
           )}
         </div>
       </div>

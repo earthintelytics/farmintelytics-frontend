@@ -1,5 +1,5 @@
 import { Check, Minus } from 'lucide-react';
-import { Card, CardHeader } from '../../../farmintelytics-admin/components/ui';
+import { Card, CardHeader } from './AccountKit';
 import { ROLES } from '../orgProfile';
 
 // What each role can do. Mirrors the server's guard (LicenceGuardMiddleware
@@ -43,7 +43,7 @@ const RolesCard = ({ profile, isAdmin }) => (
             <tr key={a.label}>
               <td className="py-3 text-gray-700">{a.label}</td>
               {ROLES.map((r) => (
-                <td key={r.id} className={`py-3 text-center ${profile.role === r.id ? 'bg-green-50' : ''}`}>
+                <td key={r.id} className={`py-3 text-center ${profile.role === r.id ? 'bg-gray-50 font-semibold' : ''}`}>
                   {a.roles.includes(r.id)
                     ? <Check size={16} className="inline text-green-700" aria-label="Yes" />
                     : <Minus size={16} className="inline text-gray-300" aria-label="No" />}

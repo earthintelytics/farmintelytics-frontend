@@ -49,7 +49,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
     <>
       <div>
         <h1 className="font-display text-3xl font-semibold text-gray-900 tracking-tight">Account</h1>
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="text-sm text-gray-600 mt-2">
           {[hasWallet && 'Your wallet', hasApi && 'API keys', 'your profile', 'your organisation', isAdmin && 'who can sign in'].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())}.
         </p>
       </div>
@@ -58,10 +58,10 @@ const OrgAccountPage = ({ profile, onProfile }) => {
           <div className="flex lg:flex-col gap-1 lg:gap-5 overflow-x-auto">
             {groups.map((g) => (
               <div key={g.label} className="flex lg:flex-col gap-1 shrink-0">
-                <p className="hidden lg:block px-3 pb-1 text-xs font-semibold text-gray-400">{g.label}</p>
+                <p className="hidden lg:block px-3 pb-1 text-xs font-semibold text-gray-600">{g.label}</p>
                 {g.items.map(({ id, label, icon: Icon }) => (
                   <button key={id} type="button" onClick={() => open(id)} aria-current={current.id === id ? 'page' : undefined}
-                    className={`shrink-0 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-left whitespace-nowrap ${current.id === id ? 'bg-green-50 text-green-800' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
+                    className={`shrink-0 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-left whitespace-nowrap ${current.id === id ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'}`}>
                     <Icon size={16} />{label}
                   </button>
                 ))}
@@ -69,7 +69,7 @@ const OrgAccountPage = ({ profile, onProfile }) => {
             ))}
           </div>
         </nav>
-        <div className="flex-1 min-w-0 w-full space-y-6">
+        <div className="flex-1 min-w-0 w-full max-w-4xl space-y-8">
           {money && <OrgDeveloperPage profile={profile} section={current.id} onSection={open} />}
           {current.id === 'profile' && <PasswordCard profile={profile} services={services} />}
           {current.id === 'organisation' && <OrganisationCard profile={profile} services={services} canEdit={isAdmin} onLogo={(logoVersion) => onProfile({ ...profile, logoVersion })} />}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Card, CardHeader, Button, Field, Note } from '../../../farmintelytics-admin/components/ui';
+import { Button, Field, Note } from '../../../farmintelytics-admin/components/ui';
+import { Card, CardHeader } from './AccountKit';
 import { inputCls } from '../../../farmintelytics-admin/components/formHelpers';
 import { changePassword } from '../../../services/authApi';
 import { ROLES, roleLabel } from '../orgProfile';

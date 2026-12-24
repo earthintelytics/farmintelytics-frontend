@@ -50,7 +50,7 @@ export function ServiceSwitcher({ tenant, current, title }) {
           {services.map((s) => (
             <Link key={s.id} role="menuitem" to={`${paths.orgHub(tenant)}/${s.id}`} onClick={() => setOpen(false)}
               aria-current={s.id === current ? 'page' : undefined}
-              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${s.id === current ? 'bg-[var(--band-green)] font-semibold text-[var(--brand-forest)]' : 'text-gray-700 hover:bg-gray-50'}`}>
+              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${s.id === current ? 'font-semibold text-[var(--brand-primary-dark)]' : 'text-gray-700 hover:bg-gray-50'}`}>
               {s.name}{s.id === current && <Check size={15} className="text-[var(--brand-primary-dark)]" />}
             </Link>
           ))}
@@ -69,7 +69,7 @@ export function NotificationsButton({ alerts, showNotifications, setShowNotifica
     <div className="md:relative">
       <button type="button" aria-label={`Notifications${active.length ? `: ${active.length} active` : ''}`}
         onClick={() => { setShowNotifications(n => !n); setShowUserMenu(false); }}
-        className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${showNotifications ? 'bg-[var(--band-green)] text-[var(--brand-primary-dark)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}>
+        className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${showNotifications ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}>
         <Bell size={18} />
         {active.length > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-[var(--status-critical)]" />}
       </button>

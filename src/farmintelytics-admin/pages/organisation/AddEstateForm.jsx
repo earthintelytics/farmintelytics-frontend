@@ -47,6 +47,10 @@ const AddEstateForm = ({ org, farms, onClose, onSaved }) => {
       setError('Monitoring start date is required.');
       return;
     }
+    if (file && !services.length) {
+      setError('Choose the services this boundary is for: the estate appears only in those.');
+      return;
+    }
     setError(''); setProgress({ pct: 5, text: 'Creating the estate…' });
     try {
       const p = farms.find((f) => f.parent_farm_id === parent || f.farm_id === parent);

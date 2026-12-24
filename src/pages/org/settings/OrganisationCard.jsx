@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Building2, ImagePlus } from 'lucide-react';
-import { Card, CardHeader, Button, Note } from '../../../farmintelytics-admin/components/ui';
+import { Button, Note } from '../../../farmintelytics-admin/components/ui';
+import { Card, CardHeader } from './AccountKit';
 import { uploadOrganizationLogo } from '../../../services/adminApi';
 import OrgLogo from '../../../components/OrgLogo';
 import { CROP_LABELS } from '../../../farmintelytics-admin/components/orgConstants';
