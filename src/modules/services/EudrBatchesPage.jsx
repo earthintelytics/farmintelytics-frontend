@@ -1493,14 +1493,20 @@ function TracesChoice({ b, target, onTarget }) {
 
 // The upload's steps in one line at its top (owner, 23 Dec 2026: show the flow, not only in the Summary window).
 const RAIL = { location: 'Locations', forest: 'Forest check', legality: 'Legality', signoff: 'Signed', credentials: 'EU TRACES' };
+// The checks set the first two steps; a plot they refused is fixed by a new upload, not here. So the next step, the one the
+// header's main button does, is the first of the others that is not done (live check, 24 Dec 2026: with one plot refused,
+// "Locations" stayed the next step for ever and the button never showed).
+const CHECKED = ['location', 'forest'];
+const nextStepOf = (steps) => !steps?.length ? '' : (steps.find((st) => !st.ok && !CHECKED.includes(st.key))?.key || 'file');
 function UploadRail({ r, onStep }) {
   if (!r?.steps?.length) return null;
-  const steps = r.steps.map((st, i, all) => {
-    const before = all.slice(0, i).every((x) => x.ok);
-    const now = !st.ok && before;
+  const next = nextStepOf(r.steps);
+  const steps = r.steps.map((st) => {
+    const now = st.key === next;
+    const refused = CHECKED.includes(st.key) && !st.ok && st.total > st.done ? `${num(st.total - st.done)} not accepted` : null;
     return { label: RAIL[st.key] || st.label, value: st.key === 'credentials' ? null : `${num(st.done)} of ${num(st.total)}`,
-      text: st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account') : st.ok ? 'Done' : now ? 'Next step' : null,
-      state: st.ok ? 'done' : now ? 'now' : 'todo', onClick: onStep };
+      text: st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account') : st.ok ? 'Done' : refused || (now ? 'Next step' : null),
+      state: st.ok || refused ? 'done' : now ? 'now' : 'todo', onClick: onStep };
   });
   return <JourneyRail steps={steps} label="Where the upload stands" />;
 }
@@ -1531,7 +1537,7 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, st
   useEffect(() => {
     serviceCall(`${B}/${b.id}/readiness`, { quiet: true }).then(setReady).catch(() => setReady(null));
   }, [b.id, b.status, b.progress?.parts_done]);
-  const next = (ready?.steps || []).find((st) => !st.ok)?.key || (ready?.steps?.length ? 'file' : '');
+  const next = nextStepOf(ready?.steps);
   const legalityOn = Boolean(b.options?.legality && b.options.legality !== 'none');
   const openFiling = () => { setFileTarget(null); setFiling(true); };
   const tenant = localStorage.getItem('fi_tenant') || '';
