@@ -190,6 +190,8 @@ function NewBalance({ service, options, onList, onMade }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const estates = options?.estates || [];
+  // Group carbon counts the register's parcels: with none yet, say so before anyone writes the project.
+  const noMembers = group && !!options && !(options.groups || []).some((g) => Number(g.members) > 0);
   const submit = async () => {
     setBusy(true); setErr('');
     const fd = new FormData();
@@ -236,7 +238,9 @@ function NewBalance({ service, options, onList, onMade }) {
           <h3 className="font-display text-lg font-semibold text-gray-900">2. Where</h3>
           <p className="text-sm text-gray-600">The location tells the climate zone and the soil type. You can change them afterwards.</p>
           {group ? (
-            <Field label="Members" hint="Their parcels give the land per crop; their middle point gives the climate and soil.">
+            <Field label="Members" hint={noMembers
+              ? 'Your register has no members with parcels yet. Add them under Smallholder, Members and parcels: you can describe the project now and calculate once they are in.'
+              : 'Their parcels give the land per crop; their middle point gives the climate and soil.'}>
               <select className={inputCls} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
                 <option value="">All groups</option>
                 {(options?.groups || []).filter((g) => g.id != null).map((g) => <option key={g.id} value={g.id}>{g.name} · {g.members} members · {Number(g.area_ha).toLocaleString()} ha</option>)}
