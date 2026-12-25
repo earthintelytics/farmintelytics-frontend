@@ -1417,7 +1417,7 @@ function AddLegality({ b, reload, setErr }) {
   const after = q ? q.balance_minor - q.cost_minor : null;
   return (
     <>
-      <PrimaryButton onClick={() => setConfirm(true)}><Check size={15} />Add legality</PrimaryButton>
+      <SecondaryButton onClick={() => setConfirm(true)}><Check size={15} />Add legality</SecondaryButton>
       {confirm && (
         <Modal label="Add legality" onClose={() => !busy && setConfirm(false)}>
           <div className="space-y-4 p-6">
