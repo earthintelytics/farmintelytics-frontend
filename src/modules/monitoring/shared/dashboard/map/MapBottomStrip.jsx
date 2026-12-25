@@ -94,7 +94,7 @@ export default function MapBottomStrip({ ctx, centerContent, hideTimeline }) {
                         : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}>
                   <span>{t.date ? dayLabel(t.date) : t.label}</span>
                   {(t.source === 'radar_estimate' || t.is_estimated) && (
-                    <span className={`text-[9px] px-1 py-0.5 rounded font-normal ${isA || isB ? 'bg-white/20 text-white' : 'bg-gray-50 text-amber-800'}`}>Radar</span>
+                    <span className={`text-[11px] px-1 py-0.5 rounded font-normal ${isA || isB ? 'bg-white/20 text-white' : 'bg-gray-50 text-amber-800'}`}>Radar</span>
                   )}
                 </button>
               </div>

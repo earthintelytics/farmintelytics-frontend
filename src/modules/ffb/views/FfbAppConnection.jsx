@@ -132,11 +132,11 @@ export default function FfbAppConnection({ tenantSlug }) {
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-[10px] uppercase tracking-wider text-gray-500 font-medium">Active Field Devices</p>
+                <p className="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Active Field Devices</p>
                 <p className="text-base font-mono font-medium text-gray-900">{devices.length}</p>
               </div>
               <div className="px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-[10px] uppercase tracking-wider text-gray-500 font-medium flex items-center gap-1">
+                <p className="text-[11px] uppercase tracking-wider text-gray-500 font-medium flex items-center gap-1">
                   <Cpu size={11} strokeWidth={1.5} /> OTA AI Model
                 </p>
                 <p className="text-base font-mono font-medium text-gray-900">{pack.active_ml_model?.version || 'Bundled'}</p>
