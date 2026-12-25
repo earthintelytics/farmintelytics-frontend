@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { Card, StatusPill } from '../../../components/page/PageKit';
 import { cropName, runStatus, CLASSES } from '../suitabilityLabels';
 
@@ -16,6 +17,7 @@ const RunsTable = ({ runs, onOpen, showCrop = true }) => (
           <th className="px-5 py-3 text-right">Area</th>
           <th className="px-5 py-3">Result</th>
           <th className="px-5 py-3">Status</th>
+          <th className="px-5 py-3"><span className="sr-only">Open</span></th>
         </tr>
       </thead>
       <tbody className="divide-y divide-gray-100">
@@ -37,6 +39,7 @@ const RunsTable = ({ runs, onOpen, showCrop = true }) => (
                 ) : <span className="text-gray-400">—</span>}
               </td>
               <td className="px-5 py-3"><StatusPill tone={tone}>{label}</StatusPill></td>
+              <td className="px-5 py-3 text-right whitespace-nowrap"><span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand-primary-dark)]">Open<ArrowRight size={15} /></span></td>
             </tr>
           );
         })}

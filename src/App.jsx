@@ -123,6 +123,7 @@ const hasValidTeamSession = hasValidTeamToken;
 const backHub = (tenant) => (tenant ? paths.orgHub(tenant) : paths.teamHub);
 import LandingPage from './pages/LandingPage';
 import { ConfirmProvider } from './components/ConfirmProvider';
+import NoteToasts from './components/NoteToasts';
 const GwonPortal = React.lazy(() => import('./platforms/gwon/GwonPortal'));
 
 // ─── Root Landing Page ───────────────────────────────────────────────────────
@@ -378,6 +379,7 @@ const App = () => (
   <ConfirmProvider>
     <AdminActivity />
     <AppRoutes />
+    <NoteToasts />
   </ConfirmProvider>
 );
 

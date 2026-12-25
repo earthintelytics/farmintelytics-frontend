@@ -92,7 +92,7 @@ const FormBuilder = ({ initial, onSave, onCancel, saving, error, locked = false 
             <p className="text-xs font-medium text-gray-600 mb-2">{locked ? 'Add your own question (after the selected one)' : 'Add a field'}</p>
             <div className="flex flex-wrap gap-2">
               {FIELD_TYPES.map((t) => (
-                <button key={t.type} type="button" onClick={() => add(t.type)} className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50">{t.label}</button>
+                <button key={t.type} type="button" onClick={() => add(t.type)} className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50">{t.label}</button>
               ))}
             </div>
           </div>

@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Send, Trash2, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, Download, ListChecks, FileJson, FileSpreadsheet, FileText, FileUp, Map as MapIcon, Plus, Search, Send, Trash2, UserPlus, X, ArrowRight } from 'lucide-react';
 import JourneyRail from '../../components/page/JourneyRail';
 import MenuButton from '../../components/page/MenuButton';
 import { paths } from '../../routes/paths';
@@ -214,7 +214,7 @@ function Home({ onOpen, forMembers = false }) {
               <th>Upload</th><th className="!text-right">Files</th><th className="!text-right">Plots</th><th>Where it stands</th><th>Started</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={`${r.kind}:${r.id}`} className={`cursor-pointer ${picked.has(keyOf(r)) ? 'bg-red-50/40' : ''}`} onClick={() => onOpen({ kind: r.kind, id: r.id })}>
+                <tr key={`${r.kind}:${r.id}`} className={`cursor-pointer ${picked.has(keyOf(r)) ? '!bg-gray-100' : ''}`} onClick={() => onOpen({ kind: r.kind, id: r.id })}>
                   <td onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name || 'upload'}`} className="h-4 w-4 accent-green-700" checked={picked.has(keyOf(r))} onChange={() => toggle(r)} /></td>
                   <td className="font-semibold text-gray-900">{r.name || <span className="font-normal italic text-gray-500">No name</span>}{r.kind === 'upload' && <span className="ml-2 text-xs font-normal text-gray-500">single upload</span>}</td>
                   <td className="fi-num">{r.kind === 'batch' ? r.files : 1}</td>
@@ -222,7 +222,10 @@ function Home({ onOpen, forMembers = false }) {
                   <td><UploadProgress r={r} /></td>
                   <td className="text-gray-600 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                   <td className="text-right whitespace-nowrap">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); remove(r); }} aria-label="Delete" className="text-gray-400 hover:text-red-700"><Trash2 size={15} /></button>
+                    <span className="inline-flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-gray-100">Open<ArrowRight size={15} /></span>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); remove(r); }} aria-label="Delete" className="text-gray-400 hover:text-red-700"><Trash2 size={15} /></button>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -355,7 +358,7 @@ function FilesStep({ b, setB, onNext, setErr }) {
       </div>
       <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
-        className={`rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-gray-400 bg-gray-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
+        className={`rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-gray-400 bg-gray-50' : 'border-gray-300 bg-gray-50/60 hover:border-gray-400'}`}>
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-green-800 ring-1 ring-gray-200"><FileUp size={22} /></span>
         <p className="mt-3 text-base font-semibold text-gray-900">Drop your files here</p>
         <p className="text-sm text-gray-600">or <button type="button" onClick={() => input.current?.click()} className="font-semibold text-green-800 underline underline-offset-2">choose them from your computer</button></p>
@@ -461,7 +464,7 @@ function CheckStep({ b, onBack, onNext, setErr }) {
     <Card className="p-5 sm:p-6 space-y-5">
       <div className="grid grid-cols-3 gap-3">
         {stats.map(([label, n, tone, sub]) => (
-          <div key={label} className="rounded-lg bg-gray-50 px-4 py-3">
+          <div key={label} className="rounded-2xl bg-gray-50 px-4 py-3">
             <p className="text-sm font-semibold text-gray-700">{label}</p>
             <p className={`font-display text-2xl font-semibold tabular-nums ${n ? tone : 'text-gray-400'}`}>{num(n || 0)}</p>
             <p className="text-xs text-gray-500">{sub}</p>
@@ -469,8 +472,8 @@ function CheckStep({ b, onBack, onNext, setErr }) {
         ))}
       </div>
       {clean
-        ? <p className="flex items-center gap-2 rounded-lg bg-gray-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
-        : <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
+        ? <p className="flex items-center gap-2 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-green-900"><Check size={16} className="shrink-0" />All {num(s.valid)} farms pass the EU location rules.</p>
+        : <p className="rounded-2xl bg-gray-50 px-4 py-3 text-sm text-amber-900">{num(s.valid)} of {num(s.plots)} farms can be checked. Fix the others in your file using the reasons below, then add it again; nothing refused is ever charged.</p>}
       {(b.files || []).length > 1 && (
         <div className="fi-table-wrap">
           <table className="fi-table">
@@ -1010,7 +1013,7 @@ function LegalityPicker({ b, setErr, onClose, onSaved }) {
           <p className="font-display text-xl font-semibold text-gray-900">Fill legality</p>
           <p className="mt-1 text-sm text-gray-600">Choose the plots first; one form then answers them all. Only plots that passed the location and forest checks are here.</p>
         </div>
-        <div className="space-y-1 rounded-lg bg-gray-50 px-4 py-3">
+        <div className="space-y-1 rounded-2xl bg-gray-50 px-4 py-3">
           {radio('all', `All the plots (${num(total)})`)}
           {radio('column', 'The plots sharing a value of a column of your file')}
           {mode === 'column' && (
@@ -1082,10 +1085,10 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
   };
   return (
     <div className="space-y-4">
-      {!legal && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
+      {!legal && <p className="rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-700">Legality is not part of this upload yet. Add it with “Add legality” above; then each plot’s form opens here.</p>}
       {/* From legality to filing (owner, 18 Dec 2026): the plots ready lead to the Summary window, where they are filed. */}
       {legal && (data?.counts?.ready || 0) > 0 && (
-        <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+        <p className="flex flex-wrap items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
           <span><span className="font-semibold text-gray-900">{num(data.counts.ready)} plot{data.counts.ready === 1 ? ' is' : 's are'} ready for EU TRACES</span>: legality signed and the forest check passed.</span>
           {onSummary && <button type="button" onClick={onSummary} className="font-semibold text-green-800 hover:underline">File to EU TRACES</button>}
         </p>
@@ -1098,7 +1101,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
       )}
       {picking && <LegalityPicker b={b} setErr={setErr} onClose={() => setPicking(false)} onSaved={load} />}
       {group && (
-        <p className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+        <p className="flex flex-wrap items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
           Showing the plots of <span className="font-semibold text-gray-900">{group}</span>. Choose a plot to fill its legality form.
           <button type="button" onClick={() => { onTarget(null); setPage(1); }} className="font-semibold text-green-800 hover:underline">Show every plot</button>
         </p>
@@ -1117,7 +1120,7 @@ function FarmsTab({ b, setErr, onMap, target, onTarget, onSummary }) {
       <div className={`grid grid-cols-2 gap-3 ${{ 7: 'lg:grid-cols-4', 6: 'lg:grid-cols-3 xl:grid-cols-6', 5: 'lg:grid-cols-5', 4: 'lg:grid-cols-4' }[cards.length] || 'lg:grid-cols-3'}`}>
         {cards.map(([id, label, hint, tone]) => (
           <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            className={`rounded-2xl px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
             <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{data ? num(data.counts?.[id || 'all']) : '—'}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
@@ -1280,13 +1283,13 @@ function GroundTab({ b, setErr, onMap }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {GROUND_CARDS.map(([id, label, hint, tone, key]) => (
           <button key={id} type="button" onClick={() => { setChip(id); setPage(1); }} aria-pressed={chip === id}
-            className={`rounded-lg px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            className={`rounded-2xl px-4 py-3 text-left ${chip === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
             <span className={`block text-sm ${chip === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-700'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{num(c[key])}</span>
             <span className="block text-xs text-gray-500">{hint}</span>
           </button>
         ))}
-        <div className="rounded-lg bg-gray-50 px-4 py-3">
+        <div className="rounded-2xl bg-gray-50 px-4 py-3">
           <span className="block text-sm font-semibold text-gray-700">Area flagged</span>
           <span className="block font-display text-2xl font-semibold tabular-nums text-gray-900">{c.area_ha != null ? `${Number(c.area_ha).toLocaleString('en-GB', { maximumFractionDigits: 1 })} ha` : '—'}</span>
           <span className="block text-xs text-gray-500">Of the plots flagged</span>
@@ -1423,7 +1426,7 @@ function AddLegality({ b, reload, setErr }) {
               <p className="mt-1 text-sm text-gray-600">The farms that passed the forest check. Farms flagged on the deforestation map are left out; add one later in the Legality tab once it is cleared on the ground.</p>
             </div>
             {q && (
-              <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+              <dl className="divide-y divide-gray-100 rounded-2xl bg-gray-50 px-4 text-sm">
                 {[['Farms', num(farms)], ['Price a farm', naira(q.per_farm_with_deforestation_minor)], ['Total', naira(q.cost_minor)],
                   ['Your wallet balance', naira(q.balance_minor)], ['Balance after', after >= 0 ? naira(after) : '—']].map(([k, v]) => (
                   <div key={k} className="flex justify-between py-2.5"><dt className="text-gray-600">{k}</dt><dd className={`tabular-nums ${k === 'Total' ? 'font-semibold text-gray-900' : 'text-gray-900'}`}>{v}</dd></div>
@@ -1466,7 +1469,7 @@ function TracesChoice({ b, target, onTarget }) {
   return (
     <section className="space-y-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">1. What to file</p>
-      <div className="space-y-1 rounded-lg bg-gray-50 px-4 py-3">
+      <div className="space-y-1 rounded-2xl bg-gray-50 px-4 py-3">
         <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-gray-900">
           <input type="radio" name="traces-what" className="h-4 w-4 accent-green-700" checked={!one} onChange={() => onTarget(null)} />
           The ready plots of the whole upload

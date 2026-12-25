@@ -53,7 +53,7 @@ const OrgServicesPage = ({ profile }) => {
           {tabs.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)}
               className={`px-4 py-2.5 -mb-px border-b-2 text-sm font-semibold ${tab === t.id ? 'border-[var(--brand-primary)] text-[var(--brand-primary-dark)]' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
-              {t.label} <span className="font-normal text-gray-400">{t.count}</span>
+              {t.label}
             </button>
           ))}
         </div>

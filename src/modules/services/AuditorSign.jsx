@@ -59,7 +59,7 @@ export default function AuditorSign({ onSign, busy = false }) {
         <p className="text-sm text-gray-600">As the third-party auditor: verify or reject every document first. After signing nothing changes; the report names you, your firm and your registration, and when you signed.</p>
       </div>
       {profile && (
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-white px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-white px-4 py-3">
           <div className="min-w-0 text-sm">
             {p.complete
               ? <><p className="font-semibold text-gray-900">{p.full_name}, {p.firm}</p>

@@ -238,4 +238,8 @@ export const SCENARIOS = {
 
 /** How every scenario answer should be laid out (sent with the question). */
 export const ANSWER_FORMAT =
-  'Answer as an agronomy advisor. Structure: 1) Short answer. 2) Assumptions. 3) Expected effect, as ranges with how confident you are. 4) What to do, in order. 5) Data used from this organisation and its dates. 6) Limits. Use plain language. Do not claim certification, compliance or measured tonnes.';
+  // Straight and direct (owner, 25 Dec 2026): the verdict first, then only what supports it.
+  'Answer as an agronomy advisor, straight and direct. First line: the verdict in one sentence, what will happen and what to decide, with the figure (a range when unsure). '
+  + 'Then **Why**: at most three points with this farm\'s own numbers and dates. Then **What to do**: at most three numbered steps, each with where and when. '
+  + 'Name an assumption only if the answer turns on it, in one line. End with one line on the data used and its date. '
+  + 'No preamble, no restating the scenario, no empty section. Do not claim certification, compliance or measured tonnes.';

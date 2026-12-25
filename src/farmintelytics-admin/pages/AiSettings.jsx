@@ -232,7 +232,7 @@ function UsageTab({ connected, orgNames }) {
         <input type="date" className="px-3 py-2 rounded-xl border border-gray-300 text-sm" value={range.to} onChange={e => setRange(r => ({ ...r, to: e.target.value }))} />
         <span className="text-xs font-semibold text-gray-500 ml-2">Group by</span>
         {[['organisation', 'Organisation'], ['user', 'User'], ['feature', 'Feature'], ['model', 'Model'], ['day', 'Day']].map(([id, label]) => (
-          <button key={id} onClick={() => setGroup(id)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${group === id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>
+          <button key={id} onClick={() => setGroup(id)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${group === id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600'}`}>{label}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Bell, Check, ChevronDown, LogOut, Moon, Settings2, Sun } from 'lucide-react';
 import useFiTheme from '../../../../../hooks/useFiTheme';
+import { markNotesRead, openNote, readNotes } from '../../../../../services/appNotes';
 import { canonicalModuleId, resolveModule } from '../../../../registry';
 import { paths } from '../../../../../routes/paths';
 import { ORG_SERVICES, SERVICE_TABS } from '../../../../../pages/org/orgProfile';
@@ -73,21 +74,34 @@ export function ServiceSwitcher({ tenant, current, title }) {
 /** The notifications button and its list (the alerts of the service). */
 export function NotificationsButton({ alerts, showNotifications, setShowNotifications, setShowUserMenu }) {
   const active = alerts.filter(a => a.status === 'Active');
+  // The app's own notices (an advisor answer ready, owner 25 Dec 2026) beside the farm alerts, with a count.
+  const [notes, setNotes] = useState(readNotes);
+  useEffect(() => { const on = () => setNotes(readNotes()); window.addEventListener('fi-notes', on); return () => window.removeEventListener('fi-notes', on); }, []);
+  useEffect(() => { if (showNotifications) markNotesRead(); }, [showNotifications]);
+  const unread = notes.filter((n) => !n.read).length;
+  const count = unread + active.length;
   return (
     <div className="md:relative">
       <button type="button" aria-label={`Notifications${active.length ? `: ${active.length} active` : ''}`}
         onClick={() => { setShowNotifications(n => !n); setShowUserMenu(false); }}
         className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${showNotifications ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}>
         <Bell size={18} />
-        {active.length > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-[var(--status-critical)]" />}
+        {count > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-md bg-[var(--status-critical)] px-1 text-center text-[11px] font-semibold leading-[18px] text-white">{count > 9 ? '9+' : count}</span>}
       </button>
       {showNotifications && (
-        <div className="absolute right-0 top-full z-[500] mt-2 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg max-md:fixed max-md:inset-x-3 max-md:top-16 max-md:w-auto">
+        <div className="absolute right-0 top-full z-[1200] mt-2 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg max-md:fixed max-md:inset-x-3 max-md:top-16 max-md:w-auto">
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
             <p className="text-sm font-semibold text-gray-900">Notifications</p>
-            <span className="text-xs font-semibold text-gray-600">{active.length} active</span>
+            <span className="text-xs font-semibold text-gray-600">{active.length ? `${active.length} active` : ''}</span>
           </div>
           <div className="max-h-72 divide-y divide-gray-100 overflow-y-auto">
+            {notes.slice(0, 6).map((n) => (
+              <button key={n.id} type="button" onClick={() => { setShowNotifications(false); openNote(n); }} className="block w-full px-4 py-3 text-left hover:bg-gray-50">
+                <p className="text-sm font-semibold text-gray-900">{n.title}</p>
+                {n.text && <p className="mt-0.5 line-clamp-2 text-sm text-gray-700">{n.text}</p>}
+                <p className="mt-0.5 text-xs text-gray-600">{new Date(n.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+              </button>
+            ))}
             {alerts.slice(0, 6).map(a => (
               <div key={a.id} className="px-4 py-3">
                 <p className="text-sm font-semibold text-gray-900">{a.category}: {a.plot}</p>
@@ -95,7 +109,7 @@ export function NotificationsButton({ alerts, showNotifications, setShowNotifica
                 <p className="mt-0.5 text-xs text-gray-600">{a.date} {a.time}</p>
               </div>
             ))}
-            {alerts.length === 0 && (
+            {alerts.length === 0 && notes.length === 0 && (
               <div className="px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-gray-800">No notifications</p>
                 <p className="mt-1 text-sm text-gray-600">Alerts about your farms appear here.</p>

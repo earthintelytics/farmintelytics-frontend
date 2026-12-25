@@ -112,7 +112,7 @@ export function UploadsMore({ data, onOpen, openUpload }) {
     <div className="space-y-10">
       {data.next_steps?.length > 0 && (
         <Section title="What to do next" text="Across all your uploads, the biggest first. Each opens the upload with the most of it.">
-          <ul className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-5">
+          <ul className="divide-y divide-gray-100 rounded-2xl bg-gray-50 px-5">
             {data.next_steps.map((n) => (
               <li key={n.kind} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">

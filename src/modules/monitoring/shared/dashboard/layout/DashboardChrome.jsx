@@ -45,7 +45,7 @@ export function renderDashboardHeader(ctx) {
               <EstateIcon size={16} className="text-[var(--brand-primary)]" />
               <span className="sr-only">Estate</span>
               <select value={estateOptions.includes(filterEstate) ? filterEstate : 'All'} onChange={e => handleEstateChange(e.target.value)}
-                className="min-h-[40px] min-w-0 cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 outline-none hover:border-gray-300 max-md:flex-1" aria-label="Estate">
+                className="min-h-[40px] min-w-0 cursor-pointer rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 outline-none hover:border-gray-300 max-md:flex-1" aria-label="Estate">
                 <option value="All">All estates ({estateOptions.length})</option>
                 {estateOptions.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
@@ -138,7 +138,11 @@ export function dashboardNav(ctx) {
     { id: 'verification', label: 'Verification', icon: <VerifyIcon size={17} /> },
     { id: 'ai-assistant', label: 'Assistant',    icon: <AssistantIcon size={17} /> },
     { id: 'tasks',        label: 'Tasks',        icon: <TasksIcon size={17} /> },
-  ], service?.topTabs).map((x) => ({ ...x, tab: true, onClick: () => handleTopNavTabClick?.(x.id), active: activeTab === x.id }));
+  ], service?.topTabs)
+    // Tasks only where the client runs work itself (EUDR check, passport, farm credit, suitability); crop monitoring
+    // is run by the admin, so its dashboards have no Tasks page (owner, 25 Dec 2026).
+    .filter((x) => x.id !== 'tasks' || Boolean(service))
+    .map((x) => ({ ...x, tab: true, onClick: () => handleTopNavTabClick?.(x.id), active: activeTab === x.id }));
   const onMonitor = !activeTab || activeTab === 'monitor';
   return {
     main: main.filter((x) => x.id !== 'eudr-help').map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
@@ -161,7 +165,7 @@ export function renderDashboardPageBar(ctx) {
     <button key={item.id} type="button" onClick={onClick} aria-current={item.active ? 'page' : undefined}
       className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm transition-colors ${item.active ? 'bg-[var(--brand-primary-dark)] font-semibold text-white' : 'font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}>
       <span className={item.active ? 'text-white' : 'text-gray-500'}>{item.icon}</span>{item.label}
-      {item.badge > 0 && <span className={`rounded-md px-1.5 text-xs font-semibold ${item.active ? 'bg-white text-[var(--brand-forest)]' : 'bg-gray-100 text-gray-700'}`}>{item.badge}</span>}
+      {item.badge > 0 && <span className={`rounded-md px-1.5 text-xs font-semibold ${item.active ? 'bg-white text-[var(--brand-forest)]' : 'bg-gray-100 text-gray-700'}`}>{item.badge > 99 ? '99+' : item.badge}</span>}
     </button>
   );
   return (

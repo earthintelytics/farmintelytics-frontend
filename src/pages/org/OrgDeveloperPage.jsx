@@ -36,7 +36,7 @@ function Secret({ label, value }) {
     <div className="rounded-xl bg-gray-50 p-4 space-y-2">
       <p className="text-sm font-semibold text-amber-900">{label}: copy it now, it is shown only once.</p>
       <div className="flex items-center gap-2">
-        <code className="flex-1 min-w-0 break-all rounded-lg bg-white border border-gray-200 px-3 py-2 text-xs">{value}</code>
+        <code className="flex-1 min-w-0 break-all rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs">{value}</code>
         <Button variant="secondary" onClick={() => copyText(value).then(() => setDone(true))}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? 'Copied' : 'Copy'}</Button>
       </div>
     </div>
@@ -59,7 +59,7 @@ function Ref({ value }) {
 }
 
 function Statement({ entries }) {
-  if (!entries?.length) return <p className="text-sm text-gray-600 py-6 text-center rounded-lg bg-gray-50">Nothing in this month.</p>;
+  if (!entries?.length) return <p className="text-sm text-gray-600 py-6 text-center rounded-2xl bg-gray-50">Nothing in this month.</p>;
   return (
     <div className="fi-table-wrap">
       <table className="fi-table min-w-[620px]">
@@ -249,7 +249,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
   const reference = hasApi && (
     <>
       <button type="button" onClick={() => openReference('redoc_url')} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-forest)]"><BookOpen size={16} />API reference<ArrowUpRight size={15} /></button>
-      <button type="button" onClick={() => openReference('swagger_url')} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></button>
+      <button type="button" onClick={() => openReference('swagger_url')} className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"><Terminal size={16} />Swagger<ArrowUpRight size={15} /></button>
     </>
   );
   return (
@@ -322,7 +322,7 @@ export default function OrgDeveloperPage({ profile, section, onSection }) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                   {[['Live checks', statement.usage.eudr_checks?.checks ?? 0], ['Hectares checked', (statement.usage.hectares_checked ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })],
                     ['Spent', naira(statement.usage.spend_minor)], ['Topped up', naira(statement.usage.topups_minor)]].map(([k, v]) => (
-                    <div key={k} className="min-w-0 rounded-lg bg-gray-50 px-4 py-3"><p className="text-xs text-gray-600">{k}</p><p className="truncate font-semibold tabular-nums text-gray-900">{v}</p></div>
+                    <div key={k} className="min-w-0 rounded-2xl bg-gray-50 px-4 py-3"><p className="text-xs text-gray-600">{k}</p><p className="truncate font-semibold tabular-nums text-gray-900">{v}</p></div>
                   ))}
                 </div>
               )}

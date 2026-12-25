@@ -35,7 +35,7 @@ export default function RecheckNote({ b, step, setErr, onStarted }) {
   };
   const q = quote?.quote;
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3">
+    <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-gray-50 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-gray-900">The deforestation result is {num(step.age_days)} days old.</p>
         <p className="text-sm text-gray-600">{step.todo}</p>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ThemeButton } from '../../modules/monitoring/shared/dashboard/layout/ServiceTopBar';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { fetchCompanies, fetchSuitabilityRuns } from '../../services/suitabilityApi';
 import { HERO_PLACEHOLDERS } from '../../constants/heroPlaceholders';
@@ -134,7 +135,8 @@ const SuitabilityPortal = ({ onBack, onSignOut }) => {
               <p className="text-xs text-[var(--text-muted)]">FarmIntelytics team</p>
             </div>
           </div>
-          {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-[10px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}
+          <div className="flex items-center gap-1"><ThemeButton />
+          {onSignOut && <button onClick={onSignOut} className="px-4 py-2 rounded-[10px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100">Sign out</button>}</div>
         </div>
       </header>
       <main className="w-full px-4 sm:px-6 lg:px-8 2xl:px-10 py-10 space-y-8">{body()}</main>

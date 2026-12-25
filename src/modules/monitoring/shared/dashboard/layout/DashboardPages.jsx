@@ -5,7 +5,7 @@
  */
 import { EmptyState, PrimaryButton } from '../../../../../components/page/PageKit';
 import BlockSummaryPage from '../pages/BlockSummaryPage';
-import { Droplets, Sun, TrendingUp, LayoutDashboard, X, RefreshCw, Clock, Waves } from 'lucide-react';
+import { Droplets, Sun, TrendingUp, LayoutDashboard, X, RefreshCw, Clock, Waves, Plus, Trash2 } from 'lucide-react';
 import { Radar } from 'react-chartjs-2';
 import FarmDataPage from '../../../../data/FarmDataPage';
 import RegisterPage from '../../../../services/RegisterPage';
@@ -41,7 +41,7 @@ import ScenarioBuilder from '../../../../assistant/ScenarioBuilder';
 import AdvisorChat from '../../../../../components/ai/AdvisorChat';
 
 export function renderDashboardPages(ctx) {
-  const { advisorSuggestions, blockMeasures, TIMELINE_DATA, activeAnalyticsSubpage, activeSidebarItem, activeTab, alerts, answersForm, basemapAttribution, basemapMaxNativeZoom, basemapUrl, blockValue, chatLoading, chatMessages, climateBoundariesOpacity, climatePlotsData, climatePlotsDataA, climatePlotsDataB, climateShowBoundaries, climateShowLayers, cropLabel, cropProfileEntries, cropType, currentTileUrl, currentTileUrlB, currentTimelineA, currentTimelineB, dashboardFilterKeys, dataFocus, defaultMapCenter, dynamicFilterValues, estateOptions, farmBoundary, filterDate, filterEstate, filterPlot, filteredPlotsData, glossaryFocus, handleAcknowledgeAlert, handleChatSubmit, handleEstateChange, handlePlotClick, handlePlotFilterChange, handleSidebarClick, handleSplitDragStart, healthBoundariesOpacity, healthPlotsData, healthPlotsDataA, healthPlotsDataB, healthShowBoundaries, healthShowLayers, intelBoundariesOpacity, intelShowBoundaries, intelShowLayers, isAiOnly, isCompareMode, isOrg, kpiContext, landCover, landCoverLoading, loadIssues, mapOpacity, moistureBoundariesOpacity, moisturePlotsData, moisturePlotsDataA, moisturePlotsDataB, moistureShowBoundaries, moistureShowLayers, nutrientData, overviewTrends, pageSet, pick, pixelTimeseries, plots, plotsData, plotsDataA, plotsDataB, rasterOverlayBounds, renderClimatePolygons, renderFloatingBasemapSelector, renderHealthPolygons, renderInfoTooltip, renderIntelPolygons, renderLegendCards, renderMapBottomPanel, renderMoisturePolygons, renderRestorePolygons, renderYieldPolygons, restorationPlotsData, restorationPlotsDataA, restorationPlotsDataB, restoreBoundariesOpacity, restoreShowBoundaries, restoreShowLayers, scenarioFormOpen, selectedIndex, selectedPlot, service, setActiveAnalyticsSubpage, setActiveSidebarItem, setActiveTab, setAnswersForm, setChatMessages, setClimateBoundariesOpacity, setClimateShowBoundaries, setClimateShowLayers, setDataFocus, setDynamicFilterValues, setFilterDate, setFilterEstate, setFilterPlot, setHealthBoundariesOpacity, setHealthShowBoundaries, setHealthShowLayers, setIntelBoundariesOpacity, setIntelShowBoundaries, setIntelShowLayers, setLoadIssues, setMapOpacity, setMoistureBoundariesOpacity, setMoistureShowBoundaries, setMoistureShowLayers, setRestoreBoundariesOpacity, setRestoreShowBoundaries, setRestoreShowLayers, setScenarioFormOpen, setSelectedPlot, setShowRasterLayer, setYieldBoundariesOpacity, setYieldShowBoundaries, setYieldShowLayers, showRasterLayer, splitPosition, tenant, tenantDisplayName, tileRefreshing, waterDemandData, waterDemandLoading, yieldBoundariesOpacity, yieldPlotsData, yieldPlotsDataA, yieldPlotsDataB, yieldShowBoundaries, yieldShowLayers, zarrBounds } = ctx;
+  const { conversations = [], conversationId, newConversation, openConversation, deleteConversation, advisorSuggestions, blockMeasures, TIMELINE_DATA, activeAnalyticsSubpage, activeSidebarItem, activeTab, alerts, answersForm, basemapAttribution, basemapMaxNativeZoom, basemapUrl, blockValue, chatLoading, chatMessages, climateBoundariesOpacity, climatePlotsData, climatePlotsDataA, climatePlotsDataB, climateShowBoundaries, climateShowLayers, cropLabel, cropProfileEntries, cropType, currentTileUrl, currentTileUrlB, currentTimelineA, currentTimelineB, dashboardFilterKeys, dataFocus, defaultMapCenter, dynamicFilterValues, estateOptions, farmBoundary, filterDate, filterEstate, filterPlot, filteredPlotsData, glossaryFocus, handleAcknowledgeAlert, handleChatSubmit, handleEstateChange, handlePlotClick, handlePlotFilterChange, handleSidebarClick, handleSplitDragStart, healthBoundariesOpacity, healthPlotsData, healthPlotsDataA, healthPlotsDataB, healthShowBoundaries, healthShowLayers, intelBoundariesOpacity, intelShowBoundaries, intelShowLayers, isAiOnly, isCompareMode, isOrg, kpiContext, landCover, landCoverLoading, loadIssues, mapOpacity, moistureBoundariesOpacity, moisturePlotsData, moisturePlotsDataA, moisturePlotsDataB, moistureShowBoundaries, moistureShowLayers, nutrientData, overviewTrends, pageSet, pick, pixelTimeseries, plots, plotsData, plotsDataA, plotsDataB, rasterOverlayBounds, renderClimatePolygons, renderFloatingBasemapSelector, renderHealthPolygons, renderInfoTooltip, renderIntelPolygons, renderLegendCards, renderMapBottomPanel, renderMoisturePolygons, renderRestorePolygons, renderYieldPolygons, restorationPlotsData, restorationPlotsDataA, restorationPlotsDataB, restoreBoundariesOpacity, restoreShowBoundaries, restoreShowLayers, scenarioFormOpen, selectedIndex, selectedPlot, service, setActiveAnalyticsSubpage, setActiveSidebarItem, setActiveTab, setAnswersForm, setChatMessages, setClimateBoundariesOpacity, setClimateShowBoundaries, setClimateShowLayers, setDataFocus, setDynamicFilterValues, setFilterDate, setFilterEstate, setFilterPlot, setHealthBoundariesOpacity, setHealthShowBoundaries, setHealthShowLayers, setIntelBoundariesOpacity, setIntelShowBoundaries, setIntelShowLayers, setLoadIssues, setMapOpacity, setMoistureBoundariesOpacity, setMoistureShowBoundaries, setMoistureShowLayers, setRestoreBoundariesOpacity, setRestoreShowBoundaries, setRestoreShowLayers, setScenarioFormOpen, setSelectedPlot, setShowRasterLayer, setYieldBoundariesOpacity, setYieldShowBoundaries, setYieldShowLayers, showRasterLayer, splitPosition, tenant, tenantDisplayName, tileRefreshing, waterDemandData, waterDemandLoading, yieldBoundariesOpacity, yieldPlotsData, yieldPlotsDataA, yieldPlotsDataB, yieldShowBoundaries, yieldShowLayers, zarrBounds } = ctx;
   return (
 <main className={`flex-1 flex flex-col relative bg-white ${['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration', 'block-summary'].includes(activeSidebarItem) ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {loadIssues.length > 0 && (
@@ -451,13 +451,37 @@ export function renderDashboardPages(ctx) {
               AI ASSISTANT
           ══════════════════════════════════════════════════════════════ */}
           {((isAiOnly && activeTab === 'ai-assistant') || (activeSidebarItem === 'analytics' && activeTab === 'ai-assistant')) && (
-            <div className="flex flex-col flex-1 h-full min-h-0 bg-white overflow-hidden">
+            <div className="flex flex-1 h-full min-h-0 bg-white overflow-hidden">
+              {/* The history of conversations, as a chat assistant has it (owner, 25 Dec 2026) */}
+              <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white" aria-label="Conversations">
+                <div className="p-3">
+                  <button type="button" onClick={() => newConversation?.()}
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-xl bg-[var(--brand-primary-dark)] px-3 text-sm font-semibold text-white hover:bg-[var(--brand-forest)]">
+                    <Plus size={16} />New conversation
+                  </button>
+                </div>
+                <p className="px-4 pb-1 text-xs font-semibold text-gray-600">History</p>
+                <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5">
+                  {conversations.length === 0 && <p className="px-2 py-2 text-xs text-gray-500">Your conversations appear here.</p>}
+                  {conversations.map((c) => (
+                    <div key={c.id} className={`group flex items-center gap-1 rounded-xl ${c.id === conversationId ? 'bg-[var(--brand-primary-dark)] text-white' : 'text-gray-700 hover:bg-gray-50'}`}>
+                      <button type="button" onClick={() => openConversation?.(c.id)} className="min-w-0 flex-1 px-3 py-2 text-left" title={c.title}>
+                        <span className="block truncate text-sm font-medium">{c.title}</span>
+                        <span className={`block text-[11px] ${c.id === conversationId ? 'text-white/75' : 'text-gray-500'}`}>{new Date(c.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                      </button>
+                      <button type="button" onClick={() => deleteConversation?.(c.id)} aria-label={`Delete ${c.title}`} title="Delete"
+                        className={`mr-1 rounded-lg p-1.5 opacity-0 group-hover:opacity-100 focus:opacity-100 ${c.id === conversationId ? 'text-white/80 hover:bg-white/10' : 'text-gray-500 hover:bg-gray-100'}`}><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                </div>
+              </aside>
+              <div className="flex flex-col flex-1 min-w-0 h-full min-h-0">
               {/* The shared advisor chat; before the first question: the questions by topic and the what-ifs. */}
               <AdvisorChat
                 messages={chatMessages.slice(1).map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', text: m.text, followUps: m.followUps, error: m.error }))}
                 busy={chatLoading}
                 onAsk={(q) => handleChatSubmit(q)}
-                onNew={() => setChatMessages([{ sender: 'assistant', text: "Ask about your crop condition, water or weather, or choose a what-if scenario. Answers use your own monitoring data." }])}
+                onNew={() => newConversation?.()}
                 groups={advisorSuggestions?.groups}
                 suggestions={advisorSuggestions?.suggestions}
                 about={[tenantDisplayName, service?.title || (cropLabel ? `${cropLabel} monitoring` : '')].filter(Boolean).join(' · ')}
@@ -473,6 +497,7 @@ export function renderDashboardPages(ctx) {
                   />
                 )}
               />
+              </div>
             </div>
           )}
 

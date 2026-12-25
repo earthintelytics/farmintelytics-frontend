@@ -75,7 +75,7 @@ export const BoundaryFileInput = ({ value, onChange }) => {
   };
   return (
     <div className="space-y-2">
-      <input type="file" accept=".geojson,.json,.kml,.kmz,.zip" onChange={pick} disabled={busy} className="block w-full text-sm text-gray-700 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border file:border-gray-300 file:bg-white file:text-sm" />
+      <input type="file" accept=".geojson,.json,.kml,.kmz,.zip" onChange={pick} disabled={busy} className="block w-full text-sm text-gray-700 file:mr-3 file:px-3 file:py-2 file:rounded-xl file:border file:border-gray-300 file:bg-white file:text-sm" />
       <p className="text-xs text-gray-500">GeoJSON, KML, KMZ, or a zipped shapefile (.shp, .shx, .dbf and .prj in one zip).</p>
       {busy && <p className="text-xs text-gray-600">Reading the file…</p>}
       {value?.file_name && !value.error && <p className="text-xs text-gray-700">{value.file_name} · {value.note}</p>}

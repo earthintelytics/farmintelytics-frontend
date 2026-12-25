@@ -32,7 +32,7 @@ export const Card = ({ children, className = '' }) => (
 
 /** Shown when the backend endpoint for a page does not exist yet. */
 export const NotConnectedNote = ({ what }) => (
-  <div className="rounded-lg bg-gray-50 px-5 py-4 text-sm text-gray-800">
+  <div className="rounded-2xl bg-gray-50 px-5 py-4 text-sm text-gray-800">
     {what} is not connected yet. Nothing is shown until it is: no sample data.
   </div>
 );
@@ -58,7 +58,7 @@ export const ErrorNote = ({ message, onRetry }) => {
   // Closed: a quiet line stays on the page, so a page that could not load is never left blank.
   if (closed === message) {
     return (
-      <div className="flex items-center justify-between gap-4 rounded-lg bg-gray-50 px-5 py-3 text-sm text-gray-700">
+      <div className="flex items-center justify-between gap-4 rounded-2xl bg-gray-50 px-5 py-3 text-sm text-gray-700">
         <span className="min-w-0 break-words"><span className="font-semibold text-amber-800">{titleFor(message)}.</span> {message}</span>
         {onRetry && <button type="button" onClick={onRetry} className="shrink-0 rounded-md bg-gray-100 px-3 py-1.5 text-sm font-medium hover:bg-gray-200">Try again</button>}
       </div>
@@ -76,7 +76,7 @@ export const ErrorNote = ({ message, onRetry }) => {
         </div>
         <div className="mt-6 flex justify-end gap-2">
           {onRetry && <button type="button" onClick={onRetry} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
-          <button type="button" onClick={() => setClosed(message)} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
+          <button type="button" onClick={() => setClosed(message)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
         </div>
       </div>
     </div>,
@@ -95,7 +95,7 @@ export const ConfirmPay = ({ title, text, lines = [], question, confirmLabel, bu
         {text && <p className="mt-1 text-sm text-gray-600">{text}</p>}
       </div>
       {lines.length > 0 && (
-        <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+        <dl className="divide-y divide-gray-100 rounded-2xl bg-gray-50 px-4 text-sm">
           {lines.map(([k, v, strong]) => (
             <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className={`text-right tabular-nums ${strong ? 'font-semibold text-gray-900' : 'text-gray-900'}`}>{v}</dd></div>
           ))}
@@ -103,7 +103,7 @@ export const ConfirmPay = ({ title, text, lines = [], question, confirmLabel, bu
       )}
       {short ? <p className="text-sm text-gray-800">{short}</p> : question && <p className="text-sm text-gray-700">{question}</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200 disabled:opacity-50">Cancel</button>
+        <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200 disabled:opacity-50">Cancel</button>
         <button type="button" onClick={onConfirm} disabled={busy || !!short} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Working…' : confirmLabel}</button>
       </div>
     </div>
@@ -123,12 +123,12 @@ export const DoneNote = ({ title, text, lines = [], onClose, action }) => create
         </div>
       </div>
       {lines.length > 0 && (
-        <dl className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-4 text-sm">
+        <dl className="divide-y divide-gray-100 rounded-2xl bg-gray-50 px-4 text-sm">
           {lines.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className="text-right tabular-nums text-gray-900">{v}</dd></div>)}
         </dl>
       )}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onClose} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
+        <button type="button" onClick={onClose} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">Close</button>
         {action && <button type="button" onClick={action.onClick} className="rounded-md bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white">{action.label}</button>}
       </div>
     </div>
@@ -187,3 +187,23 @@ export const Modal = ({ title, children, onClose, footer, wide = false, help }) 
     </div>
   );
 };
+
+/** A short number for a list: 950, 1.2K, 3.4M (owner, 25 Dec 2026: counts can reach millions). */
+export const shortCount = (n) => {
+  const v = Number(n || 0);
+  if (v < 1000) return v.toLocaleString();
+  if (v < 1e6) return `${(v / 1e3).toFixed(v < 1e4 ? 1 : 0).replace(/\.0$/, '')}K`;
+  return `${(v / 1e6).toFixed(v < 1e7 ? 1 : 0).replace(/\.0$/, '')}M`;
+};
+
+/** A filter as one drop-down instead of a row of buttons with counts (owner, 25 Dec 2026). options: [[id, label, count?]]. */
+export const FilterSelect = ({ label = 'Show', value, onChange, options, className = '' }) => (
+  <label className={`inline-flex items-center gap-2 text-sm ${className}`}>
+    <span className="font-semibold text-gray-600">{label}</span>
+    <select value={value} onChange={(e) => onChange(e.target.value)}
+      className="min-h-[40px] min-w-[14rem] cursor-pointer rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 outline-none hover:border-gray-300 focus:border-[var(--brand-primary-dark)]">
+      {options.map(([id, text, n]) => <option key={id} value={id}>{n == null ? text : `${text} (${shortCount(n)})`}</option>)}
+    </select>
+  </label>
+);
+

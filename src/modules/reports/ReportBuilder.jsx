@@ -68,7 +68,7 @@ const Chip = ({ on, children, ...rest }) => (
   <button
     type="button"
     {...rest}
-    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
  on
  ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white shadow-xs'
  : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'
@@ -327,7 +327,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
                   value={blockQuery}
                   onChange={e => setBlockQuery(e.target.value)}
                   placeholder="Search blocks or estates by name or code"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm"
                 />
                 {loading && !(plots || []).length ? (
                   <div className="text-xs text-gray-500">Loading the blocks…</div>

@@ -172,7 +172,7 @@ export default function SystemStatus() {
           <button
             onClick={loadStatus}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             Refresh
@@ -402,7 +402,7 @@ export default function SystemStatus() {
                 <button
                   onClick={() => handleResolveAlert(alert.id)}
                   disabled={resolvingId === alert.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 disabled:opacity-50 shrink-0 self-start md:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 disabled:opacity-50 shrink-0 self-start md:self-auto"
                 >
                   <Check size={14} />
                   {resolvingId === alert.id ? 'Resolving...' : 'Resolve'}
@@ -459,7 +459,7 @@ export default function SystemStatus() {
                 type="button"
                 onClick={handleSendTestAlert}
                 disabled={sendingTest}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 <Send size={13} />
                 {sendingTest ? 'Sending...' : 'Send test notice'}

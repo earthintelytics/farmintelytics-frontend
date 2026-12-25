@@ -128,7 +128,7 @@ const Advanced = ({ title = 'Advanced settings', children }) => {
   );
 };
 const Chip = ({ on, children, ...rest }) => (
-  <button type="button" {...rest} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${on ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
+  <button type="button" {...rest} className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${on ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{children}</button>
 );
 const PhotoCard = ({ photo, title, sub, on, onClick, pages }) => (
   <button type="button" onClick={onClick} className={`text-left rounded-2xl border overflow-hidden bg-white transition-colors ${on ? 'border-green-600 ring-1 ring-green-600' : 'border-gray-200 hover:border-gray-300'}`}>
@@ -491,7 +491,7 @@ const Onboarding = () => {
         <ol className="flex flex-wrap items-center gap-2 text-sm">
           {STEPS.map((s, i) => (
             <li key={s} className="flex items-center gap-2">
-              <span className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${i === step ? 'bg-green-700 border-green-700 text-white' : i < step ? 'bg-white border-green-600 text-green-800' : 'bg-white border-gray-200 text-gray-500'}`}>
+              <span className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border ${i === step ? 'bg-green-700 border-green-700 text-white' : i < step ? 'bg-white border-green-600 text-green-800' : 'bg-white border-gray-200 text-gray-500'}`}>
                 {i < step ? <Check size={14} strokeWidth={3} /> : <span className="text-xs font-semibold">{i + 1}</span>}
                 <span className="font-semibold">{s}</span>
               </span>
@@ -589,7 +589,7 @@ const Onboarding = () => {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-800 cursor-pointer hover:bg-gray-50">
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-medium text-gray-800 cursor-pointer hover:bg-gray-50">
                       <UploadCloud size={14} className="text-[#3F8432]" />
                       <span>{ffbBoundaryFile ? ffbBoundaryFile.name : 'Upload dedicated FFB boundary (.geojson)'}</span>
                       <input
@@ -685,7 +685,7 @@ const Onboarding = () => {
                   {e.boundaryError && <div className="text-sm text-red-700">{e.boundaryError}</div>}
                   {e.boundaryInfo && !e.boundaryError && <div className="text-xs text-gray-600">Boundary read: {e.boundaryInfo}</div>}
                   {e.dataWarnings?.length > 0 ? <DataWarnings warnings={e.dataWarnings} /> : e.strayShapes?.length > 0 && (
-                    <div className="text-xs text-amber-800 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    <div className="text-xs text-amber-800 bg-gray-50 border border-gray-200 rounded-2xl p-3">
                       Left out: {e.strayShapes.map(s => `${s.plot_id}, ${Math.round(s.distance_km)} km from the estate`).join(' · ')}
                     </div>
                   )}
@@ -724,7 +724,7 @@ const Onboarding = () => {
               <div className="rounded-xl border border-gray-200 p-4 space-y-2">
                 <Toggle on={grouped} label="These estates are next to each other: process them as one site" sub="Only for neighbouring estates (e.g. a main estate and its extensions). Estates in different places are processed separately." onChange={setGrouped} />
                 {grouped && farApart > NEAR_KM && (
-                  <div className="flex items-start gap-2 text-xs text-amber-900 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                  <div className="flex items-start gap-2 text-xs text-amber-900 bg-gray-50 border border-gray-200 rounded-2xl p-3">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" /> These estates are about {Math.round(farApart)} km apart. Processing them as one site covers all the land between them; keep them separate unless they really are neighbours.
                   </div>
                 )}
@@ -925,7 +925,7 @@ const Onboarding = () => {
                   {done.configs.map(c => (
                     <div key={c.filename} className="space-y-1.5">
                       <div className="text-xs font-semibold text-gray-700">Pipeline configuration <span className="font-mono">{c.filename}</span></div>
-                      {c.content && <pre className="text-xs font-mono text-gray-700 bg-white border border-gray-200 rounded-lg p-3 overflow-x-auto max-h-60">{c.content}</pre>}
+                      {c.content && <pre className="text-xs font-mono text-gray-700 bg-white border border-gray-200 rounded-2xl p-3 overflow-x-auto max-h-60">{c.content}</pre>}
                     </div>
                   ))}
                   {done.schedulers.map(s => <div key={s.name} className="text-xs text-gray-600">Schedule <span className="font-mono">{s.name}</span> · <span className="font-mono">{s.cron}</span></div>)}

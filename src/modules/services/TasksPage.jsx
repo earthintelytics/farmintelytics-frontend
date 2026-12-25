@@ -186,7 +186,7 @@ export default function TasksPage({ service, onNavigate }) {
         {[['all', 'All tasks', tasks.length, 'text-gray-900'], ['running', 'Running', counts.running, 'text-green-800'], ['waiting', 'Waiting', counts.waiting, 'text-amber-800'],
           ['done', 'Finished', counts.done, 'text-gray-900'], ['failed', 'Failed', counts.failed, counts.failed ? 'text-red-700' : 'text-gray-900']].map(([id, label, n, tone]) => (
           <button key={id} type="button" onClick={() => { setFilter(id); setLimit(30); }} aria-pressed={filter === id}
-            className={`rounded-lg px-4 py-3 text-left ${filter === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
+            className={`rounded-2xl px-4 py-3 text-left ${filter === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
             <span className={`block text-sm ${filter === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-600'}`}>{label}</span>
             <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{loading ? '—' : n}</span>
           </button>
@@ -194,24 +194,24 @@ export default function TasksPage({ service, onNavigate }) {
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-[14rem] flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2">
+        <label className="flex min-w-[14rem] flex-1 items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2">
           <Search size={15} className="text-gray-400" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a task by name" className="w-full text-sm outline-none" aria-label="Find a task by name" />
         </label>
         <label className="text-xs font-semibold text-gray-500">Kind
           <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(30); }}
-            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-900">
+            className="mt-1 block rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-900">
             <option value="">Every kind</option>
             {[...new Set(tasks.map((t) => t.kind).filter(Boolean))].sort().map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
         <label className="text-xs font-semibold text-gray-500">From
           <input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setLimit(30); }}
-            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
+            className="mt-1 block rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
         </label>
         <label className="text-xs font-semibold text-gray-500">To
           <input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setLimit(30); }}
-            className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
+            className="mt-1 block rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm font-normal text-gray-900" />
         </label>
         {(kind || from || to || q || filter !== 'all') && (
           <button type="button" onClick={() => { setKind(''); setFrom(''); setTo(''); setQ(''); setFilter('all'); }}
@@ -219,7 +219,7 @@ export default function TasksPage({ service, onNavigate }) {
         )}
       </div>
 
-      {error && <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-red-700">{error} <button type="button" onClick={() => load()} className="font-semibold text-green-800 hover:underline">Try again</button></p>}
+      {error && <p className="rounded-2xl bg-gray-50 px-4 py-3 text-sm text-red-700">{error} <button type="button" onClick={() => load()} className="font-semibold text-green-800 hover:underline">Try again</button></p>}
 
       {loading && (
         <div className="space-y-3">
@@ -236,13 +236,13 @@ export default function TasksPage({ service, onNavigate }) {
         </section>
       ))}
       {!loading && shown.length > limit && (
-        <button type="button" onClick={() => setLimit(limit + 30)} className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">
+        <button type="button" onClick={() => setLimit(limit + 30)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">
           Show {Math.min(30, shown.length - limit)} more of {shown.length - limit}
         </button>
       )}
 
       {!loading && !error && shown.length === 0 && (
-        <div className="rounded-lg bg-gray-50 px-6 py-10 text-center">
+        <div className="rounded-2xl bg-gray-50 px-6 py-10 text-center">
           <p className="font-semibold text-gray-800">{tasks.length ? 'No task matches.' : 'No tasks yet.'}</p>
           <p className="mt-1 text-sm text-gray-600">
             {tasks.length ? 'Choose another filter, change the dates or clear the search.' : 'When you screen a file or run a check, it appears here with its progress and its result.'}

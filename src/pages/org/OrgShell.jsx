@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { Building2, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import OrgLogo from '../../components/OrgLogo';
 import { paths } from '../../routes/paths';
+import { ThemeButton } from '../../modules/monitoring/shared/dashboard/layout/ServiceTopBar';
 
 /**
  * Frame of the organisation pages (/org/<tenant> and /org/<tenant>/account): the organisation's logo and name, then
@@ -28,6 +29,7 @@ const OrgShell = ({ profile, onSignOut, children }) => {
           <nav className="flex items-center gap-1">
             <NavLink end to={paths.orgHub(profile.tenant)} className={link}><LayoutGrid size={16} /><span className="hidden sm:inline">Services</span></NavLink>
             <NavLink to={paths.orgAccount(profile.tenant)} className={link}><UserRound size={16} /><span className="hidden sm:inline">Account</span></NavLink>
+            <ThemeButton />
             <button type="button" onClick={onSignOut} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100">
               <LogOut size={16} /><span className="hidden sm:inline">Sign out</span>
             </button>

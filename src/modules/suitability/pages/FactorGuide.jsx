@@ -20,7 +20,7 @@ const FactorGuide = ({ companyId, cropId }) => {
     <div className="space-y-6">
       {!cropId && <div className="flex flex-wrap gap-2">
         {CROPS.map((c) => (
-          <button key={c.id} type="button" onClick={() => setCrop(c)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${crop.id === c.id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{c.name}</button>
+          <button key={c.id} type="button" onClick={() => setCrop(c)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${crop.id === c.id ? 'bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'}`}>{c.name}</button>
         ))}
       </div>}
       {state === 'not_connected' && <NotConnectedNote what="Suitability settings" />}

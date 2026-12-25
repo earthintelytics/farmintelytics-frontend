@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, AlertCircle, ClipboardCheck, Download, FileText, FileUp, Info, Map as MapIcon, Search, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
-import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton } from '../../components/page/PageKit';
+import { Card, ConfirmPay, DoneNote, Field, PageLoader, PrimaryButton, SecondaryButton, FilterSelect } from '../../components/page/PageKit';
 import { inputCls, inlineInputCls } from '../../components/page/useLoader';
 import { naira, num } from './eudrWords';
 import { authed, B, download, live, slug } from './eudrUpload';
@@ -196,17 +196,10 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
       {whole && whole !== by && (
         <p className="text-xs text-gray-600">Set for this upload: each {(options.find((o) => o.id === whole)?.label || 'group').toLowerCase()} is one farm, ready only when all its plots are.</p>
       )}
-      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-        {FARMER_FILTERS.map(([id, label, key, hint]) => (
-          <button key={id} type="button" onClick={() => reset(setChip)(id)} aria-pressed={chip === id} title={hint}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${chip === id
-              ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
-            {label}{data?.counts?.[key] != null && <span className={`font-mono text-xs tabular-nums ${chip === id ? 'text-white' : 'text-gray-600'}`}>{num(data.counts[key])}</span>}
-          </button>
-        ))}
-      </div>
+      <FilterSelect label="Show" value={chip} onChange={(id) => reset(setChip)(id)}
+        options={FARMER_FILTERS.map(([id, label, key]) => [id, label, data?.counts?.[key]])} />
       {data?.data?.some((g) => (g.far || []).some((x) => x.swap_km != null && x.swap_km <= 50)) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm">
           <p className="text-gray-700">Some plots appear to have their latitude and longitude swapped. Download them with the coordinates corrected, then add the file as a new upload to check them again.</p>
           <SecondaryButton onClick={() => download(`${B}/${b.id}/swapped.geojson`, `${slug(b.name)}_swapped_fixed.geojson`).catch((x) => setErr(x.message))}><Download size={15} />Corrected file</SecondaryButton>
         </div>

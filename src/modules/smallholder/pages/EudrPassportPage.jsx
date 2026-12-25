@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ClipboardCheck, Download, FileInput, MapPin, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import { checkParcelsEudr, fetchEudrFileForEu, fetchEudrQuote, fetchEudrSummary, fetchEudrUploads, fetchMembers, fetchParcels, membersFromUpload } from '../../../services/smallholderApi';
-import { PageHeader, Card, NotConnectedNote, ErrorNote, SecondaryButton, PrimaryButton, ConfirmPay, DoneNote, Modal } from '../../../components/page/PageKit';
+import { PageHeader, Card, NotConnectedNote, ErrorNote, SecondaryButton, PrimaryButton, ConfirmPay, DoneNote, Modal, FilterSelect } from '../../../components/page/PageKit';
 import MenuButton from '../../../components/page/MenuButton';
 import JourneyRail from '../../../components/page/JourneyRail';
 import { useLoader } from '../../../components/page/useLoader';
@@ -74,7 +74,7 @@ export function FromUpload({ batchId = '', onClose, onDone }) {
           {uploads.map((u) => (
             <li key={u.id}>
               <button type="button" onClick={() => choose(u.id)} aria-pressed={picked === u.id}
-                className={`flex w-full items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-sm ${picked === u.id ? 'bg-[var(--brand-primary-dark)] text-white [&_*]:!text-white' : 'hover:bg-gray-50'}`}>
+                className={`flex w-full items-center justify-between gap-4 rounded-2xl px-3 py-3 text-left text-sm ${picked === u.id ? 'bg-[var(--brand-primary-dark)] text-white [&_*]:!text-white' : 'hover:bg-gray-50'}`}>
                 <span className="min-w-0"><span className="block truncate font-semibold text-gray-900">{u.name || 'Upload'}</span>
                   <span className="block text-xs text-gray-500">{new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {u.status_word}</span></span>
                 <span className="shrink-0 font-mono text-gray-700">{plural(u.plots?.checked || 0, 'plot')}</span>
@@ -243,19 +243,11 @@ const EudrPassportPage = ({ onOpen }) => {
 
       {rows.length > 0 && (
         <section className="space-y-4">
-          <label className="flex w-full max-w-sm items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 min-h-[40px]">
+          <label className="flex w-full max-w-sm items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 min-h-[40px]">
             <Search size={15} className="text-gray-500" aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" className="w-full text-sm outline-none" />
           </label>
-          <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-            {FILTERS.map(([id, label]) => (
-              <button key={id} type="button" onClick={() => setShow(id)} aria-pressed={show === id}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${show === id
-                  ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}>
-                {label}<span className={`font-mono text-xs tabular-nums ${show === id ? 'text-white' : 'text-gray-600'}`}>{num(counts[id] || 0)}</span>
-              </button>
-            ))}
-          </div>
+          <FilterSelect label="Show" value={show} onChange={setShow} options={FILTERS.map(([id, label]) => [id, label, counts[id] || 0])} />
           <div className="fi-table-wrap">
             <table className="fi-table">
               <thead><tr><th>Member</th><th>Group</th><th className="!text-right">Parcels</th><th className="!text-right">Area</th><th>Forest check</th></tr></thead>

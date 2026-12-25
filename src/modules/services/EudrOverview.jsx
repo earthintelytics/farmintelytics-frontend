@@ -14,7 +14,7 @@ import { PageHeader, Card, ErrorNote, PrimaryButton, SecondaryButton, PageLoader
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const num = (v) => Number(v || 0).toLocaleString();
-const C = { ready: '#2D6A2C', pass: '#3F8432', review: '#D97706', fail: '#B91C1C', error: '#B91C1C', wait: '#94A3B8', other: '#CBD5E1', blue: '#2563EB' };
+const C = { ready: '#2D6A2C', pass: '#3F8432', review: '#D97706', fail: '#B91C1C', error: '#B91C1C', wait: '#64748B', other: '#A3B1C2', blue: '#2563EB' };
 const axis = { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, precision: 0 }, border: { display: false } };
 const bare = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
 

@@ -231,7 +231,7 @@ function UploadTab({ dataset, fieldIndex, connected }) {
                           <select
                             value={mapping[col.name] || ''}
                             onChange={e => setMapping(m => ({ ...m, [col.name]: e.target.value || undefined }))}
-                            className={`w-full px-3 py-2 rounded-lg border text-sm bg-white ${col.required && !mapping[col.name] ? 'border-gray-200' : 'border-gray-200'}`}
+                            className={`w-full px-3 py-2 rounded-xl border text-sm bg-white ${col.required && !mapping[col.name] ? 'border-gray-200' : 'border-gray-200'}`}
                           >
                             <option value="">Not in my file</option>
                             {parsed.headers.map(h => <option key={h} value={h}>{h}</option>)}
@@ -300,7 +300,7 @@ function ManualTab({ dataset, fieldIndex, blockOptions, connected }) {
   };
 
   const input = (col, value, onChange) => {
-    const base = 'w-full px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white';
+    const base = 'w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white';
     if (col.type === 'field_id' && blockOptions.length) {
       // Type to search: works with thousands of blocks.
       return <input className={base} list={`blocks-${dataset.id}`} value={value} placeholder="Type a block ID" onChange={e => onChange(e.target.value)} />;

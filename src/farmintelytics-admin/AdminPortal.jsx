@@ -26,6 +26,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 
+import { ThemeButton } from '../modules/monitoring/shared/dashboard/layout/ServiceTopBar';
 import Onboarding from './pages/Onboarding';
 import CropThresholds from './pages/CropThresholds';
 import Organizations from './pages/Organizations';
@@ -233,6 +234,7 @@ const AdminPortal = () => {
             <span className="mx-2 text-gray-300">/</span>
             <span className="font-medium text-gray-800">{activeItem.label}</span>
           </>}
+          <span className="ml-auto"><ThemeButton /></span>
         </header>
 
         {/* ── Red status alert line on admin console (T38) ── */}

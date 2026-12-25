@@ -60,7 +60,7 @@ function Explain({ section, answers, onExplain, other, onApply }) {
       {out?.suggestions?.length > 0 && (
         <div className="space-y-2">
           {out.suggestions.map((x) => (
-            <label key={x.field} className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
+            <label key={x.field} className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-green-700" checked={!!picked[x.field]} onChange={(e) => setPicked({ ...picked, [x.field]: e.target.checked })} />
               <span className="min-w-0"><span className="block text-gray-600">{x.question}</span><span className="block font-semibold text-gray-900">{x.value === 'yes' ? 'Yes' : x.value === 'no' ? 'No' : x.value}</span>{x.why && <span className="block text-xs text-gray-500">{x.why}</span>}</span>
             </label>

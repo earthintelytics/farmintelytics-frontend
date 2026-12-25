@@ -239,3 +239,16 @@ button:active {
     text-align: left; border-top: 1px solid #E5E7EB; }
   .fi-table .fi-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
+
+/* Light mode: cards, figures and tables stand out from the white page (owner, 25 Dec 2026: "in light mode the boundary
+   of shapes is not really showing, it shows well in dark mode"). A slightly deeper grey and a hairline edge. */
+html:not(.fi-dark) .rounded-2xl.bg-gray-50 { background-color: #F4F6F5; box-shadow: 0 0 0 1px #E4E8E6; }
+html:not(.fi-dark) .fi-table-wrap { box-shadow: 0 0 0 1px #E4E8E6; }
+
+/* A map keeps its own layers to itself (owner, 25 Dec 2026: the Download menu opened behind the map). Leaflet stacks
+   its panes and controls up to 1000; isolated, they never rise above the page's menus, headers and pop-ups. */
+.leaflet-container { isolation: isolate; z-index: 0; }
+
+/* Rounded fields everywhere (owner, 25 Dec 2026: "all cards, drop-downs and searches need a 20% rounded edge"): about
+   12 px on a 44 px field. Check boxes, radios and sliders keep their own shape. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { border-radius: 0.75rem !important; }

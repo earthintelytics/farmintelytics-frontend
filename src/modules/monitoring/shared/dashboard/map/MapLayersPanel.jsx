@@ -28,7 +28,7 @@ const Hint = ({ text }) => (
 );
 
 const Row = ({ label, hint, text, on, onChange, children }) => (
-  <div className="rounded-lg bg-gray-50 p-3.5 space-y-2.5">
+  <div className="rounded-2xl bg-gray-50 p-3.5 space-y-2.5">
     <div className="flex items-start justify-between gap-3">
       <div>
         <p className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">{label}{hint && <Hint text={hint} />}</p>

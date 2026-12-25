@@ -122,7 +122,7 @@ export default function EudrHelpPage() {
       <header className="bg-gray-50 px-4 py-8 sm:px-10">
         <h1 className="font-display text-3xl font-semibold text-gray-900">Help and FAQ</h1>
         <p className="mt-2 max-w-2xl text-gray-700">Open a topic, or search the questions.</p>
-        <label className="mt-5 flex max-w-xl items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5">
+        <label className="mt-5 flex max-w-xl items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2.5">
           <Search size={17} className="text-gray-400" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions"
             className="w-full text-sm outline-none" aria-label="Search the questions" />

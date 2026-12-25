@@ -345,7 +345,7 @@ export default function PlotsMap({ path, title, onClose }) {
                 </button>
               )}
               {years.length > 0 && showYears && (
-                <div className="absolute left-2 right-14 top-3 z-[400] rounded-lg bg-white/95 px-3 py-2 sm:left-1/2 sm:right-auto sm:w-[min(44rem,calc(100%-8rem))] sm:-translate-x-1/2 sm:px-4 sm:py-3 text-sm shadow-md">
+                <div className="absolute left-2 right-14 top-3 z-[400] rounded-2xl bg-white/95 px-3 py-2 sm:left-1/2 sm:right-auto sm:w-[min(44rem,calc(100%-8rem))] sm:-translate-x-1/2 sm:px-4 sm:py-3 text-sm shadow-md">
                   {/* A slider from the first year to today (owner, 18 Dec 2026: a better timeline, no scrollbar). */}
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={() => { if (!playing && year === null) setYear(years[0].year); setPlaying(!playing); }}

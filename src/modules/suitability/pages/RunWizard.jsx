@@ -90,7 +90,7 @@ const Question = ({ label, value, onChange, yes, no, children }) => (
       <div className="flex gap-1.5 shrink-0">
         {[[true, 'Yes'], [false, 'No']].map(([v, l]) => (
           <button key={l} type="button" onClick={() => onChange(v)}
-            className={`px-3 py-1.5 rounded-lg border text-sm ${value === v ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{l}</button>
+            className={`px-3 py-1.5 rounded-xl border text-sm ${value === v ? 'border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-white font-semibold' : 'border-gray-300 bg-white text-gray-700'}`}>{l}</button>
         ))}
       </div>
     </div>
@@ -298,7 +298,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
           </select>
         ) : (
           <>
-            <input type="file" accept=".geojson,.json,.kml,.kmz,.zip,application/geo+json,application/zip" onChange={pick} className="block w-full text-sm text-gray-700 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border file:border-gray-300 file:bg-white file:text-sm" />
+            <input type="file" accept=".geojson,.json,.kml,.kmz,.zip,application/geo+json,application/zip" onChange={pick} className="block w-full text-sm text-gray-700 file:mr-3 file:px-3 file:py-2 file:rounded-xl file:border file:border-gray-300 file:bg-white file:text-sm" />
             <p className={`text-xs mt-1 ${fileError ? 'text-red-700' : 'text-gray-500'}`}>{fileError || fileNote || 'Upload your farm boundary: GeoJSON, KML, KMZ or Shapefile (.zip) in WGS 84 (longitude/latitude).'}</p>
           </>
         )}
@@ -318,7 +318,7 @@ const RunWizard = ({ orgs, initialCrop, onClose, onStarted }) => {
               {!pointSamples.length ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <input type="file" accept=".csv,.geojson,.json" onChange={pickSamples}
-                    className="block w-full text-xs text-gray-700 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border file:border-gray-300 file:bg-white file:text-xs file:font-medium" />
+                    className="block w-full text-xs text-gray-700 file:mr-3 file:px-3 file:py-1.5 file:rounded-xl file:border file:border-gray-300 file:bg-white file:text-xs file:font-medium" />
                   <button type="button" onClick={downloadSampleTemplate} className="shrink-0 inline-flex items-center gap-1 text-xs text-green-700 hover:text-green-800 font-semibold py-1 px-2 rounded-lg">
                     <Download size={13} /><span>CSV template</span>
                   </button>
