@@ -700,6 +700,11 @@ export async function fetchStorageUsage(refresh = false) {
   return adminFetch(`/system-status/storage${refresh ? '?refresh=true' : ''}`);
 }
 
+// The failures pages and tasks handled quietly lately (no hidden errors, 25 Dec 2026).
+export async function fetchHandledFailures() {
+  return adminFetch('/system-status/failures');
+}
+
 // ── Monthly subscriptions by size (crop monitoring per hectare a month) ─────────────────────────
 export async function fetchSubscriptionPrices() {
   return adminFetch('/subscription-prices');

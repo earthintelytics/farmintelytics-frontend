@@ -5,7 +5,7 @@ import * as api from '../../../../../services/organizationMonitorApi';
 
 const isoDate = (d) => d.toISOString().slice(0, 10);
 
-export function usePageData({ tenant, cropType, activeSidebarItem, activeTab, activeAnalyticsSubpage, noteLoadIssue }) {
+export function usePageData({ tenant, cropType, activeSidebarItem, activeTab, activeAnalyticsSubpage, noteLoadIssue, range = null }) {
   // Farm-average trend series for the Overview charts, fetched independently of whichever index is on
   // the map, since Overview shows NDVI/NDMI/EVI/LST/RVI at once. Each "mean" is a true per-date
   // average over the raster from /timeseries/slider.
@@ -18,9 +18,10 @@ export function usePageData({ tenant, cropType, activeSidebarItem, activeTab, ac
     const relevantSubpage = ['overview', 'vigor-health', 'moisture-et'].includes(activeAnalyticsSubpage);
     if (!(activeSidebarItem === 'analytics' && activeTab === 'monitor' && relevantSubpage)) return;
     let active = true;
-    const windowEnd = new Date();
-    const windowStart = new Date();
-    windowStart.setMonth(windowStart.getMonth() - 6);
+    // The overview's dates (owner, 25 Dec 2026: a calendar range): the chosen From and To, else the last six months.
+    const windowEnd = range?.to ? new Date(`${range.to}T00:00:00`) : new Date();
+    const windowStart = range?.from ? new Date(`${range.from}T00:00:00`) : new Date(windowEnd);
+    if (!range?.from) windowStart.setMonth(windowStart.getMonth() - 6);
     const specs = [
       { key: 'ndvi', sensor: undefined },
       { key: 'ndmi', sensor: undefined },
@@ -46,7 +47,7 @@ export function usePageData({ tenant, cropType, activeSidebarItem, activeTab, ac
       setOverviewTrends(next);
     });
     return () => { active = false; };
-  }, [activeSidebarItem, activeTab, activeAnalyticsSubpage, tenant, cropType]);
+  }, [activeSidebarItem, activeTab, activeAnalyticsSubpage, tenant, cropType, range?.from, range?.to]);
 
   // Water management (FAO-56 crop water use and irrigation efficiency), while that page is open.
   useEffect(() => {

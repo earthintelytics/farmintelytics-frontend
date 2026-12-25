@@ -41,7 +41,7 @@ import ScenarioBuilder from '../../../../assistant/ScenarioBuilder';
 import AdvisorChat from '../../../../../components/ai/AdvisorChat';
 
 export function renderDashboardPages(ctx) {
-  const { conversations = [], conversationId, newConversation, openConversation, deleteConversation, advisorSuggestions, blockMeasures, TIMELINE_DATA, activeAnalyticsSubpage, activeSidebarItem, activeTab, alerts, answersForm, basemapAttribution, basemapMaxNativeZoom, basemapUrl, blockValue, chatLoading, chatMessages, climateBoundariesOpacity, climatePlotsData, climatePlotsDataA, climatePlotsDataB, climateShowBoundaries, climateShowLayers, cropLabel, cropProfileEntries, cropType, currentTileUrl, currentTileUrlB, currentTimelineA, currentTimelineB, dashboardFilterKeys, dataFocus, defaultMapCenter, dynamicFilterValues, estateOptions, farmBoundary, filterDate, filterEstate, filterPlot, filteredPlotsData, glossaryFocus, handleAcknowledgeAlert, handleChatSubmit, handleEstateChange, handlePlotClick, handlePlotFilterChange, handleSidebarClick, handleSplitDragStart, healthBoundariesOpacity, healthPlotsData, healthPlotsDataA, healthPlotsDataB, healthShowBoundaries, healthShowLayers, intelBoundariesOpacity, intelShowBoundaries, intelShowLayers, isAiOnly, isCompareMode, isOrg, kpiContext, landCover, landCoverLoading, loadIssues, mapOpacity, moistureBoundariesOpacity, moisturePlotsData, moisturePlotsDataA, moisturePlotsDataB, moistureShowBoundaries, moistureShowLayers, nutrientData, overviewTrends, pageSet, pick, pixelTimeseries, plots, plotsData, plotsDataA, plotsDataB, rasterOverlayBounds, renderClimatePolygons, renderFloatingBasemapSelector, renderHealthPolygons, renderInfoTooltip, renderIntelPolygons, renderLegendCards, renderMapBottomPanel, renderMoisturePolygons, renderRestorePolygons, renderYieldPolygons, restorationPlotsData, restorationPlotsDataA, restorationPlotsDataB, restoreBoundariesOpacity, restoreShowBoundaries, restoreShowLayers, scenarioFormOpen, selectedIndex, selectedPlot, service, setActiveAnalyticsSubpage, setActiveSidebarItem, setActiveTab, setAnswersForm, setChatMessages, setClimateBoundariesOpacity, setClimateShowBoundaries, setClimateShowLayers, setDataFocus, setDynamicFilterValues, setFilterDate, setFilterEstate, setFilterPlot, setHealthBoundariesOpacity, setHealthShowBoundaries, setHealthShowLayers, setIntelBoundariesOpacity, setIntelShowBoundaries, setIntelShowLayers, setLoadIssues, setMapOpacity, setMoistureBoundariesOpacity, setMoistureShowBoundaries, setMoistureShowLayers, setRestoreBoundariesOpacity, setRestoreShowBoundaries, setRestoreShowLayers, setScenarioFormOpen, setSelectedPlot, setShowRasterLayer, setYieldBoundariesOpacity, setYieldShowBoundaries, setYieldShowLayers, showRasterLayer, splitPosition, tenant, tenantDisplayName, tileRefreshing, waterDemandData, waterDemandLoading, yieldBoundariesOpacity, yieldPlotsData, yieldPlotsDataA, yieldPlotsDataB, yieldShowBoundaries, yieldShowLayers, zarrBounds } = ctx;
+  const { overviewRange = { from: '', to: '' }, setOverviewRange, conversations = [], conversationId, newConversation, openConversation, deleteConversation, advisorSuggestions, blockMeasures, TIMELINE_DATA, activeAnalyticsSubpage, activeSidebarItem, activeTab, alerts, answersForm, basemapAttribution, basemapMaxNativeZoom, basemapUrl, blockValue, chatLoading, chatMessages, climateBoundariesOpacity, climatePlotsData, climatePlotsDataA, climatePlotsDataB, climateShowBoundaries, climateShowLayers, cropLabel, cropProfileEntries, cropType, currentTileUrl, currentTileUrlB, currentTimelineA, currentTimelineB, dashboardFilterKeys, dataFocus, defaultMapCenter, dynamicFilterValues, estateOptions, farmBoundary, filterDate, filterEstate, filterPlot, filteredPlotsData, glossaryFocus, handleAcknowledgeAlert, handleChatSubmit, handleEstateChange, handlePlotClick, handlePlotFilterChange, handleSidebarClick, handleSplitDragStart, healthBoundariesOpacity, healthPlotsData, healthPlotsDataA, healthPlotsDataB, healthShowBoundaries, healthShowLayers, intelBoundariesOpacity, intelShowBoundaries, intelShowLayers, isAiOnly, isCompareMode, isOrg, kpiContext, landCover, landCoverLoading, loadIssues, mapOpacity, moistureBoundariesOpacity, moisturePlotsData, moisturePlotsDataA, moisturePlotsDataB, moistureShowBoundaries, moistureShowLayers, nutrientData, overviewTrends, pageSet, pick, pixelTimeseries, plots, plotsData, plotsDataA, plotsDataB, rasterOverlayBounds, renderClimatePolygons, renderFloatingBasemapSelector, renderHealthPolygons, renderInfoTooltip, renderIntelPolygons, renderLegendCards, renderMapBottomPanel, renderMoisturePolygons, renderRestorePolygons, renderYieldPolygons, restorationPlotsData, restorationPlotsDataA, restorationPlotsDataB, restoreBoundariesOpacity, restoreShowBoundaries, restoreShowLayers, scenarioFormOpen, selectedIndex, selectedPlot, service, setActiveAnalyticsSubpage, setActiveSidebarItem, setActiveTab, setAnswersForm, setChatMessages, setClimateBoundariesOpacity, setClimateShowBoundaries, setClimateShowLayers, setDataFocus, setDynamicFilterValues, setFilterDate, setFilterEstate, setFilterPlot, setHealthBoundariesOpacity, setHealthShowBoundaries, setHealthShowLayers, setIntelBoundariesOpacity, setIntelShowBoundaries, setIntelShowLayers, setLoadIssues, setMapOpacity, setMoistureBoundariesOpacity, setMoistureShowBoundaries, setMoistureShowLayers, setRestoreBoundariesOpacity, setRestoreShowBoundaries, setRestoreShowLayers, setScenarioFormOpen, setSelectedPlot, setShowRasterLayer, setYieldBoundariesOpacity, setYieldShowBoundaries, setYieldShowLayers, showRasterLayer, splitPosition, tenant, tenantDisplayName, tileRefreshing, waterDemandData, waterDemandLoading, yieldBoundariesOpacity, yieldPlotsData, yieldPlotsDataA, yieldPlotsDataB, yieldShowBoundaries, yieldShowLayers, zarrBounds } = ctx;
   return (
 <main className={`flex-1 flex flex-col relative bg-white ${['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration', 'block-summary'].includes(activeSidebarItem) ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {loadIssues.length > 0 && (
@@ -139,25 +139,47 @@ export function renderDashboardPages(ctx) {
                       </select>
                     </div>
 
-                    {/* Date Filter */}
-                    <div className="flex items-center gap-2 bg-gray-50 rounded-md px-3 py-2">
-                      <span className="text-[11px] font-semibold text-gray-600">Date</span>
-                      <select
-                        value={filterDate}
-                        onChange={e => setFilterDate(e.target.value)}
-                        className="bg-transparent text-xs font-bold text-gray-700 outline-none cursor-pointer pr-1"
-                      >
-                        <option value="All">All pass dates</option>
-                        {TIMELINE_DATA.map(t => (
-                          <option key={t.date} value={t.date}>{t.label}</option>
-                        ))}
-                      </select>
-                    </div>
+                    {/* Dates: a quick choice and a From–To calendar (owner, 25 Dec 2026: "a calendar to filter a range").
+                        The charts read the period; the block figures use the last satellite pass on or before To. */}
+                    {(() => {
+                      const iso = (d) => d.toISOString().slice(0, 10);
+                      const today = iso(new Date());
+                      const first = TIMELINE_DATA[0]?.date?.slice(0, 10) || '2017-01-01';
+                      const setRange = (from, to, preset = 'custom') => {
+                        setOverviewRange?.({ from, to, preset });
+                        const last = to ? [...TIMELINE_DATA].reverse().find((t) => String(t.date).slice(0, 10) <= to) : null;
+                        setFilterDate(last ? last.date : 'All');
+                      };
+                      const back = (months) => { const d = new Date(); d.setMonth(d.getMonth() - months); return iso(d); };
+                      const presets = [['', 'Last 6 months'], ['3', 'Last 3 months'], ['12', 'Last 12 months'], ['year', 'This year'], ['custom', 'Choose dates']];
+                      const preset = !overviewRange.from && !overviewRange.to ? '' : (overviewRange.preset || 'custom');
+                      return (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-gray-600">Dates</span>
+                          <select value={preset} aria-label="Period" onChange={(e) => {
+                            const v = e.target.value;
+                            if (v === '') setRange('', '', '');
+                            else if (v === 'year') setRange(`${new Date().getFullYear()}-01-01`, today, 'year');
+                            else if (v !== 'custom') setRange(back(Number(v)), today, v);
+                            else setRange(overviewRange.from || back(6), overviewRange.to || today);
+                          }} className="min-h-[40px] rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 outline-none">
+                            {presets.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                          </select>
+                          <input type="date" aria-label="From" value={overviewRange.from} min={first} max={overviewRange.to || today}
+                            onChange={(e) => setRange(e.target.value, overviewRange.to || today)}
+                            className="min-h-[40px] rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none" />
+                          <span className="text-sm text-gray-500">to</span>
+                          <input type="date" aria-label="To" value={overviewRange.to} min={overviewRange.from || first} max={today}
+                            onChange={(e) => setRange(overviewRange.from || back(6), e.target.value)}
+                            className="min-h-[40px] rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none" />
+                        </div>
+                      );
+                    })()}
 
                     {/* Clear Button */}
-                    {(filterEstate !== 'All' || filterPlot !== 'All' || filterDate !== 'All') && (
+                    {(filterEstate !== 'All' || filterPlot !== 'All' || filterDate !== 'All' || overviewRange.from || overviewRange.to) && (
                       <button
-                        onClick={() => { setFilterEstate('All'); setFilterPlot('All'); setFilterDate('All'); }}
+                        onClick={() => { setFilterEstate('All'); setFilterPlot('All'); setFilterDate('All'); setOverviewRange?.({ from: '', to: '' }); }}
                         className="text-xs font-bold text-green-700 hover:text-green-800 transition-colors flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-md"
                       >
                         <X size={14} /> Clear filters

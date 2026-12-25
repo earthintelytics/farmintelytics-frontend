@@ -23,6 +23,7 @@ import {
 } from '../../services/adminApi';
 import { Tabs } from '../components/ui';
 import StorageUsage from './system/StorageUsage';
+import HandledFailures from './system/HandledFailures';
 
 const SERVICE_META = {
   backend:         { name: 'Backend',            icon: Server,    desc: 'Answers the portal and the admin console' },
@@ -190,9 +191,12 @@ export default function SystemStatus() {
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'overview', label: 'Overview' },
         { id: 'storage', label: 'Storage' },
+        { id: 'failures', label: 'Handled failures' },
         { id: 'incidents', label: 'Incidents', count: activeAlerts.length },
         { id: 'notices', label: 'Team notices' },
       ]} />
+
+      {tab === 'failures' && <HandledFailures />}
 
       {tab === 'overview' && (<>
       {/* ── Overall System Banner ── */}
