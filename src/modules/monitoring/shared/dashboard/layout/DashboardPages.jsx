@@ -31,6 +31,7 @@ import EudrBatchesPage from '../../../../services/EudrBatchesPage';
 import EudrOverview from '../../../../services/EudrOverview';
 import PassportOverview from '../../../../services/EudrOverviewMore';
 import FarmRiskPage from '../../../../services/FarmRiskPage';
+import CarbonBalancePage from '../../../../carbon/CarbonBalancePage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import EudrHelpPage from '../../../../services/EudrHelpPage';
@@ -538,6 +539,8 @@ export function renderDashboardPages(ctx) {
           {activeSidebarItem === 'eudr-passport' && <EudrPassportPage onOpen={(page) => handleSidebarClick(page)} />}
           {activeSidebarItem === 'screen' && <EudrBatchesPage service={service?.id} onOpen={(page) => handleSidebarClick(page)} />}
           {activeSidebarItem === 'farm-risk' && <FarmRiskPage />}
+          {activeSidebarItem === 'carbon-balance' && <CarbonBalancePage service="carbon-estimator" />}
+          {activeSidebarItem === 'group-balance' && <CarbonBalancePage service="carbon-groups" />}
           {activeSidebarItem === 'review' && <EudrReviewPage />}
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}

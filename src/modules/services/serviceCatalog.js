@@ -105,6 +105,8 @@ export const SERVICE_CATALOG = {
     overviewText: 'An estimate of the carbon a site could hold under different plans, before a project starts.',
     sidebar: [
       { id: 'analytics', label: 'Overview' },
+      // The project's carbon balance, built like FAO EX-ACT (owner, 25 Dec 2026): CarbonBalancePage.
+      { id: 'carbon-balance', label: 'Carbon balance' },
       { id: 'land-restoration', label: 'Land cover today' },
       { id: 'climate', label: 'Weather' },
     ],
@@ -241,6 +243,8 @@ export const SERVICE_CATALOG = {
     overviewText: 'Member farms, vegetation and land-use change behind the carbon estimate for each group.',
     sidebar: [
       { id: 'group-carbon', label: 'Carbon by group' },
+      // A project for the members, built like FAO EX-ACT, counted member by member (owner, 25 Dec 2026).
+      { id: 'group-balance', label: 'Project balance' },
       { id: 'analytics', label: 'Overview' },
       { id: 'crop-health', label: 'Farm condition' },
       { id: 'land-restoration', label: 'Land-use change' },

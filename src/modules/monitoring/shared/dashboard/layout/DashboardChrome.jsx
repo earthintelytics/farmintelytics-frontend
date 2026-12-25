@@ -6,7 +6,7 @@
 import { Satellite, Map as MapIcon, Activity, Droplets, ArrowLeft, LogOut, TrendingUp, LayoutDashboard, Calendar as CalendarIcon, Info, Settings2, SlidersHorizontal, CloudRain, Leaf, AlertTriangle, Columns , BarChart3 } from 'lucide-react';
 import { Upload as UploadIcon, MapPin as EstateIcon } from 'lucide-react';
 import { ShieldCheck as CheckIcon, Lightbulb as AdviceIcon } from 'lucide-react';
-import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon } from 'lucide-react';
+import { Table2 as RegisterIcon, Users as MembersIcon, FileText as FormsIcon, Inbox as AnswersIcon, Leaf as CarbonIcon, BadgeCheck as PassportIcon, Calculator as BalanceIcon } from 'lucide-react';
 import { ClipboardCheck as ReviewIcon, Scale as LegalityIcon, LifeBuoy as HelpIcon, FileBarChart as ReportsIcon, Sparkles as AssistantIcon, ListChecks as TasksIcon, ShieldCheck as VerifyIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { NotificationsButton, ServiceSwitcher, ThemeButton } from './ServiceTopBar';
@@ -95,6 +95,8 @@ export function dashboardNav(ctx) {
                     { id: 'review', label: 'Plots to review', icon: <ReviewIcon size={17} /> }, { id: 'legality', label: 'Legality', icon: <LegalityIcon size={17} /> },
                     // Farm credit & risk's own page: missing here, so its menu showed an empty "Main" (24 Dec 2026).
                     { id: 'farm-risk', label: 'Farm checks', icon: <CheckIcon size={17} /> },
+                    // The carbon balance (EX-ACT) of the Carbon estimator and of Group carbon (25 Dec 2026).
+                    { id: 'carbon-balance', label: 'Carbon balance', icon: <BalanceIcon size={17} /> }, { id: 'group-balance', label: 'Project balance', icon: <BalanceIcon size={17} /> },
                     { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
