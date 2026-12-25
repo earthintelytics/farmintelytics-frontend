@@ -1,22 +1,9 @@
 /*
- * Light or dark for the services (owner, 24 Dec 2026). The choice is kept in this browser (fi_theme) and applied to
- * <html> only while a service is open, so the public pages and the sign-in stay light.
+ * Light or dark for the switch in the service top bar. One setting with the website and the sign-in (src/theme.js);
+ * ThemeRoot in App.jsx puts it on <html>.
  */
-import { useCallback, useEffect, useState } from 'react';
-
-const KEY = 'fi_theme';
-const read = () => { try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } };
+import { toggleTheme, useTheme } from '../theme';
 
 export default function useFiTheme() {
-  const [theme, setTheme] = useState(read);
-  useEffect(() => {
-    document.documentElement.classList.toggle('fi-dark', theme === 'dark');
-    return () => document.documentElement.classList.remove('fi-dark');
-  }, [theme]);
-  const toggle = useCallback(() => setTheme((t) => {
-    const next = t === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem(KEY, next); } catch { /* private mode: the choice lasts the visit */ }
-    return next;
-  }), []);
-  return [theme, toggle];
+  return [useTheme(), toggleTheme];
 }

@@ -1,30 +1,9 @@
 /*
- * Dark mode of the public FarmIntelytics website (home, app, pricing, developers, tutorial, guide, contact,
- * policies, trust). The same layout on deep green-black surfaces; flat colour, no glow. The class is put on <html>
- * only while a public page is shown (LandingNav), so the signed-in portals are not touched.
+ * Dark mode extras of the public FarmIntelytics website (home, app, pricing, developers, tutorial, guide, contact,
+ * policies, trust): its own hex colours and the code colours. The same layout on deep green-black surfaces; flat
+ * colour, no glow. The design tokens in dark, for every page, are in styles/fi-dark.css (one setting since
+ * 26 Dec 2026, src/theme.js).
  */
-.fi-dark { color-scheme: dark; }
-/* The design tokens in dark mode (owner, 11 Dec 2026): every page that takes its colours from the tokens switches
-   by itself, with no page-by-page dark rules. */
-.fi-dark {
-  --text-main: #F2F6F3;
-  --text-muted: #B3C1B8;
-  --bg-subtle: #18231D;
-  --border-light: #2A3A30;
-  --brand-forest: #86D07A;
-  --band-green: #17301F;
-  --band-green-soft: #18231D;
-  --band-cream: #18231D;
-  --band-grey-soft: #18231D;
-  --band-green-line: #2A3A30;
-  --band-green-edge: #2A3A30;
-  --band-green-hover: #1F2D24;
-  --band-cream-line: #2A3A30;
-  --band-green-mid: #2F5A36;
-  --accent-sun-text: #F2C260;
-  --surface-page: #131C17;
-  --brand-forest-panel: #0F2A1A;
-}
 .fi-dark .bg-amber-50 { background-color: #33280F !important; }
 .fi-dark .bg-red-50 { background-color: #3A1A1A !important; }
 .fi-dark .text-amber-800 { color: #F2C260 !important; }

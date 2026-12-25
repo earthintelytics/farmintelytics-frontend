@@ -46,7 +46,8 @@ const SmallholderHub = ({ team = false, onBack, onSignOut }) => {
         {cards.length === 0 ? (
           <p className="text-sm text-gray-600 bg-gray-50 rounded-2xl px-6 py-10 text-center">No smallholder services are enabled for your organisation yet. Contact your administrator.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          // The four smallholder services on one row (owner, 26 Dec 2026).
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {cards.map((c) => (
               <button key={c.id} onClick={() => open(c.id)} className="group flex flex-col text-left bg-gray-50 rounded-2xl overflow-hidden hover:bg-gray-100 transition-colors">
                 <div className="relative h-36 w-full overflow-hidden bg-gray-100 bg-cover bg-center" style={HERO_PLACEHOLDERS[c.photo] ? { backgroundImage: `url(${HERO_PLACEHOLDERS[c.photo]})` } : undefined}>

@@ -1,9 +1,52 @@
 /*
- * Dark mode of the services (owner, 24 Dec 2026: "the service pages all need dark mode"). The whole service under
- * html.fi-dark: the same layout on deep forest-black surfaces, flat colour, no glow. Set by the moon button in the
- * service top bar (useFiTheme) and only while a service is open; public pages stay light.
+ * Dark mode (owner, 24 Dec 2026: "the service pages all need dark mode"; 26 Dec: one setting from the website to the
+ * services). Everything under html.fi-dark: the same layout on deep forest-black surfaces, flat colour, no glow.
+ * ThemeRoot (App.jsx) sets the class from src/theme.js; the website's own extras are in pages/landing/dark.css.
  */
 html.fi-dark { color-scheme: dark; }
+/* The design tokens, once for every page: a page coloured by the tokens turns dark by itself. The forest green stays
+   deep: it is the colour of bands, buttons and badges with white text (its text use is lightened below). */
+html.fi-dark {
+  --bg-main: #0C1210;
+  --bg-card: #131C18;
+  --surface-page: #131C18;
+  --text-main: #F0F5F1;
+  --text-muted: #ADBDB3;
+  --bg-subtle: #18231E;
+  --border-light: #2A3A33;
+  --band-green: #17301F;
+  --band-green-soft: #18231E;
+  --band-cream: #18231E;
+  --band-grey-soft: #18231E;
+  --band-green-line: #2A3A33;
+  --band-green-edge: #2A3A33;
+  --band-green-hover: #1F2D24;
+  --band-cream-line: #2A3A33;
+  --band-green-mid: #2F5A36;
+  --accent-sun-text: #F2C260;
+  --brand-forest: #0F4A28;
+  --brand-forest-panel: #0F2A1A;
+}
+/* soft signal panels (errors, notices, information) */
+html.fi-dark .bg-red-50, html.fi-dark .bg-red-50\/50, html.fi-dark .bg-rose-50, html.fi-dark .hover\:bg-red-50:hover { background-color: #3A1A1A !important; }
+html.fi-dark .hover\:bg-red-100:hover { background-color: #4A2020 !important; }
+html.fi-dark .bg-amber-50, html.fi-dark .bg-yellow-50, html.fi-dark .bg-orange-50 { background-color: #33280F !important; }
+html.fi-dark .bg-green-50, html.fi-dark .bg-emerald-50, html.fi-dark .bg-\[\#EEF6EC\] { background-color: #17301F !important; }
+html.fi-dark .bg-blue-50, html.fi-dark .bg-sky-50, html.fi-dark .bg-sky-50\/60, html.fi-dark .bg-\[\#EAF1F9\] { background-color: #142636 !important; }
+html.fi-dark .bg-purple-50 { background-color: #2A1E38 !important; }
+html.fi-dark .bg-\[\#f8fafc\], html.fi-dark .bg-\[\#F7F9F8\] { background-color: #18231E !important; }
+html.fi-dark .text-emerald-600, html.fi-dark .text-emerald-700, html.fi-dark .text-emerald-800 { color: #8FD18B !important; }
+html.fi-dark .text-sky-700, html.fi-dark .text-sky-800, html.fi-dark .text-sky-900, html.fi-dark .text-sky-950, html.fi-dark .hover\:text-sky-950:hover,
+html.fi-dark .text-blue-700, html.fi-dark .text-blue-800, html.fi-dark .text-\[\#1D4E89\] { color: #8EC5FF !important; }
+html.fi-dark .text-rose-800 { color: #FF9C93 !important; }
+html.fi-dark .text-purple-800 { color: #D3B8FF !important; }
+html.fi-dark .text-slate-900, html.fi-dark .text-slate-800 { color: #F0F5F1 !important; }
+html.fi-dark .text-slate-700 { color: #D2DDD6 !important; }
+html.fi-dark .text-slate-600 { color: #ADBDB3 !important; }
+html.fi-dark .text-slate-500, html.fi-dark .text-slate-400 { color: #8A9C91 !important; }
+html.fi-dark .hover\:text-gray-900:hover, html.fi-dark .hover\:text-gray-800:hover { color: #F0F5F1 !important; }
+html.fi-dark .hover\:text-\[var\(--brand-forest\)\]:hover { color: #A8E0A4 !important; }
+html.fi-dark ::-webkit-scrollbar-thumb { background: #2A3A33; }
 html.fi-dark body, html.fi-dark #root { background: #0C1210; color: #E7EEE9; }
 html.fi-dark .bg-white, html.fi-dark .bg-white\/95, html.fi-dark .bg-white\/90 { background-color: #131C18 !important; }
 html.fi-dark .bg-gray-50, html.fi-dark .bg-gray-50\/60, html.fi-dark .bg-gray-50\/80, html.fi-dark .hover\:bg-gray-50:hover,

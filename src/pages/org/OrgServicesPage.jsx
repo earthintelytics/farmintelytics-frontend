@@ -43,7 +43,7 @@ const OrgServicesPage = ({ profile }) => {
         <p className="text-sm font-semibold text-[#9FDC7F]">{profile.name}</p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{first ? `Welcome, ${first}` : 'Your services'}</h1>
         <p className="mt-2 text-sm text-white/80">{total === 1 ? 'Your service is below.' : `Your ${total} services are below.`} Open one to see your farms, results and reports.</p>
-        <svg aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-8 w-full text-white">
+        <svg aria-hidden="true" viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-8 w-full text-[var(--surface-page)]">
           <path d="M0 60 L0 38 C 260 0 520 0 760 26 C 930 44 1080 48 1200 30 L1200 60 Z" fill="currentColor" />
         </svg>
       </section>
@@ -62,7 +62,8 @@ const OrgServicesPage = ({ profile }) => {
       {total === 0 ? (
         <Empty>No services are set up for {profile.name} yet. FarmIntelytics adds them during onboarding; contact your FarmIntelytics team.</Empty>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        // Five on a row on a wide screen (owner, 26 Dec 2026).
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-5">
           {shown.map((s) => (
             <button key={s.id} type="button" onClick={() => open(s.id)}
               className="group w-full text-left flex flex-col items-stretch bg-gray-50 hover:bg-gray-100 rounded-2xl overflow-hidden transition-colors">

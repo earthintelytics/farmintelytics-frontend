@@ -124,6 +124,7 @@ const backHub = (tenant) => (tenant ? paths.orgHub(tenant) : paths.teamHub);
 import LandingPage from './pages/LandingPage';
 import { ConfirmProvider } from './components/ConfirmProvider';
 import NoteToasts from './components/NoteToasts';
+import { useTheme } from './theme';
 const GwonPortal = React.lazy(() => import('./platforms/gwon/GwonPortal'));
 
 // ─── Root Landing Page ───────────────────────────────────────────────────────
@@ -374,9 +375,22 @@ const PortalPage = () => {
 };
 
 
+// Light or dark (src/theme.js) on every page: the website, the sign-in, the organisation pages and the services, so
+// a person reading the website in dark signs in to dark (owner, 26 Dec 2026). Pages with a look of their own stay
+// as they are: GWON (its own switch), the team's admin, the phone apps and the links shared with outsiders.
+const ownLook = (path) => path.startsWith('/platforms/') || path.startsWith('/admin') || path === '/platformhub' || path === '/hub'
+  || path.startsWith('/buddy') || path.startsWith('/eudr-agent') || path === '/apps' || /^\/(f|b|v|s)\//.test(path);
+const ThemeRoot = () => {
+  const { pathname } = useLocation();
+  const dark = useTheme() === 'dark' && !ownLook(pathname);
+  useEffect(() => { document.documentElement.classList.toggle('fi-dark', dark); }, [dark]);
+  return null;
+};
+
 // ─── Root App ────────────────────────────────────────────────────────────────
 const App = () => (
   <ConfirmProvider>
+    <ThemeRoot />
     <AdminActivity />
     <AppRoutes />
     <NoteToasts />

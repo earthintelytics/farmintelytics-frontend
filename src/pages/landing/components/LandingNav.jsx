@@ -1,16 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
 import { paths, sessionTenant } from '../../../routes/paths';
 import { hasValidTeamToken } from '../../../services/session';
-import '../dark.css';
-
-// Light or dark follows the computer or phone until the visitor uses the switch; their choice is then remembered.
-// A new key: the old one was written on every visit, so it never meant a real choice.
-const THEME_KEY = 'fi_site_theme_choice';
-const SYSTEM_DARK = '(prefers-color-scheme: dark)';
-const savedChoice = () => { try { const v = localStorage.getItem(THEME_KEY); return v === 'dark' || v === 'light' ? v : null; } catch { return null; } };
-const systemDark = () => typeof window !== 'undefined' && !!window.matchMedia?.(SYSTEM_DARK).matches;
+import { toggleTheme, useTheme } from '../../../theme';
 
 const LandingNav = () => {
   const navigate = useNavigate();
@@ -24,27 +17,10 @@ const LandingNav = () => {
   const tenant = sessionTenant();
   const home = tenant ? paths.orgHub(tenant) : hasValidTeamToken() ? paths.teamHub : null;
 
-  // Dark mode of the public website: the device's setting (live), or the visitor's own choice once they flip the
-  // switch. The class leaves with the public page.
-  const [choice, setChoice] = useState(savedChoice);
-  const [system, setSystem] = useState(systemDark);
-  const dark = choice ? choice === 'dark' : system;
-  useEffect(() => {
-    const mq = window.matchMedia?.(SYSTEM_DARK);
-    if (!mq) return undefined;
-    const follow = (e) => setSystem(e.matches);
-    mq.addEventListener?.('change', follow);
-    return () => mq.removeEventListener?.('change', follow);
-  }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle('fi-dark', dark);
-    return () => document.documentElement.classList.remove('fi-dark');
-  }, [dark]);
-  const flipTheme = () => {
-    const next = dark ? 'light' : 'dark';
-    setChoice(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* storage unavailable */ }
-  };
+  // Light or dark: one setting with the sign-in and the services (src/theme.js), so a visitor reading the website
+  // in dark signs in to dark. The device's setting until they flip the switch.
+  const dark = useTheme() === 'dark';
+  const flipTheme = toggleTheme;
 
   const handleNav = (path) => {
     setMobileMenuOpen(false);
