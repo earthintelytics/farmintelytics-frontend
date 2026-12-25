@@ -16,7 +16,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ArrowLeft, ArrowRight, Download, FileJson, FileText, Plus, Trash2, Upload, X } from 'lucide-react';
 import { serviceCall } from '../../services/serviceClient';
-import { PageHeader, Card, ConfirmPay, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader, FilterSelect } from '../../components/page/PageKit';
+import { PageHeader, Card, ConfirmPay, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader, FilterSelect, FigureValue, bigNum } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import { naira } from '../../utils/money';
 import { PdfViewer } from './eudrUploadParts';
@@ -617,13 +617,13 @@ export default function FarmRiskPage() {
       {items && items.length > 0 && <>
         {/* The portfolio at a glance (owner, 24 Dec 2026: use the page, draw it): four figures and two charts, then the checks. */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-          {[['Checks', items.length.toLocaleString(), '#475569', `${done.length.toLocaleString()} finished`],
-            ['Farms checked', farms.toLocaleString(), '#2D6A2C', ''],
-            lent > 0 ? ['Money at high risk', naira(lentHigh, 'NGN'), LEVEL.high[1], `of ${naira(lent, 'NGN')} lent`] : ['Hectares', Math.round(area).toLocaleString(), '#2563EB', ''],
-            ['At high risk', high.toLocaleString(), LEVEL.high[1], farms ? `${Math.round((100 * high) / farms)}% of the farms` : '']].map(([l, v, c, n]) => (
+          {[['Checks', bigNum(items.length), '#475569', `${done.length.toLocaleString()} finished`],
+            ['Farms checked', bigNum(farms), '#2D6A2C', ''],
+            lent > 0 ? ['Money at high risk', `₦${bigNum(lentHigh / 100)}`, LEVEL.high[1], `of ${naira(lent, 'NGN')} lent`] : ['Hectares', bigNum(Math.round(area)), '#2563EB', ''],
+            ['At high risk', bigNum(high), LEVEL.high[1], farms ? `${Math.round((100 * high) / farms)}% of the farms` : '']].map(([l, v, c, n]) => (
             <div key={l} className="rounded-2xl bg-gray-50 p-5">
               <p className="text-sm font-semibold" style={{ color: c }}>{l}</p>
-              <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-gray-900 tabular-nums">{v}</p>
+              <FigureValue value={v} className="mt-2" />
               {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
             </div>
           ))}

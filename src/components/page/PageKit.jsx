@@ -156,11 +156,11 @@ export const StatusPill = ({ tone = 'neutral', children }) => (
 );
 
 export const PrimaryButton = ({ children, className = '', ...props }) => (
-  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-green-700 hover:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
+  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-forest)] disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed ${className}`}>{children}</button>
 );
 
 export const SecondaryButton = ({ children, className = '', ...props }) => (
-  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}>{children}</button>
+  <button {...props} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:cursor-not-allowed ${className}`}>{children}</button>
 );
 
 export const Field = ({ label, hint, error, required = false, children }) => (
@@ -205,5 +205,23 @@ export const FilterSelect = ({ label = 'Show', value, onChange, options, classNa
       {options.map(([id, text, n]) => <option key={id} value={id}>{n == null ? text : `${text} (${shortCount(n)})`}</option>)}
     </select>
   </label>
+);
+
+/** A figure that fits its box at any size (owner, 25 Dec 2026: "what if we have 1,000 or 2 million?"): numbers from
+ *  100,000 up are shortened (2.1M, 345K) with the exact value on hover, and the text steps down as it grows. */
+export const bigNum = (n) => {
+  const v = Number(n || 0);
+  return Math.abs(v) < 100000 ? v.toLocaleString() : shortCount(v);
+};
+export const fitSize = (value, base = 'text-4xl') => {
+  const len = String(value ?? '').length;
+  const steps = ['text-4xl', 'text-3xl', 'text-2xl', 'text-xl', 'text-lg'];
+  const start = Math.max(0, steps.indexOf(base));
+  const down = len <= 7 ? 0 : len <= 10 ? 1 : len <= 14 ? 2 : len <= 18 ? 3 : 4;
+  return steps[Math.min(steps.length - 1, start + down)];
+};
+export const FigureValue = ({ value, exact, base = 'text-4xl', className = '' }) => (
+  <p title={exact != null ? String(exact) : String(value ?? '')}
+    className={`font-display ${fitSize(value, base)} font-semibold tracking-tight tabular-nums leading-tight text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis ${className}`}>{value}</p>
 );
 

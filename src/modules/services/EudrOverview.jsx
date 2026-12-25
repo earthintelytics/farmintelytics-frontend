@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react';
 import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { serviceCall } from '../../services/serviceClient';
-import { PageHeader, Card, ErrorNote, PrimaryButton, SecondaryButton, PageLoader } from '../../components/page/PageKit';
+import { PageHeader, Card, ErrorNote, PrimaryButton, SecondaryButton, PageLoader, FigureValue, bigNum } from '../../components/page/PageKit';
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -18,11 +18,11 @@ const C = { ready: '#2D6A2C', pass: '#3F8432', review: '#D97706', fail: '#B91C1C
 const axis = { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, precision: 0 }, border: { display: false } };
 const bare = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
 
-function Figure({ value, label, note, tone }) {
+function Figure({ value, exact, label, note, tone }) {
   return (
     <div className="rounded-2xl bg-gray-50 p-5">
       <p className="text-sm font-semibold" style={{ color: tone }}>{label}</p>
-      <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-gray-900 tabular-nums">{value}</p>
+      <FigureValue value={value} exact={exact} className="mt-2" />
       {note && <p className="mt-1 text-xs text-gray-600">{note}</p>}
     </div>
   );
@@ -82,10 +82,10 @@ export default function EudrOverview({ onOpen }) {
         const mLabel = (m) => new Date(`${m}-01`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
         return <>
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-            <Figure tone={C.ready} value={num(t.plots)} label="Plots" note={`in ${num(d.uploads)} upload${d.uploads === 1 ? '' : 's'}`} />
-            <Figure tone="#475569" value={num(Math.round(t.area_ha))} label="Hectares" />
-            <Figure tone={C.pass} value={num(t.ready)} label="Ready for EU TRACES" note={t.plots ? `${Math.round((100 * t.ready) / t.plots)}% of the plots` : ''} />
-            <Figure tone={C.review} value={num(t.flagged + t.with_errors)} label="Need attention" note={`${num(t.flagged)} flagged, ${num(t.with_errors)} with errors`} />
+            <Figure tone={C.ready} value={bigNum(t.plots)} exact={num(t.plots)} label="Plots" note={`in ${num(d.uploads)} upload${d.uploads === 1 ? '' : 's'}`} />
+            <Figure tone="#475569" value={bigNum(Math.round(t.area_ha))} exact={num(Math.round(t.area_ha))} label="Hectares" />
+            <Figure tone={C.pass} value={bigNum(t.ready)} exact={num(t.ready)} label="Ready for EU TRACES" note={t.plots ? `${Math.round((100 * t.ready) / t.plots)}% of the plots` : ''} />
+            <Figure tone={C.review} value={bigNum(t.flagged + t.with_errors)} exact={num(t.flagged + t.with_errors)} label="Need attention" note={`${num(t.flagged)} flagged, ${num(t.with_errors)} with errors`} />
           </div>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <ChartCard title="Where all plots stand" legend={stand}>

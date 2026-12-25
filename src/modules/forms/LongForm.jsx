@@ -94,7 +94,7 @@ export default function LongForm({ fields, answers, onChange, known = {}, onSubm
       {rows}
       {footer}
       {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
-      <div className="sticky bottom-0 -mx-1 px-1 py-3 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-0 z-20 -mx-1 px-1 py-3 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-[0_-12px_24px_-18px_rgba(0,0,0,0.45)]">
         <p className="text-sm text-gray-600">{done} of {asked.length} answered</p>
         {readOnly
           ? <p className="text-sm text-gray-600 flex items-center gap-1.5"><Lock size={14} />Signed: the auditor reopens it to change it.</p>

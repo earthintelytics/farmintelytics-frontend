@@ -246,7 +246,7 @@ function Visit({ item, onDone, onBack }) {
         <input type="checkbox" className="h-5 w-5 accent-[var(--brand-primary)]" checked={shade} onChange={(e) => setShade(e.target.checked)} />The crop grows under shade trees
       </label>
       <textarea className={inputBox} rows={3} placeholder="Note: what you saw (optional)" value={text} onChange={(e) => setText(e.target.value)} />
-      <div className="sticky bottom-0 -mx-4 border-t border-[var(--border-light)] bg-white px-4 py-3">
+      <div className="sticky bottom-0 z-20 -mx-4 border-t border-[var(--border-light)] bg-white px-4 py-3 shadow-[0_-12px_24px_-18px_rgba(0,0,0,0.45)]">
         <button type="button" className={`${btnPrimary} w-full`} onClick={save} disabled={busy || !photo}>Save the visit</button>
         {!photo && <p className={`mt-1.5 text-center text-xs ${muted}`}>A visit needs a photo taken at the farm.</p>}
         {photo && !gps && <p className="mt-1.5 text-center text-xs text-amber-800">No position yet: saved like this, the visit supports the case but cannot clear the farm. Step outside and press Try again.</p>}

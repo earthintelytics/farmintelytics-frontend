@@ -32,6 +32,32 @@ const TASK_TABS = [...CORE_TABS, { id: 'tasks', label: 'Tasks' }];
 // The EUDR services have no Reports tab (owner, 8 Dec 2026): each upload carries its reports (PDF, CSV, EU file, per farmer or group).
 const EUDR_TABS = TASK_TABS.filter((t) => t.id !== 'reports');
 
+// The words of the EUDR services and of farm credit, for their glossary (owner, 25 Dec 2026: each glossary its own words).
+const EUDR_WORDS = [
+  { key: 'eudr', plain: 'EUDR', technical: 'Regulation (EU) 2023/1115', meaning: 'The EU rule that cocoa, coffee, oil palm, rubber, soy, cattle and wood sold in the EU come from land not deforested after 2020, produced legally.' },
+  { key: 'cutoff', plain: 'Cut-off date', technical: '31 December 2020', meaning: 'Land that was forest on this date and was cleared after it cannot supply the EU market.' },
+  { key: 'forest', plain: 'Forest', technical: 'FAO definition used by the EUDR', meaning: 'Land over half a hectare with trees taller than 5 metres covering more than a tenth of it, not used mainly for farming.' },
+  { key: 'deforestation', plain: 'Deforestation', technical: 'Conversion of forest to agricultural use', meaning: 'Forest turned into farmland after the cut-off date, whether by people or not.' },
+  { key: 'geolocation', plain: 'Geolocation', technical: 'Article 9(1)(d)', meaning: 'Where each plot is: one GPS point for a plot under 4 hectares, the boundary for a larger one.' },
+  { key: 'topology', plain: 'Basic topological check', technical: 'Location rules of the EU information system', meaning: 'The free first step: each plot\u2019s point or boundary is valid, closed, not crossing itself and in the right country.' },
+  { key: 'flagged', plain: 'Flagged on the deforestation map', technical: 'JRC GFC2020 forest with tree cover loss since 2021', meaning: 'The map shows forest at the end of 2020 and loss after it on the plot: someone checks it on the ground before it is cleared or refused.' },
+  { key: 'protected', plain: 'Protected area', technical: 'Areas the admin uploads', meaning: 'A reserve or park the plot overlaps; such a plot is reviewed before it is accepted.' },
+  { key: 'legality', plain: 'Legality', technical: 'Article 2(40), relevant legislation', meaning: 'Proof the farm follows the country\u2019s laws: land rights, labour, consent of communities and tax, signed by your auditor.' },
+  { key: 'dds', plain: 'Due diligence statement', technical: 'DDS', meaning: 'What the operator files in EU TRACES before placing the goods on the EU market, naming the plots behind them.' },
+  { key: 'traces', plain: 'EU TRACES', technical: 'EU Information System', meaning: 'The EU\u2019s system where statements are filed with the operator\u2019s own login.' },
+  { key: 'operator', plain: 'Operator', technical: 'Article 2(15)', meaning: 'The company that first places the goods on the EU market or exports them; it files the statement.' },
+  { key: 'ready', plain: 'Ready for EU TRACES', technical: 'Passed location and forest checks (and legality when chosen)', meaning: 'A plot that can go into a statement.' },
+];
+const RISK_WORDS = [
+  { key: 'score', plain: 'Risk score', technical: '0 to 100, higher is riskier', meaning: 'One figure for each farm from its reasons; 20 or more means a visit before a decision.' },
+  { key: 'levels', plain: 'High, some and low risk', technical: '50 and up, 20 to 49, under 20', meaning: 'The score in words, with every reason listed under the farm.' },
+  { key: 'cropseen', plain: 'Crop seen', technical: 'Crop group from three years of satellite greenness and radar', meaning: 'What the satellite sees grown on the farm, compared with the crop declared.' },
+  { key: 'irrigation', plain: 'Irrigation', technical: 'Dry-season greenness and water nearby', meaning: 'Whether the farm looks watered in the dry season, and for an irrigation loan whether it suits one.' },
+  { key: 'visit', plain: 'To visit', technical: 'Score of 20 or more', meaning: 'Farms someone confirms on the ground before the money is given.' },
+  { key: 'followup', plain: 'Harvest follow-up', technical: 'Expected yield against delivered produce', meaning: 'For inputs repaid in produce: what each farm could have grown against what came back.' },
+  { key: 'exposure', plain: 'Money at high risk', technical: 'Loan amounts by risk level', meaning: 'The amount lent on the farms rated high risk, when the loan amounts were given.' },
+];
+
 export const SERVICE_CATALOG = {
   // ── ESG & Compliance ────────────────────────────────────────────────────────
   'carbon-ffb': {
@@ -115,6 +141,7 @@ export const SERVICE_CATALOG = {
     topTabs: CORE_TABS,
   },
   'eudr-check': {
+    glossary: EUDR_WORDS,
     title: 'EUDR check',
     subtitle: 'Deforestation and legality proof for the plots you upload',
     overviewTitle: 'EUDR overview',
@@ -136,6 +163,7 @@ export const SERVICE_CATALOG = {
   // ── Finance ───────────────────────────────────────────────────────────────
   // Farm credit & risk (owner, 14 Dec 2026): the farm-risk checks, with the PDF report and the data (FarmRiskPage).
   'farm-risk': {
+    glossary: RISK_WORDS,
     title: 'Farm credit & risk',
     subtitle: 'Know each farm before you lend or grant',
     overviewTitle: 'Farm credit & risk',
@@ -225,6 +253,7 @@ export const SERVICE_CATALOG = {
     topTabs: CORE_TABS,
   },
   'smallholder-eudr': {
+    glossary: EUDR_WORDS,
     title: 'EUDR passport',
     subtitle: 'Smallholder',
     overviewTitle: 'Member parcels',

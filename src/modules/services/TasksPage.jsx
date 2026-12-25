@@ -1,3 +1,4 @@
+import { bigNum } from '../../components/page/PageKit';
 /**
  * Tasks page: shows the jobs this organisation started in the app (file screenings,
  * single-plot deforestation checks) with live status, a progress bar, estimated
@@ -188,7 +189,7 @@ export default function TasksPage({ service, onNavigate }) {
           <button key={id} type="button" onClick={() => { setFilter(id); setLimit(30); }} aria-pressed={filter === id}
             className={`rounded-2xl px-4 py-3 text-left ${filter === id ? 'bg-gray-200' : 'bg-gray-50 hover:bg-gray-100'}`}>
             <span className={`block text-sm ${filter === id ? 'font-bold text-gray-900' : 'font-semibold text-gray-600'}`}>{label}</span>
-            <span className={`block font-display text-2xl font-semibold tabular-nums ${tone}`}>{loading ? '—' : n}</span>
+            <span title={loading ? '' : Number(n || 0).toLocaleString()} className={`block font-display text-2xl font-semibold tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${tone}`}>{loading ? '—' : bigNum(n)}</span>
           </button>
         ))}
       </div>

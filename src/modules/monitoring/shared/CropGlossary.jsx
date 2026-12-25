@@ -25,7 +25,7 @@ const GROUPS = [
   ['more', 'More words', ''],
 ];
 
-export default function CropGlossary({ entries, extra, cropName, focusKey }) {
+export default function CropGlossary({ entries, extra, cropName, focusKey, extraTitle = 'More words' }) {
   const [q, setQ] = useState('');
   const items = useMemo(() => {
     const fromIndices = (entries || []).map(e => {
@@ -42,11 +42,14 @@ export default function CropGlossary({ entries, extra, cropName, focusKey }) {
     });
     const fromCatalogue = (extra || []).map(g => ({ key: g.key || g.term, group: g.group || 'more', plain: g.plain || g.term, technical: g.technical || '', meaning: g.meaning || g.definition || '', classes: [] }));
     const seen = new Set();
-    return [...fromIndices, ...fromCatalogue, ...GENERAL]
+    // A service with its own words and no satellite measures (EUDR, farm credit) shows only its own words.
+    return [...fromIndices, ...fromCatalogue, ...(fromIndices.length || !fromCatalogue.length ? GENERAL : [])]
       .filter(i => (seen.has(i.key) ? false : seen.add(i.key)));
   }, [entries, extra]);
   const shown = items.filter(i => !q || `${i.plain} ${i.technical} ${i.meaning}`.toLowerCase().includes(q.toLowerCase()));
-  const groups = GROUPS.map(([id, title, text]) => ({ id, title, text, items: shown.filter(i => (i.group || 'more') === id).sort((a, b) => a.plain.localeCompare(b.plain)) })).filter(g => g.items.length);
+  // The service's own words first when it has no satellite measures (EUDR), named after the service.
+  const order = (entries || []).length ? GROUPS : [GROUPS[3], GROUPS[0], GROUPS[1], GROUPS[2]];
+  const groups = order.map(([id, title, text]) => ({ id, title: id === 'more' ? extraTitle : title, text, items: shown.filter(i => (i.group || 'more') === id).sort((a, b) => a.plain.localeCompare(b.plain)) })).filter(g => g.items.length);
 
   useEffect(() => {
     if (!focusKey) return;

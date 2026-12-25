@@ -205,12 +205,11 @@ const EudrPassportPage = ({ onOpen }) => {
         title="EUDR passport"
         text="Your members’ farms, checked for forest loss after 31 December 2020, with their legality. The EU buyer of your members’ crop asks for this."
         actions={<>
-          <MenuButton label="More" width="w-72" items={[
-            rows.length > 0 && { label: 'Bring in an upload', hint: 'The farmers and plots of a file you checked', icon: <FileInput size={16} />, onClick: () => setBringing(true) },
-            onOpen && { label: 'Members and parcels', hint: 'Add members, their farms and forms', icon: <UserPlus size={16} />, onClick: () => onOpen('members') },
-            parcels.total > 0 && checked >= parcels.total && !checking && { label: 'Check all parcels again', hint: 'Charged for the area checked', icon: <ShieldCheck size={16} />, onClick: () => setPay('check') },
-            canStartLegality && checked < parcels.total && { label: 'Start legality', hint: 'Land, labour, consent and tax', icon: <ClipboardCheck size={16} />, onClick: () => setPay('legality') },
-          ]} />
+          {/* Each action on its own button (owner, 25 Dec 2026: people do not look inside "More"). */}
+          {rows.length > 0 && <SecondaryButton onClick={() => setBringing(true)}><FileInput size={15} />Bring in an upload</SecondaryButton>}
+          {onOpen && <SecondaryButton onClick={() => onOpen('members')}><UserPlus size={15} />Members and parcels</SecondaryButton>}
+          {parcels.total > 0 && checked >= parcels.total && !checking && <SecondaryButton onClick={() => setPay('check')}><ShieldCheck size={15} />Check all parcels again</SecondaryButton>}
+          {canStartLegality && checked < parcels.total && <SecondaryButton onClick={() => setPay('legality')}><ClipboardCheck size={15} />Start legality</SecondaryButton>}
           {rows.length > 0 && <MenuButton label="Download" icon={<Download size={15} />} items={[
             parcels.pass > 0 && { label: 'EU file (GeoJSON)', hint: 'The clear plots, as the EU system takes them', icon: <Download size={16} />, onClick: downloadForEu },
             { label: 'All parcels (GeoJSON)', hint: 'Every parcel of your members', icon: <Download size={16} />, onClick: exportGeojson },

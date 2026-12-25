@@ -415,7 +415,7 @@ export default function ReportBuilder({ plots, estates, tenant, orgName, subject
 
           {/* Action Trigger */}
           {/* Always in reach: sticks to the bottom of the screen while the choices scroll. */}
-          <div className="space-y-3 pt-4 pb-2 border-t border-gray-100 sticky bottom-0 bg-white">
+          <div className="space-y-3 pt-4 pb-2 border-t border-gray-200 sticky bottom-0 z-20 bg-white shadow-[0_-12px_24px_-18px_rgba(0,0,0,0.45)]">
             <div className="space-y-2">
               <button
                 onClick={create}

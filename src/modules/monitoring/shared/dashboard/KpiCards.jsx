@@ -1,4 +1,5 @@
 import { KPI_DEFS, kpisFor } from './kpiCatalog';
+import { FigureValue } from '../../../../components/page/PageKit';
 
 // Each figure's colour says what it is about (owner, 24 Dec 2026: colour, never a faint wash); its trend line is the
 // farm average of the last six months from the same readings as the charts (overviewTrends), when there is one.
@@ -42,7 +43,7 @@ const KpiCards = ({ serviceId, cropType, ctx, trends = {} }) => {
             ) : (
               <>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="font-display text-3xl font-semibold text-gray-900 tabular-nums leading-tight">{r.value}</p>
+                  <FigureValue value={r.value} base="text-3xl" className="min-w-0" />
                   <Spark values={series.map((p) => p.mean)} color={tone} />
                 </div>
                 {r.sub && <p className="text-xs text-gray-600">{r.sub}</p>}

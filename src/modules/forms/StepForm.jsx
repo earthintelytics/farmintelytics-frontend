@@ -163,7 +163,7 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
         ))}
         {footer}
         {error && <p className="text-sm text-red-800 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
-        <div className="sticky bottom-0 z-10 flex gap-3 border-t border-gray-100 bg-white py-3">
+        <div className="sticky bottom-0 z-20 flex gap-3 border-t border-gray-200 bg-white py-3 shadow-[0_-12px_24px_-18px_rgba(0,0,0,0.45)]">
           <button type="button" onClick={back} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-3.5 text-sm font-semibold text-gray-800"><ArrowLeft size={17} />Back</button>
           <button type="button" onClick={() => onSubmit(answers)} disabled={submitting} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-800 disabled:opacity-50">
             {submitting ? 'Sending…' : submitLabel}
@@ -236,9 +236,10 @@ export default function StepForm({ fields, answers, onChange, known = {}, parcel
           other={page.items.some(({ field: f }) => answers[f.id] === 'Other')}
           onApply={(picked) => onChange({ ...answers, ...picked })} />
       )}
-      <div className="sticky bottom-0 z-10 flex items-center gap-3 border-t border-gray-100 bg-white py-3">
-        <button type="button" onClick={back} disabled={at === 0} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-3.5 text-sm font-semibold text-gray-800 disabled:opacity-30"><ArrowLeft size={17} />Back</button>
-        <button type="button" onClick={next} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-green-700 active:bg-green-800 hover:bg-green-800 inline-flex items-center justify-center gap-2">
+      {/* The bar stays at the foot of the screen, solid and lifted (owner, 25 Dec 2026); Back only after the first part. */}
+      <div className="sticky bottom-0 z-20 flex items-center gap-3 border-t border-gray-200 bg-white py-3 shadow-[0_-12px_24px_-18px_rgba(0,0,0,0.45)]">
+        {at > 0 && <button type="button" onClick={back} className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"><ArrowLeft size={17} />Back</button>}
+        <button type="button" onClick={next} className="flex-1 py-3.5 rounded-xl text-base font-semibold text-white bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-forest)] inline-flex items-center justify-center gap-2">
           {at === pages.length - 1 ? <><Check size={17} />Check and send</> : <>Next: {nextName || `part ${at + 2}`}<ArrowRight size={17} /></>}
         </button>
       </div>

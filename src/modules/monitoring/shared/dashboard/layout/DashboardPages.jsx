@@ -487,7 +487,8 @@ export function renderDashboardPages(ctx) {
                 about={[tenantDisplayName, service?.title || (cropLabel ? `${cropLabel} monitoring` : '')].filter(Boolean).join(' · ')}
                 placeholder={['eudr-check', 'smallholder-eudr'].includes(service?.id) ? 'Ask about your plots, e.g. Which plots need a ground check?' : 'Ask about your farm, e.g. Which blocks are short of water this month?'}
                 hideInput={scenarioFormOpen && chatMessages.length === 1}
-                extra={(
+                // No what-if builder in the EUDR services: their questions are about the checks run and the regulation.
+                extra={['eudr-check', 'smallholder-eudr'].includes(service?.id) ? null : (
                   <ScenarioBuilder
                     cropType={isOrg ? null : cropType}
                     serviceId={service?.id}
@@ -532,7 +533,8 @@ export function renderDashboardPages(ctx) {
 
 
           {activeSidebarItem === 'help' && (
-            <CropGlossary entries={cropProfileEntries} extra={pageSet?.glossary} cropName={service ? service.title : isOrg ? '' : cropLabel} focusKey={glossaryFocus} />
+            <CropGlossary entries={['eudr-check', 'smallholder-eudr', 'farm-risk'].includes(service?.id) ? [] : cropProfileEntries} extra={pageSet?.glossary}
+              extraTitle={service ? `${service.title} words` : 'More words'} cropName={service ? service.title : isOrg ? '' : cropLabel} focusKey={glossaryFocus} />
           )}
         </main>
   );

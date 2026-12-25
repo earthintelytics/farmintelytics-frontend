@@ -1509,7 +1509,7 @@ function UploadRail({ r, onStep }) {
     const refused = CHECKED.includes(st.key) && !st.ok && st.total > st.done ? `${num(st.total - st.done)} not accepted` : null;
     // No "8 of 15": a bar shows how far the step has got, and one line says it in words.
     const words = st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account')
-      : st.ok ? (st.total ? `All ${num(st.total)} plots done` : 'Done')
+      : st.ok ? (st.total === 1 ? 'The plot is done' : st.total ? `All ${num(st.total)} plots done` : 'Done')
       : refused ? `${num(st.done)} accepted, ${refused}`
       : st.total ? `${num(st.done)} done, ${num(st.total - st.done)} to go` : (now ? 'Next step' : 'Not started');
     return { label: RAIL[st.key] || st.label, done: st.key === 'credentials' ? null : st.done, total: st.key === 'credentials' ? null : st.total,
@@ -1568,13 +1568,12 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, st
             <p className="mt-1 text-sm text-gray-600">{b.files.length} file{b.files.length === 1 ? '' : 's'} · {num(b.plots?.all ?? b.progress?.farms)} plots · {b.status_word}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <MenuButton label="More" width="w-64" items={[
-              b.status !== 'draft' && { label: 'Summary', hint: 'Where the upload stands', icon: <ListChecks size={16} />, onClick: () => { setFileTarget(null); setSummary(true); } },
-              { label: 'Open the map', hint: 'Every plot, coloured by its result', icon: <MapIcon size={16} />, onClick: () => onMap(`${B}/${b.id}/map`, `${name}: map`) },
-              // The EUDR passport's uploads feed the member register (owner, 23 Dec 2026: the two must be connected).
-              forMembers && (b.plots?.checked || 0) > 0 && { label: 'Add to members', hint: 'Its farmers and plots go into your register', icon: <UserPlus size={16} />, onClick: () => setBringing(true) },
-              b.status !== 'draft' && next !== 'file' && { label: 'File to EU TRACES', hint: 'The whole upload or one group', icon: <Send size={16} />, onClick: openFiling },
-            ]} />
+            {/* Each action on its own button beside Download (owner, 25 Dec 2026: people do not look inside "More"). */}
+            {b.status !== 'draft' && <SecondaryButton onClick={() => { setFileTarget(null); setSummary(true); }}><ListChecks size={15} />Summary</SecondaryButton>}
+            <SecondaryButton onClick={() => onMap(`${B}/${b.id}/map`, `${name}: map`)}><MapIcon size={15} />Open the map</SecondaryButton>
+            {/* The EUDR passport's uploads feed the member register (owner, 23 Dec 2026: the two must be connected). */}
+            {forMembers && (b.plots?.checked || 0) > 0 && <SecondaryButton onClick={() => setBringing(true)}><UserPlus size={15} />Add to members</SecondaryButton>}
+            {b.status !== 'draft' && next !== 'file' && <SecondaryButton onClick={openFiling}><Send size={15} />File to EU TRACES</SecondaryButton>}
             <MenuButton label="Download" icon={<Download size={15} />} items={[
               { label: 'Report (PDF)', hint: 'The upload, with its map', icon: <FileText size={16} />, onClick: () => onView(`${B}/${b.id}/summary.pdf`, `eudr_${slug(b.name)}.pdf`, `${name}: summary`) },
               { label: 'Workbook (Excel)', hint: 'Every plot and its reasons', icon: <FileSpreadsheet size={16} />, onClick: () => dl(`${B}/${b.id}/export.xlsx`, `eudr_${slug(b.name)}.xlsx`) },
@@ -1598,7 +1597,7 @@ function Workspace({ b, reload, note, onBack, forMembers = false, onOpenPage, st
           // Only when needed (owner, 8 Dec 2026): legality answered once per file, and farms flagged on the deforestation map.
           ...(b.options?.legality === 'file' ? [['files', 'Legality per file']] : []),
           ...(b.options?.legality === 'group' ? [['glegal', `Legality per ${unitOf(b.options?.group_by)}`]] : []),
-          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', `Ground check (${num(flagged)})`]] : [])].map(([id, label]) => (
+          ...(b.options?.deforestation !== false && flagged > 0 ? [['ground', 'Ground check']] : [])].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`-mb-px min-h-[40px] border-b-2 pb-2 text-sm font-semibold ${tab === id ? 'border-[var(--brand-primary-dark)] text-[var(--brand-forest)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>{label}</button>
         ))}
       </nav>
