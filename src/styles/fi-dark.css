@@ -91,3 +91,5 @@ html.fi-dark .leaflet-tooltip, html.fi-dark .leaflet-popup-content-wrapper, html
 html.fi-dark .leaflet-bar a { background: #131C18; color: #F0F5F1; border-color: #2A3A33; }
 /* shadows are flat on dark */
 html.fi-dark [class*="shadow"] { --tw-shadow-color: rgba(0, 0, 0, 0.4); }
+/* labels and icons coloured in the code (a figure's tone: deep green, blue, orange, red) are lightened to read on dark */
+html.fi-dark .fi-tone { filter: brightness(1.55) saturate(1.1); }

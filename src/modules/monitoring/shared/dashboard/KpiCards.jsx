@@ -34,7 +34,7 @@ const KpiCards = ({ serviceId, cropType, ctx, trends = {} }) => {
         const series = (TREND[id] || []).map((k) => trends[k]).find((s) => s && s.length) || [];
         return (
           <div key={id} className="rounded-2xl bg-gray-50 p-5 flex flex-col gap-2">
-            <p className="text-sm font-semibold" style={{ color: tone }}>{label || def.label}</p>
+            <p className="fi-tone text-sm font-semibold" style={{ color: tone }}>{label || def.label}</p>
             {r.missing ? (
               <>
                 <p className="font-display text-3xl font-semibold text-gray-300">—</p>

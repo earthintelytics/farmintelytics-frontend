@@ -132,7 +132,7 @@ export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
             ['Hectares', bigNum(Math.round(area)), '#2563EB', ''],
             ['Drafts', bigNum(items.length - done.length), '#475569', 'still to calculate']].map(([l, v, c, n]) => (
             <div key={l} className="rounded-2xl bg-gray-50 p-5">
-              <p className="text-sm font-semibold" style={{ color: c }}>{l}</p>
+              <p className="fi-tone text-sm font-semibold" style={{ color: c }}>{l}</p>
               <FigureValue value={v} className="mt-2" />
               {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
             </div>
@@ -597,7 +597,7 @@ function Result({ r, group }) {
           ['Hectares', bigNum(Math.round(r.area_ha || 0)), '#2563EB', group ? `${(r.groups || []).length} group${(r.groups || []).length === 1 ? '' : 's'}` : ''],
           ['Years', `${r.implementation} + ${r.capitalisation}`, '#475569', 'implementation + capitalisation']].map(([l, v, c, n]) => (
           <div key={l} className="rounded-2xl bg-gray-50 p-5">
-            <p className="text-sm font-semibold" style={{ color: c }}>{l}</p>
+            <p className="fi-tone text-sm font-semibold" style={{ color: c }}>{l}</p>
             <FigureValue value={v} className="mt-2" />
             {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
           </div>

@@ -622,7 +622,7 @@ export default function FarmRiskPage() {
             lent > 0 ? ['Money at high risk', `₦${bigNum(lentHigh / 100)}`, LEVEL.high[1], `of ${naira(lent, 'NGN')} lent`] : ['Hectares', bigNum(Math.round(area)), '#2563EB', ''],
             ['At high risk', bigNum(high), LEVEL.high[1], farms ? `${Math.round((100 * high) / farms)}% of the farms` : '']].map(([l, v, c, n]) => (
             <div key={l} className="rounded-2xl bg-gray-50 p-5">
-              <p className="text-sm font-semibold" style={{ color: c }}>{l}</p>
+              <p className="fi-tone text-sm font-semibold" style={{ color: c }}>{l}</p>
               <FigureValue value={v} className="mt-2" />
               {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
             </div>

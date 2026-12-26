@@ -338,7 +338,7 @@ export default function ProductPage({ product }) {
       <header className="border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center">
           <div className="min-w-0">
-            <p className="text-sm font-semibold" style={{ color: x.accent }}>{p.title}</p>
+            <p className="fi-tone text-sm font-semibold" style={{ color: x.accent }}>{p.title}</p>
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900 mt-2 leading-[1.08]">{p.headline}</h1>
             <p className="mt-5 text-lg text-gray-600 leading-relaxed">{p.intro}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -362,7 +362,7 @@ export default function ProductPage({ product }) {
               const Icon = ICONS[icon] || Check;
               return (
                 <div key={t} className="flex gap-3.5">
-                  <Icon size={22} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: x.accent }} aria-hidden="true" />
+                  <Icon size={22} strokeWidth={1.75} className="fi-tone mt-0.5 shrink-0" style={{ color: x.accent }} aria-hidden="true" />
                   <div>
                     <h3 className="font-semibold text-gray-900">{t}</h3>
                     <p className="mt-1 text-sm text-gray-600 leading-relaxed">{d}</p>
@@ -392,7 +392,7 @@ export default function ProductPage({ product }) {
             {/* A step may carry an icon name in the middle ([title, icon, text]): the text is always the last item */}
             {p.steps.map((s) => [s[0], s[s.length - 1]]).map(([t, d], i) => (
               <li key={t}>
-                <p className="text-xs font-semibold" style={{ color: x.accent }}>Step {i + 1}</p>
+                <p className="fi-tone text-xs font-semibold" style={{ color: x.accent }}>Step {i + 1}</p>
                 <p className="mt-3 font-semibold text-gray-900">{t}</p>
                 <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{d}</p>
               </li>
@@ -417,7 +417,7 @@ export default function ProductPage({ product }) {
             <div>
               <Kicker color={x.accent}>What it covers</Kicker>
               <ul className="mt-6 space-y-3 text-sm text-gray-700">
-                {p.covers.map((c) => <li key={c} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0" style={{ color: x.accent }} />{c}</li>)}
+                {p.covers.map((c) => <li key={c} className="flex gap-2.5"><Check size={16} className="fi-tone mt-0.5 shrink-0" style={{ color: x.accent }} />{c}</li>)}
               </ul>
             </div>
           </div>

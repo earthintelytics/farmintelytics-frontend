@@ -21,7 +21,7 @@ const bare = { responsive: true, maintainAspectRatio: false, plugins: { legend: 
 function Figure({ value, exact, label, note, tone }) {
   return (
     <div className="rounded-2xl bg-gray-50 p-5">
-      <p className="text-sm font-semibold" style={{ color: tone }}>{label}</p>
+      <p className="fi-tone text-sm font-semibold" style={{ color: tone }}>{label}</p>
       <FigureValue value={value} exact={exact} className="mt-2" />
       {note && <p className="mt-1 text-xs text-gray-600">{note}</p>}
     </div>
