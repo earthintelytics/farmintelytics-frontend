@@ -230,7 +230,13 @@ function Facts({ p }) {
     ['Farmer', p.farmer],
     ['Area', p.area_ha != null ? `${num(p.area_ha, 2)} ha` : ''],
     ['Forest on 31 Dec 2020', p.forest_2020_pct != null ? `${num(p.forest_2020_pct)}% of the plot` : 'Not measured'],
-    ['Tree cover lost since', p.loss_after_cutoff_ha != null ? `${num(p.loss_after_cutoff_ha, 2)} ha${p.loss_year ? ` (${p.loss_year})` : ''}` : 'Not measured'],
+    // Every tree lost (the red on the map) and, of it, what was forest in 2020 (owner, 26 Dec 2026: T08 showed 0.01 ha while
+    // most of the plot was red). Results made before then have only the forest part.
+    ['Tree cover lost since 2021', p.loss_after_cutoff_ha == null ? 'Not measured'
+      : p.tree_cover_lost_ha != null && p.tree_cover_lost_ha - p.loss_after_cutoff_ha >= 0.01
+        ? `${num(p.tree_cover_lost_ha, 2)} ha in all, ${num(p.loss_after_cutoff_ha, 2)} ha on 2020 forest`
+        : `${num(p.loss_after_cutoff_ha, 2)} ha${p.loss_year ? ` (${p.loss_year})` : ''}`],
+    ['Second EU forest map', p.tmf ? `${num(p.tmf.forest_2020_ha, 2)} ha forest in 2020, ${num(p.tmf.cleared_ha, 2)} ha cleared` : ''],
     ['Land use 2020, now', [p.land_2020, p.land_now].filter(Boolean).join(', ')],
     ['Natural land turned to farm', p.converted_natural_ha != null ? `${num(p.converted_natural_ha, 2)} ha` : ''],
     ['In a protected area', p.protected_overlap ? 'Yes' : 'No'],
@@ -246,6 +252,13 @@ function Facts({ p }) {
       <dl className="divide-y divide-gray-100 text-sm">
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt className="text-gray-500">{k}</dt><dd className="text-right text-gray-900">{v}</dd></div>)}
       </dl>
+      {!p.skipped && p.tree_cover_lost_ha != null && p.loss_after_cutoff_ha != null && p.tree_cover_lost_ha - p.loss_after_cutoff_ha >= 0.1 && (
+        <p className="text-sm text-gray-600">
+          The red on the map is every tree lost since 2021. {num(p.tree_cover_lost_ha - p.loss_after_cutoff_ha, 2)} ha of it was not forest on the EU&apos;s
+          2020 map, for example a plantation cleared and replanted, which is not deforestation under the EUDR.
+          {p.tmf?.cleared_ha >= 0.1 ? ` The EU's second forest map does count ${num(p.tmf.cleared_ha, 2)} ha of forest cleared: the plot needs a check on the ground.` : ''}
+        </p>
+      )}
       <div className="rounded-md bg-gray-50 px-3 py-2 text-sm">
         <p className={`font-semibold ${p.ready ? 'text-[var(--brand-primary-dark)]' : 'text-amber-800'}`}>{p.ready ? 'Ready' : p.skipped ? `${p.error || 'Error'}. Not checked by satellite.` : `Stopped at ${p.stopped_at || 'a check'}`}</p>
         {!p.ready && p.why && <p className="text-gray-600">{p.why}</p>}

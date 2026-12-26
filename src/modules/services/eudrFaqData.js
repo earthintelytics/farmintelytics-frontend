@@ -22,6 +22,10 @@ export const EUDR_TOPICS = [
     id: 'forest', title: 'The deforestation check', items: [
       ['Is clearing savanna deforestation?',
         'No. Only land that was forest at the end of 2020 counts under the EUDR. Savanna turned into farmland is shown beside the result, because many buyers forbid it, but it never changes the result.'],
+      ['Why is a plot with almost no forest loss sent to the ground check?',
+        'The EU has two forest maps. When the second one (Tropical Moist Forest) shows 0.1 ha or more of its 2020 forest cleared, the plot goes to the ground check even if the main map shows none. A person on the ground decides whether natural forest was cleared.'],
+      ['The map is red over my plot but it passed. Why?',
+        'Red is every tree lost since 2021, forest or not. Trees that were not forest on the EU map of 2020, such as a plantation cleared and replanted, are not deforestation under the EUDR. The plot panel gives both figures.'],
       ['Can cocoa under shade trees be flagged?',
         'Yes. The EUDR counts shaded cocoa as farmland, but a map can read shade trees as forest. Check a flagged plot on the ground, then clear or exclude it in Ground check.'],
       ['Which data do you use?',

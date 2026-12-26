@@ -1509,6 +1509,8 @@ function UploadRail({ r, onStep }) {
     const refused = CHECKED.includes(st.key) && !st.ok && st.total > st.done ? `${num(st.total - st.done)} not accepted` : null;
     // No "8 of 15": a bar shows how far the step has got, and one line says it in words.
     const words = st.key === 'credentials' ? (st.ok ? 'Your TRACES login is saved and tested' : 'Add your TRACES login in Account')
+      // "Up to date": checked against the newest maps (owner, 26 Dec 2026: "The plot is done" said nothing).
+      : st.key === 'fresh' && st.ok ? (st.total > 1 ? `All ${num(st.total)} checked with the latest maps` : 'Checked with the latest maps')
       : st.ok ? (st.total === 1 ? 'The plot is done' : st.total ? `All ${num(st.total)} plots done` : 'Done')
       : refused ? `${num(st.done)} accepted, ${refused}`
       : st.total ? `${num(st.done)} done, ${num(st.total - st.done)} to go` : (now ? 'Next step' : 'Not started');
