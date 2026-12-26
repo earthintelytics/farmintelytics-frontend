@@ -27,6 +27,8 @@ TX = {"#0f172a": "#F0F5F1", "#1e293b": "#E3EAE5", "#334155": "#D2DDD6", "#475569
 BD = {"#e2e8f0": "#2A3A33", "#cbd5e1": "#3A4D44", "#f1f5f9": "#22302A", "#e5e7eb": "#2A3A33", "#d1d5db": "#3A4D44",
       "#fca5a5": "#7A2E2E", "#fecaca": "#7A2E2E", "#ffffff": "#2A3A33", "#f3f4f6": "#22302A"}
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")
+NAMED = {"white": "#ffffff", "black": "#000000"}       # colour words the stylesheet uses as well as hex
+WORD = re.compile(r"(?<![\w-])(white|black)(?![\w-])", re.I)
 
 def prefix(sel):
     sel = sel.strip()
@@ -43,7 +45,7 @@ def decls_for(body):
         prop, val = prop.strip().lower(), val.strip()
         if "gradient" in val or "var(" in val and not HEX.search(val):
             continue
-        hexes = [norm(h) for h in HEX.findall(val)]
+        hexes = [norm(h) for h in HEX.findall(val)] or [NAMED[w.lower()] for w in WORD.findall(val)]
         if not hexes:
             continue
         h = hexes[0]
@@ -94,6 +96,10 @@ lines = ["/*", " * The FFB counter (Plantation360) in dark mode (owner, 26 Dec 2
          "  --text-main: #F0F5F1; --text-sub: #D2DDD6; --text-muted: #ADBDB3; --text-on-dark: #F0F5F1;",
          "  --border-subtle: #2A3A33; --border-accent: #2A3A33; --clr-brand-light: #17301F;",
          "  --shadow-flat: none; --shadow-panel: none; --shadow-card: none; --shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.4);",
+         "  /* the second set of colours the later pages use (polish.css) */",
+         "  --bg-body: #0C1210; --surface-0: #0C1210; --surface-1: #131C18; --surface-2: #18231E; --surface-3: #1E2B25;",
+         "  --text-strong: #F0F5F1; --text-body: #D2DDD6; --border-soft: #2A3A33; --border-strong: #3A4D44;",
+         "  --shadow-soft: none; --shadow-overlay: 0 24px 56px -24px rgba(0, 0, 0, 0.68);",
          "  color-scheme: dark;", "}"]
 for media, sel, ds in rules:
     block = f"{sel} {{ {'; '.join(dict.fromkeys(ds))}; }}"
@@ -106,6 +112,7 @@ lines.append("/* the same colours set inline by the pages */")
 for h, dark in BG.items():
     r = rgb(h)
     lines.append(f'html.fi-dark .ffb-portal [style*="background: {r}"], html.fi-dark .ffb-portal [style*="background-color: {r}"] {{ background-color: {dark} !important; }}')
+lines.append('html.fi-dark .ffb-portal [style*="background: white"], html.fi-dark .ffb-portal [style*="background-color: white"] { background-color: #131C18 !important; }')
 for h, dark in TX.items():
     r = rgb(h)
     lines.append(f'html.fi-dark .ffb-portal [style^="color: {r}"], html.fi-dark .ffb-portal [style*="; color: {r}"] {{ color: {dark} !important; }}')
@@ -113,6 +120,9 @@ for h, dark in BD.items():
     r = rgb(h)
     lines.append(f'html.fi-dark .ffb-portal [style*="solid {r}"], html.fi-dark .ffb-portal [style*="border-color: {r}"] {{ border-color: {dark} !important; }}')
 lines.append("html.fi-dark .ffb-portal input, html.fi-dark .ffb-portal select, html.fi-dark .ffb-portal textarea { background-color: #131C18; color: #F0F5F1; border-color: #2A3A33; }")
+lines.append("html.fi-dark .ffb-portal .select-input, html.fi-dark .ffb-portal .date-input, html.fi-dark .ffb-portal .search-input, "
+             "html.fi-dark .ffb-portal .review-comment-input { background-color: #18231E !important; color: #F0F5F1 !important; }")
+lines.append("html.fi-dark .ffb-portal input::placeholder, html.fi-dark .ffb-portal textarea::placeholder { color: #7D8F84; }")
 lines.append("html.fi-dark .ffb-portal .leaflet-container { background: #0C1210; }")
 open(out, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 print(len(rules), "rules from the stylesheet")

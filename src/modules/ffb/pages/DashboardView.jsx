@@ -10,6 +10,7 @@ import { API } from '../services/api';
 import { plotIdOf, siteIdOf, estateNameOf } from '../utils/estates';
 import { Bar, Line } from 'react-chartjs-2';
 import { RotateCcw } from 'lucide-react';
+import { useChartInk } from '../chartInk';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -36,6 +37,7 @@ ChartJS.register(
 );
 
 export function DashboardView() {
+  const ink = useChartInk();   // chart colours that follow light or dark
   const { filters, updateFilters, resetFilters, geoData, estateMap } = useAppContext();
   const refreshTick = useRefreshTick();
 
@@ -232,14 +234,14 @@ export function DashboardView() {
     scales: {
       y: {
         beginAtZero: true,
-        grid: { color: '#F1F5F9' },
+        grid: { color: ink.grid },
         border: { display: false },
-        ticks: { font: { size: 11, weight: '400', family: 'Inter' }, color: '#64748B' },
+        ticks: { font: { size: 11, weight: '400', family: 'Inter' }, color: ink.tick },
       },
       x: {
         grid: { display: false },
         border: { display: false },
-        ticks: { font: { size: 11, weight: '400', family: 'Inter' }, color: '#64748B' },
+        ticks: { font: { size: 11, weight: '400', family: 'Inter' }, color: ink.tick },
       },
     },
   };

@@ -4,6 +4,7 @@ import { useAppContext } from '../context/AppContext';
 import { fmtAbbrev } from '../utils/formatters';
 import { TrendingUp, Package, Scale, Search, RotateCcw } from 'lucide-react';
 import { Line } from 'react-chartjs-2';
+import { useChartInk } from '../chartInk';
 import { EstateOptions } from '../components/EstateOptions';
 
 import {
@@ -30,6 +31,7 @@ ChartJS.register(
 );
 
 export function YieldView() {
+  const ink = useChartInk();   // chart colours that follow light or dark
   const { plotTrends, plotPredictions, filters, updateFilters, resetFilters } = useAppContext();
 
   const data = useMemo(() => {
@@ -127,8 +129,8 @@ export function YieldView() {
       }
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: '#0f172a', font: { size: 11, weight: 700 } } },
-      y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11, weight: 800 } } }
+      x: { grid: { display: false }, ticks: { color: ink.text, font: { size: 11, weight: 700 } } },
+      y: { beginAtZero: true, grid: { color: ink.grid }, ticks: { color: ink.tick, font: { size: 11, weight: 800 } } }
     }
   };
 

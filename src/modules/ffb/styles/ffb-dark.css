@@ -9,13 +9,21 @@ html.fi-dark .ffb-portal {
   --text-main: #F0F5F1; --text-sub: #D2DDD6; --text-muted: #ADBDB3; --text-on-dark: #F0F5F1;
   --border-subtle: #2A3A33; --border-accent: #2A3A33; --clr-brand-light: #17301F;
   --shadow-flat: none; --shadow-panel: none; --shadow-card: none; --shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.4);
+  /* the second set of colours the later pages use (polish.css) */
+  --bg-body: #0C1210; --surface-0: #0C1210; --surface-1: #131C18; --surface-2: #18231E; --surface-3: #1E2B25;
+  --text-strong: #F0F5F1; --text-body: #D2DDD6; --border-soft: #2A3A33; --border-strong: #3A4D44;
+  --shadow-soft: none; --shadow-overlay: 0 24px 56px -24px rgba(0, 0, 0, 0.68);
   color-scheme: dark;
 }
 html.fi-dark .ffb-portal .btn--outline { background-color: #131C18 !important; color: #D2DDD6 !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .select-input,
+html.fi-dark .ffb-portal .date-input,
+html.fi-dark .ffb-portal .search-input { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .badge--valid { background-color: #17301F !important; }
 html.fi-dark .ffb-portal .badge--warning { background-color: #33280F !important; }
 html.fi-dark .ffb-portal .badge--error { background-color: #3A1A1A !important; }
 html.fi-dark .ffb-portal .login-input { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .login-input:focus { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .login-error { background-color: #3A1A1A !important; }
 html.fi-dark .ffb-portal .sidebar-toggle:hover { background-color: #263630 !important; }
 html.fi-dark .ffb-portal .user-btn:hover { background-color: #263630 !important; }
@@ -26,8 +34,14 @@ html.fi-dark .ffb-portal .trend-down { background-color: #33240F !important; }
 html.fi-dark .ffb-portal .data-table th { background-color: #18231E !important; border-bottom-color: #22302A !important; }
 html.fi-dark .ffb-portal .data-table td { border-bottom-color: #22302A !important; }
 html.fi-dark .ffb-portal .leaflet-bar a { border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .lyr-dot { border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .timeline-item { border-left-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .timeline-dot { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .page-link,
+html.fi-dark .ffb-portal .page-nav { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .page-nav[disabled] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .map-detail-panel { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .panel-header { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .panel-close { background-color: #18231E !important; }
 html.fi-dark .ffb-portal .panel-close:hover { background-color: #4A2020 !important; }
 html.fi-dark .ffb-portal .panel-summary-card { background-color: #18231E !important; }
@@ -36,13 +50,17 @@ html.fi-dark .ffb-portal .panel-summary-card--warning { background-color: #33280
 html.fi-dark .ffb-portal .panel-summary-card--valid { background-color: #17301F !important; }
 html.fi-dark .ffb-portal .panel-image-container { background-color: #18231E !important; }
 html.fi-dark .ffb-portal .tab-group { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .tab-btn:hover { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .tab-btn--active { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .apr-summary-card { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .apr-summary-card--approved .apr-summary-num { color: #8FD18B !important; }
 html.fi-dark .ffb-portal .apr-summary-card--rejected .apr-summary-num { color: #FF9CB0 !important; }
+html.fi-dark .ffb-portal .wkpi-card { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .wkpi-label { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .worker-view .wkpi-card { border-color: #2A3A33 !important; background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .worker-view .wkpi-card:hover { border-color: #3A4D44 !important; }
 html.fi-dark .ffb-portal .worker-view .wkpi-value { color: #F0F5F1 !important; }
-html.fi-dark .ffb-portal .plot-kpi-card { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-kpi-card { background-color: #131C18 !important; border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .plot-kpi-val { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .plot-kpi-label { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .plot-kpi-note { color: #93A59A !important; }
@@ -52,9 +70,10 @@ html.fi-dark .ffb-portal .plot-records-table { background-color: #131C18 !import
 html.fi-dark .ffb-portal .plot-records-table th { background-color: #18231E !important; color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .plot-records-table td { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .plot-records-table tbody tr:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .analytics-filter-bar { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .worker-reset-btn:hover { background-color: #33240F !important; }
 html.fi-dark .ffb-portal .workers-results-pill { color: #8FD18B !important; }
-html.fi-dark .ffb-portal .worker-table-shell { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .worker-table-shell { background-color: #131C18 !important; border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .worker-records-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-bottom-color: #3A4D44 !important; border-right-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .worker-records-table td { border-bottom-color: #2A3A33 !important; border-right-color: #2A3A33 !important; color: #E3EAE5 !important; }
 html.fi-dark .ffb-portal .worker-row:hover { background-color: #17301F !important; }
@@ -88,16 +107,26 @@ html.fi-dark .ffb-portal .yield-grade-pill--b { border-color: #2A3A33 !important
 html.fi-dark .ffb-portal .yield-detail-sheet { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .yield-detail-sheet__close { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .yield-detail-item { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .worker-card { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .worker-metric--warn { background-color: #33240F !important; }
 html.fi-dark .ffb-portal .worker-card__review { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .worker-chart-card { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .worker-summary-card { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .img-lightbox__close { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .img-lightbox__close:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .plot-map-card { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-chart-card { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-card { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .plot-card__review { background-color: #17301F !important; }
 html.fi-dark .ffb-portal .plot-card--error .plot-card__review { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .review-card { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .review-card__thumb { background-color: #1E2B25 !important; }
 html.fi-dark .ffb-portal .review-card__plot-row { background-color: #18231E !important; }
 html.fi-dark .ffb-portal .rmetric { background-color: #1E2B25 !important; }
 html.fi-dark .ffb-portal .rmetric--warn { background-color: #33280F !important; }
 html.fi-dark .ffb-portal .review-card__right { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .review-comment-input { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .agg-table-wrapper { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .agg-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-bottom-color: #3A4D44 !important; }
 html.fi-dark .ffb-portal .agg-table th:hover { background-color: #1E2B25 !important; }
 html.fi-dark .ffb-portal .agg-table td { border-bottom-color: #22302A !important; border-right-color: #22302A !important; }
@@ -181,21 +210,23 @@ html.fi-dark .ffb-portal .print-card-cutout { background-color: #131C18 !importa
 }
 html.fi-dark .ffb-portal .investigate-link--off { color: #FF8C80 !important; }
 html.fi-dark .ffb-portal .investigate-link--ok { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .plot-pair-table { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .plot-pair-table__head { color: #F0F5F1 !important; background-color: #18231E !important; }
 html.fi-dark .ffb-portal .plot-pair-table__empty { color: #93A59A !important; }
 html.fi-dark .ffb-portal .platform-label--focus { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .note-dialog { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .note-dialog__input { border-color: #3A4D44 !important; }
 html.fi-dark .ffb-portal .col-sort { color: #7D8F84 !important; }
 html.fi-dark .ffb-portal th.th-sortable:hover .col-sort { color: #ADBDB3 !important; }
 html.fi-dark .ffb-portal .col-sort--asc .col-sort__up,
 html.fi-dark .ffb-portal .col-sort--desc .col-sort__down { fill: #8FD18B !important; }
-html.fi-dark .ffb-portal .col-filter-select { color: #D2DDD6 !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .col-filter-select { color: #D2DDD6 !important; border-color: #3A4D44 !important; background-color: #131C18 !important; }
 html.fi-dark .ffb-portal .plot-pair-table .review-card__name,
 html.fi-dark .ffb-portal .loader-ref-card__name { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .card-person-id { color: #93A59A !important; }
-html.fi-dark .ffb-portal .status-filter__button { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .status-filter__button { background-color: #131C18 !important; border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .status-filter__text { color: #F0F5F1 !important; }
-html.fi-dark .ffb-portal .status-filter__menu { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .status-filter__menu { background-color: #131C18 !important; border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal .status-filter__option { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal .status-filter__option:hover { background-color: #1E2B25 !important; }
 html.fi-dark .ffb-portal .status-filter__option--all { border-bottom-color: #2A3A33 !important; }
@@ -315,6 +346,7 @@ html.fi-dark .ffb-portal [style*="background: rgb(254, 202, 202)"], html.fi-dark
 html.fi-dark .ffb-portal [style*="background: rgb(255, 241, 242)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 241, 242)"] { background-color: #3A1A1A !important; }
 html.fi-dark .ffb-portal [style*="background: rgb(255, 228, 230)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 228, 230)"] { background-color: #4A2020 !important; }
 html.fi-dark .ffb-portal [style*="background: rgb(209, 250, 229)"], html.fi-dark .ffb-portal [style*="background-color: rgb(209, 250, 229)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: white"], html.fi-dark .ffb-portal [style*="background-color: white"] { background-color: #131C18 !important; }
 html.fi-dark .ffb-portal [style^="color: rgb(15, 23, 42)"], html.fi-dark .ffb-portal [style*="; color: rgb(15, 23, 42)"] { color: #F0F5F1 !important; }
 html.fi-dark .ffb-portal [style^="color: rgb(30, 41, 59)"], html.fi-dark .ffb-portal [style*="; color: rgb(30, 41, 59)"] { color: #E3EAE5 !important; }
 html.fi-dark .ffb-portal [style^="color: rgb(51, 65, 85)"], html.fi-dark .ffb-portal [style*="; color: rgb(51, 65, 85)"] { color: #D2DDD6 !important; }
@@ -350,4 +382,6 @@ html.fi-dark .ffb-portal [style*="solid rgb(254, 202, 202)"], html.fi-dark .ffb-
 html.fi-dark .ffb-portal [style*="solid rgb(255, 255, 255)"], html.fi-dark .ffb-portal [style*="border-color: rgb(255, 255, 255)"] { border-color: #2A3A33 !important; }
 html.fi-dark .ffb-portal [style*="solid rgb(243, 244, 246)"], html.fi-dark .ffb-portal [style*="border-color: rgb(243, 244, 246)"] { border-color: #22302A !important; }
 html.fi-dark .ffb-portal input, html.fi-dark .ffb-portal select, html.fi-dark .ffb-portal textarea { background-color: #131C18; color: #F0F5F1; border-color: #2A3A33; }
+html.fi-dark .ffb-portal .select-input, html.fi-dark .ffb-portal .date-input, html.fi-dark .ffb-portal .search-input, html.fi-dark .ffb-portal .review-comment-input { background-color: #18231E !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal input::placeholder, html.fi-dark .ffb-portal textarea::placeholder { color: #7D8F84; }
 html.fi-dark .ffb-portal .leaflet-container { background: #0C1210; }

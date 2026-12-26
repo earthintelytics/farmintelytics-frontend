@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
+import { useChartInk } from '../chartInk';
 import {
   Chart as ChartJS, CategoryScale, LinearScale, BarElement, BarController, Tooltip, Legend,
 } from 'chart.js';
@@ -29,6 +30,7 @@ function weekStart(iso) {
  * Long ranges are shown per week.
  */
 export function PlotHarvestHistory({ plotId }) {
+  const ink = useChartInk();   // chart colours that follow light or dark
   const [preset, setPreset] = useState('30');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -104,12 +106,12 @@ export function PlotHarvestHistory({ plotId }) {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } },
+      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: ink.text, font: { size: 11 } } },
       tooltip: { callbacks: { footer } },
     },
     scales: {
-      x: { stacked, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 10 } } },
-      y: { stacked, beginAtZero: true, suggestedMax: 5, ticks: { precision: 0, font: { size: 10 } } },
+      x: { stacked, grid: { display: false }, ticks: { color: ink.tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 10 } } },
+      y: { stacked, beginAtZero: true, suggestedMax: 5, grid: { color: ink.grid }, ticks: { color: ink.tick, precision: 0, font: { size: 10 } } },
     },
   });
   const bunchFooter = (items) => {

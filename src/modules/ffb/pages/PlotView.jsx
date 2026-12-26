@@ -12,6 +12,7 @@ import { API } from '../services/api';
 import { BunchWeightView } from './BunchWeightView';
 
 import { Bar, Line } from 'react-chartjs-2';
+import { useChartInk } from '../chartInk';
 
 import {
   Chart as ChartJS,
@@ -66,6 +67,7 @@ const ICONS = {
 };
 
 export function PlotView() {
+  const ink = useChartInk();   // chart colours that follow light or dark
   const { filters, updateFilters, resetFilters } = useAppContext();
   const refreshTick = useRefreshTick(); // top-bar Refresh reloads this page's data
   const userRole = getRole();
@@ -224,13 +226,13 @@ export function PlotView() {
     plugins: {
       legend: {
         position: 'top',
-        labels: { boxWidth: 10, boxHeight: 10, color: '#0f172a', usePointStyle: true, pointStyle: 'circle', font: { size: 11, weight: 600 } }
+        labels: { boxWidth: 10, boxHeight: 10, color: ink.text, usePointStyle: true, pointStyle: 'circle', font: { size: 11, weight: 600 } }
       },
       tooltip: { backgroundColor: '#0f172a', titleColor: '#f8fafc', bodyColor: '#cbd5e1', padding: 10 }
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: '#0f172a', font: { size: 10, weight: 600 } } },
-      y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.18)' }, ticks: { color: '#0f172a', font: { size: 10 } } }
+      x: { grid: { display: false }, ticks: { color: ink.text, font: { size: 10, weight: 600 } } },
+      y: { beginAtZero: true, grid: { color: ink.grid }, ticks: { color: ink.text, font: { size: 10 } } }
     }
   };
 
