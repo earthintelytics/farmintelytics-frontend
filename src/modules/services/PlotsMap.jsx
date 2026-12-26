@@ -12,6 +12,7 @@ import { CalendarClock, ChevronLeft, Pause, Play, X } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { serviceCall } from '../../services/serviceClient';
+import { API_BASE } from '../../services/apiBase';
 import { PageLoader } from '../../components/page/PageKit';
 import { satWord } from './eudrWords';
 
@@ -19,18 +20,28 @@ const DEFO = { pass: ['No deforestation', 'text-[var(--brand-primary-dark)]'], r
   waiting: ['Not checked yet', 'text-gray-500'], not_checked: ['Not checked yet', 'text-gray-500'], not_requested: ['Not chosen', 'text-gray-500'], failed: ['Check failed', 'text-gray-500'],
   skipped: ['Plot error', 'text-red-700'] };
 const SKIP = '#E53935';
+// Each layer, and the check's dataset it stands for (its version is shown from the run, owner 26 Dec 2026).
 const LAYERS = [
-  ['forest', 'Forest on 31 Dec 2020', '#1B5E20', 'JRC Global Forest Cover 2020'],
-  ['loss', 'Tree cover lost since 2021', '#D32F2F', 'Hansen/UMD, Global Forest Watch'],
-  ['land', 'Land use', null, 'ESA WorldCover 2021'],
-  ['protected', 'Protected areas', '#7C3AED', 'WDPA'],
+  ['forest', 'Forest on 31 Dec 2020', '#1B5E20', 'JRC Global Forest Cover 2020', 'Forest baseline'],
+  ['loss', 'Tree cover lost since 2021', '#D32F2F', 'Hansen/UMD, Global Forest Watch', 'Tree-cover loss'],
+  ['land', 'Land use', null, 'ESA WorldCover 2021, picture only (the figures use the Esri 10 m map)', ''],
+  ['protected', 'Protected areas', '#7C3AED', 'WDPA', 'Protected areas'],
 ];
+// The forest of 2020 drawn from our copy of JRC GFC2020 V4, the version the checks read (JRC's map server is down and
+// served version 2): monitoring/router/forest_tiles.py.
+const FOREST_TILES = `${API_BASE}/public/forest-2020/{z}/{x}/{y}.png`;
 const LAND = [['Trees', '#006400'], ['Shrubland', '#FFBB22'], ['Grassland', '#FFFF4C'], ['Cropland', '#F096FF'], ['Built-up', '#FA0000'],
   ['Bare or sparse', '#B4B4B4'], ['Water', '#0064C8'], ['Wetland', '#0096A0']];
 const SUN = '#F2B233';
 // The satellite picture has real tiles to this zoom over most of the country; past it the tiles are blank, so the map stops here.
 const MAX_ZOOM = 17;
 const num = (v, d = 0) => (v == null || v === '' ? '' : Number(v).toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }));
+
+/** ", V4" after a layer's source: the version the check used, from the run (nothing when the run does not say). */
+const versionOf = (fc, layer) => {
+  const v = layer && (fc?.run?.datasets || []).find((d) => d.layer === layer)?.version;
+  return v ? ` · ${v}` : '';
+};
 
 /** The plot's bounds: its outline, or for a point the circle of its area (4 ha when none is given). */
 function plotBounds(f) {
@@ -239,7 +250,8 @@ function Facts({ p }) {
     ['Second EU forest map', p.tmf ? `${num(p.tmf.forest_2020_ha, 2)} ha forest in 2020, ${num(p.tmf.cleared_ha, 2)} ha cleared` : ''],
     ['Land use 2020, now', [p.land_2020, p.land_now].filter(Boolean).join(', ')],
     ['Natural land turned to farm', p.converted_natural_ha != null ? `${num(p.converted_natural_ha, 2)} ha` : ''],
-    ['In a protected area', p.protected_overlap ? 'Yes' : 'No'],
+    // which protected areas, by name and kind (a client asks "which reserve?")
+    ['In a protected area', p.protected_overlap ? ([...new Map((p.protected_areas || []).map((a) => [`${a.name}${a.designation ? ` (${a.designation})` : ''}`, 1])).keys()].join(', ') || 'Yes') : 'No'],
     ['Built up', p.built_up_pct != null ? `${num(p.built_up_pct)}% of the plot` : ''],
     ['Confidence of the result', p.confidence ? `${p.confidence.score} of 100, ${p.confidence.level}` : ''],
   ].filter(([k, v]) => v && !(p.skipped && k !== 'Farmer' && k !== 'Area'));
@@ -338,7 +350,7 @@ export default function PlotsMap({ path, title, onClose }) {
                   : <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri, Maxar, Earthstar Geographics" maxZoom={MAX_ZOOM} maxNativeZoom={MAX_ZOOM} />}
                 <PictureDate version={version} onDate={setTaken} />
                 {on.land && <WMSTileLayer url="https://services.terrascope.be/wms/v2" layers="WORLDCOVER_2021_MAP" format="image/png" transparent opacity={0.55} attribution="ESA WorldCover" />}
-                {on.forest && <WMSTileLayer url="https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py" layers="gfc2020_v2" format="image/png" transparent opacity={0.45} minZoom={8} maxNativeZoom={16} attribution="JRC GFC2020" />}
+                {on.forest && <TileLayer url={FOREST_TILES} opacity={0.6} minZoom={8} maxNativeZoom={17} attribution="JRC GFC2020 V4" />}
                 {on.loss && <TileLayer url="https://tiles.globalforestwatch.org/umd_tree_cover_loss/latest/dynamic/{z}/{x}/{y}.png?start_year=2021&tree_cover_density_threshold=30" opacity={0.85} minZoom={8} maxNativeZoom={12} attribution="Hansen/UMD/GFW" />}
                 <Protected on={on.protected} />
                 <GeoJSON key={`${drawn.features.length}-${pick?.properties.n ?? ''}`} data={drawn} style={style}
@@ -409,11 +421,11 @@ export default function PlotsMap({ path, title, onClose }) {
                     </div>
                     <div>
                       <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Layers</p>
-                      {LAYERS.map(([k, label, colour, source]) => (
+                      {LAYERS.map(([k, label, colour, source, layer]) => (
                         <label key={k} className="flex cursor-pointer items-start gap-2.5 py-1 text-gray-800">
                           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-green-700" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />
                           <span className="mt-0.5 inline-block h-4 w-4 shrink-0" style={k === 'protected' ? { border: `2px dashed ${colour}` } : colour ? { background: colour } : { background: 'linear-gradient(135deg, #006400 0 33%, #F096FF 33% 66%, #FFBB22 66%)' }} aria-hidden="true" />
-                          <span className="min-w-0"><span className="block">{label}</span><span className="block text-xs text-gray-500">{source}</span></span>
+                          <span className="min-w-0"><span className="block">{label}</span><span className="block text-xs text-gray-500">{source}{versionOf(fc, layer)}</span></span>
                         </label>
                       ))}
                       {on.land && (
@@ -423,6 +435,7 @@ export default function PlotsMap({ path, title, onClose }) {
                       )}
                     </div>
                     {(on.forest || on.loss || on.protected) && <p className="text-xs text-gray-500">The forest, loss and protected-area layers appear when you zoom in.</p>}
+                    {fc.run?.satellite_check && <p className="text-xs text-gray-500">Satellite check: {fc.run.satellite_check}. Every layer&apos;s source and version is in the JSON and the workbook.</p>}
                   </div>
                 )}
               </div>
