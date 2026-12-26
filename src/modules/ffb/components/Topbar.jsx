@@ -4,6 +4,7 @@ import { useNavigate } from '../utils/portalRouter';
 import { Menu, LogOut, RefreshCw, Clock, UserCircle, Shield, MapPin, ArrowLeft, Smartphone } from 'lucide-react';
 import { API } from '../services/api';
 import { useAppContext } from '../context/AppContext';
+import { ThemeButton } from '../../monitoring/shared/dashboard/layout/ServiceTopBar';
 import { estateLabel, getEstateScope, getRole, getUserEmail } from '../utils/access';
 
 function cleanOrgName(raw, slug) {
@@ -90,6 +91,8 @@ export function Topbar({ onToggleSidebar, onBack, onSignOut }) {
       </div>
 
       <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {/* Light or dark, the one setting of FarmIntelytics (src/theme.js; owner, 26 Dec 2026: dark mode on every page). */}
+        <ThemeButton />
         {orgs && orgs.length > 0 && onSelectTenant && (
           <select
             value={tenantSlug}

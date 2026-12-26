@@ -1,0 +1,353 @@
+/*
+ * The FFB counter (Plantation360) in dark mode (owner, 26 Dec 2026: dark mode on every page). Generated from
+ * ffb-portal.css: every light background, dark text and pale border of its rules, then the same colours where the
+ * pages set them inline (the browser writes them as rgb()). Only under html.fi-dark: the light look is unchanged.
+ * Regenerate when ffb-portal.css changes (scratchpad script ffbdark/gen.py; the mapping is in it).
+ */
+html.fi-dark .ffb-portal {
+  --bg-page: #0C1210; --bg-panel: #131C18; --bg-sidebar: #131C18; --bg-topbar: #131C18;
+  --text-main: #F0F5F1; --text-sub: #D2DDD6; --text-muted: #ADBDB3; --text-on-dark: #F0F5F1;
+  --border-subtle: #2A3A33; --border-accent: #2A3A33; --clr-brand-light: #17301F;
+  --shadow-flat: none; --shadow-panel: none; --shadow-card: none; --shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+html.fi-dark .ffb-portal .btn--outline { background-color: #131C18 !important; color: #D2DDD6 !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .badge--valid { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .badge--warning { background-color: #33280F !important; }
+html.fi-dark .ffb-portal .badge--error { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .login-input { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .login-error { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .sidebar-toggle:hover { background-color: #263630 !important; }
+html.fi-dark .ffb-portal .user-btn:hover { background-color: #263630 !important; }
+html.fi-dark .ffb-portal .chart-card__header { border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .recent-op__plot { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .trend-up { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .trend-down { background-color: #33240F !important; }
+html.fi-dark .ffb-portal .data-table th { background-color: #18231E !important; border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .data-table td { border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .leaflet-bar a { border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .timeline-item { border-left-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .page-nav[disabled] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .panel-close { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .panel-close:hover { background-color: #4A2020 !important; }
+html.fi-dark .ffb-portal .panel-summary-card { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .panel-summary-card--error { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .panel-summary-card--warning { background-color: #33280F !important; }
+html.fi-dark .ffb-portal .panel-summary-card--valid { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .panel-image-container { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .tab-group { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .apr-summary-card--approved .apr-summary-num { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .apr-summary-card--rejected .apr-summary-num { color: #FF9CB0 !important; }
+html.fi-dark .ffb-portal .wkpi-label { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .worker-view .wkpi-card { border-color: #2A3A33 !important; background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .worker-view .wkpi-card:hover { border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .worker-view .wkpi-value { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-kpi-card { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-kpi-val { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-kpi-label { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-kpi-note { color: #93A59A !important; }
+html.fi-dark .ffb-portal .plot-kpi-icon-box--green { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .plot-kpi-icon-box--red { color: #FF9C93 !important; }
+html.fi-dark .ffb-portal .plot-records-table { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-records-table th { background-color: #18231E !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-records-table td { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-records-table tbody tr:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .worker-reset-btn:hover { background-color: #33240F !important; }
+html.fi-dark .ffb-portal .workers-results-pill { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .worker-table-shell { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .worker-records-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-bottom-color: #3A4D44 !important; border-right-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .worker-records-table td { border-bottom-color: #2A3A33 !important; border-right-color: #2A3A33 !important; color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal .worker-row:hover { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .worker-cell--alert { color: #FF9CB0 !important; }
+html.fi-dark .ffb-portal .worker-cell--weight { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .worker-avatar__fallback { color: #8EC5FF !important; }
+html.fi-dark .ffb-portal .worker-source-chip { border-color: #2A3A33 !important; background-color: #18231E !important; color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .worker-detail-sheet { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .worker-detail-sheet__close { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .worker-detail-sheet__close:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .worker-detail-item { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-reset-btn:hover { background-color: #33240F !important; }
+html.fi-dark .ffb-portal .plot-results-pill { background-color: #18231E !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-view .plot-view__chart { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-records-table th { background-color: #18231E !important; color: #93A59A !important; border-bottom-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-cell--alert { color: #FF9CB0 !important; }
+html.fi-dark .ffb-portal .plot-id-pill { background-color: #18231E !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-detail-sheet { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-detail-sheet__close { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .plot-detail-item { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .yield-trend-card { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .yield-validated-pill { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .yield-records-table th { background-color: #18231E !important; color: #93A59A !important; border-bottom-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .yield-cell--ffb { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .yield-cell--lf { color: #F2C066 !important; }
+html.fi-dark .ffb-portal .yield-block-pill { background-color: #18231E !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .yield-confidence { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .yield-grade-pill { background-color: #17301F !important; color: #8FD18B !important; }
+html.fi-dark .ffb-portal .yield-grade-pill--bplus { background-color: #142636 !important; color: #8EC5FF !important; }
+html.fi-dark .ffb-portal .yield-grade-pill--b { border-color: #2A3A33 !important; background-color: #18231E !important; color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal .yield-detail-sheet { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .yield-detail-sheet__close { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .yield-detail-item { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .worker-metric--warn { background-color: #33240F !important; }
+html.fi-dark .ffb-portal .worker-card__review { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .img-lightbox__close:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .plot-card__review { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .plot-card--error .plot-card__review { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .review-card__thumb { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .review-card__plot-row { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .rmetric { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .rmetric--warn { background-color: #33280F !important; }
+html.fi-dark .ffb-portal .review-card__right { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .agg-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-bottom-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .agg-table th:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .agg-table td { border-bottom-color: #22302A !important; border-right-color: #22302A !important; }
+html.fi-dark .ffb-portal .agg-row:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .agg-filter-row { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .agg-filter-row th { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .agg-col-filter:focus { background-color: #17301F !important; }
+html.fi-dark .ffb-portal .cell-warn { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal .pay-chip--ripe { background-color: #17301F !important; color: #8FD18B !important; }
+html.fi-dark .ffb-portal .pay-chip--unripe { background-color: #33280F !important; color: #F2C066 !important; }
+html.fi-dark .ffb-portal .pay-chip--rotten { background-color: #3A1A1A !important; color: #FF9C93 !important; }
+html.fi-dark .ffb-portal .pay-badge--paid { background-color: #17301F !important; color: #8FD18B !important; }
+html.fi-dark .ffb-portal .pay-badge--unpaid { background-color: #1E2B25 !important; color: #ADBDB3 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .success { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .warn { color: #F2C066 !important; }
+html.fi-dark .ffb-portal .kpi-card__title,
+html.fi-dark .ffb-portal .wkpi-label,
+html.fi-dark .ffb-portal .plot-kpi-label,
+html.fi-dark .ffb-portal .apr-summary-label { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .kpi-card__value,
+html.fi-dark .ffb-portal .wkpi-value,
+html.fi-dark .ffb-portal .plot-kpi-val,
+html.fi-dark .ffb-portal .apr-summary-num { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal table th,
+html.fi-dark .ffb-portal .data-table th,
+html.fi-dark .ffb-portal .worker-records-table th,
+html.fi-dark .ffb-portal .plot-records-table th,
+html.fi-dark .ffb-portal .agg-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-color: #2A3A33 !important; border-bottom-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .data-table td,
+html.fi-dark .ffb-portal .worker-records-table td,
+html.fi-dark .ffb-portal .plot-records-table td,
+html.fi-dark .ffb-portal .agg-table td { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .map-legend { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .map-docked-panel .map-super-popup__meta { background-color: #18231E !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .map-docked-panel .map-super-popup__meta-row { border-bottom-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .map-docked-panel .map-super-popup__meta-row span { color: #93A59A !important; }
+html.fi-dark .ffb-portal .map-docked-panel .map-super-popup__meta-row strong { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .map-super-popup__badge--cutter { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .leaflet-popup-content-wrapper { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .map-super-popup { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .admin-view { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .admin-view input,
+html.fi-dark .ffb-portal .admin-view select,
+html.fi-dark .ffb-portal .admin-view button,
+html.fi-dark .ffb-portal .admin-view .card,
+html.fi-dark .ffb-portal .admin-view fieldset { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-table-shell,
+html.fi-dark .ffb-portal .worker-table-shell { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-table-shell,
+html.fi-dark .ffb-portal .worker-table-shell { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-records-table th,
+html.fi-dark .ffb-portal .worker-records-table th { background-color: #131C18 !important; color: #F0F5F1 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .plot-records-table td,
+html.fi-dark .ffb-portal .worker-records-table td { border-color: #2A3A33 !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .plot-records-table tbody tr:hover,
+html.fi-dark .ffb-portal .worker-records-table tbody tr:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .table-entries-bar { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .table-entries-bar__left { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .table-entries-bar__left select { border-color: #3A4D44 !important; color: #F0F5F1 !important; background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .table-entries-bar__right { color: #93A59A !important; }
+html.fi-dark .ffb-portal .table-pagination-bar { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .table-pagination-bar__info { color: #93A59A !important; }
+html.fi-dark .ffb-portal .table-pagination-bar__controls .pg-btn { border-color: #2A3A33 !important; background-color: #131C18 !important; color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal .table-pagination-bar__controls .pg-btn:hover:not(:disabled):not(.pg-btn--active) { background-color: #1E2B25 !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .table-pagination-bar__controls .pg-ellipsis { color: #7D8F84 !important; }
+html.fi-dark .ffb-portal .table-row-checkbox { border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .table-status-badge--approved { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .table-status-badge--rejected { color: #FF8C80 !important; }
+html.fi-dark .ffb-portal .table-action-btn { color: #7D8F84 !important; }
+html.fi-dark .ffb-portal .table-action-btn:hover { background-color: #1E2B25 !important; color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .col-filter-input { border-color: #3A4D44 !important; background-color: #131C18 !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .col-filter-input::placeholder { color: #7D8F84 !important; }
+@media print {
+html.fi-dark .ffb-portal { background-color: #131C18 !important; color: #F0F5F1 !important; }
+}
+@media print {
+html.fi-dark .ffb-portal #ffb-print-portal { background-color: #131C18 !important; }
+}
+@media print {
+html.fi-dark .ffb-portal .print-card-cutout { background-color: #131C18 !important; }
+}
+html.fi-dark .ffb-portal .investigate-link--off { color: #FF8C80 !important; }
+html.fi-dark .ffb-portal .investigate-link--ok { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .plot-pair-table__head { color: #F0F5F1 !important; background-color: #18231E !important; }
+html.fi-dark .ffb-portal .plot-pair-table__empty { color: #93A59A !important; }
+html.fi-dark .ffb-portal .platform-label--focus { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .note-dialog__input { border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .col-sort { color: #7D8F84 !important; }
+html.fi-dark .ffb-portal th.th-sortable:hover .col-sort { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .col-sort--asc .col-sort__up,
+html.fi-dark .ffb-portal .col-sort--desc .col-sort__down { fill: #8FD18B !important; }
+html.fi-dark .ffb-portal .col-filter-select { color: #D2DDD6 !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .plot-pair-table .review-card__name,
+html.fi-dark .ffb-portal .loader-ref-card__name { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .card-person-id { color: #93A59A !important; }
+html.fi-dark .ffb-portal .status-filter__button { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .status-filter__text { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .status-filter__menu { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .status-filter__option { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .status-filter__option:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .status-filter__option--all { border-bottom-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .map-legend,
+html.fi-dark .ffb-portal .geo-intel__legend { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .map-fullscreen__btn { background-color: #131C18 !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .map-fullscreen__btn:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .leaflet-container:fullscreen,
+html.fi-dark .ffb-portal .map-canvas-envelope:fullscreen { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .stat-card { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .stat-card__value { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .stat-card__unit { color: #93A59A !important; }
+html.fi-dark .ffb-portal .col-toggle-btn { background-color: #131C18 !important; border-color: #2A3A33 !important; color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal .col-toggle-btn:hover { background-color: #18231E !important; border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal .col-toggle-btn--active { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .col-toggle-dropdown { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .col-toggle-header { color: #93A59A !important; border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .col-toggle-item { color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal .col-toggle-item:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .col-toggle-item--disabled { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .col-toggle-item--disabled:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .col-toggle-footer { background-color: #18231E !important; border-top-color: #22302A !important; }
+html.fi-dark .ffb-portal .col-toggle-footer-btn { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .export-split-menu { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .export-split-item { color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal .export-split-item:hover { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal .export-modal-card { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .export-modal-header { border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .export-modal-title { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .export-modal-subtitle { color: #93A59A !important; }
+html.fi-dark .ffb-portal .export-modal-close { color: #93A59A !important; }
+html.fi-dark .ffb-portal .export-modal-close:hover { background-color: #1E2B25 !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .export-modal-toolbar { background-color: #18231E !important; border-bottom-color: #22302A !important; }
+html.fi-dark .ffb-portal .export-modal-btn-pill { border-color: #3A4D44 !important; background-color: #131C18 !important; color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal .export-modal-btn-pill:hover { background-color: #1E2B25 !important; color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .export-col-option { border-color: #2A3A33 !important; background-color: #131C18 !important; color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal .export-col-option:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .export-col-option--selected { background-color: #17301F !important; color: #8FD18B !important; }
+html.fi-dark .ffb-portal .export-col-option--disabled { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .export-modal-footer { border-top-color: #22302A !important; background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .export-modal-summary { color: #93A59A !important; }
+html.fi-dark .ffb-portal .admin-shell { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .admin-sidebar { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal .admin-sidebar__brand { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .admin-sidebar__group-title { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .admin-sidebar__item { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .admin-sidebar__item:hover { background-color: #18231E !important; }
+html.fi-dark .ffb-portal .admin-sidebar__item--active { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .admin-sidebar__count { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .topbar-estate { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .topbar-estate__label { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal { color: #F0F5F1 !important; background-color: #131C18 !important; }
+html.fi-dark .ffb-portal h1,
+html.fi-dark .ffb-portal h2,
+html.fi-dark .ffb-portal h3,
+html.fi-dark .ffb-portal h4,
+html.fi-dark .ffb-portal h5,
+html.fi-dark .ffb-portal h6,
+html.fi-dark .ffb-portal .view-title,
+html.fi-dark .ffb-portal .chart-title { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .view-title { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .view-subtitle { color: #93A59A !important; }
+html.fi-dark .ffb-portal #sidebar { background-color: #131C18 !important; color: #D2DDD6 !important; border-right-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .sidebar-group-label { color: #7D8F84 !important; }
+html.fi-dark .ffb-portal .sidebar-brand-name { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .sidebar-brand-sub { color: #8FD18B !important; }
+html.fi-dark .ffb-portal .sidebar-nav-btn { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal .sidebar-nav-btn:hover { color: #F0F5F1 !important; background-color: #18231E !important; }
+html.fi-dark .ffb-portal .sidebar-nav-btn--active { color: #8FD18B !important; background-color: #17301F !important; }
+html.fi-dark .ffb-portal .sidebar-nav-btn--active .nav-icon { color: #8FD18B !important; }
+html.fi-dark .ffb-portal #topbar { background-color: #131C18 !important; border-bottom-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .topbar-title { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal .kpi-card,
+html.fi-dark .ffb-portal .wkpi-card,
+html.fi-dark .ffb-portal .chart-card,
+html.fi-dark .ffb-portal .apr-summary-card,
+html.fi-dark .ffb-portal .plot-kpi-card,
+html.fi-dark .ffb-portal .pay-kpi,
+html.fi-dark .ffb-portal .perf-card,
+html.fi-dark .ffb-portal .panel-summary-card,
+html.fi-dark .ffb-portal .review-card,
+html.fi-dark .ffb-portal .data-table-wrapper,
+html.fi-dark .ffb-portal .sub-page-header,
+html.fi-dark .ffb-portal .rank-grid,
+html.fi-dark .ffb-portal .perf-section,
+html.fi-dark .ffb-portal .map-super-popup__metrics { background-color: #131C18 !important; border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal .kpi-card:hover,
+html.fi-dark .ffb-portal .wkpi-card:hover,
+html.fi-dark .ffb-portal .perf-card:hover { border-color: #3A4D44 !important; }
+/* the same colours set inline by the pages */
+html.fi-dark .ffb-portal [style*="background: rgb(255, 255, 255)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 255, 255)"] { background-color: #131C18 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(248, 250, 252)"], html.fi-dark .ffb-portal [style*="background-color: rgb(248, 250, 252)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(241, 245, 249)"], html.fi-dark .ffb-portal [style*="background-color: rgb(241, 245, 249)"] { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(249, 250, 251)"], html.fi-dark .ffb-portal [style*="background-color: rgb(249, 250, 251)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(243, 248, 239)"], html.fi-dark .ffb-portal [style*="background-color: rgb(243, 248, 239)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(247, 249, 248)"], html.fi-dark .ffb-portal [style*="background-color: rgb(247, 249, 248)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(254, 242, 242)"], html.fi-dark .ffb-portal [style*="background-color: rgb(254, 242, 242)"] { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(254, 226, 226)"], html.fi-dark .ffb-portal [style*="background-color: rgb(254, 226, 226)"] { background-color: #4A2020 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(255, 251, 235)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 251, 235)"] { background-color: #33280F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(254, 243, 199)"], html.fi-dark .ffb-portal [style*="background-color: rgb(254, 243, 199)"] { background-color: #3D300F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(255, 247, 237)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 247, 237)"] { background-color: #33240F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(226, 232, 240)"], html.fi-dark .ffb-portal [style*="background-color: rgb(226, 232, 240)"] { background-color: #263630 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(203, 213, 225)"], html.fi-dark .ffb-portal [style*="background-color: rgb(203, 213, 225)"] { background-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(236, 253, 245)"], html.fi-dark .ffb-portal [style*="background-color: rgb(236, 253, 245)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(240, 253, 244)"], html.fi-dark .ffb-portal [style*="background-color: rgb(240, 253, 244)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(239, 246, 255)"], html.fi-dark .ffb-portal [style*="background-color: rgb(239, 246, 255)"] { background-color: #142636 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(248, 249, 250)"], html.fi-dark .ffb-portal [style*="background-color: rgb(248, 249, 250)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(245, 245, 245)"], html.fi-dark .ffb-portal [style*="background-color: rgb(245, 245, 245)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(250, 250, 250)"], html.fi-dark .ffb-portal [style*="background-color: rgb(250, 250, 250)"] { background-color: #18231E !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(229, 231, 235)"], html.fi-dark .ffb-portal [style*="background-color: rgb(229, 231, 235)"] { background-color: #263630 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(243, 244, 246)"], html.fi-dark .ffb-portal [style*="background-color: rgb(243, 244, 246)"] { background-color: #1E2B25 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(219, 234, 254)"], html.fi-dark .ffb-portal [style*="background-color: rgb(219, 234, 254)"] { background-color: #142636 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(220, 252, 231)"], html.fi-dark .ffb-portal [style*="background-color: rgb(220, 252, 231)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(232, 245, 233)"], html.fi-dark .ffb-portal [style*="background-color: rgb(232, 245, 233)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(253, 230, 138)"], html.fi-dark .ffb-portal [style*="background-color: rgb(253, 230, 138)"] { background-color: #4A3A12 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(254, 202, 202)"], html.fi-dark .ffb-portal [style*="background-color: rgb(254, 202, 202)"] { background-color: #4A2020 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(255, 241, 242)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 241, 242)"] { background-color: #3A1A1A !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(255, 228, 230)"], html.fi-dark .ffb-portal [style*="background-color: rgb(255, 228, 230)"] { background-color: #4A2020 !important; }
+html.fi-dark .ffb-portal [style*="background: rgb(209, 250, 229)"], html.fi-dark .ffb-portal [style*="background-color: rgb(209, 250, 229)"] { background-color: #17301F !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(15, 23, 42)"], html.fi-dark .ffb-portal [style*="; color: rgb(15, 23, 42)"] { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(30, 41, 59)"], html.fi-dark .ffb-portal [style*="; color: rgb(30, 41, 59)"] { color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(51, 65, 85)"], html.fi-dark .ffb-portal [style*="; color: rgb(51, 65, 85)"] { color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(71, 85, 105)"], html.fi-dark .ffb-portal [style*="; color: rgb(71, 85, 105)"] { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(100, 116, 139)"], html.fi-dark .ffb-portal [style*="; color: rgb(100, 116, 139)"] { color: #93A59A !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(148, 163, 184)"], html.fi-dark .ffb-portal [style*="; color: rgb(148, 163, 184)"] { color: #7D8F84 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(0, 0, 0)"], html.fi-dark .ffb-portal [style*="; color: rgb(0, 0, 0)"] { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(34, 48, 41)"], html.fi-dark .ffb-portal [style*="; color: rgb(34, 48, 41)"] { color: #E3EAE5 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(45, 62, 53)"], html.fi-dark .ffb-portal [style*="; color: rgb(45, 62, 53)"] { color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(17, 24, 39)"], html.fi-dark .ffb-portal [style*="; color: rgb(17, 24, 39)"] { color: #F0F5F1 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(55, 65, 81)"], html.fi-dark .ffb-portal [style*="; color: rgb(55, 65, 81)"] { color: #D2DDD6 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(75, 85, 99)"], html.fi-dark .ffb-portal [style*="; color: rgb(75, 85, 99)"] { color: #ADBDB3 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(107, 114, 128)"], html.fi-dark .ffb-portal [style*="; color: rgb(107, 114, 128)"] { color: #93A59A !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(63, 132, 50)"], html.fi-dark .ffb-portal [style*="; color: rgb(63, 132, 50)"] { color: #8FD18B !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(45, 106, 44)"], html.fi-dark .ffb-portal [style*="; color: rgb(45, 106, 44)"] { color: #8FD18B !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(153, 27, 27)"], html.fi-dark .ffb-portal [style*="; color: rgb(153, 27, 27)"] { color: #FF9C93 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(185, 28, 28)"], html.fi-dark .ffb-portal [style*="; color: rgb(185, 28, 28)"] { color: #FF9C93 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(220, 38, 38)"], html.fi-dark .ffb-portal [style*="; color: rgb(220, 38, 38)"] { color: #FF8C80 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(146, 64, 14)"], html.fi-dark .ffb-portal [style*="; color: rgb(146, 64, 14)"] { color: #F2C066 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(180, 83, 9)"], html.fi-dark .ffb-portal [style*="; color: rgb(180, 83, 9)"] { color: #F2C066 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(29, 78, 216)"], html.fi-dark .ffb-portal [style*="; color: rgb(29, 78, 216)"] { color: #8EC5FF !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(190, 18, 60)"], html.fi-dark .ffb-portal [style*="; color: rgb(190, 18, 60)"] { color: #FF9CB0 !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(22, 101, 52)"], html.fi-dark .ffb-portal [style*="; color: rgb(22, 101, 52)"] { color: #8FD18B !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(21, 128, 61)"], html.fi-dark .ffb-portal [style*="; color: rgb(21, 128, 61)"] { color: #8FD18B !important; }
+html.fi-dark .ffb-portal [style^="color: rgb(6, 95, 70)"], html.fi-dark .ffb-portal [style*="; color: rgb(6, 95, 70)"] { color: #8FD18B !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(226, 232, 240)"], html.fi-dark .ffb-portal [style*="border-color: rgb(226, 232, 240)"] { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(203, 213, 225)"], html.fi-dark .ffb-portal [style*="border-color: rgb(203, 213, 225)"] { border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(241, 245, 249)"], html.fi-dark .ffb-portal [style*="border-color: rgb(241, 245, 249)"] { border-color: #22302A !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(229, 231, 235)"], html.fi-dark .ffb-portal [style*="border-color: rgb(229, 231, 235)"] { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(209, 213, 219)"], html.fi-dark .ffb-portal [style*="border-color: rgb(209, 213, 219)"] { border-color: #3A4D44 !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(252, 165, 165)"], html.fi-dark .ffb-portal [style*="border-color: rgb(252, 165, 165)"] { border-color: #7A2E2E !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(254, 202, 202)"], html.fi-dark .ffb-portal [style*="border-color: rgb(254, 202, 202)"] { border-color: #7A2E2E !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(255, 255, 255)"], html.fi-dark .ffb-portal [style*="border-color: rgb(255, 255, 255)"] { border-color: #2A3A33 !important; }
+html.fi-dark .ffb-portal [style*="solid rgb(243, 244, 246)"], html.fi-dark .ffb-portal [style*="border-color: rgb(243, 244, 246)"] { border-color: #22302A !important; }
+html.fi-dark .ffb-portal input, html.fi-dark .ffb-portal select, html.fi-dark .ffb-portal textarea { background-color: #131C18; color: #F0F5F1; border-color: #2A3A33; }
+html.fi-dark .ffb-portal .leaflet-container { background: #0C1210; }

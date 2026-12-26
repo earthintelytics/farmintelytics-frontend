@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams, useSearchParams as useOuterSearchParams } from 'react-router-dom';
 import './styles/ffb-portal.css';
+import './styles/ffb-dark.css';   // dark mode only (generated from ffb-portal.css)
 import { ffbAdminOverview, ffbCall } from './api/ffbApi';
 import { AppProvider } from './context/AppContext';
 import { PortalRouter, Navigate, Route, Routes, useLocation } from './utils/portalRouter';
