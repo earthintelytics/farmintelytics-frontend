@@ -2,7 +2,7 @@
  * The FFB counter (Plantation360) in dark mode (owner, 26 Dec 2026: dark mode on every page). Generated from
  * ffb-portal.css: every light background, dark text and pale border of its rules, then the same colours where the
  * pages set them inline (the browser writes them as rgb()). Only under html.fi-dark: the light look is unchanged.
- * Regenerate when ffb-portal.css changes (scratchpad script ffbdark/gen.py; the mapping is in it).
+ * Regenerate when ffb-portal.css changes: python scripts/ffb_dark_css.py (the colour mapping is in it).
  */
 html.fi-dark .ffb-portal {
   --bg-page: #0C1210; --bg-panel: #131C18; --bg-sidebar: #131C18; --bg-topbar: #131C18;
