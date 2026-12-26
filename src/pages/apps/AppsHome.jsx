@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, CloudOff, LogOut, RefreshCw, Wifi } from 'lucide-react';
 import { readOrgProfile } from '../org/orgProfile';
 import { clearTenantSession } from '../../services/session';
+import { fetchCropMonitoringConfig } from '../../services/organizationMonitorApi';
 import { APPS, OPEN_AFTER_SIGN_IN, offered } from './appList';
 
 const LAST_ORG = 'fi_last_org';
@@ -115,6 +116,7 @@ export default function AppsHome() {
   const signedIn = !!(localStorage.getItem('fi_token') && profile.tenant);
   const [asking, setAsking] = useState(null);   // the app tapped before signing in
   const [notOn, setNotOn] = useState(null);     // an inactive app that was tapped
+  const [, setFresh] = useState(0);              // redrawn once the organisation's choice is read again
 
   // Just signed in for an app: open it.
   useEffect(() => {
@@ -123,6 +125,21 @@ export default function AppsHome() {
     sessionStorage.removeItem(OPEN_AFTER_SIGN_IN);
     openApp(id, navigate, profile.tenant);
   }, [signedIn, navigate, profile.tenant]);
+
+  // The apps the organisation turned on and its services, read again whenever there is signal: a change in Settings or
+  // an app added since the sign-in reaches the phone without signing in again (kept for the next time there is none).
+  useEffect(() => {
+    if (!signedIn || !navigator.onLine) return undefined;
+    let live = true;
+    fetchCropMonitoringConfig().then((config) => {
+      if (!live || !config) return;
+      if (config.app && Array.isArray(config.app.apps)) localStorage.setItem('fi_app', JSON.stringify(config.app));
+      if (Array.isArray(config.modules)) localStorage.setItem('fi_allowed_modules', JSON.stringify(config.modules));
+      if (Array.isArray(config.allowed_crops)) localStorage.setItem('fi_allowed_crops', JSON.stringify(config.allowed_crops));
+      setFresh((n) => n + 1);
+    }).catch(() => { /* no signal or no answer: the choice kept on the phone stands */ });
+    return () => { live = false; };
+  }, [signedIn]);
 
   if (asking) return <OrgCode app={asking} onBack={() => setAsking(null)} />;
 
