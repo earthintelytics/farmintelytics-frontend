@@ -328,7 +328,9 @@ function BalanceView({ id, service, options, onList }) {
   if (err && !data) return <div className="space-y-6"><Trail onList={onList} here="Carbon balance" /><ErrorNote message={err} onRetry={load} /></div>;
   if (!data || !draft || !options) return <PageLoader />;
   const blocking = (data.issues || []).filter((x) => x.blocking);
-  const notes = (data.issues || []).filter((x) => !x.blocking);
+  const notes = (data.issues || []).filter((x) => !x.blocking && !x.ask);
+  // Figures measured on the land that replace a default (the agroforestry carbon of shaded cocoa): asked, never required.
+  const optional = (data.issues || []).filter((x) => !x.blocking && x.ask && x.path);
   const r = data.status === 'done' ? data.result : null;
   return (
     <div className="space-y-6 pb-24">
@@ -355,6 +357,19 @@ function BalanceView({ id, service, options, onList }) {
             {blocking.map((q) => <Question key={q.id} q={q} value={q.path ? getIn(draft, q.path) : undefined} onChange={(v) => edit(q.path, v)} />)}
           </div>
           {dirty && <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save the answers'}</PrimaryButton>}
+        </Card>
+      )}
+
+      {optional.length > 0 && (
+        <Card className="!rounded-2xl p-6 space-y-4">
+          <div>
+            <h3 className="font-display text-lg font-semibold text-gray-900">Your own figures</h3>
+            <p className="mt-1 text-sm text-gray-600">Optional. Measured on your land, a figure replaces the default and the report says it is yours.</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {optional.map((q) => <Question key={q.id} q={q} value={getIn(draft, q.path)} onChange={(v) => edit(q.path, v)} />)}
+          </div>
+          {dirty && blocking.length === 0 && <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save the figure'}</PrimaryButton>}
         </Card>
       )}
 
