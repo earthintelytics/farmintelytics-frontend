@@ -13,7 +13,10 @@ import {
   KeyRound,
   Map as MapIcon,
   Landmark,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+import { ThemeButton } from '../modules/monitoring/shared/dashboard/layout/ServiceTopBar';
 import { 
   OilPalmIcon, 
   RubberIcon, 
@@ -95,7 +98,23 @@ const ModuleCard = ({ title, crop, id, icon, active, onSelect, logoUrl }) => {
 };
 
 const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
-  const [activeTab, setActiveTab] = React.useState('monitoring');
+  const [activeTab, setActiveTab] = React.useState('team');
+  // The tab row: which ends still have tabs out of sight.
+  const tabsRef = React.useRef(null);
+  const [edges, setEdges] = React.useState({ left: false, right: false });
+  const measure = React.useCallback(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  }, []);
+  React.useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure]);
+  const slide = (dir) => tabsRef.current?.scrollBy({ left: dir * 240, behavior: 'smooth' });
   // Organisations come from the backend (Admin → Organisations); none are listed here.
   const [customModules, setCustomModules] = React.useState([]);
 
@@ -128,6 +147,16 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
 
   const sections = [
     {
+      // The team's own tools, in a tab of their own (owner, 26 Dec 2026): clients receive their results, never the tool.
+      id: 'team',
+      title: 'FarmIntelytics team',
+      description: 'Tools only the FarmIntelytics team uses. Clients receive the results: the suitability report and map, the carbon balance report and workbook.',
+      modules: filterModules([
+        { id: 'suitability-tool', title: 'Crop suitability', crop: 'Where each crop fits, for a client', icon: <Target /> },
+        { id: 'carbon-estimator', title: 'Carbon estimator', crop: "A project's carbon balance, for a client", icon: <Activity /> },
+      ]),
+    },
+    {
       id: 'monitoring',
       title: 'Crop monitoring',
       description: 'Crop condition, water, weather and alerts per field, for each crop.',
@@ -157,7 +186,6 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
       modules: filterModules([
         { id: 'carbon-ffb',       title: 'Estate carbon',         crop: 'Estates',                 icon: <Leaf /> },
         { id: 'forestry-intel',   title: 'Forestry intelligence', crop: 'Forests',                 icon: <Trees /> },
-        { id: 'carbon-estimator', title: 'Carbon estimator',      crop: 'FarmIntelytics team only', icon: <Activity /> },
         { id: 'land-restoration', title: 'Land restoration',      crop: 'Restoration sites',       icon: <Leaf /> },
         { id: 'eudr-check',       title: 'EUDR check',            crop: 'Oil palm, cocoa, rubber', icon: <Globe /> },
       ]),
@@ -177,7 +205,6 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
       modules: filterModules([
         { id: 'smallholder-hub',  title: 'Smallholder',      crop: 'Co-operatives and outgrowers', icon: <SmallholderIcon /> },
         { id: 'advisor',          title: 'Farm AI advisor',  crop: 'Advice per field',             icon: <MessageSquare /> },
-        { id: 'suitability-tool', title: 'Crop suitability', crop: 'FarmIntelytics team only',     icon: <Target /> },
       ]),
     },
     {
@@ -216,8 +243,9 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
     },
   ];
 
-  // Organisations come last.
+  // The team's tools first, organisations last.
   const visibleTabs = [
+    { id: 'team', label: 'FarmIntelytics team' },
     { id: 'monitoring', label: 'Crop monitoring' },
     { id: 'sustainability', label: 'ESG & Compliance' },
     { id: 'finance', label: 'Finance' },
@@ -229,6 +257,8 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
     { id: 'custom', label: 'Organisations' },
   ].filter(tab => (sections.find(s => s.id === tab.id)?.modules.length ?? 0) > 0);
   const currentTabId = visibleTabs.some(t => t.id === activeTab) ? activeTab : visibleTabs[0]?.id;
+  // The organisations arrive after the first draw and add a tab: measure the row again.
+  React.useEffect(() => { measure(); }, [measure, visibleTabs.length]);
   const currentSection = sections.find(s => s.id === currentTabId) || sections[0];
 
   const orgCount = sections.find(s => s.id === 'custom')?.modules.length ?? 0;
@@ -237,7 +267,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans">
       <header className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+        <div className="w-full px-6 lg:px-10 2xl:px-16 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src="/farmintelytics-mark.png" alt="FarmIntelytics" className="h-10 w-10 object-contain" width="40" height="40" />
             <div className="leading-tight">
@@ -246,6 +276,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <ThemeButton />
             {onOpenAdmin && (
               <button onClick={onOpenAdmin} className="px-4 py-2 rounded-[10px] border border-gray-200 bg-white text-sm font-medium hover:bg-gray-50 transition-colors">
                 Admin console
@@ -260,7 +291,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 lg:px-10 py-14">
+      <main className="w-full px-6 lg:px-10 2xl:px-16 py-14">
         <section className="max-w-2xl">
           <p className="text-sm font-medium text-[var(--brand-primary)]">FarmIntelytics team</p>
           <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mt-2">Every service, one place.</h1>
@@ -270,24 +301,33 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
           <p className="text-sm text-gray-500 mt-5">{serviceCount} services &middot; {orgCount} organisations</p>
         </section>
 
-        <nav className="mt-12 flex gap-7 border-b border-gray-200 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Service groups">
-          {visibleTabs.map(tab => {
-            const count = sections.find(s => s.id === tab.id)?.modules.length ?? 0;
-            const on = currentTabId === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`-mb-px pb-3 border-b-2 text-sm font-medium whitespace-nowrap shrink-0 inline-flex items-baseline gap-1.5 transition-colors ${
-                  on ? 'border-[var(--brand-primary)] text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                {tab.label}
-                <span className={`text-xs tabular-nums ${on ? 'text-[var(--brand-primary)] font-semibold' : 'text-gray-400'}`}>{count}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {/* The tabs scroll sideways when they do not fit, with arrows to move along (owner, 26 Dec 2026). */}
+        <div className="relative mt-12 flex items-end border-b border-gray-200">
+          {edges.left && (
+            <button type="button" onClick={() => slide(-1)} aria-label="Earlier tabs"
+              className="absolute left-0 bottom-1.5 z-10 rounded-lg bg-white p-1.5 text-gray-600 shadow-sm ring-1 ring-gray-200 hover:text-gray-900"><ChevronLeft size={16} /></button>
+          )}
+          <nav ref={tabsRef} onScroll={measure} className="flex gap-7 overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Service groups">
+            {visibleTabs.map(tab => {
+              const on = currentTabId === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`-mb-px pb-3 border-b-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    on ? 'border-[var(--brand-primary)] text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+          {edges.right && (
+            <button type="button" onClick={() => slide(1)} aria-label="More tabs"
+              className="absolute right-0 bottom-1.5 z-10 rounded-lg bg-white p-1.5 text-gray-600 shadow-sm ring-1 ring-gray-200 hover:text-gray-900"><ChevronRight size={16} /></button>
+          )}
+        </div>
 
         <section className="mt-8">
           <p className="text-sm text-[var(--text-muted)] max-w-2xl">{currentSection.description}</p>
@@ -299,7 +339,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
         </section>
       </main>
 
-      <footer className="max-w-6xl mx-auto px-6 lg:px-10 py-10 border-t border-gray-200 text-xs text-gray-400">
+      <footer className="w-full px-6 lg:px-10 2xl:px-16 py-10 border-t border-gray-200 text-xs text-gray-400">
         &copy; {new Date().getFullYear()} FarmIntelytics &middot; Internal platform hub
       </footer>
     </div>

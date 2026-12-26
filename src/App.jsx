@@ -386,8 +386,9 @@ const PortalPage = () => {
 
 // Light or dark (src/theme.js) on every page: the website, the sign-in, the organisation pages and the services, so
 // a person reading the website in dark signs in to dark (owner, 26 Dec 2026). Pages with a look of their own stay
-// as they are: GWON (its own switch), the team's admin, the phone apps and the links shared with outsiders.
-const ownLook = (path) => path.startsWith('/platforms/') || path.startsWith('/admin') || path === '/platformhub' || path === '/hub'
+// as they are: GWON (its own switch), the phone apps and the links shared with outsiders. The admin and the team's
+// platform hub follow the setting too since 26 Dec 2026 (owner: "the admin also needs dark mode").
+const ownLook = (path) => path.startsWith('/platforms/')
   || path.startsWith('/buddy') || path.startsWith('/eudr-agent') || path.startsWith('/carbon-survey') || path === '/apps' || /^\/(f|b|v|s)\//.test(path);
 const ThemeRoot = () => {
   const { pathname } = useLocation();

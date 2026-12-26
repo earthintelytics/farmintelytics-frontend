@@ -29,12 +29,15 @@ html.fi-dark {
 }
 /* soft signal panels (errors, notices, information) */
 html.fi-dark .bg-red-50, html.fi-dark .bg-red-50\/50, html.fi-dark .bg-rose-50, html.fi-dark .hover\:bg-red-50:hover { background-color: #3A1A1A !important; }
-html.fi-dark .hover\:bg-red-100:hover { background-color: #4A2020 !important; }
+html.fi-dark .hover\:bg-red-100:hover, html.fi-dark .bg-red-100, html.fi-dark .hover\:bg-red-200:hover { background-color: #4A2020 !important; }
 html.fi-dark .bg-amber-50, html.fi-dark .bg-yellow-50, html.fi-dark .bg-orange-50 { background-color: #33280F !important; }
 html.fi-dark .bg-green-50, html.fi-dark .bg-emerald-50, html.fi-dark .bg-\[\#EEF6EC\] { background-color: #17301F !important; }
 html.fi-dark .bg-blue-50, html.fi-dark .bg-sky-50, html.fi-dark .bg-sky-50\/60, html.fi-dark .bg-\[\#EAF1F9\] { background-color: #142636 !important; }
 html.fi-dark .bg-purple-50 { background-color: #2A1E38 !important; }
 html.fi-dark .bg-\[\#f8fafc\], html.fi-dark .bg-\[\#F7F9F8\] { background-color: #18231E !important; }
+/* the admin's notice panels (licence periods, subscription) */
+html.fi-dark .bg-\[\#FFF5DD\], html.fi-dark .bg-\[\#FFF8EB\] { background-color: #33280F !important; }
+html.fi-dark .bg-\[\#EEF6FD\] { background-color: #142636 !important; }
 html.fi-dark .text-emerald-600, html.fi-dark .text-emerald-700, html.fi-dark .text-emerald-800 { color: #8FD18B !important; }
 html.fi-dark .text-sky-700, html.fi-dark .text-sky-800, html.fi-dark .text-sky-900, html.fi-dark .text-sky-950, html.fi-dark .hover\:text-sky-950:hover,
 html.fi-dark .text-blue-700, html.fi-dark .text-blue-800, html.fi-dark .text-\[\#1D4E89\] { color: #8EC5FF !important; }
