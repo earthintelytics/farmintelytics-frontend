@@ -19,16 +19,16 @@ async function blobUrl(path) {
 }
 
 /** A PDF read on the page; it can still be downloaded from the viewer. */
-export function PdfViewer({ path, name, title, wait, onClose }) {
+export function PdfViewer({ path, name, title, wait, onClose, load = blobUrl }) {
   const [url, setUrl] = useState('');
   const [err, setErr] = useState('');
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     let made = '';
     const t = setTimeout(() => setSlow(true), 3000);
-    blobUrl(path).then((u) => { made = u; setUrl(u); }).catch((e) => setErr(e.message)).finally(() => clearTimeout(t));
+    load(path).then((u) => { made = u; setUrl(u); }).catch((e) => setErr(e.message)).finally(() => clearTimeout(t));
     return () => { clearTimeout(t); if (made) URL.revokeObjectURL(made); };
-  }, [path]);
+  }, [path, load]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -160,6 +160,12 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
   const pdf = (g) => onView?.(`${B}/${b.id}/summary.pdf?${qs(g)}`, `${slug(g.farmer)}_eudr.pdf`, `${g.farmer}: report`);
   // An issue links to where it is fixed (owner, 18 Dec 2026: "find ways to link things").
   const link = 'text-left underline decoration-dotted underline-offset-2 hover:decoration-solid';
+  // One plot to a row (each plot id its own group): the Plots column is always 1 and Passed says what Result says.
+  const single = !!data?.data?.length && data.data.every((g) => g.plots === 1);
+  const cols = single ? 4 : 6;
+  // Something more to say than the result: a problem in full, where it is fixed, or plots still being checked.
+  const more = (g) => Boolean(g.flagged || g.skipped || g.checking || (g.far || []).length
+    || Object.keys(g.stopped_at || {}).some((k) => k !== 'Deforestation' || !g.flagged));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -207,30 +213,33 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
       {!data ? <PageLoader /> : (
         <div className="fi-table-wrap">
           <table className="fi-table">
-            <thead><tr><th>{byLabel}</th><th className="!text-right">Plots</th><th className="!text-right">Area (ha)</th><th className="!text-right" title="Passed the basic topological check and the forest check">Passed</th><th>Result</th><th className="!text-right">Report</th></tr></thead>
+            <thead><tr><th>{byLabel}</th>{!single && <th className="!text-right">Plots</th>}<th className="!text-right">Area (ha)</th>{!single && <th className="!text-right" title="Passed the basic topological check and the forest check">Passed</th>}<th>Result</th><th className="!text-right">Report</th></tr></thead>
             <tbody>
               {data.data.map((g) => (
                 <Fragment key={g.farmer}>
                   <tr className="align-top">
                     <td className="font-semibold text-gray-900">
-                      {/* The group's name opens its details: every problem in full, with where it is fixed. */}
-                      <button type="button" onClick={() => setOpen(open === g.farmer ? '' : g.farmer)} aria-expanded={open === g.farmer}
-                        className="inline-flex items-start gap-1.5 text-left font-semibold text-gray-900 hover:text-[var(--brand-primary-dark)]">
-                        <ChevronRight size={15} className={`mt-0.5 shrink-0 text-gray-500 transition-transform ${open === g.farmer ? 'rotate-90' : ''}`} />{g.farmer}
-                      </button>
-                      {g.files.length > 1 && <span className="block pl-5 text-xs font-normal text-gray-600">{g.files.length} files</span>}
+                      {g.farmer}
+                      {g.files.length > 1 && <span className="block text-xs font-normal text-gray-600">{g.files.length} files</span>}
                     </td>
-                    <td className="fi-num">{num(g.plots)}</td>
+                    {!single && <td className="fi-num">{num(g.plots)}</td>}
                     <td className="fi-num">{g.area_ha}</td>
-                    <td className="fi-num">
+                    {!single && <td className="fi-num">
                       {/* A small bar and the count passed, not "3 of 5" (owner, 24 Dec 2026) */}
                       <span className="inline-flex items-center justify-end gap-2" title={`${num(g.ready)} of ${num(g.plots)} plots passed`}>
                         <span className="h-1.5 w-14 overflow-hidden rounded-full bg-gray-200" aria-hidden="true"><span className="block h-full rounded-full bg-[var(--brand-primary)]" style={{ width: `${g.plots ? (100 * g.ready) / g.plots : 0}%` }} /></span>
                         <span className={`font-semibold ${g.ready === g.plots ? 'text-[var(--brand-primary-dark)]' : 'text-gray-700'}`}>{g.ready === g.plots ? 'All' : num(g.ready)}</span>
                       </span>
-                    </td>
+                    </td>}
                     <td className="text-sm">
-                      {resultLabels(g).map(([text, tone]) => <span key={text} className={`block font-semibold ${tone}`}>{text}</span>)}
+                      {/* The result opens the full explanation, and only when there is something to explain (owner, 26 Dec
+                          2026: the arrow on every row was not needed; "All passed" has nothing more to say). */}
+                      {more(g) ? (
+                        <button type="button" onClick={() => setOpen(open === g.farmer ? '' : g.farmer)} aria-expanded={open === g.farmer}
+                          title={open === g.farmer ? 'Hide the details' : 'Show what this means and where it is fixed'} className="text-left">
+                          {resultLabels(g).map(([text, tone]) => <span key={text} className={`block font-semibold ${tone} underline decoration-dotted underline-offset-2 hover:decoration-solid`}>{text}</span>)}
+                        </button>
+                      ) : resultLabels(g).map(([text, tone]) => <span key={text} className={`block font-semibold ${tone}`}>{text}</span>)}
                     </td>
                     <td className="!py-1">
                       <div className="flex justify-end gap-0.5">
@@ -240,10 +249,10 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
                       </div>
                     </td>
                   </tr>
-                  {open === g.farmer && (
+                  {open === g.farmer && more(g) && (
                     <tr className="bg-[var(--band-grey-soft)]">
-                      <td colSpan={6} className="text-sm">
-                        <div className="max-w-3xl space-y-1.5 py-1 pl-5">
+                      <td colSpan={cols} className="text-sm">
+                        <div className="max-w-3xl space-y-1.5 py-1">
                           {g.flagged ? <button type="button" onClick={() => onGo?.('ground')} className={`block font-semibold text-red-700 ${link}`}>{num(g.flagged)} flagged on the deforestation map: open Ground check to confirm them on the ground.</button> : null}
                           {g.skipped ? <p className="text-red-700">{g.skipped === 1 ? g.skipped_why : `${num(g.skipped)} plots with errors. For example: ${g.skipped_why}`}</p> : null}
                           {Object.entries(g.stopped_at || {}).filter(([k]) => k !== 'Deforestation' || !g.flagged).map(([k, n]) => <p key={k} className="text-amber-800">{num(n)} plot{n === 1 ? '' : 's'} stopped at {k.toLowerCase()}.</p>)}
@@ -253,7 +262,6 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
                               : ' Check its coordinates.'}</p>
                           ))}
                           {g.checking ? <p className="text-gray-600">{num(g.checking)} being checked by satellite.</p> : null}
-                          {!g.issues && !g.checking && !(g.far || []).length && <p className="text-gray-700">Every plot of this group passed the location and forest checks.</p>}
                           <p className="text-gray-600">Each plot's result is in this group's JSON and report, and on the map.</p>
                         </div>
                       </td>
@@ -261,7 +269,7 @@ export function FarmersTab({ b, setErr, reload, onView, onGo }) {
                   )}
                 </Fragment>
               ))}
-              {!data.data.length && <tr><td colSpan={6} className="py-8 text-center text-gray-500">No group matches. Choose another filter or clear the search.</td></tr>}
+              {!data.data.length && <tr><td colSpan={cols} className="py-8 text-center text-gray-500">No group matches. Choose another filter or clear the search.</td></tr>}
             </tbody>
           </table>
           <Pager page={page} size={size} total={data.total} onPage={setPage} onSize={(n) => { setSize(n); setPage(1); }} />

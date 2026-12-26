@@ -44,6 +44,8 @@ export function resolveModule(rawId) {
   if (!id) return null;
   if (CROPS[id]) return { id, kind: 'crop', name: CROPS[id], teamOnly: false };
   if (id === 'suitability-tool') return { id, kind: 'suitability', name: 'Crop suitability', teamOnly: true };
+  // The Carbon estimator: the team's tool like crop suitability (owner, 26 Dec 2026); clients receive its reports.
+  if (id === 'carbon-estimator') return { id, kind: 'carbon-tool', name: 'Carbon estimator', teamOnly: true };
   if (id === 'smallholder-hub') return { id, kind: 'smallholder', name: 'Smallholder', teamOnly: false };
   // The farm advisor is its own phone-first app (chat, advisories, reports), not a map dashboard.
   if (id === 'advisor') return { id, kind: 'advisor', name: 'Farm advisor', teamOnly: false };

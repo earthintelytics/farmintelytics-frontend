@@ -157,7 +157,7 @@ const PortalHub = ({ onSelectModule, onSignOut, onOpenAdmin }) => {
       modules: filterModules([
         { id: 'carbon-ffb',       title: 'Estate carbon',         crop: 'Estates',                 icon: <Leaf /> },
         { id: 'forestry-intel',   title: 'Forestry intelligence', crop: 'Forests',                 icon: <Trees /> },
-        { id: 'carbon-estimator', title: 'Carbon estimator',      crop: 'Planning',                icon: <Activity /> },
+        { id: 'carbon-estimator', title: 'Carbon estimator',      crop: 'FarmIntelytics team only', icon: <Activity /> },
         { id: 'land-restoration', title: 'Land restoration',      crop: 'Restoration sites',       icon: <Leaf /> },
         { id: 'eudr-check',       title: 'EUDR check',            crop: 'Oil palm, cocoa, rubber', icon: <Globe /> },
       ]),

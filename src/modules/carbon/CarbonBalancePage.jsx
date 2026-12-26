@@ -14,15 +14,17 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Calculator, ChevronDown, ChevronRight, Download, FileSpreadsheet, FileText, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
-import { serviceCall } from '../../services/serviceClient';
 import { PageHeader, Card, ErrorNote, EmptyState, PrimaryButton, SecondaryButton, Field, PageLoader, FigureValue, bigNum } from '../../components/page/PageKit';
 import { inputCls } from '../../components/page/useLoader';
 import MenuButton from '../../components/page/MenuButton';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PdfViewer } from '../services/eudrUploadParts';
-import { download } from '../services/eudrUpload';
 import HelpTip from '../../components/page/HelpTip';
 import { carbonWord } from './carbonGlossary';
+import { useCarbonApi } from './carbonApi';
+
+/** Whether the organisation has the Carbon survey app (its licence tick, given by the team at onboarding). */
+const surveyLicensed = () => { try { return (JSON.parse(localStorage.getItem('fi_allowed_modules') || '[]') || []).includes('carbon-survey'); } catch { return false; } };
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend);
 
@@ -117,6 +119,7 @@ function Trail({ onList, here }) {
 }
 
 export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
+  const api = useCarbonApi();
   const group = service === 'carbon-groups';
   const [place, go] = usePlace();
   const [options, setOptions] = useState(null);
@@ -125,8 +128,8 @@ export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
   const [picked, setPicked] = useState([]);
   const [deleting, setDeleting] = useState(false);
   const confirm = useConfirm();
-  const load = useCallback(() => serviceCall(`${B}?service=${service}`).then((d) => setItems(d.items || [])).catch((e) => setErr(e.message)), [service]);
-  useEffect(() => { load(); serviceCall(`${B}/options?service=${service}`).then(setOptions).catch((e) => setErr(e.message)); }, [load, service]);
+  const load = useCallback(() => api.call(`${B}?service=${service}`).then((d) => setItems(d.items || [])).catch((e) => setErr(e.message)), [api, service]);
+  useEffect(() => { load(); api.call(`${B}/options?service=${service}`).then(setOptions).catch((e) => setErr(e.message)); }, [api, load, service]);
   const toList = () => { go({}); load(); };
   const wrap = (child) => <div className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-10">{child}</div>;
 
@@ -138,7 +141,7 @@ export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
     const n = picked.length;
     if (!n || !(await confirm(`Delete ${n === 1 ? 'this carbon balance' : `these ${n} carbon balances`}? Each one's project, the file brought with it and its results are removed from the server for good.`, { typed: true, action: 'Delete' }))) return;
     setDeleting(true); setErr('');
-    try { await serviceCall('/carbon/balances/delete', { method: 'POST', body: { ids: picked } }); setPicked([]); await load(); } catch (e) { setErr(e.message); } finally { setDeleting(false); }
+    try { await api.call('/carbon/balances/delete', { method: 'POST', body: { ids: picked } }); setPicked([]); await load(); } catch (e) { setErr(e.message); } finally { setDeleting(false); }
   };
   const done = (items || []).filter((x) => x.status === 'done');
   const stored = done.reduce((a, x) => a + Math.min(0, x.summary?.total || 0), 0);
@@ -148,7 +151,7 @@ export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
       <PageHeader title={group ? 'Project balance' : 'Carbon balance'}
         text={items?.length ? '' : (group
           ? 'The carbon balance of a project for your members, built like FAO EX-ACT: written once per hectare of each crop, counted for every member and added up per group.'
-          : 'The carbon balance of a project before it starts, built like FAO EX-ACT: bring your plan or describe it, answer what is missing, and read the balance by module and by gas.')}
+          : 'The carbon balance of a project before it starts, built like FAO EX-ACT: bring the client\u2019s plan or describe it, answer what is missing, then send them the report and the workbook.')}
         actions={<PrimaryButton onClick={() => go({ isNew: true })}><Plus size={16} />New balance</PrimaryButton>} />
       {err && <ErrorNote message={err} onRetry={load} />}
       {!err && items === null && <PageLoader />}
@@ -210,6 +213,7 @@ export default function CarbonBalancePage({ service = 'carbon-estimator' }) {
 
 /** A new balance: words and/or a file, and where it is. Nothing is counted until the person has checked the draft. */
 function NewBalance({ service, options, onList, onMade }) {
+  const api = useCarbonApi();
   const group = service === 'carbon-groups';
   const [name, setName] = useState('');
   const [text, setText] = useState('');
@@ -234,7 +238,7 @@ function NewBalance({ service, options, onList, onMade }) {
     if (where === 'estate' && farmId) fd.append('farm_id', farmId);
     if (where === 'point' && lat && lon) { fd.append('lat', lat); fd.append('lon', lon); }
     if (group && groupId) fd.append('group_id', groupId);
-    try { const d = await serviceCall(B, { method: 'POST', form: fd }); onMade(d.id); } catch (e) { setErr(e.message); setBusy(false); }
+    try { const d = await api.call(B, { method: 'POST', form: fd }); onMade(d.id); } catch (e) { setErr(e.message); setBusy(false); }
   };
   const canGo = !busy && (text.trim() || file || group || farmId || (lat && lon));
   return (
@@ -264,7 +268,7 @@ function NewBalance({ service, options, onList, onMade }) {
               {file && <button type="button" onClick={(e) => { e.preventDefault(); setFile(null); }} className="text-gray-500 hover:text-gray-900" aria-label="Remove the file"><X size={16} /></button>}
               <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             </label>
-            <button type="button" onClick={() => download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}
+            <button type="button" onClick={() => api.download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}
               className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary-dark)] hover:underline">
               <FileSpreadsheet size={15} />No file yet? Download the Excel form to fill, or to take to the field
             </button>
@@ -321,7 +325,9 @@ function NewBalance({ service, options, onList, onMade }) {
 
 /** One balance: the result when calculated, the questions still open, and the project's tables to correct. */
 function BalanceView({ id, service, options, onList }) {
+  const api = useCarbonApi();
   const group = service === 'carbon-groups';
+  const [surveyOn] = useState(surveyLicensed);
   const [data, setData] = useState(null);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
@@ -338,32 +344,32 @@ function BalanceView({ id, service, options, onList }) {
   const topRef = useRef(null);
   const toTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   const take = (d) => { setData(d); setDraft(clone(d.project)); setDirty(false); setOpened([]); };
-  const load = useCallback(() => serviceCall(`${B}/${id}`).then(take).catch((e) => setErr(e.message)), [id]);
+  const load = useCallback(() => api.call(`${B}/${id}`).then(take).catch((e) => setErr(e.message)), [api, id]);
   useEffect(() => { load(); }, [load]);
   const edit = (path, value) => { setDraft((p) => setIn(p, path, value)); setDirty(true); };
   // reading: the notes of a reading the person keeps, so "How the assistant read your project" shows that reading.
   const save = async (project = draft, reading = undefined) => {
     setBusy('save'); setErr('');
-    try { take(await serviceCall(`${B}/${id}`, { method: 'PUT', body: reading ? { project, reading } : { project } })); setProposal(null); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(''); }
+    try { take(await api.call(`${B}/${id}`, { method: 'PUT', body: reading ? { project, reading } : { project } })); setProposal(null); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(''); }
   };
   const calculate = async () => {
     if (dirty && !(await save())) return;
     setBusy('calc'); setErr('');
-    try { take(await serviceCall(`${B}/${id}/calculate`, { method: 'POST' })); setTab('result'); toTop(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    try { take(await api.call(`${B}/${id}/calculate`, { method: 'POST' })); setTab('result'); toTop(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   const readMore = async () => {
     setBusy('read'); setErr('');
     const fd = new FormData();
     fd.append('text', more.trim());
     if (moreFile) fd.append('file', moreFile);
-    try { setProposal(await serviceCall(`${B}/${id}/read`, { method: 'POST', form: fd, quiet: true })); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    try { setProposal(await api.call(`${B}/${id}/read`, { method: 'POST', form: fd, quiet: true })); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   const readFile = async (f) => {
     setBusy('file'); setErr(''); setMatching(null); setProposal(null);
     const fd = new FormData();
     fd.append('file', f);
     try {
-      const d = await serviceCall(`${B}/${id}/file`, { method: 'POST', form: fd });
+      const d = await api.call(`${B}/${id}/file`, { method: 'POST', form: fd });
       if (d.kind === 'form') setProposal(d);
       else setMatching({ ...d, maps: Object.fromEntries((d.tables || []).map((t) => [t.id, { ...(t.mapping || {}) }])) });
     } catch (e) { setErr(e.message); } finally { setBusy(''); }
@@ -386,7 +392,7 @@ function BalanceView({ id, service, options, onList }) {
         actions={<div className="flex flex-wrap items-center gap-3">
           {r && <MenuButton label="Download" icon={<Download size={15} />} items={[
             { label: 'Report (PDF)', hint: 'The designed report, read on the page', icon: <FileText size={15} />, onClick: () => setViewing({ path: `${B}/${id}/report.pdf`, name: `carbon-balance-${id.slice(0, 8)}.pdf`, title: `${data.name}: report`, wait: 'The first time takes a few seconds while the report is drawn.' }) },
-            { label: 'Workbook (Excel)', hint: 'Every input, factor and figure, sheet by sheet like EX-ACT', icon: <FileSpreadsheet size={15} />, onClick: () => download(`${B}/${id}/workbook.xlsx`, `carbon-balance-${id.slice(0, 8)}.xlsx`).catch((e) => setErr(e.message)) },
+            { label: 'Workbook (Excel)', hint: 'Every input, factor and figure, sheet by sheet like EX-ACT', icon: <FileSpreadsheet size={15} />, onClick: () => api.download(`${B}/${id}/workbook.xlsx`, `carbon-balance-${id.slice(0, 8)}.xlsx`).catch((e) => setErr(e.message)) },
           ]} />}
           <PrimaryButton onClick={calculate} disabled={!!busy || blocking.length > 0}><Calculator size={16} />{busy === 'calc' ? 'Calculating…' : r && !dirty ? 'Calculate again' : 'Calculate'}</PrimaryButton>
         </div>} />
@@ -477,7 +483,7 @@ function BalanceView({ id, service, options, onList }) {
             <Card className="!rounded-2xl p-6 space-y-3">
               <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">1. The Excel form<Tip k="excel_form" /></h3>
               <p className="text-sm text-gray-600">A sheet for each part of the project, with a list to pick from in every column. Fill it in the office, or print it and take it to the field: one row per farm or plot.</p>
-              <SecondaryButton onClick={() => download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}><FileSpreadsheet size={15} />Download the form</SecondaryButton>
+              <SecondaryButton onClick={() => api.download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}><FileSpreadsheet size={15} />Download the form</SecondaryButton>
             </Card>
             <Card className="!rounded-2xl p-6 space-y-3">
               <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">2. Bring a file<Tip k="matching" /></h3>
@@ -503,6 +509,8 @@ function BalanceView({ id, service, options, onList }) {
             <Card className="!rounded-2xl p-6 space-y-2">
               <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">4. The field survey, farm by farm<Tip k="field_survey" /></h3>
               <p className="text-sm text-gray-600">In the FarmIntelytics phone app, the Carbon survey app takes each member's farm in turn: its GPS point, how the land is prepared, the residues, trees, fertiliser, fuel and animals, without signal if need be. A member with a survey is counted from it: where their land starts, what they use and keep now; the project's changes above apply from there. The others are counted from the project alone.</p>
+              {/* Switched on by the FarmIntelytics team at onboarding (owner, 26 Dec 2026): its own licence tick. */}
+              {!surveyOn && <p className="text-sm font-semibold text-gray-800">The Carbon survey is not switched on for your organisation yet. The FarmIntelytics team switches it on: ask us and your field agents will find it in the phone app.</p>}
             </Card>
           )}
           {matching?.tables && <Matching m={matching} setM={setMatching} id={id} busy={busy} setBusy={setBusy} setErr={setErr} onProposal={toTop} />}
@@ -534,7 +542,7 @@ function BalanceView({ id, service, options, onList }) {
           </div>
         </div>
       )}
-      {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
+      {viewing && <PdfViewer {...viewing} load={api.blobUrl} onClose={() => setViewing(null)} />}
     </div>
   );
 }
@@ -558,6 +566,7 @@ function ProposalCard({ p, busy, onKeep, onLeave }) {
 
 /** A file's tables: each column matched to a field of the form (by its name, by the person, or by the assistant). */
 function Matching({ m, setM, id, busy, setBusy, setErr, onProposal }) {
+  const api = useCarbonApi();
   const groups = useMemo(() => {
     const out = {};
     (m.fields || []).forEach((f) => { (out[f.module] = out[f.module] || []).push(f); });
@@ -568,14 +577,14 @@ function Matching({ m, setM, id, busy, setBusy, setErr, onProposal }) {
   const askAi = async (t) => {
     setBusy(`ai:${t}`); setErr('');
     try {
-      const d = await serviceCall(`${B}/${id}/file/suggest`, { method: 'POST', body: { file: m.file, table: t } });
+      const d = await api.call(`${B}/${id}/file/suggest`, { method: 'POST', body: { file: m.file, table: t } });
       setM((x) => ({ ...x, maps: { ...x.maps, [t]: { ...(x.maps[t] || {}), ...(d.mapping || {}) } }, aiNotes: { ...(x.aiNotes || {}), [t]: [d.message, ...(d.notes || [])].filter(Boolean) } }));
     } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   const apply = async () => {
     setBusy('apply'); setErr('');
     const mappings = Object.fromEntries(Object.entries(m.maps).map(([t, mp]) => [t, Object.fromEntries(Object.entries(mp).filter(([, v]) => v))]));
-    try { const d = await serviceCall(`${B}/${id}/file/apply`, { method: 'POST', body: { file: m.file, mappings } }); setM((x) => ({ ...x, proposal: d })); onProposal?.(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    try { const d = await api.call(`${B}/${id}/file/apply`, { method: 'POST', body: { file: m.file, mappings } }); setM((x) => ({ ...x, proposal: d })); onProposal?.(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   return (
     <Card className="!rounded-2xl p-6 space-y-5">
@@ -923,7 +932,7 @@ function Result({ r, group }) {
                   </tr>,
                   ...(isOpen ? g.members.map((m) => (
                     <tr key={`${k}-${m.id}`} className="bg-white">
-                      <td className="pl-10 text-gray-700">{m.name}{m.note && <span className="block text-xs text-gray-500">{m.note}</span>}</td>
+                      <td className="pl-10 text-gray-700">{m.name}{(m.note || (m.surveyed === false && m.balance != null)) && <span className="block text-xs text-gray-500">{m.note || 'Not surveyed: counted from the project alone.'}</span>}</td>
                       <td className="fi-num">{Number(m.area_ha || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
                       <td className="fi-num">{m.balance == null ? '–' : tco2(m.balance)}</td>
                       <td className="fi-num">{m.balance == null ? '–' : tco2(m.per_ha_year)}</td>

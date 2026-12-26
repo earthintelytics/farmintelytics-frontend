@@ -60,6 +60,7 @@ const ServicePortal = lazyWithReload(() => import('./modules/services/ServicePor
 const AdvisorApp = lazyWithReload(() => import('./modules/advisor/AdvisorApp'));
 const FfbCounterPage = lazyWithReload(() => import('./modules/management/FfbCounterPage'));
 const SuitabilityPortal = lazyWithReload(() => import('./modules/suitability/SuitabilityPortal'));
+const CarbonEstimatorTool = lazyWithReload(() => import('./modules/carbon/CarbonEstimatorTool'));
 const SmallholderHub = lazyWithReload(() => import('./modules/smallholder/SmallholderHub'));
 // FarmIntelytics Buddy: the farmers' phone app (ask the advisor by voice or text; alerts and where to walk).
 const BuddyApp = lazyWithReload(() => import('./modules/buddy/BuddyApp'));
@@ -368,6 +369,8 @@ const PortalPage = () => {
     content = <CropPortal moduleId={moduleId} {...props} />;
   } else if (mod.kind === 'suitability') {
     content = <SuitabilityPortal {...props} />;
+  } else if (mod.kind === 'carbon-tool') {
+    content = <CarbonEstimatorTool {...props} />;
   } else if (mod.kind === 'smallholder') {
     content = <SmallholderHub team={team} {...props} />;
   } else if (mod.kind === 'advisor') {

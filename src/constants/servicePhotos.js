@@ -23,7 +23,7 @@ export const SERVICE_GROUPS = [
   { id: 'sustainability', label: 'ESG & Compliance', services: [
     { id: 'carbon-ffb', label: 'Estate carbon', desc: 'Carbon stock and land-use change for estates' },
     { id: 'forestry-intel', label: 'Forestry intelligence', desc: 'Forest cover, condition and disturbance' },
-    { id: 'carbon-estimator', label: 'Carbon estimator', desc: 'Estimates and scenarios before a project' },
+    // The Carbon estimator is the team's tool since 26 Dec 2026 (team hub, like crop suitability): not given to clients.
     { id: 'land-restoration', label: 'Land restoration', desc: 'Restoration zones and recovery' },
     { id: 'eudr-check', label: 'EUDR check', desc: 'Deforestation proof for your farm' },
   ] },
@@ -41,6 +41,8 @@ export const SERVICE_GROUPS = [
     { id: 'smallholder-members', label: 'Members and parcels', desc: 'Registration forms the co-op designs, the member and parcel register, parcel checks' },
     { id: 'group-monitoring', label: 'Farm monitoring', desc: 'Each member farm from satellite' },
     { id: 'carbon-groups', label: 'Group carbon', desc: 'Carbon estimate per group and member' },
+    // Switched on by our team at onboarding (owner, 26 Dec 2026); it works with Group carbon.
+    { id: 'carbon-survey', label: 'Carbon survey app', desc: 'The carbon field survey farm by farm in the phone app, for Group carbon (tick Group carbon too)' },
     { id: 'smallholder-eudr', label: 'EUDR passport', desc: 'Location and deforestation check per member' },
   ] },
   { id: 'management', label: 'Management', services: [

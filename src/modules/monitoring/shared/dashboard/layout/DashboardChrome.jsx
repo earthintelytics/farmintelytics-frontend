@@ -75,6 +75,8 @@ export function renderDashboardHeader(ctx) {
 /** The dashboard's pages, tools and settings: one list for the sidebar (wide screens) and the bottom bar (phone). */
 /** The services that never use farm data: no Farm data page, no reminder to upload it. */
 export const NO_FARM_DATA = ['eudr-check', 'smallholder-eudr', 'farm-risk'];
+/** The Help and FAQ pages: the EUDR services' and the carbon services' (26 Dec 2026). Always the last item. */
+export const HELP_PAGES = ['eudr-help', 'carbon-help'];
 
 export function dashboardNav(ctx) {
   const { TIMELINE_DATA, activeSidebarItem, activeTab, alerts, handleTopNavTabClick, compareTimelineIndex, isCompareMode, pageSet, pick, selectedTimelineIndex, service, setActiveDateSlot, setCompareTimelineIndex, setIsCompareMode, setShowCalendarTool, setShowTimeSliderTool, showCalendarTool, showTimeSliderTool } = ctx;
@@ -97,7 +99,7 @@ export function dashboardNav(ctx) {
                     { id: 'farm-risk', label: 'Farm checks', icon: <CheckIcon size={17} /> },
                     // The carbon balance (EX-ACT) of the Carbon estimator and of Group carbon (25 Dec 2026).
                     { id: 'carbon-balance', label: 'Carbon balance', icon: <BalanceIcon size={17} /> }, { id: 'group-balance', label: 'Project balance', icon: <BalanceIcon size={17} /> },
-                    { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
+                    { id: 'eudr-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }, { id: 'carbon-help', label: 'Help and FAQ', icon: <HelpIcon size={17} /> }] : []),
                 ], pageSet?.sidebar).flatMap((item, i, all) => {
                   // Block summary sits after the last map page of the service.
                   const MAPS = ['intelligence-layers', 'crop-health', 'crop-yield', 'moisture-content', 'climate', 'land-restoration'];
@@ -132,7 +134,7 @@ export function dashboardNav(ctx) {
                   ...(ownUploads ? [] : [{ id: 'farm-data', label: 'Farm data', icon: <UploadIcon size={17} /> }]),
                   { id: 'help',      label: 'Glossary',         icon: <Info size={17} /> }];
   // Help and FAQ is always the last item of the sidebar (owner, 4 Dec 2026).
-  const helpItem = main.find((x) => x.id === 'eudr-help');
+  const helpItem = main.find((x) => HELP_PAGES.includes(x.id));
   // Reports, Assistant, Tasks (and Verification where a service has it): pages of the side menu, as the service lists
   // them; they were tabs in the middle of the top bar.
   const work = pick([
@@ -147,7 +149,7 @@ export function dashboardNav(ctx) {
     .map((x) => ({ ...x, tab: true, onClick: () => handleTopNavTabClick?.(x.id), active: activeTab === x.id }));
   const onMonitor = !activeTab || activeTab === 'monitor';
   return {
-    main: main.filter((x) => x.id !== 'eudr-help').map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
+    main: main.filter((x) => !HELP_PAGES.includes(x.id)).map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
     work, tools,
     settings: (helpItem ? [...settings, helpItem] : settings).map((x) => ({ ...x, active: onMonitor && activeSidebarItem === x.id })),
   };

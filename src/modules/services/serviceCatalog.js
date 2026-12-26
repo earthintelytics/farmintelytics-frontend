@@ -1,4 +1,4 @@
-import { CARBON_GROUPS, CARBON_WORDS } from '../carbon/carbonGlossary';
+import { CARBON_GROUPS, CARBON_WORDS, ESTATE_CARBON_GROUPS, ESTATE_CARBON_WORDS } from '../carbon/carbonGlossary';
 /**
  * Service catalogue: sustainability, field advisory and smallholder services.
  *
@@ -62,6 +62,8 @@ const RISK_WORDS = [
 export const SERVICE_CATALOG = {
   // ── ESG & Compliance ────────────────────────────────────────────────────────
   'carbon-ffb': {
+    // The words of carbon on the land and of the three carbon services (owner, 26 Dec 2026).
+    glossary: ESTATE_CARBON_WORDS, glossaryGroups: ESTATE_CARBON_GROUPS,
     title: 'Estate carbon',
     subtitle: 'Carbon stock and land-use change',
     overviewTitle: 'Estate carbon',
@@ -72,6 +74,7 @@ export const SERVICE_CATALOG = {
       { id: 'land-restoration', label: 'Land-use change' },
       { id: 'climate', label: 'Weather' },
       { id: 'alerts', label: 'Canopy loss alerts' },
+      { id: 'carbon-help', label: 'Help and FAQ' },
     ],
     analytics: [
       { id: 'overview', label: 'Overview' },
@@ -111,6 +114,7 @@ export const SERVICE_CATALOG = {
       { id: 'carbon-balance', label: 'Carbon balance' },
       { id: 'land-restoration', label: 'Land cover today' },
       { id: 'climate', label: 'Weather' },
+      { id: 'carbon-help', label: 'Help and FAQ' },
     ],
     analytics: [
       { id: 'overview', label: 'Overview' },
@@ -252,6 +256,7 @@ export const SERVICE_CATALOG = {
       { id: 'crop-health', label: 'Farm condition' },
       { id: 'land-restoration', label: 'Land-use change' },
       { id: 'alerts', label: 'Alerts' },
+      { id: 'carbon-help', label: 'Help and FAQ' },
     ],
     analytics: [
       { id: 'overview', label: 'Overview' },

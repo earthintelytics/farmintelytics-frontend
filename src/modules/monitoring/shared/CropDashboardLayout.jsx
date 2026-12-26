@@ -118,14 +118,16 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
   const [activeTab, setActiveTab] = useState(() => isAiOnly ? 'ai-assistant' : 'monitor');
   const openGlossary = (key) => { setGlossaryFocus(key); setActiveTab('monitor'); setActiveSidebarItem('help'); };
   // "More in Help and FAQ" from an (i) on an EUDR page (InfoTip): open the Help page; it scrolls to the section itself.
+  // The carbon services have their own Help page (26 Dec 2026).
+  const helpPage = (pageSet?.sidebar || []).some((x) => x.id === 'carbon-help') ? 'carbon-help' : 'eudr-help';
   useEffect(() => {
-    const open = () => { setActiveTab('monitor'); setActiveSidebarItem('eudr-help'); };
+    const open = () => { setActiveTab('monitor'); setActiveSidebarItem(helpPage); };
     window.addEventListener('fi:open-help', open);
     // "How it is worked out, in the Glossary" from a (?) (components/page/HelpTip): the Glossary at that word.
     const glossary = (e) => { if (e.detail?.key) { setGlossaryFocus(e.detail.key); setActiveTab('monitor'); setActiveSidebarItem('help'); } };
     window.addEventListener('fi:open-glossary', glossary);
     return () => { window.removeEventListener('fi:open-help', open); window.removeEventListener('fi:open-glossary', glossary); };
-  }, []);
+  }, [helpPage]);
   const [activeAnalyticsSubpage, setActiveAnalyticsSubpage] = useState('overview');
 
   useEffect(() => {

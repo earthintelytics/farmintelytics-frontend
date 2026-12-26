@@ -7,6 +7,8 @@
  */
 
 export const CARBON_GROUPS = [
+  ['cb-services', 'The carbon services', 'Which service answers which question, and who it is for.'],
+  ['cb-stock', 'Carbon on the land today', 'What an estate or a farm holds now: the carbon in its crops, roots and soil.'],
   ['cb-frame', 'The balance and its years', 'How a project is compared with what would happen anyway, year by year.'],
   ['cb-land', 'Land, soil and trees', 'What the land holds and how a change of use or practice moves it.'],
   ['cb-animals', 'Livestock', 'The methane and nitrous oxide of animals and their manure.'],
@@ -15,6 +17,55 @@ export const CARBON_GROUPS = [
 ];
 
 export const CARBON_WORDS = [
+  // ── The carbon services ──
+  { key: 'estate_carbon', group: 'cb-services', plain: 'Estate carbon', technical: 'Carbon stock and land-use change',
+    meaning: 'The service that shows how much carbon an estate holds now, block by block, and where its land cover has changed.',
+    why: 'Buyers, lenders and sustainability reports ask an estate what its land holds and whether forest was cleared for it.',
+    how: ['Our team loads the estate\u2019s boundary and blocks with their crop at onboarding.', 'Each monitoring run works out the carbon of every block from its area and crop, and the soil carbon from the soil map.', 'The estate reads it on its pages; a run never starts by itself (a schedule can be set at onboarding).'],
+    example: 'An oil palm estate of 2,000 ha holds 60,000 to 84,000 t C in its palms (30 to 42 t C per ha), plus roots.' },
+  { key: 'carbon_estimator', group: 'cb-services', plain: 'Carbon estimator', technical: 'Project carbon balance, before the project',
+    meaning: 'Our team\u2019s tool, like crop suitability, that works out what a planned project would store or emit over 20 years, compared with no project.',
+    why: 'Project developers, funders and programmes need to know whether a project is worth doing, and how big its effect is, before money is spent.',
+    how: ['The client sends the plan: the land and how its use changes, the practices, animals, fertiliser and fuel.', 'Our team builds the balance from it, answers what is missing and calculates.', 'The client receives the report and the workbook. Clients do not run it themselves.'] },
+  { key: 'group_carbon', group: 'cb-services', plain: 'Group carbon', technical: 'Smallholder carbon, member by member',
+    meaning: 'The carbon of a co-operative\u2019s member farms, added up per group, and the balance of a project counted member by member.',
+    why: 'A co-operative or an aggregator selling a project needs each member\u2019s farm counted from what is really there, not an average.',
+    how: ['The members and their parcels are in the register (Smallholder members).', 'Field agents survey each farm with the Carbon survey app, once our team has turned it on.', 'Our team sets up the project balance; it counts each member from their survey and adds them up per group.'] },
+  { key: 'carbon_credit', group: 'cb-services', plain: 'Carbon credit', technical: 'Verified emission reduction or removal',
+    meaning: 'A certificate for one tonne of CO2 stored or avoided, issued by a registry such as Verra or Gold Standard after a verifier checks the project.',
+    why: 'Our figures are estimates for planning and reporting. They show whether a project is worth certifying, not credits to sell.',
+    how: ['A credit needs a registered methodology, measurements on the ground and an independent verifier.', 'The balance uses the same IPCC values that most methodologies start from, so it is a sound first step.'] },
+  { key: 'tc_tco2', group: 'cb-services', plain: 'Tonnes of carbon and tonnes of CO2', technical: 't C × 44/12 = t CO2',
+    meaning: 'Carbon held in plants and soil is counted in tonnes of carbon (t C); what goes into the air is counted in tonnes of carbon dioxide (t CO2).',
+    why: 'The two are easily confused: one tonne of carbon becomes 3.67 tonnes of CO2 when it is released.',
+    how: ['t CO2 = t C × 44 ÷ 12 (the weight of a CO2 molecule against its carbon atom).', 'Stocks (what the land holds) are in t C; balances (what changes) are in t CO2e.'],
+    example: 'A hectare of forest holding 150 t C releases 550 t CO2 if it is cleared and burnt.' },
+
+  // ── Carbon on the land today ──
+  { key: 'carbon_stock', group: 'cb-stock', plain: 'Carbon stock', technical: 't C, at one date',
+    meaning: 'The carbon the land holds at one moment: in the crops and trees, their roots and the soil.',
+    why: 'A stock is what you have; a balance is how it changes. Estate carbon shows the stock, the carbon balance shows the change a project makes.',
+    how: ['Crop biomass + roots (tree crops) + soil carbon, each shown apart.', 'Dead wood and litter are not counted on farmland (IPCC Tier 1).'],
+    source: 'IPCC 2006 Vol. 4 Ch. 2 (carbon pools)' },
+  { key: 'agb', group: 'cb-stock', plain: 'Carbon in the crop', technical: 'Above-ground biomass carbon',
+    meaning: 'The carbon in the trunks, branches, leaves and fruit of a crop, above the ground.',
+    how: ['Block area × a low to high carbon range per crop, set by your admin (Crop carbon factors).', 'Defaults: oil palm 30 to 42 t C per ha (averaged over the rotation), cocoa with shade trees 11 to 23, rubber 28 to 58, cashew 6 to 23; maize, rice and cassava 1.3 to 8.8 (at their peak, before harvest).'],
+    example: '120 ha of cocoa: 1,320 to 2,760 t C in the trees.',
+    source: 'IPCC 2019 Vol. 4 Table 5.3; IPCC 2006 Table 5.9; Khasanah et al. 2015; Dawoe et al. 2016; Yang et al. 2016; Bello et al. 2017' },
+  { key: 'roots', group: 'cb-stock', plain: 'Carbon in the roots', technical: 'Below-ground biomass, root-to-shoot ratio',
+    meaning: 'The carbon in the roots of tree crops.',
+    how: ['Above-ground carbon × 0.23 for oil palm, cocoa, rubber and cashew, unless your admin set another ratio.', 'Annual crops get none: their IPCC default already stands for the whole plant.'],
+    source: 'IPCC 2019 Vol. 4 Table 5.2; Borden et al. 2017 (cocoa)' },
+  { key: 'soil_map', group: 'cb-stock', plain: 'Soil carbon', technical: 'Soil organic carbon, 0-30 cm',
+    meaning: 'The carbon in the top 30 cm of the soil, read from the world soil map and averaged over the blocks.',
+    why: 'The soil often holds more carbon than the crop, and it is there whatever is grown, so it is shown on its own.',
+    how: ['ISRIC SoilGrids 2.0 organic carbon stock map (250 m squares).', 'Your own soil samples replace it in a carbon balance (Your own figures).'],
+    source: 'ISRIC SoilGrids 2.0; IPCC reference depth 0-30 cm' },
+  { key: 'range', group: 'cb-stock', plain: 'Low to high range', technical: 'Published spread of values',
+    meaning: 'Two figures instead of one: the lowest and highest carbon a crop holds in published field studies.',
+    why: 'Age, variety and care change how much carbon a crop holds. A range is more honest than one exact-looking number.',
+    how: ['Each figure is area × the low or the high value of the crop.', 'Measure your own trees and your admin can narrow the range.'] },
+
   // ── The balance and its years ──
   { key: 'balance', group: 'cb-frame', plain: 'Carbon balance', technical: 'Project minus baseline, t CO2e',
     meaning: 'The difference the project makes: everything it emits or stores, minus what would have happened without it.',
@@ -29,7 +80,10 @@ export const CARBON_WORDS = [
     how: ['Left empty, a row stays as it is now and the page says so.', 'Fill it when change would come anyway (forest already being cleared, herd already growing).'],
     source: 'FAO EX-ACT User Manual, ch. 3' },
   { key: 'with', group: 'cb-frame', plain: 'With the project', technical: 'Project scenario',
-    meaning: 'What the land, the animals and the inputs become with the project: its new practices, trees, herd or inputs.' },
+    meaning: 'What the land, the animals and the inputs become with the project: its new practices, trees, herd or inputs.',
+    why: 'Only what the project really changes should differ from the line without it; everything else is written the same in both.',
+    how: ['Write each row as it will be at the end of the implementation years.', 'A row left as it is now counts nothing either way.'],
+    source: 'FAO EX-ACT User Manual, ch. 3' },
   { key: 'implementation', group: 'cb-frame', plain: 'Implementation years', technical: 'Implementation phase',
     meaning: 'The years in which the changes are made: the land converted, the practices adopted, the trees planted.',
     why: 'Changes spread over these years count a little each year, so a five-year roll-out is not counted as if it all happened at once.',
@@ -42,7 +96,9 @@ export const CARBON_WORDS = [
     source: 'FAO EX-ACT User Manual; IPCC 2006 Vol. 4 Ch. 2 (20-year default)' },
   { key: 'timing', group: 'cb-frame', plain: 'Timing of a change', technical: 'Linear, immediate or exponential',
     meaning: 'How a change happens over the implementation years: in equal steps (the default), all in the first year, or slowly at first and faster towards the end.',
-    how: ['In equal steps: a fifth each year over 5 years.', 'All at once: the whole change in year 1.', 'Slowly then fast: about a third by two thirds of the way, all of it at the end.'] },
+    why: 'Clearing done in year 1 emits for longer than clearing done in year 5; the timing changes the total, not only the curve.',
+    how: ['In equal steps: a fifth each year over 5 years.', 'All at once: the whole change in year 1.', 'Slowly then fast: about a third by two thirds of the way, all of it at the end.'],
+    source: 'FAO EX-ACT User Manual, ch. 3' },
   { key: 'co2e', group: 'cb-frame', plain: 'CO2 equivalent', technical: 'GWP100, t CO2e',
     meaning: 'Methane and nitrous oxide expressed as the carbon dioxide that would warm the planet as much over 100 years.',
     why: 'It puts the three gases on one scale, so a project that cuts methane can be compared with one that stores carbon.',
@@ -59,7 +115,8 @@ export const CARBON_WORDS = [
     source: 'IPCC 2006 Guidelines, Vol. 1 Ch. 1' },
   { key: 'own_figures', group: 'cb-frame', plain: 'Your own figures', technical: 'Site-specific values',
     meaning: 'A value measured on your land that replaces a default: soil carbon, the carbon of trees or of agroforestry, litter, dead wood.',
-    why: 'Where a default is far from your land (a shaded cocoa farm, a peat soil), one measurement changes the result more than anything else.' },
+    why: 'Where a default is far from your land (a shaded cocoa farm, a peat soil), one measurement changes the result more than anything else.',
+    how: ['Entered on the To do page, with where it comes from (a soil survey, a tree inventory).', 'It replaces the default for that land only, and the report marks it as measured.'] },
 
   // ── Land, soil and trees ──
   { key: 'climate', group: 'cb-land', plain: 'Climate zone', technical: 'IPCC 2006 climate scheme',
@@ -196,6 +253,21 @@ export const CARBON_WORDS = [
     source: 'UNFCCC CDM standardized baseline ASB0034-2021, Table 1' },
 
   // ── Your data ──
+  { key: 'assistant', group: 'cb-data', plain: 'The assistant', technical: 'AI that arranges a plan into the tables',
+    meaning: 'Reads a plan written in words, a Word file or a spreadsheet, and puts what it says into the tables of the balance.',
+    why: 'Plans rarely come in the shape of a carbon tool. The assistant saves the typing; a person still checks every row.',
+    how: ['It only uses figures it was given, and says each unit it converted (acres to hectares, bags to kg).', 'What it cannot find becomes a question on the To do page.', 'Nothing counts until a person keeps the proposal.'] },
+  { key: 'proposal', group: 'cb-data', plain: 'Proposal', technical: 'Changes to keep or leave',
+    meaning: 'What a file, the form or the assistant would change in the balance, shown before anything is saved.',
+    how: ['Each module it changes is listed; modules the file did not bring stay as they are.', 'Keep it to save the changes, or leave it and nothing changes.'] },
+  { key: 'todo', group: 'cb-data', plain: 'To do', technical: 'Questions before the balance can be counted',
+    meaning: 'The page that lists what the balance still needs (the soil type, an animal\u2019s weight, a figure the IPCC has no default for) and where your own figures go.',
+    why: 'A balance with a gap would quietly count zero; the To do page makes every gap a question.',
+    how: ['A question marked as needed stops the calculation until it is answered.', 'Optional questions make the balance closer to the land but do not stop it.'] },
+  { key: 'report', group: 'cb-data', plain: 'Report and workbook', technical: 'PDF and Excel',
+    meaning: 'What the client receives: a designed PDF with the result, by part and by gas, and the method; and a workbook with every input, factor and source.',
+    why: 'Anyone can check the workbook against the IPCC tables, line by line.',
+    how: ['Both are downloaded from the Result page once the balance is calculated, and always show the latest calculation.'] },
   { key: 'excel_form', group: 'cb-data', plain: 'The Excel form', technical: 'carbon-balance-form.xlsx',
     meaning: 'A workbook with a sheet for each part of the project and a list to pick from in every coded column.',
     why: 'Filled in the office or taken to the field, it comes back read exactly, column by column, with nothing guessed.',
@@ -209,6 +281,11 @@ export const CARBON_WORDS = [
     why: 'Each member is counted from their own farm instead of an average: those already farming well are not credited for a change they made before the project.',
     how: ['An agent picks a member\u2019s parcel, stands on the farm and answers one question per screen; it works without signal.', 'In Group carbon, a surveyed member starts where the survey says; the project\u2019s changes apply from there.'] },
 ];
+
+// Estate carbon's Glossary: the carbon on the land and the three services (it plans no project, so no balance words).
+const ESTATE = ['cb-services', 'cb-stock'];
+export const ESTATE_CARBON_GROUPS = CARBON_GROUPS.filter(([id]) => ESTATE.includes(id));
+export const ESTATE_CARBON_WORDS = CARBON_WORDS.filter((w) => ESTATE.includes(w.group));
 
 const BY_KEY = Object.fromEntries(CARBON_WORDS.map((w) => [w.key, w]));
 export const carbonWord = (key) => BY_KEY[key] || null;

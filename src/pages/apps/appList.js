@@ -12,13 +12,14 @@ export const APPS = [
     text: 'Legality forms farm by farm and ground visits to flagged farms, without signal.', modules: ['smallholder-eudr', 'eudr-check'] },
   // The fourth app (owner, 26 Dec 2026): the carbon field survey that Group carbon counts each member from.
   { id: 'carbon', name: 'Carbon survey', short: 'Carbon survey', Logo: CarbonSurveyIcon,
-    text: 'The carbon field survey farm by farm: GPS point, tillage, residues, fertiliser, fuel and animals, without signal.', modules: ['carbon-groups'] },
+    text: 'The carbon field survey farm by farm: GPS point, tillage, residues, fertiliser, fuel and animals, without signal.', modules: ['carbon-survey'], all: ['carbon-groups', 'carbon-survey'] },
 ];
 
 /** Whether the organisation has the service an app needs (the same rule as the server's app_settings.offers). */
 export const offered = (app, profile) => {
-  if (app.monitoring && (profile.crops || []).length) return true;
   const mods = profile.modules || [];
+  if (app.all) return app.all.every((id) => mods.includes(id));   // the Carbon survey: Group carbon and its own tick
+  if (app.monitoring && (profile.crops || []).length) return true;
   return app.modules.some((id) => mods.includes(id));
 };
 

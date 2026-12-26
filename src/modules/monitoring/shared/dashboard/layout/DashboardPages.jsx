@@ -35,6 +35,7 @@ import CarbonBalancePage from '../../../../carbon/CarbonBalancePage';
 import EudrReviewPage from '../../../../services/EudrReviewPage';
 import EudrLegalityPage from '../../../../services/EudrLegalityPage';
 import EudrHelpPage from '../../../../services/EudrHelpPage';
+import CarbonHelpPage from '../../../../carbon/CarbonHelpPage';
 import TasksPage from '../../../../services/TasksPage';
 import FormsPage from '../../../../forms/FormsPage';
 import SubmissionsPage from '../../../../forms/SubmissionsPage';
@@ -545,6 +546,7 @@ export function renderDashboardPages(ctx) {
           {/* Lots and shipments: switched off, traceability is our partners' work (owner, 4 Dec 2026). EudrLotsPage.jsx is kept. */}
           {activeSidebarItem === 'legality' && <EudrLegalityPage />}
           {activeSidebarItem === 'eudr-help' && <EudrHelpPage />}
+          {activeSidebarItem === 'carbon-help' && <CarbonHelpPage service={service?.id} />}
           {activeSidebarItem === 'analytics' && activeTab === 'tasks' && <TasksPage service={service?.id} onNavigate={(page) => handleSidebarClick(page)} />}
 
           {activeSidebarItem === 'register' && service?.register && (

@@ -62,7 +62,7 @@ export const ORG_SERVICES = [
   svc('eudr-check', 'EUDR check', 'Plots sent as files or through the API, checked for forest loss after 2020, with reports and the EU file.', 'sustainability'),
   svc('carbon-ffb', 'Estate carbon', 'Carbon held by the estate and land-use change since the baseline.', 'sustainability'),
   svc('forestry-intel', 'Forestry', 'Forest condition, clearing and disturbance.', 'sustainability'),
-  svc('carbon-estimator', 'Carbon estimator', 'Carbon a site could hold under different plans.', 'sustainability'),
+  // The Carbon estimator is the FarmIntelytics team's tool (26 Dec 2026): clients receive its reports.
   svc('land-restoration', 'Land restoration', 'Degraded land and how it recovers.', 'sustainability'),
   svc('farm-risk', 'Farm credit & risk', 'Each farm behind a loan or grant: real and farmed, crop, irrigation, disaster and security risk.', 'finance'),
   svc('smallholder-hub', 'Smallholder', 'Members and parcels, farmer forms, farm monitoring, group carbon and the EUDR passport for each member.', 'advisory'),
