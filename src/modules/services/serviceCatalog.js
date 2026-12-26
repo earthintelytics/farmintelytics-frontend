@@ -1,3 +1,4 @@
+import { CARBON_GROUPS, CARBON_WORDS } from '../carbon/carbonGlossary';
 /**
  * Service catalogue: sustainability, field advisory and smallholder services.
  *
@@ -99,6 +100,7 @@ export const SERVICE_CATALOG = {
     topTabs: CORE_TABS,
   },
   'carbon-estimator': {
+    glossary: CARBON_WORDS, glossaryGroups: CARBON_GROUPS,   // the carbon balance's words (owner, 26 Dec 2026)
     title: 'Carbon estimator',
     subtitle: 'Carbon estimates and scenarios',
     overviewTitle: 'Carbon estimate',
@@ -237,6 +239,7 @@ export const SERVICE_CATALOG = {
     topTabs: CORE_TABS,
   },
   'carbon-groups': {
+    glossary: CARBON_WORDS, glossaryGroups: CARBON_GROUPS,
     title: 'Group carbon',
     subtitle: 'Smallholder',
     overviewTitle: 'Group carbon',

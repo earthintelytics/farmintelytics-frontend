@@ -86,6 +86,17 @@ function Survey() {
         <h1 className={`text-xl font-semibold ${main}`}>Carbon field survey</h1>
         <p className={`text-sm ${muted} mt-1`}>Choose the farmer's parcel and stand on the farm. Works without signal: the answers are sent when the signal is back.</p>
       </div>
+      {parcels.length > 0 && (
+        <div className="rounded-xl border border-[var(--border-light)] bg-white px-4 py-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={`text-[15px] font-semibold ${main}`}>{parcels.filter((p) => done.includes(p.id)).length} of {parcels.length} parcels surveyed</span>
+            <span className={`text-xs ${muted}`}>on this phone</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded bg-gray-100" aria-hidden="true">
+            <div className="h-full rounded bg-[var(--brand-primary-dark)]" style={{ width: `${Math.round((parcels.filter((p) => done.includes(p.id)).length / parcels.length) * 100)}%` }} />
+          </div>
+        </div>
+      )}
       {status}
       {note && <p className={`text-sm ${main}`}>{note}</p>}
       {!form && <p className={`text-sm ${muted}`}>Open this app once with signal to load the survey.</p>}

@@ -25,7 +25,8 @@ const GROUPS = [
   ['more', 'More words', ''],
 ];
 
-export default function CropGlossary({ entries, extra, cropName, focusKey, extraTitle = 'More words' }) {
+// extraGroups: a service's own subjects ([id, title, text]) for its words (the carbon balance: frame, land, livestock…).
+export default function CropGlossary({ entries, extra, cropName, focusKey, extraTitle = 'More words', extraGroups = null }) {
   const [q, setQ] = useState('');
   const items = useMemo(() => {
     const fromIndices = (entries || []).map(e => {
@@ -40,16 +41,22 @@ export default function CropGlossary({ entries, extra, cropName, focusKey, extra
         classes: (e.legend || []).map(l => ({ label: l.label, color: l.color })),
       };
     });
-    const fromCatalogue = (extra || []).map(g => ({ key: g.key || g.term, group: g.group || 'more', plain: g.plain || g.term, technical: g.technical || '', meaning: g.meaning || g.definition || '', classes: [] }));
+    const fromCatalogue = (extra || []).map(g => ({ key: g.key || g.term, group: g.group || 'more', plain: g.plain || g.term, technical: g.technical || '',
+      meaning: g.meaning || g.definition || '', why: g.why || '', how: g.how || [], example: g.example || '', source: g.source || '', classes: [] }));
     const seen = new Set();
     // A service with its own words and no satellite measures (EUDR, farm credit) shows only its own words.
     return [...fromIndices, ...fromCatalogue, ...(fromIndices.length || !fromCatalogue.length ? GENERAL : [])]
       .filter(i => (seen.has(i.key) ? false : seen.add(i.key)));
   }, [entries, extra]);
-  const shown = items.filter(i => !q || `${i.plain} ${i.technical} ${i.meaning}`.toLowerCase().includes(q.toLowerCase()));
-  // The service's own words first when it has no satellite measures (EUDR), named after the service.
-  const order = (entries || []).length ? GROUPS : [GROUPS[3], GROUPS[0], GROUPS[1], GROUPS[2]];
-  const groups = order.map(([id, title, text]) => ({ id, title: id === 'more' ? extraTitle : title, text, items: shown.filter(i => (i.group || 'more') === id).sort((a, b) => a.plain.localeCompare(b.plain)) })).filter(g => g.items.length);
+  const shown = items.filter(i => !q || `${i.plain} ${i.technical} ${i.meaning} ${i.why || ''} ${(i.how || []).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+  // The service's own words first when it has no satellite measures (EUDR), named after the service; its own subjects
+  // first when it has them (the carbon balance), then the satellite measures.
+  const base = (entries || []).length ? GROUPS : [GROUPS[3], GROUPS[0], GROUPS[1], GROUPS[2]];
+  const order = extraGroups?.length ? [...extraGroups, ...base] : base;
+  const own = new Set((extraGroups || []).map(([id]) => id));
+  // A service's own subjects keep the order of its list (the terms build on each other); the rest go A to Z.
+  const groups = order.map(([id, title, text]) => ({ id, title: id === 'more' ? extraTitle : title, text,
+    items: shown.filter(i => (i.group || 'more') === id).sort((a, b) => (own.has(id) ? 0 : a.plain.localeCompare(b.plain))) })).filter(g => g.items.length);
 
   useEffect(() => {
     if (!focusKey) return;
@@ -97,6 +104,18 @@ export default function CropGlossary({ entries, extra, cropName, focusKey, extra
                       className={`rounded-2xl bg-gray-50 p-5 flex flex-col gap-2.5 scroll-mt-6 ${focusKey === i.key ? 'ring-2 ring-[var(--brand-primary-dark)]' : ''}`}>
                       <h4 className="font-display text-lg font-semibold text-gray-900">{i.plain}</h4>
                       {i.meaning && <p className="text-sm text-gray-700 leading-relaxed">{i.meaning}</p>}
+                      {i.why && (
+                        <p className="text-sm text-gray-700 leading-relaxed"><span className="font-semibold text-gray-900">Why it matters. </span>{i.why}</p>
+                      )}
+                      {i.how?.length > 0 && (
+                        <div className="rounded-xl bg-white p-3.5">
+                          <p className="text-xs font-semibold text-gray-900">How it is worked out</p>
+                          <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[13px] text-gray-700 leading-relaxed">
+                            {i.how.map((step) => <li key={step}>{step}</li>)}
+                          </ol>
+                        </div>
+                      )}
+                      {i.example && <p className="text-[13px] text-gray-700 leading-relaxed"><span className="font-semibold text-gray-900">Example. </span>{i.example}</p>}
                       {i.classes?.length > 0 && (
                         <div className="pt-1">
                           {/* The colour scale as one bar, its classes under it */}
@@ -111,6 +130,7 @@ export default function CropGlossary({ entries, extra, cropName, focusKey, extra
                         </div>
                       )}
                       <p className="mt-auto pt-1 text-xs text-gray-500">Technical name: <span className="font-mono text-gray-700">{i.technical || '—'}</span></p>
+                      {i.source && <p className="text-xs text-gray-500">Source: {i.source}</p>}
                       {i.detail && <p className="text-xs text-gray-500">For agronomists: {i.detail}</p>}
                     </article>
                   ))}

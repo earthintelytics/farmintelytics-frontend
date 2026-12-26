@@ -559,6 +559,7 @@ export function renderDashboardPages(ctx) {
 
           {activeSidebarItem === 'help' && (
             <CropGlossary entries={['eudr-check', 'smallholder-eudr', 'farm-risk'].includes(service?.id) ? [] : cropProfileEntries} extra={pageSet?.glossary}
+              extraGroups={pageSet?.glossaryGroups}
               extraTitle={service ? `${service.title} words` : 'More words'} cropName={service ? service.title : isOrg ? '' : cropLabel} focusKey={glossaryFocus} />
           )}
         </main>

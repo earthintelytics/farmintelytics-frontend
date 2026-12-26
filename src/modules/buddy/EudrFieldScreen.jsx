@@ -345,7 +345,7 @@ function AgentHome({ refresh }) {
         {go.map(({ to, icon: Icon, title, text }) => (
           <li key={to}>
             <button type="button" className={rowButton} onClick={() => navigate(to)}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF1F9] text-[#1D4E89]"><Icon size={19} /></span>
+              <Icon size={20} className="shrink-0 text-[var(--brand-primary-dark)]" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className={`block text-[15px] font-semibold ${main}`}>{title}</span>
                 <span className={`block text-xs ${muted}`}>{text}</span>

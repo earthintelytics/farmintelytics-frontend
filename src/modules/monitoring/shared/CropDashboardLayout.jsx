@@ -121,7 +121,10 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
   useEffect(() => {
     const open = () => { setActiveTab('monitor'); setActiveSidebarItem('eudr-help'); };
     window.addEventListener('fi:open-help', open);
-    return () => window.removeEventListener('fi:open-help', open);
+    // "How it is worked out, in the Glossary" from a (?) (components/page/HelpTip): the Glossary at that word.
+    const glossary = (e) => { if (e.detail?.key) { setGlossaryFocus(e.detail.key); setActiveTab('monitor'); setActiveSidebarItem('help'); } };
+    window.addEventListener('fi:open-glossary', glossary);
+    return () => { window.removeEventListener('fi:open-help', open); window.removeEventListener('fi:open-glossary', glossary); };
   }, []);
   const [activeAnalyticsSubpage, setActiveAnalyticsSubpage] = useState('overview');
 

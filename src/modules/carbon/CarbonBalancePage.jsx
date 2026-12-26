@@ -21,6 +21,8 @@ import MenuButton from '../../components/page/MenuButton';
 import { useConfirm } from '../../components/ConfirmProvider';
 import { PdfViewer } from '../services/eudrUploadParts';
 import { download } from '../services/eudrUpload';
+import HelpTip from '../../components/page/HelpTip';
+import { carbonWord } from './carbonGlossary';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend);
 
@@ -42,6 +44,13 @@ const MODULE_HELP = {
   organic_soils: 'Peat or swamp soils that are drained: they lose carbon and give off nitrous oxide every year they stay drained. Rewetting stops it.',
   livestock: 'Animals by kind and number. Tier 1 uses the IPCC tables; Tier 2 (cattle, buffalo, sheep) counts from each animal\u2019s weight, milk, growth and feed (Details).',
 };
+// The word behind each module, column and field: its (?) shows it, and opens it in the Glossary (carbonGlossary.js).
+const MODULE_WORD = { land_use_change: 'luc', annual: 'stock_factors', perennial: 'tree_crops', rice: 'rice_methane', grassland: 'grassland',
+  degradation: 'degradation', organic_soils: 'organic_soil', livestock: 'enteric', inputs: 'fertiliser_n2o' };
+const COLUMN_WORD = { 'area.without': 'without', 'area.with': 'with', 'head.without': 'without', 'head.with': 'with', without: 'without', with: 'with',
+  'timing.with': 'timing', tillage: 'tillage', carbon_input: 'carbon_input', practices: 'practices', burning: 'burning', from: 'luc',
+  kind: 'tree_crops', state: 'grassland', 'level.start': 'degradation', use: 'organic_soil', tier: 'tier', water: 'rice_methane', fire: 'burning' };
+const Tip = ({ k }) => (carbonWord(k) ? <HelpTip word={carbonWord(k)} className="ml-0.5" /> : null);
 const TABS = [['result', 'Result'], ['todo', 'To do'], ['tables', 'Tables'], ['data', 'Bring data'], ['method', 'Method']];
 const GASES = [['co2', 'Carbon dioxide'], ['ch4', 'Methane'], ['n2o', 'Nitrous oxide']];
 const ACCEPT = '.xlsx,.xlsm,.csv,.docx,.txt,.md';
@@ -407,7 +416,7 @@ function BalanceView({ id, service, options, onList }) {
           {optional.length > 0 && (
             <Card className="!rounded-2xl p-6 space-y-4">
               <div>
-                <h3 className="font-display text-lg font-semibold text-gray-900">Your own figures</h3>
+                <h3 className="flex items-center gap-1 font-display text-lg font-semibold text-gray-900">Your own figures<Tip k="own_figures" /></h3>
                 <p className="mt-1 text-sm text-gray-600">Optional. Measured on your land, a figure replaces the default and the report says it is yours.</p>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -463,12 +472,12 @@ function BalanceView({ id, service, options, onList }) {
           )}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <Card className="!rounded-2xl p-6 space-y-3">
-              <h3 className="font-display text-base font-semibold text-gray-900">1. The Excel form</h3>
+              <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">1. The Excel form<Tip k="excel_form" /></h3>
               <p className="text-sm text-gray-600">A sheet for each part of the project, with a list to pick from in every column. Fill it in the office, or print it and take it to the field: one row per farm or plot.</p>
               <SecondaryButton onClick={() => download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}><FileSpreadsheet size={15} />Download the form</SecondaryButton>
             </Card>
             <Card className="!rounded-2xl p-6 space-y-3">
-              <h3 className="font-display text-base font-semibold text-gray-900">2. Bring a file</h3>
+              <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">2. Bring a file<Tip k="matching" /></h3>
               <p className="text-sm text-gray-600">The filled form is read as it is. Any other spreadsheet, CSV or map file (GeoJSON, KML, zipped shapefile): you match its columns to the form, or let the assistant match them, before anything is read.</p>
               <label className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-forest)] ${busy ? 'pointer-events-none opacity-60' : ''}`}>
                 <Upload size={15} />{busy === 'file' ? 'Reading the file…' : 'Choose a file'}
@@ -489,7 +498,7 @@ function BalanceView({ id, service, options, onList }) {
           </div>
           {group && (
             <Card className="!rounded-2xl p-6 space-y-2">
-              <h3 className="font-display text-base font-semibold text-gray-900">4. The field survey, farm by farm</h3>
+              <h3 className="flex items-center gap-1 font-display text-base font-semibold text-gray-900">4. The field survey, farm by farm<Tip k="field_survey" /></h3>
               <p className="text-sm text-gray-600">In the FarmIntelytics phone app, the Carbon survey app takes each member's farm in turn: its GPS point, how the land is prepared, the residues, trees, fertiliser, fuel and animals, without signal if need be. A member with a survey is counted from it: where their land starts, what they use and keep now; the project's changes above apply from there. The others are counted from the project alone.</p>
             </Card>
           )}
@@ -501,6 +510,7 @@ function BalanceView({ id, service, options, onList }) {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <Card className="!rounded-2xl p-6 space-y-3 text-sm text-gray-700">
             <h3 className="font-display text-base font-semibold text-gray-900">How it is counted</h3>
+            <p>Every word on these pages, with why it matters and how it is worked out, is in the Glossary: tap a (?) beside it, or open the Glossary from the menu.</p>
             <p>Every row is counted twice, as the land, the animals and the inputs would go without the project and with it, year by year; the balance is the difference. Negative means carbon stored or emissions avoided.</p>
             <p>Defaults come from the IPCC 2006 Guidelines (Tier 1, and Tier 2 for livestock where you give the animals' details), Smith et al. (2008) and Lal (2004), as EX-ACT uses them; each one is listed with its table in the workbook. Your own measured figures replace them.</p>
             <ul className="list-disc space-y-1 pl-5">{(options.limits || []).map((x) => <li key={x}>{x}</li>)}</ul>
@@ -643,17 +653,17 @@ function SiteYears({ draft, edit, options, group }) {
     <Card className="!rounded-2xl p-6 space-y-5">
       <h3 className="font-display text-lg font-semibold text-gray-900">Site and years</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
-        <Field label="Climate" hint={s.climate_source}>{sel('site.climate', s.climate, options.climates, 'Choose the climate')}</Field>
-        <Field label="Soil" hint={s.soil_source}>{sel('site.soil', s.soil, options.soils, 'Choose the soil')}</Field>
+        <Field label={<span className="inline-flex items-center gap-0.5">Climate<Tip k="climate" /></span>} hint={s.climate_source}>{sel('site.climate', s.climate, options.climates, 'Choose the climate')}</Field>
+        <Field label={<span className="inline-flex items-center gap-0.5">Soil<Tip k="soil" /></span>} hint={s.soil_source}>{sel('site.soil', s.soil, options.soils, 'Choose the soil')}</Field>
         <Field label="Region" hint="Sets the forest values.">{sel('site.continent', s.continent, options.continents, 'Choose the region')}</Field>
-        <Field label="Warming potentials">{sel('gwp', draft.gwp, options.gwp, 'IPCC AR6')}</Field>
-        <Field label="Implementation years" hint="Changes happen in these years.">
+        <Field label={<span className="inline-flex items-center gap-0.5">Warming potentials<Tip k="co2e" /></span>}>{sel('gwp', draft.gwp, options.gwp, 'IPCC AR6')}</Field>
+        <Field label={<span className="inline-flex items-center gap-0.5">Implementation years<Tip k="implementation" /></span>} hint="Changes happen in these years.">
           <input className={inputCls} type="number" min="0" max="30" value={y.implementation ?? ''} placeholder="5" onChange={(e) => edit('years.implementation', num(e.target.value))} />
         </Field>
-        <Field label="Capitalisation years" hint="Their effects carry on: 20 years in all is usual.">
+        <Field label={<span className="inline-flex items-center gap-0.5">Capitalisation years<Tip k="capitalisation" /></span>} hint="Their effects carry on: 20 years in all is usual.">
           <input className={inputCls} type="number" min="0" max="40" value={y.capitalisation ?? ''} placeholder="15" onChange={(e) => edit('years.capitalisation', num(e.target.value))} />
         </Field>
-        <Field label="Your own soil carbon (optional)" hint="t C per ha, 0-30 cm, from soil samples.">
+        <Field label={<span className="inline-flex items-center gap-0.5">Your own soil carbon (optional)<Tip k="soc_ref" /></span>} hint="t C per ha, 0-30 cm, from soil samples.">
           <input className={inputCls} type="number" min="0" step="any" value={s.soc_ref ?? ''} onChange={(e) => edit('site.soc_ref', num(e.target.value))} />
         </Field>
         <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold text-gray-800">
@@ -721,7 +731,7 @@ function LivestockDetails({ row, i, change, options }) {
       <p className="text-sm font-semibold text-gray-900">{title}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
         {PARAMS.filter(([k]) => !(sheep && ['work_hours', 'gain', 'mature_weight'].includes(k))).map(([k, label]) => (
-          <label key={k} className="text-xs font-semibold text-gray-700">{label}
+          <label key={k} className="text-xs font-semibold text-gray-700"><span className="inline-flex items-center gap-0.5">{label}<Tip k={{ de: 'de', crude_protein: 'n_excretion', weight: 'gross_energy', milk: 'gross_energy' }[k]} /></span>
             <input className={`${box} mt-1`} type="number" min="0" step="any" value={(row[key] || {})[k] ?? ''} onChange={(e) => change(i, `${key}.${k}`, num(e.target.value))} />
           </label>
         ))}
@@ -731,7 +741,7 @@ function LivestockDetails({ row, i, change, options }) {
           </select>
         </label>
       </div>
-      <p className="text-xs font-semibold text-gray-700">Where the manure goes (% of it)</p>
+      <p className="flex items-center gap-0.5 text-xs font-semibold text-gray-700">Where the manure goes (% of it)<Tip k="manure_system" /></p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-6">
         {(options.manure_systems || []).slice(0, 12).map((o) => (
           <label key={o.value} className="text-xs text-gray-700">{o.label}
@@ -775,13 +785,15 @@ function Rows({ module, title, help, draft, setDraft, options, group }) {
           <span className="font-display text-lg font-semibold text-gray-900">{title}</span>
           <span className="text-sm font-semibold text-gray-500">{rows.length ? `${rows.length} row${rows.length > 1 ? 's' : ''}` : 'None'}</span>
         </button>
+        <Tip k={MODULE_WORD[module]} />
+        <span className="flex-1" />
         <SecondaryButton onClick={add}><Plus size={15} />Add a row</SecondaryButton>
       </div>
       {open && <p className="text-sm text-gray-600">{help}</p>}
       {open && rows.length > 0 && (
         <div className="fi-table-wrap overflow-x-auto">
           <table className="fi-table">
-            <thead><tr>{cols.map(([k, label]) => <th key={k} className="whitespace-nowrap">{label}</th>)}<th className="w-10" /></tr></thead>
+            <thead><tr>{cols.map(([k, label]) => <th key={k} className="whitespace-nowrap"><span className="inline-flex items-center gap-0.5">{label}<Tip k={COLUMN_WORD[k]} /></span></th>)}<th className="w-10" /></tr></thead>
             <tbody>
               {rows.map((row, i) => [
                 <tr key={i}>
@@ -841,12 +853,12 @@ function Result({ r, group }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {[['Balance over the years', tco2(b.total), b.total < 0 ? STORE : EMIT, `t CO2e ${said(b.total)}`],
-          ['Per hectare a year', tco2(b.per_ha_year), b.per_ha_year < 0 ? STORE : EMIT, 't CO2e'],
-          ['Hectares', bigNum(Math.round(r.area_ha || 0)), '#2563EB', group ? `${(r.groups || []).length} group${(r.groups || []).length === 1 ? '' : 's'}` : ''],
-          ['Years', `${r.implementation} + ${r.capitalisation}`, '#475569', 'implementation + capitalisation']].map(([l, v, c, n]) => (
+        {[['Balance over the years', tco2(b.total), b.total < 0 ? STORE : EMIT, `t CO2e ${said(b.total)}`, 'balance'],
+          ['Per hectare a year', tco2(b.per_ha_year), b.per_ha_year < 0 ? STORE : EMIT, 't CO2e', 'per_ha_year'],
+          ['Hectares', bigNum(Math.round(r.area_ha || 0)), '#2563EB', group ? `${(r.groups || []).length} group${(r.groups || []).length === 1 ? '' : 's'}` : '', 'per_ha_year'],
+          ['Years', `${r.implementation} + ${r.capitalisation}`, '#475569', 'implementation + capitalisation', 'capitalisation']].map(([l, v, c, n, w]) => (
           <div key={l} className="rounded-2xl bg-gray-50 p-5">
-            <p className="fi-tone text-sm font-semibold" style={{ color: c }}>{l}</p>
+            <p className="flex items-center gap-1"><span className="fi-tone text-sm font-semibold" style={{ color: c }}>{l}</span><Tip k={w} /></p>
             <FigureValue value={v} className="mt-2" />
             {n && <p className="mt-1 text-xs text-gray-600">{n}</p>}
           </div>

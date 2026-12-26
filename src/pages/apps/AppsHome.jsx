@@ -1,17 +1,15 @@
-// FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, three to a row (Plantation360,
+// FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, four to a row since 26 Dec 2026 (Plantation360,
 // FarmBuddy, the EUDR field agent and, since 26 Dec 2026, the Carbon survey). Tap the one you need; if you are not signed in, enter your organisation's
 // code and sign in, and that app opens. Signed in, the apps the organisation does not have (or turned off in Settings,
 // FarmIntelytics app) still show, greyed out as inactive. The phone app (Capacitor) opens here.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut } from 'lucide-react';
+import { ArrowLeft, CloudOff, LogOut, RefreshCw, Wifi } from 'lucide-react';
 import { readOrgProfile } from '../org/orgProfile';
 import { clearTenantSession } from '../../services/session';
 import { APPS, OPEN_AFTER_SIGN_IN, offered } from './appList';
 
 const LAST_ORG = 'fi_last_org';
-// The home's background: faint rounded app shapes on pale green, so it reads as the home of several apps (flat, no glow).
-const TILES_BG = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="10" y="10" width="34" height="34" rx="9" fill="none" stroke="#2E7D32" stroke-opacity="0.07" stroke-width="2"/><circle cx="58" cy="58" r="4" fill="#2E7D32" fill-opacity="0.06"/></svg>')}")`;
 const nativeApp = () => !!window.Capacitor?.isNativePlatform?.();
 
 /** Plantation360's field app is its own app on the phone for now: open it when installed, else its pages here. */
@@ -33,14 +31,48 @@ function openApp(id, navigate, tenant) {
   else if (id === 'ffb') openPlantation(navigate, tenant);
 }
 
+/** What waits on this phone, from every app's outbox, and whether there is signal (owner, 26 Dec 2026: the home tells the
+ * agent at a glance whether the field work has gone). */
+function PhoneStatus() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [left, setLeft] = useState(null);
+  const count = async () => {
+    const [{ waiting: forms }, { waiting: visits }] = await Promise.all([import('../../modules/forms/offlineQueue'), import('../../modules/buddy/eudrOutbox')]);
+    const [a, b] = await Promise.all([forms().catch(() => []), visits().catch(() => [])]);
+    setLeft(a.length + b.length);
+  };
+  useEffect(() => {
+    count(); // eslint-disable-line react-hooks/set-state-in-effect -- reads the phone's outboxes, then sets the count
+    const on = () => { setOnline(true); count(); };
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  return (
+    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5" role="status">
+      {online ? <Wifi size={20} className="shrink-0 text-[var(--brand-primary-dark)]" aria-hidden="true" /> : <CloudOff size={20} className="shrink-0 text-amber-700" aria-hidden="true" />}
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-gray-900">{online ? 'Online' : 'No signal'}</p>
+        <p className="text-[13px] text-gray-600">
+          {left == null ? 'Checking the work on this phone…' : left === 0 ? 'Everything you did in the field is sent.'
+            : `${left} ${left === 1 ? 'entry waits' : 'entries wait'} on this phone${online ? ': open its app to send it now.' : ', and will go when the signal is back.'}`}
+        </p>
+      </div>
+      {online && left > 0 && <button type="button" onClick={count} aria-label="Check again" className="rounded-xl p-2.5 text-gray-600 active:bg-gray-100"><RefreshCw size={18} /></button>}
+    </div>
+  );
+}
+
 /** One app icon: a rounded square with the app's mark and its name below, like a phone's home screen. */
 function AppIcon({ app, inactive = false, onOpen }) {
   const { Logo } = app;
   return (
     <button type="button" onClick={onOpen} aria-label={inactive ? `${app.name}, not active for your organisation` : app.name}
       className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-1 active:scale-95 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-      <span className={inactive ? 'grayscale opacity-40' : ''}><Logo size={68} /></span>
-      <span className={`w-full truncate text-center text-[13px] font-medium leading-tight ${inactive ? 'text-gray-400' : 'text-gray-900'}`}>{app.short}</span>
+      <span className={inactive ? 'grayscale opacity-40' : ''}><Logo size={60} /></span>
+      {/* A long one-word name (Plantation360) may break before its number on a narrow phone, as two-word names wrap. */}
+      <span className={`w-full text-center text-[12.5px] font-medium leading-tight ${inactive ? 'text-gray-400' : 'text-gray-900'}`}>{app.short.replace(/([a-z])(\d)/i, '$1\u200b$2')}</span>
     </button>
   );
 }
@@ -103,7 +135,7 @@ export default function AppsHome() {
   const signOut = () => { clearTenantSession(); navigate('/apps', { replace: true }); };
 
   return (
-    <div className="min-h-[100dvh] bg-gray-50" style={{ backgroundImage: TILES_BG }}>
+    <div className="min-h-[100dvh] bg-gray-50">
       <header className="mx-auto flex max-w-md items-center justify-between gap-3 px-5 pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <img src="/farmintelytics-mark.png" alt="" className="h-9 w-9" />
@@ -117,8 +149,9 @@ export default function AppsHome() {
         )}
       </header>
       <main className="mx-auto max-w-md px-5 pb-10">
-        <div className="rounded-3xl border border-gray-200 bg-white px-3 py-5">
-          <div className="grid grid-cols-3 gap-x-3 gap-y-6">
+        <div className="rounded-3xl bg-white px-3 py-5">
+          {/* Four to a row, as on a phone's own home screen. */}
+          <div className="grid grid-cols-4 gap-x-2 gap-y-6">
             {APPS.map((a) => (
               <AppIcon key={a.id} app={a} inactive={!active(a)}
                 onOpen={() => { setNotOn(null); if (!signedIn) setAsking(a); else if (active(a)) openApp(a.id, navigate, profile.tenant); else setNotOn(a); }} />
@@ -131,9 +164,9 @@ export default function AppsHome() {
             </p>
           )}
         </div>
-        <p className="mt-4 px-1 text-xs text-gray-500 leading-relaxed">
-          {signedIn ? 'Field work is kept on this phone without signal and sent when the signal is back.' : 'One sign-in opens every app your organisation has.'}
-        </p>
+        {signedIn ? <PhoneStatus /> : (
+          <p className="mt-4 px-1 text-[13px] text-gray-600 leading-relaxed">One sign-in opens every app your organisation has. The field apps work without signal: what you do waits on the phone and goes when the signal is back.</p>
+        )}
       </main>
     </div>
   );
