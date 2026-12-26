@@ -1,5 +1,5 @@
 // FarmIntelytics, the phone app (/apps), owner 7 Dec 2026: a home screen of app icons, three to a row (Plantation360,
-// FarmBuddy and the EUDR field agent today). Tap the one you need; if you are not signed in, enter your organisation's
+// FarmBuddy, the EUDR field agent and, since 26 Dec 2026, the Carbon survey). Tap the one you need; if you are not signed in, enter your organisation's
 // code and sign in, and that app opens. Signed in, the apps the organisation does not have (or turned off in Settings,
 // FarmIntelytics app) still show, greyed out as inactive. The phone app (Capacitor) opens here.
 import { useEffect, useState } from 'react';
@@ -29,6 +29,7 @@ async function openPlantation(navigate, tenant) {
 function openApp(id, navigate, tenant) {
   if (id === 'buddy') navigate('/buddy');
   else if (id === 'eudr') navigate('/eudr-agent');
+  else if (id === 'carbon') navigate('/carbon-survey');
   else if (id === 'ffb') openPlantation(navigate, tenant);
 }
 

@@ -64,6 +64,7 @@ const SmallholderHub = lazyWithReload(() => import('./modules/smallholder/Smallh
 // FarmIntelytics Buddy: the farmers' phone app (ask the advisor by voice or text; alerts and where to walk).
 const BuddyApp = lazyWithReload(() => import('./modules/buddy/BuddyApp'));
 const AppsHome = lazyWithReload(() => import('./pages/apps/AppsHome'));
+const CarbonSurveyApp = lazyWithReload(() => import('./modules/carbon/CarbonSurveyApp'));   // the fourth app: the carbon field survey
 const EudrAgentApp = lazyWithReload(() => import('./modules/buddy/EudrFieldScreen'));   // the EUDR field agent app   // FarmIntelytics, the phone app that holds the others
 const PublicFormPage = lazyWithReload(() => import('./modules/forms/PublicFormPage'));
 const BuyerPackagePage = lazyWithReload(() => import('./pages/public/BuyerPackagePage'));
@@ -215,6 +216,11 @@ const BuddyPage = () => (sessionTenant()
 // /eudr-agent: the EUDR field agent, an app inside FarmIntelytics. Signed in, or back to the apps to sign in.
 const EudrAgentPage = () => (sessionTenant()
   ? <ErrorBoundary><EudrAgentApp /></ErrorBoundary>
+  : <Navigate to="/apps" replace />);
+
+// /carbon-survey: the Carbon survey app, the fourth app inside FarmIntelytics.
+const CarbonSurveyPage = () => (sessionTenant()
+  ? <ErrorBoundary><CarbonSurveyApp /></ErrorBoundary>
   : <Navigate to="/apps" replace />);
 
 // Old addresses → the new ones (paths.js).
@@ -379,7 +385,7 @@ const PortalPage = () => {
 // a person reading the website in dark signs in to dark (owner, 26 Dec 2026). Pages with a look of their own stay
 // as they are: GWON (its own switch), the team's admin, the phone apps and the links shared with outsiders.
 const ownLook = (path) => path.startsWith('/platforms/') || path.startsWith('/admin') || path === '/platformhub' || path === '/hub'
-  || path.startsWith('/buddy') || path.startsWith('/eudr-agent') || path === '/apps' || /^\/(f|b|v|s)\//.test(path);
+  || path.startsWith('/buddy') || path.startsWith('/eudr-agent') || path.startsWith('/carbon-survey') || path === '/apps' || /^\/(f|b|v|s)\//.test(path);
 const ThemeRoot = () => {
   const { pathname } = useLocation();
   const dark = useTheme() === 'dark' && !ownLook(pathname);
@@ -466,6 +472,7 @@ const AppRoutes = () => {
         {/* FarmIntelytics Buddy, the farmers' phone app: /buddy (Ask) and /buddy/alerts. */}
         <Route path="/buddy/*"                  element={<FirstPasswordGate><BuddyPage /></FirstPasswordGate>} />
         <Route path="/eudr-agent/*"             element={<FirstPasswordGate><EudrAgentPage /></FirstPasswordGate>} />
+        <Route path="/carbon-survey/*"          element={<FirstPasswordGate><CarbonSurveyPage /></FirstPasswordGate>} />
         <Route path="/org/:tenant/login"        element={<LoginPage />} />
         <Route path="/org/:tenant/:moduleId"    element={<FirstPasswordGate><PortalPage /></FirstPasswordGate>} />
         {/* Old addresses */}

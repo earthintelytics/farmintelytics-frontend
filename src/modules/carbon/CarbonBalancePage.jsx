@@ -29,9 +29,23 @@ const STORE = '#2D6A2C';
 const EMIT = '#B45309';
 const GREY = '#9CA3AF';
 const MODULES = [['land_use_change', 'Land-use change'], ['annual', 'Annual crops'], ['perennial', 'Tree crops and agroforestry'],
-  ['rice', 'Flooded rice'], ['inputs', 'Inputs and energy']];
+  ['rice', 'Flooded rice'], ['grassland', 'Grassland management'], ['degradation', 'Forest degradation'],
+  ['organic_soils', 'Drained organic soils'], ['livestock', 'Livestock'], ['inputs', 'Inputs and energy']];
+// What each table is for, shown above it.
+const MODULE_HELP = {
+  land_use_change: 'Land that changes use: forest cleared, cropland planted with trees, degraded land restored. Its vegetation, litter and soil carbon are counted.',
+  annual: 'Each system with its tillage and carbon input (the IPCC multiplies them) or its improved practices. A change of practice is two systems: the old one goes to 0 with the project, the new one takes its land.',
+  perennial: 'Cocoa, oil palm, rubber, orchards and crops with trees. Land coming into a system grows its carbon; land leaving it loses it.',
+  rice: 'Rice grown in standing water. Upland rice belongs under Annual crops.',
+  grassland: 'Grazing land by its state: degraded, nominal or improved. Soil carbon moves with the management over 20 years.',
+  degradation: 'Forest that loses or regains trees without changing use: the share of its carbon lost now, without and with the project.',
+  organic_soils: 'Peat or swamp soils that are drained: they lose carbon and give off nitrous oxide every year they stay drained. Rewetting stops it.',
+  livestock: 'Animals by kind and number. Tier 1 uses the IPCC tables; Tier 2 (cattle, buffalo, sheep) counts from each animal\u2019s weight, milk, growth and feed (Details).',
+};
+const TABS = [['result', 'Result'], ['todo', 'To do'], ['tables', 'Tables'], ['data', 'Bring data'], ['method', 'Method']];
 const GASES = [['co2', 'Carbon dioxide'], ['ch4', 'Methane'], ['n2o', 'Nitrous oxide']];
 const ACCEPT = '.xlsx,.xlsm,.csv,.docx,.txt,.md';
+const ACCEPT_DATA = '.xlsx,.xlsm,.csv,.tsv,.geojson,.json,.kml,.zip';
 
 /** Tonnes of CO2 equivalent, signed, readable from 0.05 to millions. */
 const tco2 = (v) => {
@@ -236,11 +250,15 @@ function NewBalance({ service, options, onList, onMade }) {
               <Upload size={20} className="text-gray-500" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-gray-900">{file ? file.name : 'Excel, CSV, Word or text'}</span>
-                <span className="block text-xs text-gray-600">An EX-ACT workbook, a project plan, a survey of farms: up to 8 MB.</span>
+                <span className="block text-xs text-gray-600">Our Excel form (read exactly), an EX-ACT workbook, a project plan, a survey of farms: up to 8 MB.</span>
               </span>
               {file && <button type="button" onClick={(e) => { e.preventDefault(); setFile(null); }} className="text-gray-500 hover:text-gray-900" aria-label="Remove the file"><X size={16} /></button>}
               <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             </label>
+            <button type="button" onClick={() => download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}
+              className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary-dark)] hover:underline">
+              <FileSpreadsheet size={15} />No file yet? Download the Excel form to fill, or to take to the field
+            </button>
           </div>
         </Card>
         <Card className="!rounded-2xl p-6 space-y-5">
@@ -304,7 +322,10 @@ function BalanceView({ id, service, options, onList }) {
   const [more, setMore] = useState('');
   const [moreFile, setMoreFile] = useState(null);
   const [proposal, setProposal] = useState(null);
-  const take = (d) => { setData(d); setDraft(clone(d.project)); setDirty(false); };
+  const [tab, setTab] = useState('');
+  const [opened, setOpened] = useState([]);      // modules added on the Tables page, shown before they have rows saved
+  const [matching, setMatching] = useState(null);
+  const take = (d) => { setData(d); setDraft(clone(d.project)); setDirty(false); setOpened([]); };
   const load = useCallback(() => serviceCall(`${B}/${id}`).then(take).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
   const edit = (path, value) => { setDraft((p) => setIn(p, path, value)); setDirty(true); };
@@ -325,6 +346,16 @@ function BalanceView({ id, service, options, onList }) {
     if (moreFile) fd.append('file', moreFile);
     try { setProposal(await serviceCall(`${B}/${id}/read`, { method: 'POST', form: fd, quiet: true })); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
+  const readFile = async (f) => {
+    setBusy('file'); setErr(''); setMatching(null); setProposal(null);
+    const fd = new FormData();
+    fd.append('file', f);
+    try {
+      const d = await serviceCall(`${B}/${id}/file`, { method: 'POST', form: fd });
+      if (d.kind === 'form') setProposal(d);
+      else setMatching({ ...d, maps: Object.fromEntries((d.tables || []).map((t) => [t.id, { ...(t.mapping || {}) }])) });
+    } catch (e) { setErr(e.message); } finally { setBusy(''); }
+  };
   if (err && !data) return <div className="space-y-6"><Trail onList={onList} here="Carbon balance" /><ErrorNote message={err} onRetry={load} /></div>;
   if (!data || !draft || !options) return <PageLoader />;
   const blocking = (data.issues || []).filter((x) => x.blocking);
@@ -332,11 +363,14 @@ function BalanceView({ id, service, options, onList }) {
   // Figures measured on the land that replace a default (the agroforestry carbon of shaded cocoa): asked, never required.
   const optional = (data.issues || []).filter((x) => !x.blocking && x.ask && x.path);
   const r = data.status === 'done' ? data.result : null;
+  const tabs = TABS.filter(([k]) => k !== 'result' || r);
+  const shown = tabs.some(([k]) => k === tab) ? tab : (r ? 'result' : blocking.length ? 'todo' : 'tables');
+  const keep = async (p) => { if (await save(p.proposal.project, { notes: p.notes || [], unclear: p.unclear || [] })) { setMore(''); setMoreFile(null); setMatching(null); } };
   return (
     <div className="space-y-6 pb-24">
       <Trail onList={onList} here={data.name} />
       <PageHeader title={data.name}
-        text={r ? `Calculated ${when(data.calculated_at)}. Change the project below and calculate again at any time.` : 'A draft: check what the assistant filled in, answer what is still missing, then calculate.'}
+        text={r ? `Calculated ${when(data.calculated_at)}. Change the project and calculate again at any time.` : blocking.length ? 'A draft: answer what is still missing (To do), then calculate.' : 'A draft: check the tables, then calculate.'}
         actions={<div className="flex flex-wrap items-center gap-3">
           {r && <MenuButton label="Download" icon={<Download size={15} />} items={[
             { label: 'Report (PDF)', hint: 'The designed report, read on the page', icon: <FileText size={15} />, onClick: () => setViewing({ path: `${B}/${id}/report.pdf`, name: `carbon-balance-${id.slice(0, 8)}.pdf`, title: `${data.name}: report`, wait: 'The first time takes a few seconds while the report is drawn.' }) },
@@ -344,115 +378,235 @@ function BalanceView({ id, service, options, onList }) {
           ]} />}
           <PrimaryButton onClick={calculate} disabled={!!busy || blocking.length > 0}><Calculator size={16} />{busy === 'calc' ? 'Calculating…' : r && !dirty ? 'Calculate again' : 'Calculate'}</PrimaryButton>
         </div>} />
+      {/* The balance in pages, not one long scroll (owner, 26 Dec 2026). */}
+      <div role="tablist" aria-label="Carbon balance pages" className="flex flex-wrap gap-1 border-b border-gray-200">
+        {tabs.map(([k, label]) => (
+          <button key={k} role="tab" type="button" aria-selected={shown === k} onClick={() => { setTab(k); window.scrollTo({ top: 0 }); }}
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${shown === k ? 'border-[var(--brand-primary-dark)] text-[var(--brand-primary-dark)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
       {err && <ErrorNote message={err} />}
-      {r && <Result r={r} group={group} />}
 
-      {blocking.length > 0 && (
-        <Card className="!rounded-2xl p-6 space-y-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-lg font-semibold text-gray-900">Still needed before calculating</h3>
-            <span className="text-sm font-semibold text-gray-600">{blocking.length === 1 ? 'One answer' : `${blocking.length} answers`}</span>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {blocking.map((q) => <Question key={q.id} q={q} value={q.path ? getIn(draft, q.path) : undefined} onChange={(v) => edit(q.path, v)} />)}
-          </div>
-          {dirty && <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save the answers'}</PrimaryButton>}
-        </Card>
-      )}
+      {shown === 'result' && r && <Result r={r} group={group} />}
 
-      {optional.length > 0 && (
-        <Card className="!rounded-2xl p-6 space-y-4">
-          <div>
-            <h3 className="font-display text-lg font-semibold text-gray-900">Your own figures</h3>
-            <p className="mt-1 text-sm text-gray-600">Optional. Measured on your land, a figure replaces the default and the report says it is yours.</p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {optional.map((q) => <Question key={q.id} q={q} value={getIn(draft, q.path)} onChange={(v) => edit(q.path, v)} />)}
-          </div>
-          {dirty && blocking.length === 0 && <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save the figure'}</PrimaryButton>}
-        </Card>
-      )}
-
-      {(data.reading?.notes?.length > 0 || data.reading?.unclear?.length > 0 || data.reading?.message) && (
-        <Card className="!rounded-2xl p-6 space-y-3">
-          <h3 className="font-display text-base font-semibold text-gray-900">How the assistant read your project</h3>
-          {data.reading.message && <p className="text-sm text-gray-700">{data.reading.message}</p>}
-          {data.reading.notes?.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">{data.reading.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-          {data.reading.unclear?.length > 0 && <>
-            <p className="text-sm font-semibold text-gray-900">It could not tell</p>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">{data.reading.unclear.map((n) => <li key={n}>{n}</li>)}</ul>
-          </>}
-        </Card>
-      )}
-
-      <Card className="!rounded-2xl p-6 space-y-4">
-        <h3 className="font-display text-base font-semibold text-gray-900">Tell the assistant more</h3>
-        <p className="text-sm text-gray-600">Answer in your own words or bring another file: the assistant proposes the changes and you choose to keep them.</p>
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-3 items-start">
-          <textarea className={`${inputCls} min-h-[90px]`} value={more} onChange={(e) => setMore(e.target.value)} maxLength={8000} placeholder="The rice stays in the field 120 days; we use 4 tonnes of urea nitrogen a year now and will use 3 with the project…" />
-          <div className="flex flex-col gap-2">
-            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-200">
-              <Upload size={15} />{moreFile ? moreFile.name.slice(0, 22) : 'A file'}
-              <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => setMoreFile(e.target.files?.[0] || null)} />
-            </label>
-            <PrimaryButton onClick={readMore} disabled={!!busy || (!more.trim() && !moreFile)}><Sparkles size={15} />{busy === 'read' ? 'Reading…' : 'Read it'}</PrimaryButton>
-          </div>
-        </div>
-        {proposal && (
-          <div className="rounded-2xl bg-white p-5 space-y-3 shadow-sm">
-            {proposal.message ? <p className="text-sm text-gray-700">{proposal.message}</p> : <>
-              <p className="text-sm font-semibold text-gray-900">The assistant proposes</p>
-              <ul className="list-disc pl-5 text-sm text-gray-700">{(proposal.changes?.length ? proposal.changes : ['No change to the tables']).map((c) => <li key={c}>{c}</li>)}</ul>
-              {proposal.notes?.length > 0 && <ul className="list-disc pl-5 text-xs text-gray-600">{proposal.notes.map((c) => <li key={c}>{c}</li>)}</ul>}
-              <div className="flex gap-3">
-                <PrimaryButton onClick={async () => { if (await save(proposal.proposal.project, { notes: proposal.notes || [], unclear: proposal.unclear || [] })) { setMore(''); setMoreFile(null); } }} disabled={!!busy}>Keep these changes</PrimaryButton>
-                <SecondaryButton onClick={() => setProposal(null)}>Leave it</SecondaryButton>
+      {shown === 'todo' && (
+        <div className="space-y-6">
+          {blocking.length > 0 ? (
+            <Card className="!rounded-2xl p-6 space-y-4">
+              <h3 className="font-display text-lg font-semibold text-gray-900">Still needed before calculating</h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {blocking.map((q) => <Question key={q.id} q={q} value={q.path ? getIn(draft, q.path) : undefined} onChange={(v) => edit(q.path, v)} />)}
               </div>
-            </>}
+              {dirty && <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save the answers'}</PrimaryButton>}
+            </Card>
+          ) : (
+            <Card className="!rounded-2xl p-6"><p className="text-sm text-gray-700">Nothing is missing: check the tables if you wish, then calculate.</p></Card>
+          )}
+          {optional.length > 0 && (
+            <Card className="!rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-gray-900">Your own figures</h3>
+                <p className="mt-1 text-sm text-gray-600">Optional. Measured on your land, a figure replaces the default and the report says it is yours.</p>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {optional.map((q) => <Question key={q.id} q={q} value={getIn(draft, q.path)} onChange={(v) => edit(q.path, v)} />)}
+              </div>
+            </Card>
+          )}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {(notes.length > 0 || data.assumptions?.length > 0) && (
+              <Card className="!rounded-2xl p-6 space-y-2">
+                <h3 className="font-display text-base font-semibold text-gray-900">Good to know</h3>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                  {[...(data.assumptions || []), ...notes.map((n) => n.message)].map((n) => <li key={n}>{n}</li>)}
+                </ul>
+              </Card>
+            )}
+            {(data.reading?.notes?.length > 0 || data.reading?.unclear?.length > 0 || data.reading?.message) && (
+              <Card className="!rounded-2xl p-6 space-y-3">
+                <h3 className="font-display text-base font-semibold text-gray-900">How your project was read</h3>
+                {data.reading.message && <p className="text-sm text-gray-700">{data.reading.message}</p>}
+                {data.reading.notes?.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">{data.reading.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+                {data.reading.unclear?.length > 0 && <>
+                  <p className="text-sm font-semibold text-gray-900">It could not tell</p>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">{data.reading.unclear.map((n) => <li key={n}>{n}</li>)}</ul>
+                </>}
+              </Card>
+            )}
           </div>
-        )}
-      </Card>
-
-      <SiteYears draft={draft} edit={edit} options={options} group={group} />
-      <Rows module="land_use_change" title="Land-use change" draft={draft} setDraft={(p) => { setDraft(p); setDirty(true); }} options={options} group={group}
-        help="Land that changes use: forest cleared, cropland planted with trees, degraded land restored. Its vegetation and soil carbon are counted." />
-      <Rows module="annual" title="Annual crops" draft={draft} setDraft={(p) => { setDraft(p); setDirty(true); }} options={options} group={group}
-        help="Each system with its practices. A change of practice is two systems: the old one goes to 0 with the project, the new one takes its land." />
-      <Rows module="perennial" title="Tree crops and agroforestry" draft={draft} setDraft={(p) => { setDraft(p); setDirty(true); }} options={options} group={group}
-        help="Cocoa, oil palm, rubber, orchards and crops with trees. Land coming into a system grows its carbon; land leaving it loses it." />
-      <Rows module="rice" title="Flooded rice" draft={draft} setDraft={(p) => { setDraft(p); setDirty(true); }} options={options} group={group}
-        help="Rice grown in standing water. Upland rice belongs under Annual crops." />
-      <Rows module="inputs" title="Inputs and energy, each year" draft={draft} setDraft={(p) => { setDraft(p); setDirty(true); }} options={options} group={group}
-        help={group ? 'Per hectare of the crop, each year: kg of nutrient (not of fertiliser), litres of fuel, kWh.' : 'For the whole project, each year: tonnes of nutrient (not of fertiliser), litres of fuel, MWh of electricity.'} />
-
-      {(notes.length > 0 || data.assumptions?.length > 0) && (
-        <Card className="!rounded-2xl p-6 space-y-2">
-          <h3 className="font-display text-base font-semibold text-gray-900">Good to know</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
-            {[...(data.assumptions || []), ...notes.map((n) => n.message)].map((n) => <li key={n}>{n}</li>)}
-          </ul>
-        </Card>
-      )}
-      <details className="rounded-2xl bg-gray-50 p-6">
-        <summary className="cursor-pointer font-display text-base font-semibold text-gray-900">How it is counted, and its sources</summary>
-        <div className="mt-3 space-y-3 text-sm text-gray-700">
-          <p>Every row is counted twice, as the land would go without the project and with it, year by year; the balance is the difference. Negative means carbon stored or emissions avoided. Defaults come from the IPCC 2006 Guidelines, Smith et al. (2008) and Lal (2004), as EX-ACT uses them; each one is listed with its table in the workbook.</p>
-          <ul className="list-disc space-y-1 pl-5">{(options.sources || []).map((s) => <li key={s.name}><span className="font-semibold">{s.name}</span>: {s.measures}.</li>)}</ul>
-          <ul className="list-disc space-y-1 pl-5">{(options.limits || []).map((s) => <li key={s}>{s}</li>)}</ul>
         </div>
-      </details>
+      )}
+
+      {shown === 'tables' && (
+        <div className="space-y-6">
+          <SiteYears draft={draft} edit={edit} options={options} group={group} />
+          {MODULES.filter(([m]) => (draft[m] || []).length > 0 || opened.includes(m)).map(([m, title]) => (
+            <Rows key={m} module={m} title={m === 'inputs' ? 'Inputs and energy, each year' : title} draft={draft} options={options} group={group}
+              setDraft={(p) => { setDraft(p); setDirty(true); }}
+              help={m === 'inputs' ? (group ? 'Per hectare of the crop, each year: kg of nutrient (not of fertiliser), litres of fuel, kWh.' : 'For the whole project, each year: tonnes of nutrient (not of fertiliser), litres of fuel, MWh of electricity.') : MODULE_HELP[m]} />
+          ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <MenuButton label="Add a module" icon={<Plus size={15} />} items={MODULES.filter(([m]) => !(draft[m] || []).length && !opened.includes(m)).map(([m, title]) => ({
+              label: title, hint: (MODULE_HELP[m] || '').split(':')[0], onClick: () => { setDraft((p) => ({ ...p, [m]: [...(p[m] || []), clone(NEW_ROW[m])] })); setDirty(true); setOpened((o) => [...o, m]); },
+            }))} />
+            <span className="text-sm text-gray-600">Only the modules your project uses are shown.</span>
+          </div>
+        </div>
+      )}
+
+      {shown === 'data' && (
+        <div className="space-y-6">
+          {(proposal || matching?.proposal) && (
+            <ProposalCard p={matching?.proposal || proposal} busy={busy} onKeep={keep} onLeave={() => { setProposal(null); setMatching((m) => (m ? { ...m, proposal: null } : m)); }} />
+          )}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <Card className="!rounded-2xl p-6 space-y-3">
+              <h3 className="font-display text-base font-semibold text-gray-900">1. The Excel form</h3>
+              <p className="text-sm text-gray-600">A sheet for each part of the project, with a list to pick from in every column. Fill it in the office, or print it and take it to the field: one row per farm or plot.</p>
+              <SecondaryButton onClick={() => download(`/carbon/balance-form.xlsx?service=${service}`, 'carbon-balance-form.xlsx').catch((e) => setErr(e.message))}><FileSpreadsheet size={15} />Download the form</SecondaryButton>
+            </Card>
+            <Card className="!rounded-2xl p-6 space-y-3">
+              <h3 className="font-display text-base font-semibold text-gray-900">2. Bring a file</h3>
+              <p className="text-sm text-gray-600">The filled form is read as it is. Any other spreadsheet, CSV or map file (GeoJSON, KML, zipped shapefile): you match its columns to the form, or let the assistant match them, before anything is read.</p>
+              <label className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-forest)] ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+                <Upload size={15} />{busy === 'file' ? 'Reading the file…' : 'Choose a file'}
+                <input type="file" accept={ACCEPT_DATA} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) readFile(f); }} />
+              </label>
+            </Card>
+            <Card className="!rounded-2xl p-6 space-y-3">
+              <h3 className="font-display text-base font-semibold text-gray-900">3. Tell the assistant</h3>
+              <textarea className={`${inputCls} min-h-[90px]`} value={more} onChange={(e) => setMore(e.target.value)} maxLength={8000} placeholder="The rice stays in the field 120 days; we keep 40 goats and will have 60…" />
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-200">
+                  <Upload size={15} />{moreFile ? moreFile.name.slice(0, 22) : 'A document'}
+                  <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => setMoreFile(e.target.files?.[0] || null)} />
+                </label>
+                <PrimaryButton onClick={readMore} disabled={!!busy || (!more.trim() && !moreFile)}><Sparkles size={15} />{busy === 'read' ? 'Reading…' : 'Read it'}</PrimaryButton>
+              </div>
+            </Card>
+          </div>
+          {group && (
+            <Card className="!rounded-2xl p-6 space-y-2">
+              <h3 className="font-display text-base font-semibold text-gray-900">4. The field survey, farm by farm</h3>
+              <p className="text-sm text-gray-600">In the FarmIntelytics phone app, the Carbon survey app takes each member's farm in turn: its GPS point, how the land is prepared, the residues, trees, fertiliser, fuel and animals, without signal if need be. A member with a survey is counted from it: where their land starts, what they use and keep now; the project's changes above apply from there. The others are counted from the project alone.</p>
+            </Card>
+          )}
+          {matching?.tables && <Matching m={matching} setM={setMatching} id={id} busy={busy} setBusy={setBusy} setErr={setErr} />}
+        </div>
+      )}
+
+      {shown === 'method' && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <Card className="!rounded-2xl p-6 space-y-3 text-sm text-gray-700">
+            <h3 className="font-display text-base font-semibold text-gray-900">How it is counted</h3>
+            <p>Every row is counted twice, as the land, the animals and the inputs would go without the project and with it, year by year; the balance is the difference. Negative means carbon stored or emissions avoided.</p>
+            <p>Defaults come from the IPCC 2006 Guidelines (Tier 1, and Tier 2 for livestock where you give the animals' details), Smith et al. (2008) and Lal (2004), as EX-ACT uses them; each one is listed with its table in the workbook. Your own measured figures replace them.</p>
+            <ul className="list-disc space-y-1 pl-5">{(options.limits || []).map((x) => <li key={x}>{x}</li>)}</ul>
+          </Card>
+          <Card className="!rounded-2xl p-6 space-y-3 text-sm text-gray-700">
+            <h3 className="font-display text-base font-semibold text-gray-900">Sources</h3>
+            <ul className="list-disc space-y-1 pl-5">{(options.sources || []).map((x) => <li key={x.name}><span className="font-semibold">{x.name}</span>: {x.measures}.</li>)}</ul>
+          </Card>
+        </div>
+      )}
 
       {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-[900] bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
           <div className="mx-auto flex w-full items-center justify-end gap-3 px-6 py-3">
             <span className="mr-auto text-sm font-semibold text-gray-700">You have changes not saved yet.</span>
-            <SecondaryButton onClick={() => { setDraft(clone(data.project)); setDirty(false); }}>Undo</SecondaryButton>
+            <SecondaryButton onClick={() => { setDraft(clone(data.project)); setDirty(false); setOpened([]); }}>Undo</SecondaryButton>
             <PrimaryButton onClick={() => save()} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save changes'}</PrimaryButton>
           </div>
         </div>
       )}
       {viewing && <PdfViewer {...viewing} onClose={() => setViewing(null)} />}
     </div>
+  );
+}
+
+/** What a reading or a file would change, kept only when the person says so. */
+function ProposalCard({ p, busy, onKeep, onLeave }) {
+  return (
+    <Card className="!rounded-2xl p-6 space-y-3">
+      {p.message ? <p className="text-sm text-gray-700">{p.message}</p> : <>
+        <h3 className="font-display text-base font-semibold text-gray-900">Proposed changes to the tables</h3>
+        <ul className="list-disc pl-5 text-sm text-gray-700">{(p.changes?.length ? p.changes : ['No change to the tables']).map((c) => <li key={c}>{c}</li>)}</ul>
+        {p.notes?.length > 0 && <ul className="list-disc pl-5 text-xs text-gray-600">{p.notes.map((c) => <li key={c}>{c}</li>)}</ul>}
+        <div className="flex gap-3">
+          <PrimaryButton onClick={() => onKeep(p)} disabled={!!busy}>Keep these changes</PrimaryButton>
+          <SecondaryButton onClick={onLeave}>Leave it</SecondaryButton>
+        </div>
+      </>}
+    </Card>
+  );
+}
+
+/** A file's tables: each column matched to a field of the form (by its name, by the person, or by the assistant). */
+function Matching({ m, setM, id, busy, setBusy, setErr }) {
+  const groups = useMemo(() => {
+    const out = {};
+    (m.fields || []).forEach((f) => { (out[f.module] = out[f.module] || []).push(f); });
+    return out;
+  }, [m.fields]);
+  const label = Object.fromEntries([['site', 'Site'], ...MODULES]);
+  const setCol = (t, col, key) => setM((x) => ({ ...x, maps: { ...x.maps, [t]: { ...(x.maps[t] || {}), [col]: key || undefined } } }));
+  const askAi = async (t) => {
+    setBusy(`ai:${t}`); setErr('');
+    try {
+      const d = await serviceCall(`${B}/${id}/file/suggest`, { method: 'POST', body: { file: m.file, table: t } });
+      setM((x) => ({ ...x, maps: { ...x.maps, [t]: { ...(x.maps[t] || {}), ...(d.mapping || {}) } }, aiNotes: { ...(x.aiNotes || {}), [t]: [d.message, ...(d.notes || [])].filter(Boolean) } }));
+    } catch (e) { setErr(e.message); } finally { setBusy(''); }
+  };
+  const apply = async () => {
+    setBusy('apply'); setErr('');
+    const mappings = Object.fromEntries(Object.entries(m.maps).map(([t, mp]) => [t, Object.fromEntries(Object.entries(mp).filter(([, v]) => v))]));
+    try { const d = await serviceCall(`${B}/${id}/file/apply`, { method: 'POST', body: { file: m.file, mappings } }); setM((x) => ({ ...x, proposal: d })); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+  };
+  return (
+    <Card className="!rounded-2xl p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-display text-lg font-semibold text-gray-900">Match the columns of {m.name}</h3>
+          <p className="mt-1 text-sm text-gray-600">Each column goes to one field of the form, or nowhere. Rows of the same system are added up when they are read.</p>
+        </div>
+        <div className="flex gap-3">
+          <SecondaryButton onClick={() => setM(null)}>Close</SecondaryButton>
+          <PrimaryButton onClick={apply} disabled={!!busy || !Object.values(m.maps).some((mp) => Object.values(mp).some(Boolean))}>{busy === 'apply' ? 'Reading…' : 'Read these columns'}</PrimaryButton>
+        </div>
+      </div>
+      {m.tables.map((t) => (
+        <div key={t.id} className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-gray-900">{t.sheet} <span className="font-normal text-gray-600">· {t.rows.toLocaleString()} row{t.rows === 1 ? '' : 's'}{t.geo ? ' · plots on the map, each with its area' : ''}</span></p>
+            <SecondaryButton onClick={() => askAi(t.id)} disabled={!!busy}><Sparkles size={15} />{busy === `ai:${t.id}` ? 'Matching…' : 'Let the assistant match'}</SecondaryButton>
+          </div>
+          {(m.aiNotes?.[t.id] || []).length > 0 && <ul className="list-disc pl-5 text-xs text-gray-600">{m.aiNotes[t.id].map((n) => <li key={n}>{n}</li>)}</ul>}
+          <div className="fi-table-wrap overflow-x-auto">
+            <table className="fi-table">
+              <thead><tr><th>Column in the file</th><th>First values</th><th className="min-w-[20rem]">Field of the form</th></tr></thead>
+              <tbody>
+                {t.columns.map((col) => (
+                  <tr key={col}>
+                    <td className="font-semibold text-gray-900">{col}</td>
+                    <td className="text-xs text-gray-600">{t.sample.map((r) => r[col]).filter((v) => v != null && v !== '').slice(0, 3).map(String).join(' · ') || '–'}</td>
+                    <td>
+                      <select className={`${inputCls} !h-9`} value={m.maps[t.id]?.[col] || ''} onChange={(e) => setCol(t.id, col, e.target.value)}>
+                        <option value="">Not read</option>
+                        {Object.entries(groups).map(([mod, list]) => (
+                          <optgroup key={mod} label={label[mod] || mod}>{list.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</optgroup>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </Card>
   );
 }
 
@@ -522,8 +676,18 @@ function columnsFor(module, options, group) {
   if (module === 'land_use_change') return [['name', 'Row', 'text'], ...applies, ['area_ha', `Area (${unit})`, 'number'], ['from', 'Now', 'select', options.land_uses],
     ['without_to', 'Without the project', 'select', options.land_uses], ['with_to', 'With the project', 'select', options.land_uses],
     ['crop', 'Tree crop', 'text'], ['fire', 'Burnt', 'check'], ...timing];
-  if (module === 'annual') return [['name', 'System', 'text'], ...applies, ['crop', 'Crop', 'text'], ['practices', 'Improved practices', 'practices'],
-    ['burning', 'Residues burnt', 'check'], ...areas, ...timing];
+  if (module === 'annual') return [['name', 'System', 'text'], ...applies, ['crop', 'Crop', 'text'],
+    ['tillage', 'Tillage', 'select', options.tillage], ['carbon_input', 'Carbon input', 'select', options.carbon_input],
+    ['practices', 'Other practices', 'practices'], ['burning', 'Residues burnt', 'check'], ...areas, ...timing];
+  if (module === 'grassland') return [['name', 'Grassland', 'text'], ...applies, ['state', 'Management', 'select', options.grass_states],
+    ['high_input', 'Extra inputs', 'check'], ...areas, ...timing];
+  if (module === 'degradation') return [['name', 'Forest', 'text'], ...applies, ['area_ha', `Area (${unit})`, 'number'],
+    ['level.start', 'Degraded now', 'select', options.degradation], ['level.without', 'Without the project', 'select', options.degradation],
+    ['level.with', 'With the project', 'select', options.degradation], ...timing];
+  if (module === 'organic_soils') return [['name', 'Drained soil', 'text'], ...applies, ['use', 'Land on it', 'select', options.organic_uses], ...areas, ...timing];
+  if (module === 'livestock') return [['name', 'Animals', 'text'], ['species', 'Kind', 'select', options.species],
+    ['head.start', group ? 'Now (per farm)' : 'Head now', 'number'], ['head.without', 'Without', 'number'], ['head.with', 'With', 'number'],
+    ['tier', 'Tier', 'select', [{ value: 1, label: 'Tier 1 (IPCC tables)' }, { value: 2, label: 'Tier 2 (your animals)' }]], ['details', 'Details', 'details'], ...timing];
   if (module === 'perennial') return [['name', 'System', 'text'], ...applies, ['crop', 'Crop', 'text'],
     ['kind', 'Kind', 'select', [{ value: 'perennial', label: 'Tree crop' }, { value: 'agroforestry', label: 'Agroforestry' }]], ...areas, ...timing];
   if (module === 'rice') return [['name', 'System', 'text'], ...applies, ['days', 'Days a season', 'number'], ['seasons', 'Seasons a year', 'number'],
@@ -538,11 +702,62 @@ const NEW_ROW = {
   perennial: { name: '', crop: '', kind: 'perennial', area: { start: null, without: null, with: null }, timing: { without: 'linear', with: 'linear' } },
   rice: { name: '', days: null, seasons: 1, water: '', preseason: '', amendments: [], burning: false, area: { start: null, without: null, with: null }, timing: { without: 'linear', with: 'linear' } },
   inputs: { key: 'other_n', start: null, without: null, with: null, timing: { without: 'linear', with: 'linear' } },
+  grassland: { name: '', state: 'nominal', high_input: false, area: { start: null, without: null, with: null }, timing: { without: 'linear', with: 'linear' } },
+  degradation: { name: '', area_ha: null, level: { start: '', without: '', with: '' }, timing: { without: 'linear', with: 'linear' } },
+  organic_soils: { name: '', use: '', area: { start: null, without: null, with: null }, timing: { without: 'linear', with: 'linear' } },
+  livestock: { name: '', species: '', tier: 1, head: { start: null, without: null, with: null }, params: {}, params_with: {}, manure: {}, manure_with: {}, timing: { without: 'linear', with: 'linear' } },
 };
+
+// Tier 2 details of an animal row (IPCC 2006 Ch. 10 units), now and with the project.
+const PARAMS = [['weight', 'Live weight (kg)'], ['mature_weight', 'Mature weight (kg)'], ['gain', 'Daily gain (kg)'], ['milk', 'Milk (kg a day)'],
+  ['fat', 'Milk fat (%)'], ['pregnant', 'Pregnant (%)'], ['work_hours', 'Work (hours a day)'], ['de', 'Feed digestibility (%)'], ['crude_protein', 'Crude protein (%)']];
+
+function LivestockDetails({ row, i, change, options }) {
+  const sheep = row.species === 'sheep';
+  const feeding = sheep ? options.feeding_sheep : options.feeding;
+  const box = 'h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:border-[var(--brand-primary-dark)] focus:outline-none';
+  const part = (key, title) => (
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-gray-900">{title}</p>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
+        {PARAMS.filter(([k]) => !(sheep && ['work_hours', 'gain', 'mature_weight'].includes(k))).map(([k, label]) => (
+          <label key={k} className="text-xs font-semibold text-gray-700">{label}
+            <input className={`${box} mt-1`} type="number" min="0" step="any" value={(row[key] || {})[k] ?? ''} onChange={(e) => change(i, `${key}.${k}`, num(e.target.value))} />
+          </label>
+        ))}
+        <label className="text-xs font-semibold text-gray-700">Feeding
+          <select className={`${box} mt-1`} value={(row[key] || {}).feeding || ''} onChange={(e) => change(i, `${key}.feeding`, e.target.value || null)}>
+            <option value="">–</option>{(feeding || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="text-xs font-semibold text-gray-700">Where the manure goes (% of it)</p>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-6">
+        {(options.manure_systems || []).slice(0, 12).map((o) => (
+          <label key={o.value} className="text-xs text-gray-700">{o.label}
+            <input className={`${box} mt-1`} type="number" min="0" max="100" step="any"
+              value={(row[key === 'params' ? 'manure' : 'manure_with'] || {})[o.value] != null ? Math.round(((row[key === 'params' ? 'manure' : 'manure_with'] || {})[o.value]) * 1000) / 10 : ''}
+              onChange={(e) => change(i, `${key === 'params' ? 'manure' : 'manure_with'}.${o.value}`, e.target.value === '' ? null : Number(e.target.value) / 100)} />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="space-y-5 rounded-2xl bg-gray-50 p-5">
+      <p className="text-sm text-gray-600">{(options.tier2_species || []).includes(row.species)
+        ? 'Tier 2 counts from these: live weight and feed digestibility are needed; the rest only if you know them. Leave a field empty and the IPCC default is used and said.'
+        : 'This kind of animal is counted with the IPCC tables (Tier 1). Its weight and where its manure goes still make the result closer to your farms.'}</p>
+      {part('params', 'Now, and without the project')}
+      {part('params_with', 'With the project (only what changes)')}
+    </div>
+  );
+}
 
 function Rows({ module, title, help, draft, setDraft, options, group }) {
   const rows = draft[module] || [];
-  const [open, setOpen] = useState(rows.length > 0);
+  const [open, setOpen] = useState(true);
+  const [details, setDetails] = useState(null);
   const cols = useMemo(() => columnsFor(module, options, group), [module, options, group]);
   const change = (i, key, value) => setDraft(setIn(draft, `${module}.${i}.${key}`, value));
   const add = () => { setDraft({ ...draft, [module]: [...rows, clone(NEW_ROW[module])] }); setOpen(true); };
@@ -568,20 +783,26 @@ function Rows({ module, title, help, draft, setDraft, options, group }) {
           <table className="fi-table">
             <thead><tr>{cols.map(([k, label]) => <th key={k} className="whitespace-nowrap">{label}</th>)}<th className="w-10" /></tr></thead>
             <tbody>
-              {rows.map((row, i) => (
+              {rows.map((row, i) => [
                 <tr key={i}>
                   {cols.map(([k, , kind, list]) => (
                     <td key={k} className="align-top">
                       {kind === 'text' && <input className={`${cell} ${k === 'name' ? 'min-w-[12rem]' : ''}`} value={getIn(row, k) ?? ''} onChange={(e) => change(i, k, e.target.value)} />}
                       {kind === 'number' && <input className={cell} type="number" min="0" step="any" value={getIn(row, k) ?? ''} onChange={(e) => change(i, k, num(e.target.value))} />}
                       {kind === 'select' && (
-                        <select className={`${cell} min-w-[10rem]`} value={getIn(row, k) ?? ''} onChange={(e) => change(i, k, e.target.value || null)}>
+                        <select className={`${cell} min-w-[10rem]`} value={getIn(row, k) ?? ''} onChange={(e) => change(i, k, k === 'tier' ? Number(e.target.value) || 1 : (e.target.value || null))}>
                           <option value="">–</option>
                           {(list || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </select>
                       )}
                       {kind === 'check' && <input type="checkbox" className="mt-2.5 h-4 w-4 accent-[var(--brand-primary-dark)]" checked={!!getIn(row, k)} onChange={(e) => change(i, k, e.target.checked)} />}
                       {kind === 'unit' && <span className="block pt-2 text-xs text-gray-600 whitespace-nowrap">{inputUnit(row)}</span>}
+                      {kind === 'details' && (
+                        <button type="button" onClick={() => setDetails((d) => (d === i ? null : i))} aria-expanded={details === i}
+                          className="mt-0.5 inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-[var(--brand-primary-dark)] hover:bg-gray-100">
+                          {details === i ? <ChevronDown size={15} /> : <ChevronRight size={15} />}Details
+                        </button>
+                      )}
                       {kind === 'practices' && (
                         <div className="grid min-w-[15rem] grid-cols-1 gap-1 py-1">
                           {(options.practices || []).map((p) => (
@@ -595,8 +816,11 @@ function Rows({ module, title, help, draft, setDraft, options, group }) {
                     </td>
                   ))}
                   <td className="align-top"><button type="button" onClick={() => remove(i)} className="mt-1.5 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-red-700" aria-label="Remove the row"><Trash2 size={15} /></button></td>
-                </tr>
-              ))}
+                </tr>,
+                details === i && module === 'livestock' && (
+                  <tr key={`${i}-details`}><td colSpan={cols.length + 1}><LivestockDetails row={row} i={i} change={change} options={options} /></td></tr>
+                ),
+              ])}
             </tbody>
           </table>
         </div>

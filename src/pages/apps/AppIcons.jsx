@@ -30,6 +30,19 @@ export function EudrAgentIcon({ size = 64 }) {
   );
 }
 
+/** Carbon survey: a leaf over a field, with a location pin (the farm's GPS point). */
+export function CarbonSurveyIcon({ size = 64 }) {
+  return (
+    <Tile bg="#2D6A2C" size={size} label="Carbon survey">
+      <path d="M14 46c6-3 12-4.5 18-4.5S44 43 50 46v4H14z" fill="#fff" fillOpacity="0.35" />
+      <path d="M30 40c-9-2-13-10-11-21 9 0 16 5 16 14 0 3-1.5 5.5-5 7z" fill="#fff" />
+      <path d="M22 22c4 4 7 9 8 17" stroke="#2D6A2C" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path d="M44 22c-4.4 0-8 3.4-8 7.7 0 5.6 8 12.3 8 12.3s8-6.7 8-12.3c0-4.3-3.6-7.7-8-7.7z" fill="#FDE68A" />
+      <circle cx="44" cy="29.5" r="3" fill="#2D6A2C" />
+    </Tile>
+  );
+}
+
 /** Plantation360: an oil palm inside a ring that goes all the way round. */
 export function Plantation360Icon({ size = 64 }) {
   return (
