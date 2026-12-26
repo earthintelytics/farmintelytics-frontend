@@ -93,3 +93,6 @@ html.fi-dark .leaflet-bar a { background: #131C18; color: #F0F5F1; border-color:
 html.fi-dark [class*="shadow"] { --tw-shadow-color: rgba(0, 0, 0, 0.4); }
 /* labels and icons coloured in the code (a figure's tone: deep green, blue, orange, red) are lightened to read on dark */
 html.fi-dark .fi-tone { filter: brightness(1.55) saturate(1.1); }
+/* a button that is switched off stays grey in dark: the green above would make it look ready to press */
+html.fi-dark .bg-\[var\(--brand-primary-dark\)\]:disabled, html.fi-dark .bg-\[var\(--brand-primary\)\]:disabled,
+html.fi-dark .disabled\:bg-gray-200:disabled { background-color: #263630 !important; color: #8A9C91 !important; }

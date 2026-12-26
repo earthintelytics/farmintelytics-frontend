@@ -38,6 +38,7 @@ const tco2 = (v) => {
   if (v == null || Number.isNaN(Number(v))) return '–';
   const x = Number(v);
   const a = Math.abs(x);
+  if (a < 0.005) return '0';   // nothing in a module: 0, not 0.00 beside whole tonnes
   const s = a >= 100000 ? bigNum(a) : a >= 100 ? Math.round(a).toLocaleString() : a >= 1 ? a.toFixed(1) : a.toFixed(2);
   return `${x < 0 ? '−' : ''}${s}`;
 };
@@ -72,6 +73,14 @@ function usePlace() {
     });
     window.scrollTo({ top: 0 });
   }, [setParams]);
+  // Leaving for another page of the service takes the balance out of the address, so a refresh opens that page.
+  useEffect(() => () => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has('cb') && !q.has('cb_new')) return;
+    q.delete('cb'); q.delete('cb_new');
+    const rest = q.toString();
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+  }, []);
   return [place, go];
 }
 
@@ -299,9 +308,10 @@ function BalanceView({ id, service, options, onList }) {
   const load = useCallback(() => serviceCall(`${B}/${id}`).then(take).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
   const edit = (path, value) => { setDraft((p) => setIn(p, path, value)); setDirty(true); };
-  const save = async (project = draft) => {
+  // reading: the notes of a reading the person keeps, so "How the assistant read your project" shows that reading.
+  const save = async (project = draft, reading = undefined) => {
     setBusy('save'); setErr('');
-    try { take(await serviceCall(`${B}/${id}`, { method: 'PUT', body: { project } })); setProposal(null); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(''); }
+    try { take(await serviceCall(`${B}/${id}`, { method: 'PUT', body: reading ? { project, reading } : { project } })); setProposal(null); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(''); }
   };
   const calculate = async () => {
     if (dirty && !(await save())) return;
@@ -380,7 +390,7 @@ function BalanceView({ id, service, options, onList }) {
               <ul className="list-disc pl-5 text-sm text-gray-700">{(proposal.changes?.length ? proposal.changes : ['No change to the tables']).map((c) => <li key={c}>{c}</li>)}</ul>
               {proposal.notes?.length > 0 && <ul className="list-disc pl-5 text-xs text-gray-600">{proposal.notes.map((c) => <li key={c}>{c}</li>)}</ul>}
               <div className="flex gap-3">
-                <PrimaryButton onClick={async () => { if (await save(proposal.proposal.project)) { setMore(''); setMoreFile(null); } }} disabled={!!busy}>Keep these changes</PrimaryButton>
+                <PrimaryButton onClick={async () => { if (await save(proposal.proposal.project, { notes: proposal.notes || [], unclear: proposal.unclear || [] })) { setMore(''); setMoreFile(null); } }} disabled={!!busy}>Keep these changes</PrimaryButton>
                 <SecondaryButton onClick={() => setProposal(null)}>Leave it</SecondaryButton>
               </div>
             </>}

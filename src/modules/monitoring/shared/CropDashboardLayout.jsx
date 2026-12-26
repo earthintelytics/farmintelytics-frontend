@@ -94,7 +94,12 @@ const CropDashboardLayout = ({ mode = 'crop', service = null, cropType, cropIndi
     return match ? match[0] : '1';
   };
 
-  const [activeSidebarItem, setActiveSidebarItem] = useState(service?.sidebar?.[0]?.id || 'analytics');
+  const [activeSidebarItem, setActiveSidebarItem] = useState(() => {
+    // A link to a carbon balance (?cb=<id>, ?cb_new=1) opens the balance page, not the service's first page.
+    const q = new URLSearchParams(window.location.search);
+    const balance = (q.get('cb') || q.get('cb_new')) && service?.sidebar?.find((s) => s.id === 'carbon-balance' || s.id === 'group-balance');
+    return balance ? balance.id : (service?.sidebar?.[0]?.id || 'analytics');
+  });
   const [answersForm, setAnswersForm] = useState(null);
   // Estate selector (organisations with several estates): 'All' or an estate
   // name. Lives in the URL (?estate=) so a link or refresh keeps the choice.
