@@ -9,7 +9,7 @@
  *
  * Each step is its own page, kept in the address (?cb_new, ?cb), so Back goes back a step (as Farm checks do).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Calculator, ChevronDown, ChevronRight, Download, FileSpreadsheet, FileText, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend } from 'chart.js';
@@ -334,6 +334,9 @@ function BalanceView({ id, service, options, onList }) {
   const [tab, setTab] = useState('');
   const [opened, setOpened] = useState([]);      // modules added on the Tables page, shown before they have rows saved
   const [matching, setMatching] = useState(null);
+  // The dashboard scrolls inside its own panel, not the window: back to the top of the balance by scrolling it into view.
+  const topRef = useRef(null);
+  const toTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   const take = (d) => { setData(d); setDraft(clone(d.project)); setDirty(false); setOpened([]); };
   const load = useCallback(() => serviceCall(`${B}/${id}`).then(take).catch((e) => setErr(e.message)), [id]);
   useEffect(() => { load(); }, [load]);
@@ -346,7 +349,7 @@ function BalanceView({ id, service, options, onList }) {
   const calculate = async () => {
     if (dirty && !(await save())) return;
     setBusy('calc'); setErr('');
-    try { take(await serviceCall(`${B}/${id}/calculate`, { method: 'POST' })); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    try { take(await serviceCall(`${B}/${id}/calculate`, { method: 'POST' })); setTab('result'); toTop(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   const readMore = async () => {
     setBusy('read'); setErr('');
@@ -376,7 +379,7 @@ function BalanceView({ id, service, options, onList }) {
   const shown = tabs.some(([k]) => k === tab) ? tab : (r ? 'result' : blocking.length ? 'todo' : 'tables');
   const keep = async (p) => { if (await save(p.proposal.project, { notes: p.notes || [], unclear: p.unclear || [] })) { setMore(''); setMoreFile(null); setMatching(null); } };
   return (
-    <div className="space-y-6 pb-24">
+    <div ref={topRef} className="space-y-6 pb-24 scroll-mt-4">
       <Trail onList={onList} here={data.name} />
       <PageHeader title={data.name}
         text={r ? `Calculated ${when(data.calculated_at)}. Change the project and calculate again at any time.` : blocking.length ? 'A draft: answer what is still missing (To do), then calculate.' : 'A draft: check the tables, then calculate.'}
@@ -390,7 +393,7 @@ function BalanceView({ id, service, options, onList }) {
       {/* The balance in pages, not one long scroll (owner, 26 Dec 2026). */}
       <div role="tablist" aria-label="Carbon balance pages" className="flex flex-wrap gap-1 border-b border-gray-200">
         {tabs.map(([k, label]) => (
-          <button key={k} role="tab" type="button" aria-selected={shown === k} onClick={() => { setTab(k); window.scrollTo({ top: 0 }); }}
+          <button key={k} role="tab" type="button" aria-selected={shown === k} onClick={() => { setTab(k); toTop(); }}
             className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${shown === k ? 'border-[var(--brand-primary-dark)] text-[var(--brand-primary-dark)]' : 'border-transparent text-gray-600 hover:text-gray-900'}`}>
             {label}
           </button>
@@ -502,7 +505,7 @@ function BalanceView({ id, service, options, onList }) {
               <p className="text-sm text-gray-600">In the FarmIntelytics phone app, the Carbon survey app takes each member's farm in turn: its GPS point, how the land is prepared, the residues, trees, fertiliser, fuel and animals, without signal if need be. A member with a survey is counted from it: where their land starts, what they use and keep now; the project's changes above apply from there. The others are counted from the project alone.</p>
             </Card>
           )}
-          {matching?.tables && <Matching m={matching} setM={setMatching} id={id} busy={busy} setBusy={setBusy} setErr={setErr} />}
+          {matching?.tables && <Matching m={matching} setM={setMatching} id={id} busy={busy} setBusy={setBusy} setErr={setErr} onProposal={toTop} />}
         </div>
       )}
 
@@ -554,7 +557,7 @@ function ProposalCard({ p, busy, onKeep, onLeave }) {
 }
 
 /** A file's tables: each column matched to a field of the form (by its name, by the person, or by the assistant). */
-function Matching({ m, setM, id, busy, setBusy, setErr }) {
+function Matching({ m, setM, id, busy, setBusy, setErr, onProposal }) {
   const groups = useMemo(() => {
     const out = {};
     (m.fields || []).forEach((f) => { (out[f.module] = out[f.module] || []).push(f); });
@@ -572,7 +575,7 @@ function Matching({ m, setM, id, busy, setBusy, setErr }) {
   const apply = async () => {
     setBusy('apply'); setErr('');
     const mappings = Object.fromEntries(Object.entries(m.maps).map(([t, mp]) => [t, Object.fromEntries(Object.entries(mp).filter(([, v]) => v))]));
-    try { const d = await serviceCall(`${B}/${id}/file/apply`, { method: 'POST', body: { file: m.file, mappings } }); setM((x) => ({ ...x, proposal: d })); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    try { const d = await serviceCall(`${B}/${id}/file/apply`, { method: 'POST', body: { file: m.file, mappings } }); setM((x) => ({ ...x, proposal: d })); onProposal?.(); } catch (e) { setErr(e.message); } finally { setBusy(''); }
   };
   return (
     <Card className="!rounded-2xl p-6 space-y-5">

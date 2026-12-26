@@ -62,7 +62,8 @@ export default function FormsScreen() {
       .catch(() => {});
     fetchForms().then((list) => {
       const on = inApp();
-      const rest = (Array.isArray(list) ? list : []).filter((f) => f.purpose !== 'legality' && (!on || on.includes(f.id)));
+      // The legality form has its own screen here and the carbon survey its own app: neither is listed again.
+      const rest = (Array.isArray(list) ? list : []).filter((f) => !['legality', 'carbon_survey'].includes(f.purpose) && (!on || on.includes(f.id)));
       setOthers(rest); writeCache({ others: rest });
     }).catch(() => {});
     countWaiting().then(send);

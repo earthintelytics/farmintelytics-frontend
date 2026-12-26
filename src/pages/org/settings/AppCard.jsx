@@ -38,6 +38,7 @@ export default function AppCard({ profile, canEdit }) {
   };
 
   if (!data) return err ? <ErrorNote message={err} /> : <PageLoader />;
+  const listed = data.forms.filter((f) => f.purpose !== 'carbon_survey');
   return (
     <div className="space-y-6">
       <Card className="p-6 space-y-4">
@@ -81,9 +82,10 @@ export default function AppCard({ profile, canEdit }) {
           <h3 className="font-display text-lg font-semibold text-gray-900">Forms in the app</h3>
           <p className="text-sm text-gray-600 mt-1">The forms field agents fill in FarmIntelytics, also without signal. Their questions are edited in Smallholder farmers, Registration forms.</p>
         </div>
-        {data.forms.length === 0 ? <p className="text-sm text-gray-500">No forms yet.</p> : (
+        {/* The carbon survey is its own app above, edited in Group carbon: it is not listed with these forms. */}
+        {listed.length === 0 ? <p className="text-sm text-gray-500">No forms yet.</p> : (
           <ul className="divide-y divide-gray-100">
-            {data.forms.map((f) => (
+            {listed.map((f) => (
               <li key={f.id} className="flex items-center justify-between gap-3 py-3">
                 <label className="flex items-center gap-3">
                   <input type="checkbox" className="h-4 w-4 accent-green-700" disabled={!canEdit} checked={forms.includes(f.id)} onChange={() => flip(forms, setForms, f.id)} />
